@@ -1853,6 +1853,24 @@ class CtrOptimizerTests(TestCase):
         u = get_user_model().objects.create_user('w', 'w@example.com', 'x')
         self.post = Post.objects.create(title='شرح سور الفيل إلى الناس للأطفال: قصص ومعاني وأنشطة', slug='fil-kids',
                                         author=u, content='x', status='published')
+        from datetime import timedelta
+        from django.utils import timezone
+        Post.objects.filter(pk=self.post.pk).update(updated_at=timezone.now() - timedelta(days=60))
+
+    def test_skips_recently_edited_post(self):
+        from core import ctr_optimizer
+        from blog.models import Post
+        from django.utils import timezone
+        Post.objects.filter(pk=self.post.pk).update(updated_at=timezone.now())
+        self._perf(0.5, 8.2)
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None), 0)
+
+    def test_skips_redirected_page(self):
+        from core import ctr_optimizer
+        from core.models import GscPagePerformance
+        self._perf(0.5, 8.2)
+        GscPagePerformance.objects.update(page_status='redirect')
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None), 0)
 
     def _perf(self, ctr, pos, impr=800):
         from core.models import GscPagePerformance
@@ -2139,3 +2157,45 @@ class RankingPagesTests(TestCase):
         r = self.client.get('/questions/question/ما-معنى-حروف-الاستعلاء-والاستفال/')
         self.assertEqual(r.status_code, 301)
         self.assertEqual(r['Location'], '/blog/istila-and-istifal-letters/')
+
+
+class GscPerformanceAdminTests(TestCase):
+    """جدول أداء جوجل: حالة كل صفحة، والروابط بالعربي، واللقطات الأسبوعية للمقارنة"""
+
+    def setUp(self):
+        from core.models import GscPagePerformance
+        u = get_user_model().objects.create_user('g', 'g@example.com', 'x')
+        Post.objects.create(title='مقال', slug='live-post', author=u, content='كلام ' * 400, status='published')
+        Post.objects.create(title='قديم', slug='تعلم-التجويد', author=u, content='x', status='draft')
+        for url in ('https://alagme.com/blog/live-post/',
+                    'https://alagme.com/blog/%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%AA%D8%AC%D9%88%D9%8A%D8%AF/',
+                    'https://alagme.com/questions/question/x-y/', 'https://alagme.com/blog/no-such-post/'):
+            GscPagePerformance.objects.create(url=url, impressions=500, clicks=2, ctr=0.4, position=9,
+                                              opportunity=10, top_queries='q (100)')
+
+    def test_statuses(self):
+        from core.gsc_status import refresh_statuses
+        from core.models import GscPagePerformance
+        refresh_statuses()
+        st = dict(GscPagePerformance.objects.values_list('url', 'page_status'))
+        self.assertEqual(st['https://alagme.com/blog/live-post/'], 'live')
+        self.assertEqual(st['https://alagme.com/blog/%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%AA%D8%AC%D9%88%D9%8A%D8%AF/'], 'redirect')
+        self.assertEqual(st['https://alagme.com/questions/question/x-y/'], 'noindex')
+        self.assertEqual(st['https://alagme.com/blog/no-such-post/'], 'missing')
+
+    def test_weekly_snapshot_once(self):
+        from core.gsc_status import take_snapshot
+        self.assertEqual(take_snapshot(), 4)
+        self.assertEqual(take_snapshot(), 0)
+
+    def test_admin_shows_live_only_by_default_and_decoded(self):
+        admin_user = get_user_model().objects.create_superuser('adm', 'adm@example.com', 'x')
+        self.client.force_login(admin_user)
+        r = self.client.get('/admin/core/gscpageperformance/')
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('/blog/live-post/', html)
+        self.assertNotIn('/blog/تعلم-التجويد/', html)
+        r = self.client.get('/admin/core/gscpageperformance/?st=all')
+        self.assertIn('/blog/تعلم-التجويد/', r.content.decode())
+        self.assertEqual(self.client.get('/admin/seo-opportunities/').status_code, 200)

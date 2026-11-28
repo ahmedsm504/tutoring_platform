@@ -144,9 +144,13 @@ def start_tests(now=None, write=print, limit=MAX_NEW_PER_DAY):
             break
         if _ratio(perf.ctr, perf.position) >= CTR_RATIO:
             continue  # نسبة النقر كويسة لترتيبها
+        if perf.page_status not in ('live', ''):
+            continue
         post = _post_for(perf.url)
         if not post or post.serp_title:
             continue
+        if post.updated_at and post.updated_at > now - timedelta(days=TEST_DAYS):
+            continue  # المقال اتعدل جوه فترة البيانات: أرقامه القديمة مش أساس عادل للمقارنة
         if SerpTitleTest.objects.filter(post=post).filter(
                 status=SerpTitleTest.ACTIVE).exists() or SerpTitleTest.objects.filter(
                 post=post, started_at__gte=now - timedelta(days=RETRY_AFTER_DAYS)).exists():

@@ -195,8 +195,11 @@ def sync_performance(s, days=28, write=None):
             'clicks': d['clicks'], 'impressions': d['impr'], 'ctr': round(ctr, 2), 'position': round(pos, 1),
             'opportunity': round(missed, 1), 'top_queries': top, 'updated_at': now})
     GscPagePerformance.objects.filter(updated_at__lt=now).delete()
+    from core.gsc_status import refresh_statuses, take_snapshot
+    refresh_statuses()
+    snap = take_snapshot()
     if write:
-        write(f'GSC: اتسحب أداء {len(pages)} صفحة من نتائج البحث')
+        write(f'GSC: اتسحب أداء {len(pages)} صفحة من نتائج البحث' + (f' (ولقطة الأسبوع اتحفظت)' if snap else ''))
     return len(pages)
 
 

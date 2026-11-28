@@ -878,6 +878,9 @@ class GscPagePerformance(models.Model):
     opportunity = models.FloatField('نقرات ضايعة (تقدير)', default=0, db_index=True,
                                     help_text='النقرات المتوقعة لترتيبها ناقص النقرات الفعلية')
     top_queries = models.TextField('أهم كلمات البحث', blank=True)
+    page_status = models.CharField('حالة الصفحة دلوقتي', max_length=10, blank=True, db_index=True,
+                                   choices=[('live', 'شغالة ومفتوحة لجوجل'), ('redirect', 'بتحوّل لصفحة تانية'),
+                                            ('noindex', 'مقفولة على جوجل'), ('missing', 'مش موجودة')])
     updated_at = models.DateTimeField('آخر تحديث', default=timezone.now)
 
     class Meta:
@@ -888,6 +891,21 @@ class GscPagePerformance(models.Model):
     def __str__(self):
         return self.url
 
+
+class GscPageSnapshot(models.Model):
+    """لقطة أسبوعية من أداء كل صفحة (آخر 28 يوم وقتها)، عشان نقارن قبل وبعد أي تعديل:
+    GscPagePerformance بيتكتب من جديد كل يوم، فده التاريخ."""
+    url = models.CharField(max_length=500, db_index=True)
+    week = models.DateField('أسبوع', db_index=True)
+    clicks = models.PositiveIntegerField(default=0)
+    impressions = models.PositiveIntegerField(default=0)
+    ctr = models.FloatField(default=0)
+    position = models.FloatField(default=0)
+
+    class Meta:
+        unique_together = [('url', 'week')]
+        verbose_name = 'لقطة أداء أسبوعية'
+        verbose_name_plural = 'لقطات الأداء الأسبوعية'
 
 
 class SerpTitleTest(models.Model):
