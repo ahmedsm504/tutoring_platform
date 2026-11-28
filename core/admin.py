@@ -179,7 +179,7 @@ class GscPagePerformanceAdmin(admin.ModelAdmin):
     """الصفحات اللي بتظهر في جوجل ومحدش بيدوس عليها: أول الجدول = أكبر فرصة.
     الروابط بالعربي، وحالة كل صفحة دلوقتي، والفرق عن لقطة من 3-4 أسابيع (قبل/بعد التعديلات)."""
     list_display = ('page_link', 'status_badge', 'impressions', 'impr_change', 'clicks', 'clicks_change', 'ctr',
-                    'position', 'position_change', 'opportunity', 'short_queries', 'actions_col')
+                    'position', 'position_change', 'opportunity', 'bookings', 'short_queries', 'actions_col')
     list_filter = (PageStatusFilter,)
     search_fields = ('url', 'top_queries')
     readonly_fields = [f.name for f in GscPagePerformance._meta.fields]
@@ -210,7 +210,8 @@ class GscPagePerformanceAdmin(admin.ModelAdmin):
             '<br>الجدول بيعرض الصفحات الشغالة بس افتراضيًا (غيّرها من «حالة الصفحة» على الجنب). '
             'أعمدة «±» = الفرق عن لقطة من 3-4 أسابيع'
             + (f' (أول لقطة: {first}، فالفروق هتبان من بعد 3 أسابيع منها)' if first else ' (هتبان بعد أول لقطة)')
-            + '. الأرقام أقل شوية من Search Console لإن جوجل بيخبّي كلمات البحث النادرة.'))
+            + '. «حجوزات» = عدد اللي حجزوا تجربة ودخلوا الموقع من الصفحة دي أو كانت آخر صفحة قبل الحجز'
+            ' (تسجيل مصدر الحجز بدأ 26/11/2026). الأرقام أقل شوية من Search Console لإن جوجل بيخبّي كلمات البحث النادرة.'))
         return super().changelist_view(request, extra_context)
 
     @admin.display(description='الصفحة', ordering='url')
@@ -250,6 +251,14 @@ class GscPagePerformanceAdmin(admin.ModelAdmin):
     @admin.display(description='± ترتيب')
     def position_change(self, obj):
         return self._delta(obj.position, obj.base_pos, better_if_lower=True, fmt='{:+.1f}')
+
+    @admin.display(description='حجوزات (90 يوم)')
+    def bookings(self, obj):
+        from urllib.parse import unquote, urlparse
+        from django.utils.html import format_html
+        from core.gsc_status import bookings_by_path
+        n = bookings_by_path().get(unquote(urlparse(obj.url).path), 0)
+        return format_html('<strong style="color:#1a7f37">{}</strong>', n) if n else '—'
 
     @admin.display(description='أهم كلمات البحث')
     def short_queries(self, obj):

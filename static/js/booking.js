@@ -56,5 +56,11 @@
   [name, phone].forEach(function (i) {
     i.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !s1.hidden) { e.preventDefault(); next.click(); } });
   });
-  form.addEventListener('submit', fillTracking);
+  form.addEventListener('submit', function (e) {
+    if (form.dataset.sent) { e.preventDefault(); return; }  // ضغطة تانية = حجز مكرر
+    form.dataset.sent = '1';
+    fillTracking();
+    var b = form.querySelector('button[type=submit]');
+    if (b) { b.disabled = true; b.textContent = en ? 'Sending…' : 'جاري إرسال الحجز…'; }
+  });
 })();

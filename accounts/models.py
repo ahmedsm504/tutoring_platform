@@ -329,7 +329,12 @@ class TrialBooking(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.phone} ({self.get_gender_display()})"
-    
+
+    def save(self, *args, **kwargs):
+        from .countries import normalize_country
+        self.country = normalize_country(self.country)
+        super().save(*args, **kwargs)
+
 
 
 class FCMToken(models.Model):

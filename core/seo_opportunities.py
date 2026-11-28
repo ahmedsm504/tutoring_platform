@@ -35,6 +35,8 @@ def seo_opportunities(request):
     from blog.models import Post
     from core.models import GscPagePerformance
     from core.templatetags.content_tags import seo_title
+    from core.gsc_status import bookings_by_path
+    booked = bookings_by_path()
     min_impr = int(request.GET.get('min', 50))
     rows = []
     qs = GscPagePerformance.objects.filter(position__gte=2.5, position__lte=20, impressions__gte=min_impr)
@@ -52,6 +54,7 @@ def seo_opportunities(request):
             meta = (post.meta_description or post.excerpt or '')[:160]
         q = _top_query(p.top_queries)
         rows.append({'p': p, 'path': path, 'post': post, 'title': title, 'meta': meta, 'query': q,
+                     'bookings': booked.get(path, 0),
                      'missing': bool(post and q and not query_in_title(q, post.title)),
                      'long': len(title) > 62})
     text = '\n\n'.join(

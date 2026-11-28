@@ -12,17 +12,18 @@
   </div>
 
   <table style="width:100%;border-collapse:collapse;font-size:13px">
-    <thead><tr style="background:#eef3f0"><th style="text-align:right;padding:6px">الصفحة</th><th>ظهور</th><th>نقرات</th><th>CTR</th><th>ترتيب</th><th>ضايع</th><th style="text-align:right">أهم كلمة بحث / العنوان الحالي</th></tr></thead>
+    <thead><tr style="background:#eef3f0"><th style="text-align:right;padding:6px">الصفحة</th><th>ظهور</th><th>نقرات</th><th>CTR</th><th>ترتيب</th><th>ضايع</th><th>حجوزات</th><th style="text-align:right">أهم كلمة بحث / العنوان الحالي</th></tr></thead>
     <tbody>
     {% for r in rows %}<tr style="border-top:1px solid #e3e8e5;vertical-align:top">
       <td style="padding:6px;max-width:260px;word-break:break-all"><a href="{{ r.p.url }}" target="_blank" rel="noopener">{{ r.path }}</a>{% if r.p.page_status and r.p.page_status != 'live' %}<br><span style="color:#b3261e">{{ r.p.get_page_status_display }}</span>{% endif %}{% if r.post %}<br><a href="{% url 'admin:blog_post_change' r.post.pk %}">✏️ تعديل المقال</a>{% endif %}</td>
       <td style="text-align:center">{{ r.p.impressions }}</td><td style="text-align:center">{{ r.p.clicks }}</td>
       <td style="text-align:center">{{ r.p.ctr }}%</td><td style="text-align:center">{{ r.p.position }}</td>
       <td style="text-align:center"><strong>{{ r.p.opportunity|floatformat:0 }}</strong></td>
+      <td style="text-align:center">{% if r.bookings %}<strong style="color:#1a7f37">{{ r.bookings }}</strong>{% else %}—{% endif %}</td>
       <td style="padding:6px"><strong>{{ r.query }}</strong>{% if r.missing %} <span style="color:#b3261e">⚠️ الكلمة مش في العنوان</span>{% endif %}{% if r.long %} <span style="color:#a15c00">✂️ العنوان طويل وجوجل بيقصه</span>{% endif %}
         {% if r.title %}<br><span style="color:#1a5c3a">{{ r.title }}</span><br><span style="color:#666">{{ r.meta }}</span>{% endif %}
         <br><small style="color:#888">{{ r.p.top_queries }}</small></td>
-    </tr>{% empty %}<tr><td colspan="7" style="padding:14px">مفيش بيانات لسه. بيانات جوجل بتتسحب يوميًا لو ربط Search Console شغال.</td></tr>{% endfor %}
+    </tr>{% empty %}<tr><td colspan="8" style="padding:14px">مفيش بيانات لسه. بيانات جوجل بتتسحب يوميًا لو ربط Search Console شغال.</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
