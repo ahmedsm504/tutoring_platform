@@ -162,13 +162,41 @@ def _recent_partial(phone):
             .order_by('-created_at').first())
 
 
+def _digits(phone):
+    import re
+    return re.sub(r'\D', '', phone or '')[-9:]
+
+
+def _recent_complete(phone, hours=24):
+    """حجز مكتمل بنفس الرقم في آخر 24 ساعة: الزائر بعت الفورم تاني، فنحدّث حجزه بدل حجز مكرر"""
+    from datetime import timedelta
+    from django.utils import timezone
+    d = _digits(phone)
+    if len(d) < 7:
+        return None
+    recent = TrialBooking.objects.filter(is_complete=True, created_at__gte=timezone.now() - timedelta(hours=hours))
+    return next((b for b in recent.order_by('-created_at') if _digits(b.phone) == d), None)
+
+
 def save_booking(request, form, en=False):
-    """يحفظ الحجز الكامل: يكمّل حجز الخطوة الأولى لو موجود، ويسجل المصدر"""
+    """يحفظ الحجز الكامل: يكمّل حجز الخطوة الأولى لو موجود، ويسجل المصدر.
+    لو نفس الرقم حجز في آخر 24 ساعة بيتحدث حجزه القديم بدل حجز جديد، ومن غير تنبيه تاني للإدارة."""
     from . import tracking
-    partial = _partial_booking(request.POST.get('booking_token')) or _recent_partial(form.cleaned_data.get('phone'))
+    phone = form.cleaned_data.get('phone')
+    partial = _partial_booking(request.POST.get('booking_token')) or _recent_partial(phone)
+    previous = None if partial else _recent_complete(phone)
     booking = form.save(commit=False)
-    if partial:
-        booking.pk, booking.created_at = partial.pk, partial.created_at
+    if partial or previous:
+        old = partial or previous
+        booking.pk, booking.created_at, booking.is_contacted = old.pk, old.created_at, old.is_contacted
+    if previous:  # بعت الفورم تاني: نفس الحجز، ونضيف أي ملاحظة جديدة
+        old_notes, new_notes = (previous.notes or '').strip(), (booking.notes or '').strip()
+        booking.notes = old_notes if new_notes in old_notes else '\n'.join(x for x in (old_notes, new_notes) if x)
+        booking.is_complete = booking.alert_sent = True
+        for f in ('source', 'from_page', 'landing_page', 'referrer', 'campaign', 'cta', 'program'):
+            setattr(booking, f, getattr(previous, f))  # المصدر الأصلي للحجز الأول
+        booking.save()
+        return booking
     booking.is_complete = True
     if en:
         booking.notes = ('[EN site] ' + (booking.notes or '').strip()).strip()
@@ -216,6 +244,8 @@ def booking_start(request):
     if not name or len(re.sub(r'\D', '', phone)) < 7 or request.POST.get('website'):
         return JsonResponse({'ok': False}, status=400)
     partial = _partial_booking(request.POST.get('booking_token')) or _recent_partial(phone)
+    if not partial and _recent_complete(phone):
+        return JsonResponse({'ok': True, 'token': ''})  # حجز بالفعل النهارده: متعملش حجز ناقص جديد
     booking = partial or TrialBooking(is_complete=False)
     booking.name, booking.phone = name, phone
     if request.POST.get('lang') == 'en' and not booking.notes:

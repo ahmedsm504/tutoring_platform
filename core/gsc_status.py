@@ -68,3 +68,28 @@ def take_snapshot(today=None):
                             position=p.position) for p in GscPagePerformance.objects.all()]
     GscPageSnapshot.objects.bulk_create(rows, ignore_conflicts=True)
     return len(rows)
+
+
+_BOOKINGS = {'at': None, 'data': {}}
+
+
+def _path(u):
+    return unquote(urlparse(u or '').path or '')
+
+
+def bookings_by_path(days=90):
+    """عدد الأشخاص (بالرقم) اللي حجزوا تجربة وأول صفحة دخلوها أو آخر صفحة قبل الحجز هي الصفحة دي.
+    بيتحسب مرة كل 10 دقايق (الجدول بيعرضه لكل صف)."""
+    from collections import defaultdict
+    from accounts.models import TrialBooking
+    now = timezone.now()
+    if _BOOKINGS['at'] and now - _BOOKINGS['at'] < timedelta(minutes=10):
+        return _BOOKINGS['data']
+    people = defaultdict(set)
+    qs = TrialBooking.objects.filter(is_complete=True, created_at__gte=now - timedelta(days=days))
+    for phone, landing, prev in qs.values_list('phone', 'landing_page', 'from_page'):
+        who = re.sub(r'\D', '', phone or '')[-9:] or phone
+        for p in {_path(landing), _path(prev)} - {''}:
+            people[p].add(who)
+    _BOOKINGS.update(at=now, data={p: len(s) for p, s in people.items()})
+    return _BOOKINGS['data']

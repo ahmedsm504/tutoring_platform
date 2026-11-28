@@ -2199,3 +2199,54 @@ class GscPerformanceAdminTests(TestCase):
         r = self.client.get('/admin/core/gscpageperformance/?st=all')
         self.assertIn('/blog/تعلم-التجويد/', r.content.decode())
         self.assertEqual(self.client.get('/admin/seo-opportunities/').status_code, 200)
+
+
+class BookingQualityTests(TestCase):
+    """حجز مكرر من نفس الرقم، وتوحيد اسم الدولة، وعدد الحجوزات لكل صفحة في جدول جوجل"""
+
+    def _book(self, phone='+966 50 000 0001', country='المملكة العربية السعودية', notes=''):
+        import json
+        first = json.dumps({'l': '/blog/al-muawwidhat-meaning-and-virtues/', 'r': 'https://www.google.com/', 'u': '', 'c': ''})
+        return self.client.post(reverse('contact'), {'name': 'أم علي', 'phone': phone, 'country': country,
+                                                     'gender': 'female', 'notes': notes, 'trk_first': first,
+                                                     'trk_prev': '/blog/al-muawwidhat-meaning-and-virtues/'})
+
+    def test_resubmit_same_phone_updates_instead_of_duplicate(self):
+        from unittest import mock
+        from accounts.models import TrialBooking
+        with mock.patch('accounts.booking_alerts.notify_new') as notify:
+            self.assertEqual(self._book().status_code, 302)
+            self._book(phone='00966500000001', notes='الولد عنده 7 سنين')
+            self._book()
+            self.assertEqual(notify.call_count, 1)
+        self.assertEqual(TrialBooking.objects.count(), 1)
+        b = TrialBooking.objects.get()
+        self.assertEqual(b.country, 'السعودية')
+        self.assertIn('7 سنين', b.notes)
+        self.assertEqual(b.source, 'google')
+        # الخطوة الأولى بعد حجز مكتمل متعملش حجز ناقص جديد
+        r = self.client.post(reverse('booking_start'), {'name': 'أم علي', 'phone': '+966500000001'})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(TrialBooking.objects.count(), 1)
+
+    def test_other_phone_is_new_booking(self):
+        from accounts.models import TrialBooking
+        self._book()
+        self._book(phone='+201000000002', country='Egypt')
+        self.assertEqual(TrialBooking.objects.count(), 2)
+        self.assertEqual(TrialBooking.objects.get(phone='+201000000002').country, 'مصر')
+
+    def test_country_normalizer(self):
+        from accounts.countries import normalize_country as n
+        self.assertEqual(n('السعوديه'), 'السعودية')
+        self.assertEqual(n('Great Britain'), 'بريطانيا')
+        self.assertEqual(n(' KSA '), 'السعودية')
+        self.assertEqual(n('جزر القمر'), 'جزر القمر')
+
+    def test_bookings_by_path(self):
+        from core import gsc_status
+        gsc_status._BOOKINGS['at'] = None
+        self._book()
+        self._book(phone='+201000000003', country='مصر')
+        self.assertEqual(gsc_status.bookings_by_path()['/blog/al-muawwidhat-meaning-and-virtues/'], 2)
+        gsc_status._BOOKINGS['at'] = None
