@@ -2,7 +2,8 @@
 {% block content %}
 <div style="max-width:1100px;line-height:1.8">
   <p>الصفحات اللي جوجل بيعرضها في الترتيب 3 لـ 20 ومحدش تقريبًا بيدوس عليها، مرتبة بـ <strong>النقرات الضايعة</strong> (النقرات المتوقعة لترتيبها ناقص الفعلية). آخر تحديث للبيانات: {{ updated|default:"لسه ماتسحبتش" }}.
-  <br>أقل عدد ظهور: <a href="?min=20">20</a> · <a href="?min=50">50</a> · <a href="?min=100">100</a> · <a href="?min=300">300</a> (الحالي {{ min }})</p>
+  <br>أقل عدد ظهور: <a href="?min=20{% if show_all %}&all=1{% endif %}">20</a> · <a href="?min=50{% if show_all %}&all=1{% endif %}">50</a> · <a href="?min=100{% if show_all %}&all=1{% endif %}">100</a> · <a href="?min=300{% if show_all %}&all=1{% endif %}">300</a> (الحالي {{ min }})
+  <br>{% if show_all %}بيعرض كل الروابط حتى اللي بتحوّل أو مقفولة · <a href="?min={{ min }}">الصفحات الشغالة بس</a>{% else %}بيعرض الصفحات الشغالة والمفتوحة لجوجل بس · <a href="?min={{ min }}&all=1">عرض الكل</a>{% endif %}</p>
 
   <div style="background:#f4f8f6;border:1px solid #cfe3d8;padding:12px 16px;border-radius:10px;margin:12px 0">
     <p style="margin:0 0 8px"><strong>ابعت التقرير ده لكلود</strong> عشان يكتب عنوان ووصف جديد لكل صفحة: اضغط «نسخ» والصقه في المحادثة.</p>
@@ -14,7 +15,7 @@
     <thead><tr style="background:#eef3f0"><th style="text-align:right;padding:6px">الصفحة</th><th>ظهور</th><th>نقرات</th><th>CTR</th><th>ترتيب</th><th>ضايع</th><th style="text-align:right">أهم كلمة بحث / العنوان الحالي</th></tr></thead>
     <tbody>
     {% for r in rows %}<tr style="border-top:1px solid #e3e8e5;vertical-align:top">
-      <td style="padding:6px;max-width:260px;word-break:break-all"><a href="{{ r.p.url }}" target="_blank" rel="noopener">{{ r.path }}</a>{% if r.post %}<br><a href="{% url 'admin:blog_post_change' r.post.pk %}">✏️ تعديل المقال</a>{% endif %}</td>
+      <td style="padding:6px;max-width:260px;word-break:break-all"><a href="{{ r.p.url }}" target="_blank" rel="noopener">{{ r.path }}</a>{% if r.p.page_status and r.p.page_status != 'live' %}<br><span style="color:#b3261e">{{ r.p.get_page_status_display }}</span>{% endif %}{% if r.post %}<br><a href="{% url 'admin:blog_post_change' r.post.pk %}">✏️ تعديل المقال</a>{% endif %}</td>
       <td style="text-align:center">{{ r.p.impressions }}</td><td style="text-align:center">{{ r.p.clicks }}</td>
       <td style="text-align:center">{{ r.p.ctr }}%</td><td style="text-align:center">{{ r.p.position }}</td>
       <td style="text-align:center"><strong>{{ r.p.opportunity|floatformat:0 }}</strong></td>

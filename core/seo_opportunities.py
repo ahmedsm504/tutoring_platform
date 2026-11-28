@@ -38,6 +38,9 @@ def seo_opportunities(request):
     min_impr = int(request.GET.get('min', 50))
     rows = []
     qs = GscPagePerformance.objects.filter(position__gte=2.5, position__lte=20, impressions__gte=min_impr)
+    show_all = request.GET.get('all') == '1'
+    if not show_all:  # صفحات بتحوّل أو مقفولة مش فرصة
+        qs = qs.filter(page_status__in=['live', ''])
     for p in qs.order_by('-opportunity')[:100]:
         path = unquote(urlparse(p.url).path)
         post, title, meta = None, '', ''
@@ -56,5 +59,5 @@ def seo_opportunities(request):
         f"الكلمات: {r['p'].top_queries}\nالعنوان: {r['title'] or '(صفحة مش مقال)'}\nالوصف: {r['meta']}"
         for r in rows[:40])
     return render(request, 'admin/seo_opportunities.html', {
-        'rows': rows, 'text': text, 'min': min_impr, 'title': 'فرص الصفحة الأولى في جوجل',
+        'rows': rows, 'text': text, 'min': min_impr, 'title': 'فرص الصفحة الأولى في جوجل', 'show_all': show_all,
         'updated': qs.order_by('-updated_at').values_list('updated_at', flat=True).first()})

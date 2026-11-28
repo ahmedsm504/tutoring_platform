@@ -150,23 +150,123 @@ class GscUrlStatusAdmin(admin.ModelAdmin):
 from .models import GscPagePerformance  # noqa: E402
 
 
+class PageStatusFilter(admin.SimpleListFilter):
+    """افتراضيًا: الصفحات الشغالة بس (الفرص الحقيقية)، والباقي بالاختيار"""
+    title = 'حالة الصفحة دلوقتي'
+    parameter_name = 'st'
+
+    def lookups(self, request, model_admin):
+        return [('live', 'شغالة ومفتوحة لجوجل (الافتراضي)'), ('redirect', 'بتحوّل لصفحة تانية'),
+                ('noindex', 'مقفولة على جوجل'), ('missing', 'مش موجودة'), ('all', 'الكل')]
+
+    def choices(self, changelist):
+        current = self.value() or 'live'
+        for value, label in self.lookup_choices:
+            yield {'selected': current == value, 'display': label,
+                   'query_string': changelist.get_query_string({self.parameter_name: value})}
+
+    def queryset(self, request, queryset):
+        v = self.value() or 'live'
+        if v == 'all':
+            return queryset
+        if v == 'live':  # الصفحات اللي حالتها لسه ماتحسبتش تتحسب شغالة
+            return queryset.filter(page_status__in=['live', ''])
+        return queryset.filter(page_status=v)
+
+
 @admin.register(GscPagePerformance)
 class GscPagePerformanceAdmin(admin.ModelAdmin):
-    """الصفحات اللي بتظهر في جوجل ومحدش بيدوس عليها: أول الجدول = أكبر فرصة لتحسين العنوان والوصف"""
-    list_display = ('url', 'impressions', 'clicks', 'ctr', 'position', 'opportunity', 'short_queries')
+    """الصفحات اللي بتظهر في جوجل ومحدش بيدوس عليها: أول الجدول = أكبر فرصة.
+    الروابط بالعربي، وحالة كل صفحة دلوقتي، والفرق عن لقطة من 3-4 أسابيع (قبل/بعد التعديلات)."""
+    list_display = ('page_link', 'status_badge', 'impressions', 'impr_change', 'clicks', 'clicks_change', 'ctr',
+                    'position', 'position_change', 'opportunity', 'short_queries', 'actions_col')
+    list_filter = (PageStatusFilter,)
     search_fields = ('url', 'top_queries')
     readonly_fields = [f.name for f in GscPagePerformance._meta.fields]
+    list_per_page = 100
+
+    def get_queryset(self, request):
+        from datetime import timedelta
+        from django.db.models import OuterRef, Subquery
+        from django.utils import timezone
+        from .models import GscPageSnapshot
+        cutoff = timezone.localdate() - timedelta(days=21)
+        base = GscPageSnapshot.objects.filter(url=OuterRef('url'), week__lte=cutoff).order_by('-week')
+        return super().get_queryset(request).annotate(
+            base_week=Subquery(base.values('week')[:1]), base_impr=Subquery(base.values('impressions')[:1]),
+            base_clicks=Subquery(base.values('clicks')[:1]), base_pos=Subquery(base.values('position')[:1]))
 
     def changelist_view(self, request, extra_context=None):
         from django.contrib import messages
         from django.utils.safestring import mark_safe
-        messages.info(request, mark_safe('📈 النسخة المرتبة بالفرص مع العنوان الحالي وكلمة البحث وزرار نسخ التقرير: '
-                                         '<a href="/admin/seo-opportunities/">فرص الصفحة الأولى في جوجل</a>'))
+        from .models import GscPageSnapshot
+        if GscPagePerformance.objects.filter(page_status='').exists():
+            from core.gsc_status import refresh_statuses
+            refresh_statuses()
+        first = GscPageSnapshot.objects.order_by('week').values_list('week', flat=True).first()
+        messages.info(request, mark_safe(
+            '📈 النسخة المرتبة بالفرص مع العنوان الحالي وزرار نسخ التقرير: '
+            '<a href="/admin/seo-opportunities/">فرص الصفحة الأولى في جوجل</a>'
+            '<br>الجدول بيعرض الصفحات الشغالة بس افتراضيًا (غيّرها من «حالة الصفحة» على الجنب). '
+            'أعمدة «±» = الفرق عن لقطة من 3-4 أسابيع'
+            + (f' (أول لقطة: {first}، فالفروق هتبان من بعد 3 أسابيع منها)' if first else ' (هتبان بعد أول لقطة)')
+            + '. الأرقام أقل شوية من Search Console لإن جوجل بيخبّي كلمات البحث النادرة.'))
         return super().changelist_view(request, extra_context)
+
+    @admin.display(description='الصفحة', ordering='url')
+    def page_link(self, obj):
+        from urllib.parse import unquote, urlparse
+        from django.utils.html import format_html
+        path = unquote(urlparse(obj.url).path)
+        return format_html('<a href="{}" target="_blank" rel="noopener" style="direction:ltr;unicode-bidi:plaintext">{}</a>',
+                           obj.url, path[:90])
+
+    @admin.display(description='الحالة', ordering='page_status')
+    def status_badge(self, obj):
+        from django.utils.html import format_html
+        colors = {'live': '#1a7f37', 'redirect': '#9a6700', 'noindex': '#b3261e', 'missing': '#666'}
+        return format_html('<span style="color:{};font-weight:600">{}</span>', colors.get(obj.page_status, '#666'),
+                           obj.get_page_status_display() or '—')
+
+    @staticmethod
+    def _delta(now, before, better_if_lower=False, fmt='{:+d}'):
+        from django.utils.html import format_html
+        if before is None:
+            return '—'
+        d = round(now - before, 1) if isinstance(now, float) or isinstance(before, float) else now - before
+        if not d:
+            return '0'
+        good = (d < 0) if better_if_lower else (d > 0)
+        return format_html('<span style="color:{}">{}</span>', '#1a7f37' if good else '#b3261e', fmt.format(d))
+
+    @admin.display(description='± ظهور')
+    def impr_change(self, obj):
+        return self._delta(obj.impressions, obj.base_impr)
+
+    @admin.display(description='± نقرات')
+    def clicks_change(self, obj):
+        return self._delta(obj.clicks, obj.base_clicks)
+
+    @admin.display(description='± ترتيب')
+    def position_change(self, obj):
+        return self._delta(obj.position, obj.base_pos, better_if_lower=True, fmt='{:+.1f}')
 
     @admin.display(description='أهم كلمات البحث')
     def short_queries(self, obj):
         return obj.top_queries[:120]
+
+    @admin.display(description='')
+    def actions_col(self, obj):
+        import re
+        from urllib.parse import unquote, urlparse
+        from django.urls import reverse
+        from django.utils.html import format_html
+        from blog.models import Post
+        m = re.match(r'^/blog/([^/]+)/$', unquote(urlparse(obj.url).path))
+        post = Post.objects.filter(slug=m.group(1)).only('id').first() if m else None
+        if not post:
+            return ''
+        return format_html('<a href="{}">✏️ تعديل</a>', reverse('admin:blog_post_change', args=[post.pk]))
 
     def has_add_permission(self, request):
         return False
