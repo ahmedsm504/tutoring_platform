@@ -2311,6 +2311,26 @@ class Batch2RankingPagesTests(TestCase):
         self.assertEqual(q['كيف-أقرأ-ماليه-هلك-في-سورة-الحاقة'], 'maliyah-halak')
 
 
+class Batch3QuestionPagesTests(TestCase):
+    """الدفعة التالتة: أسئلة ليها ظهور عالي بقت مقالات كاملة، و«أنواع المدود» عنوانه بيطابق البحث"""
+
+    def test_question_redirects_for_batch3(self):
+        from qna.views import question_redirects
+        q = question_redirects()
+        self.assertEqual(q['ما-السور-التي-تنتهي-كل-آياتها-بحرف-الراء'], 'surahs-ending-with-ra')
+        self.assertEqual(q['ما-السور-التي-يستحب-قراءتها-يوم-الجمعة'], 'friday-surahs-sunnah')
+        self.assertEqual(q['ما-الفرق-بين-الآية-والسورة'], 'ayah-vs-surah-difference')
+        self.assertEqual(q['ما-معنى-أم-الكتاب-في-القرآن'], 'umm-al-kitab-meaning')
+
+    def test_new_articles_seeded_and_madd_retitled(self):
+        for s in ('surahs-ending-with-ra', 'friday-surahs-sunnah', 'ayah-vs-surah-difference',
+                  'umm-al-kitab-meaning'):
+            self.assertTrue(Post.objects.filter(slug=s, status='published').exists(), s)
+        madd = Post.objects.get(slug='madd-types-tajweed')
+        self.assertTrue(madd.title.startswith('أنواع المدود في التجويد مع الأمثلة'))
+        self.assertIn('أنواع المدود مع الأمثلة في جدول واحد', madd.content)
+
+
 
 class AdsensePublisherTests(TestCase):
     """الحساب الجديد (فرد): الكود العام بالرقم الجديد، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
