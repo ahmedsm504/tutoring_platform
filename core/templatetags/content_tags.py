@@ -406,17 +406,31 @@ def mid_cta(html, cta_html):
 
 @register.filter
 def in_article_ad(html):
-    """وحدة إعلان أدسنس جوه المقال: قبل تاني عنوان h2 (بعد المقدمة وأول قسم)،
-    ولو دعوة الحجز اللي في النص في نفس المكان يبقى قبل العنوان اللي بعده عشان ميتلزقوش."""
+    """إعلانات أدسنس «ضمن المقال» (in-article) جوه نص المقال:
+    - الأول قبل تاني عنوان h2 (بعد المقدمة وأول قسم)، زي ما جوجل بيقترح.
+    - التاني في المقالات الطويلة بس (8 عناوين أو أكتر) عند تلت أرباع المقال، وبينهم 3 أقسام على الأقل.
+    ومفيش إعلان لازق في دعوة الحجز اللي في نص المقال."""
     from django.template.loader import render_to_string
     html = str(html)
     starts = [m.start() for m in re.finditer(r'<h2[\s>]', html)]
     if len(starts) < 3:
         return mark_safe(html)
-    for i in range(1, len(starts) - 1):
-        k = starts[i]
-        if 'data-cta="mid"' not in html[starts[i - 1]:k] and 'data-cta="mid"' not in html[k:starts[i + 1]]:
-            return mark_safe(html[:k] + render_to_string('includes/ad_unit.html') + html[k:])
+
+    def free(i):  # القسم اللي قبل العنوان والقسم اللي بعده مفيهمش دعوة الحجز
+        return 'data-cta="mid"' not in html[starts[i - 1]:starts[i + 1] if i + 1 < len(starts) else len(html)]
+
+    first = next((i for i in range(1, len(starts) - 1) if free(i)), None)
+    if first is None:
+        return mark_safe(html)
+    picks = [first]
+    if len(starts) >= 8:
+        target = int(len(starts) * 0.75)
+        second = next((i for i in sorted(range(first + 3, len(starts) - 1), key=lambda i: abs(i - target)) if free(i)), None)
+        if second is not None:
+            picks.append(second)
+    ad = render_to_string('includes/ad_in_article.html')
+    for i in sorted(picks, reverse=True):
+        html = html[:starts[i]] + ad + html[starts[i]:]
     return mark_safe(html)
 
 
