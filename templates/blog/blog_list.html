@@ -151,7 +151,7 @@
       <div>
         <h2 class="sr-only">{% block list_title %}كل المقالات{% endblock %}</h2>
         {% if posts %}
-        <ul class="posts">{% for post in posts %}<li>{% include 'blog/_post_card.html' %}</li>{% endfor %}</ul>
+        <ul class="posts">{% for post in posts %}<li>{% include 'blog/_post_card.html' %}</li>{% if not forloop.last and forloop.counter == 4 or not forloop.last and forloop.counter == 10 %}{% include "includes/ad_in_feed.html" %}{% endif %}{% endfor %}</ul>
         {% include "includes/ad_unit.html" %}
         {% else %}
         <p class="empty">مفيش مقالات بالشروط دي. <a href="{% url 'blog_list' %}">اعرض كل المقالات</a></p>

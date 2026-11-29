@@ -16,7 +16,7 @@
   <p>Practical guides from our teaching team: Tajweed rules explained step by step, memorisation and revision plans, and how to raise children who love the Quran. {{ posts.paginator.count }} articles so far.</p>
 </div></header>
 <section class="section"><div class="container">
-  {% if posts %}<ul class="posts">{% for post in posts %}<li>{% include 'blog/_post_card.html' %}</li>{% endfor %}</ul>
+  {% if posts %}<ul class="posts">{% for post in posts %}<li>{% include 'blog/_post_card.html' %}</li>{% if not forloop.last and forloop.counter == 4 or not forloop.last and forloop.counter == 10 %}{% include "includes/ad_in_feed.html" %}{% endif %}{% endfor %}</ul>
   {% include "includes/ad_unit.html" %}
   {% else %}<p class="empty">No articles yet.</p>{% endif %}
   {% if posts.has_other_pages %}
