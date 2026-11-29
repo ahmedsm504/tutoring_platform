@@ -2257,16 +2257,21 @@ class AdUnitTests(TestCase):
 
     def test_in_article_ad_placed_before_second_h2_and_not_next_to_cta(self):
         from core.templatetags.content_tags import in_article_ad
+        slot = 'data-ad-slot="5825621754"'
         html = ''.join(f'<h2>t{i}</h2><p>{"x" * 50}</p>' for i in range(5))
         out = str(in_article_ad(html))
-        self.assertEqual(out.count('data-ad-slot="5055786369"'), 1)
-        self.assertLess(out.index('<h2>t0'), out.index('data-ad-slot'))
-        self.assertLess(out.index('data-ad-slot'), out.index('<h2>t1'))
+        self.assertEqual(out.count(slot), 1)
+        self.assertLess(out.index('<h2>t0'), out.index(slot))
+        self.assertLess(out.index(slot), out.index('<h2>t1'))
         with_cta = html.replace('<h2>t1', '<aside data-cta="mid"></aside><h2>t1')
         out = str(in_article_ad(with_cta))
-        self.assertGreater(out.index('data-ad-slot'), out.index('<h2>t2') - 1500)
-        self.assertLess(out.index('<h2>t1'), out.index('data-ad-slot'))
+        self.assertLess(out.index('<h2>t1'), out.index(slot))  # مش لازق في دعوة الحجز اللي قبل t1
         self.assertEqual(str(in_article_ad('<h2>a</h2><p>b</p>')), '<h2>a</h2><p>b</p>')
+        long = ''.join(f'<h2>t{i}</h2><p>{"x" * 50}</p>' for i in range(12))
+        out = str(in_article_ad(long))
+        self.assertEqual(out.count(slot), 2)
+        self.assertLess(out.index(slot), out.index('<h2>t1'))
+        self.assertLess(out.index('<h2>t7'), out.rindex(slot))
 
     def test_no_ads_on_booking_page(self):
         self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())
