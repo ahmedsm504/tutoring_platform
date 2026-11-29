@@ -2270,3 +2270,13 @@ class AdUnitTests(TestCase):
 
     def test_no_ads_on_booking_page(self):
         self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())
+
+
+class InFeedAdTests(TestCase):
+    def test_in_feed_unit_inside_post_list(self):
+        u = get_user_model().objects.create_user('f', 'f@example.com', 'x')
+        for i in range(6):
+            Post.objects.create(title=f'مقال {i}', slug=f'feed-{i}', author=u, content='كلام ' * 400, status='published')
+        html = self.client.get('/blog/').content.decode()
+        self.assertEqual(html.count('data-ad-slot="6177296341"'), 1)
+        self.assertLess(html.index('class="posts"'), html.index('6177296341'))
