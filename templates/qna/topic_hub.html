@@ -46,6 +46,7 @@
         {% with qt=q.question_text|plain|striptags %}{% if qt|length > q.title|length|add:"15" %}<div class="article-body" style="color:var(--muted); margin-bottom:10px;">{{ q.question_text|rich }}</div>{% endif %}{% endwith %}
         <div class="answer-body">{{ q.official_answer.answer_text|rich }}</div>
       </article>
+      {% if forloop.counter == 3 %}{% include "includes/ad_unit.html" %}{% endif %}
       {% endfor %}
 
       {% if pages > 1 %}

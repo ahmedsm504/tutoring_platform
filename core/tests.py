@@ -2250,3 +2250,23 @@ class BookingQualityTests(TestCase):
         self._book(phone='+201000000003', country='مصر')
         self.assertEqual(gsc_status.bookings_by_path()['/blog/al-muawwidhat-meaning-and-virtues/'], 2)
         gsc_status._BOOKINGS['at'] = None
+
+
+class AdUnitTests(TestCase):
+    """وحدة إعلان أدسنس (alagme): جوه المقالات الطويلة وفي القوايم، ومش في صفحة الحجز"""
+
+    def test_in_article_ad_placed_before_second_h2_and_not_next_to_cta(self):
+        from core.templatetags.content_tags import in_article_ad
+        html = ''.join(f'<h2>t{i}</h2><p>{"x" * 50}</p>' for i in range(5))
+        out = str(in_article_ad(html))
+        self.assertEqual(out.count('data-ad-slot="5055786369"'), 1)
+        self.assertLess(out.index('<h2>t0'), out.index('data-ad-slot'))
+        self.assertLess(out.index('data-ad-slot'), out.index('<h2>t1'))
+        with_cta = html.replace('<h2>t1', '<aside data-cta="mid"></aside><h2>t1')
+        out = str(in_article_ad(with_cta))
+        self.assertGreater(out.index('data-ad-slot'), out.index('<h2>t2') - 1500)
+        self.assertLess(out.index('<h2>t1'), out.index('data-ad-slot'))
+        self.assertEqual(str(in_article_ad('<h2>a</h2><p>b</p>')), '<h2>a</h2><p>b</p>')
+
+    def test_no_ads_on_booking_page(self):
+        self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())

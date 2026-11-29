@@ -205,7 +205,7 @@
       </aside>
       {% endif %}
       <article class="article-body">
-        {{ post.content|rich|mid_cta:mid_cta_html }}
+        {% if shows_ads %}{{ post.content|rich|mid_cta:mid_cta_html|in_article_ad }}{% else %}{{ post.content|rich|mid_cta:mid_cta_html }}{% endif %}
       </article>
       {% if quran_surah %}
       <aside class="inline-cta" style="margin-top:28px;" aria-label="{% if en %}Read and listen to the surah{% else %}اقرأ واستمع للسورة{% endif %}">
@@ -258,6 +258,8 @@
       {% if cta.tools %}<p class="post-tools" style="margin:14px 0 0;"><strong>أدوات مجانية:</strong> {% for u, label in cta.tools %}<a href="{{ u }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 
       {% if not en %}{% include 'includes/push_card.html' with push_title="يوصلك كل مقال جديد أول ما ينزل" %}{% endif %}
+
+      {% if shows_ads %}{% include "includes/ad_unit.html" %}{% endif %}
 
       <div class="share">
         <strong>{% if en %}Share:{% else %}شارك المقال:{% endif %}</strong>

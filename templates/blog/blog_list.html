@@ -152,6 +152,7 @@
         <h2 class="sr-only">{% block list_title %}كل المقالات{% endblock %}</h2>
         {% if posts %}
         <ul class="posts">{% for post in posts %}<li>{% include 'blog/_post_card.html' %}</li>{% endfor %}</ul>
+        {% include "includes/ad_unit.html" %}
         {% else %}
         <p class="empty">مفيش مقالات بالشروط دي. <a href="{% url 'blog_list' %}">اعرض كل المقالات</a></p>
         {% endif %}
