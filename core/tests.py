@@ -251,7 +251,7 @@ class HardeningTests(TestCase):
 
     def test_ads_txt(self):
         r = self.client.get('/ads.txt')
-        self.assertContains(r, 'pub-4253419170065458, DIRECT')
+        self.assertContains(r, 'pub-2002969531438023, DIRECT')
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -2252,6 +2252,12 @@ class BookingQualityTests(TestCase):
         gsc_status._BOOKINGS['at'] = None
 
 
+from django.test import override_settings as _ovr
+
+_SLOTS = {'display': '5055786369', 'in_article': '5825621754', 'in_feed': '6177296341'}
+
+
+@_ovr(ADSENSE_SLOTS=_SLOTS)
 class AdUnitTests(TestCase):
     """وحدة إعلان أدسنس (alagme): جوه المقالات الطويلة وفي القوايم، ومش في صفحة الحجز"""
 
@@ -2277,6 +2283,7 @@ class AdUnitTests(TestCase):
         self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())
 
 
+@_ovr(ADSENSE_SLOTS=_SLOTS)
 class InFeedAdTests(TestCase):
     def test_in_feed_unit_inside_post_list(self):
         u = get_user_model().objects.create_user('f', 'f@example.com', 'x')
@@ -2302,3 +2309,17 @@ class Batch2RankingPagesTests(TestCase):
         q = question_redirects()
         self.assertEqual(q['لماذا-سمي-جزء-عم-بهذا-الاسم'], 'why-is-it-called-juz-amma')
         self.assertEqual(q['كيف-أقرأ-ماليه-هلك-في-سورة-الحاقة'], 'maliyah-halak')
+
+
+
+class AdsensePublisherTests(TestCase):
+    """الحساب الجديد (فرد): الكود العام بالرقم الجديد، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
+
+    def test_loader_uses_new_publisher_and_no_units_without_slots(self):
+        u = get_user_model().objects.create_user('ad', 'ad@example.com', 'x')
+        Post.objects.create(title='مقال', slug='ads-post', author=u, status='published',
+                            content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 60}\n\n' for i in range(6)))
+        html = self.client.get('/blog/ads-post/').content.decode()
+        self.assertIn('client=ca-pub-2002969531438023', html)
+        self.assertNotIn('4253419170065458', html)
+        self.assertNotIn('data-ad-slot', html)

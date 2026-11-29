@@ -62,7 +62,9 @@ def sitemap_view(request, **kwargs):
 
 def ads_txt(request):
     # مطلوب لـ Google AdSense - من غيره جوجل بيقلل الإعلانات/الأرباح
-    return HttpResponse('google.com, pub-4253419170065458, DIRECT, f08c47fec0942fa0\n', content_type='text/plain')
+    from django.conf import settings
+    pub = settings.ADSENSE_CLIENT.replace('ca-', '')
+    return HttpResponse(f'google.com, {pub}, DIRECT, f08c47fec0942fa0\n', content_type='text/plain')
 
 
 urlpatterns = [
