@@ -2285,3 +2285,20 @@ class InFeedAdTests(TestCase):
         html = self.client.get('/blog/').content.decode()
         self.assertEqual(html.count('data-ad-slot="6177296341"'), 1)
         self.assertLess(html.index('class="posts"'), html.index('6177296341'))
+
+
+class Batch2RankingPagesTests(TestCase):
+    """الدفعة التانية: قصص الأطفال ومقالات التجويد رجعت مقالات كاملة، والأسئلة بتحوّل لمقالاتها"""
+
+    def test_restored_not_merged_and_new_redirects(self):
+        m = merged_redirects()
+        for s in ('ashab-al-fil-story-for-kids', 'hud-story-for-kids', 'qarun-story-for-kids',
+                  'tajweed-applied-surat-abasa', 'tajweed-applied-shura-opening'):
+            self.assertNotIn(s, m)
+        self.assertEqual(m['fatiha-explained-for-kids'], 'surat-al-fatiha-for-kids')
+
+    def test_question_redirects_for_batch2(self):
+        from qna.views import question_redirects
+        q = question_redirects()
+        self.assertEqual(q['لماذا-سمي-جزء-عم-بهذا-الاسم'], 'why-is-it-called-juz-amma')
+        self.assertEqual(q['كيف-أقرأ-ماليه-هلك-في-سورة-الحاقة'], 'maliyah-halak')
