@@ -64,3 +64,9 @@ def season(request):
         text = ('Ramadan Mubarak 🌙 Your daily Quran plan and kids\' challenge' if en
                 else 'رمضان كريم 🌙 خطة الختمة اليومية وتحدي الأطفال')
     return {'RAMADAN_BANNER': {'text': text, 'url': '/en/ramadan/' if en else '/ramadan/'}}
+
+
+def ads(request):
+    """رقم ناشر أدسنس وأرقام الوحدات الإعلانية للقوالب"""
+    from django.conf import settings
+    return {'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}

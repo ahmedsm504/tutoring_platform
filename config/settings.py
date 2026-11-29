@@ -150,6 +150,7 @@ TEMPLATES = [
                 'config.context_processors.seo',
                 'config.context_processors.lang',
                 'config.context_processors.season',
+                'config.context_processors.ads',
                 'chat.context_processors.chat_counts',
                 'learning.context_processors.learning_counts',
             ],
@@ -158,6 +159,12 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
+
+# Google AdSense: رقم الناشر عام (مش سر). الحساب الجديد (فرد) من 29/11/2026.
+# الوحدات الإعلانية بتتعمل بعد ما جوجل يقبل الموقع في الحساب الجديد: لحد ما أرقامها تتحط هنا مفيش وحدات يدوية،
+# والكود العام (Auto ads + المراجعة) شغال.
+ADSENSE_CLIENT = 'ca-pub-2002969531438023'
+ADSENSE_SLOTS = {'display': '', 'in_article': '', 'in_feed': ''}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

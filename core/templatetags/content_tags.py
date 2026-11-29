@@ -428,7 +428,11 @@ def in_article_ad(html):
         second = next((i for i in sorted(range(first + 3, len(starts) - 1), key=lambda i: abs(i - target)) if free(i)), None)
         if second is not None:
             picks.append(second)
-    ad = render_to_string('includes/ad_in_article.html')
+    from django.conf import settings
+    if not settings.ADSENSE_SLOTS.get('in_article'):
+        return mark_safe(html)
+    ad = render_to_string('includes/ad_in_article.html', {'ADSENSE_CLIENT': settings.ADSENSE_CLIENT,
+                                                          'ADSENSE_SLOTS': settings.ADSENSE_SLOTS})
     for i in sorted(picks, reverse=True):
         html = html[:starts[i]] + ad + html[starts[i]:]
     return mark_safe(html)
