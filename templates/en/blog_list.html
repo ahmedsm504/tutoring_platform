@@ -17,6 +17,7 @@
 </div></header>
 <section class="section"><div class="container">
   {% if posts %}<ul class="posts">{% for post in posts %}<li>{% include 'blog/_post_card.html' %}</li>{% endfor %}</ul>
+  {% include "includes/ad_unit.html" %}
   {% else %}<p class="empty">No articles yet.</p>{% endif %}
   {% if posts.has_other_pages %}
   <nav class="pager" aria-label="Article pages">

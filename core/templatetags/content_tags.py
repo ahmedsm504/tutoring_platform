@@ -405,6 +405,22 @@ def mid_cta(html, cta_html):
 
 
 @register.filter
+def in_article_ad(html):
+    """وحدة إعلان أدسنس جوه المقال: قبل تاني عنوان h2 (بعد المقدمة وأول قسم)،
+    ولو دعوة الحجز اللي في النص في نفس المكان يبقى قبل العنوان اللي بعده عشان ميتلزقوش."""
+    from django.template.loader import render_to_string
+    html = str(html)
+    starts = [m.start() for m in re.finditer(r'<h2[\s>]', html)]
+    if len(starts) < 3:
+        return mark_safe(html)
+    for i in range(1, len(starts) - 1):
+        k = starts[i]
+        if 'data-cta="mid"' not in html[starts[i - 1]:k] and 'data-cta="mid"' not in html[k:starts[i + 1]]:
+            return mark_safe(html[:k] + render_to_string('includes/ad_unit.html') + html[k:])
+    return mark_safe(html)
+
+
+@register.filter
 def quran_json(n):
     """رابط ملف نص السورة (static/quran/N.json) بعد التجزئة - للاختبار التفاعلي"""
     from django.contrib.staticfiles.storage import staticfiles_storage
