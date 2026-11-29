@@ -2331,6 +2331,12 @@ class Batch3QuestionPagesTests(TestCase):
         self.assertIn('أنواع المدود مع الأمثلة في جدول واحد', madd.content)
 
 
+    def test_fami_bishawq_restored(self):
+        self.assertNotIn('tahzib-al-quran-fami-bishawq', merged_redirects())
+        self.assertTrue(Post.objects.filter(slug='tahzib-al-quran-fami-bishawq', status='published').exists())
+        self.assertIn('/blog/tahzib-al-quran-fami-bishawq/', Post.objects.get(slug='memory-science-and-hifz').content)
+
+
 
 class AdsensePublisherTests(TestCase):
     """الحساب الجديد (فرد): الكود العام بالرقم الجديد، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
