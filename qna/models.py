@@ -141,6 +141,12 @@ class PublicQuestion(models.Model):
         from django.urls import reverse
         return reverse('qna:question_detail', kwargs={'slug': self.slug})
     
+    @property
+    def is_indexable(self):
+        """الإجابة الرسمية طويلة كفاية (qna/indexing.py) -> الصفحة مفتوحة لجوجل وفي خريطة الموقع"""
+        from .indexing import is_indexable
+        return is_indexable(self)
+
     def has_official_answer(self):
         """تحقق مما إذا كان للسؤال إجابة رسمية من المعلم"""
         return hasattr(self, 'official_answer')

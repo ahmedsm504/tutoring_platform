@@ -100,6 +100,23 @@ def apply_merges(apps, targets, refresh=()):
                 Model.objects.filter(pk=pk).update(**{field: new})
 
 
+def apply_answer_files(apps, schema_editor=None):
+    """content_seed/answers/<slug السؤال>.md -> نص الإجابة الرسمية (الإجابات الموسعة اللي بتفتح الصفحة لجوجل)"""
+    from pathlib import Path
+    Q = apps.get_model('qna', 'PublicQuestion')
+    A = apps.get_model('qna', 'QuestionAnswer')
+    for f in sorted((Path(__file__).parent / 'answers').glob('*.md')):
+        q = Q.objects.filter(slug=f.stem).first()
+        if not q:
+            continue
+        text = f.read_text(encoding='utf-8').strip()
+        a = A.objects.filter(question=q).order_by('id').first()
+        if a:
+            if a.answer_text != text:
+                A.objects.filter(pk=a.pk).update(answer_text=text, updated_at=timezone.now())
+        Q.objects.filter(pk=q.pk).update(meta_description=_plain(text))
+
+
 def _plain(text, limit=155):
     t = re.sub(r'^\s*(#{2,4}|[-•*>]|\d+[.)])\s+', '', text, flags=re.M)
     t = re.sub(r'\*\*(.+?)\*\*', r'\1', t)

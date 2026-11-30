@@ -11,3 +11,12 @@
 5. Tests: `python3 manage.py test`.
 
 `tools/content/raw/` is a scratch folder and is not committed.
+
+# Expanded question answers (open a question page to Google)
+
+Question pages are `noindex` until the official answer reaches `qna/indexing.MIN_WORDS` (300) words.
+1. Write `tools/content/raw/answers/<question-slug>.md` (markdown; full ayat only as `{{a:S:A}}`; tables, examples,
+   common mistakes, a short drill, 1–3 links to existing `/blog/<slug>/` articles). Skip slugs in
+   `content_seed/question_redirects.json`.
+2. `python3 tools/content/answers.py` → checks length/links/slug and writes `content_seed/answers/<slug>.md`.
+3. New qna migration calling `content_seed.seeding.apply_answer_files` (it applies every file; safe to re-run).

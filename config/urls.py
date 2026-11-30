@@ -13,7 +13,7 @@ from core.push_status import push_status
 from core.seo_opportunities import seo_opportunities
 
 from .robots_view import llms_txt, robots_txt
-from .sitemaps import (BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, CountrySitemap,
+from .sitemaps import (BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
                        JobSitemap, PlannerSitemap, QuranSitemap, StaticViewSitemap, VideoSitemap)
 
 
@@ -30,6 +30,7 @@ sitemaps = {
     # الأسئلة المُجابة بس (السؤال من غير إجابة عليه noindex)
     # الأسئلة الفردية برا السايت ماب (إجاباتها قصيرة، noindex)؛ بتتفهرس جوه صفحات التجميع تحت
     'question-categories': QNACategorySitemap,
+    'questions': QNAIndexableQuestionsSitemap,
     'quran': QuranSitemap,
     'quran-tools': PlannerSitemap,
     'jobs': JobSitemap,

@@ -1388,7 +1388,11 @@ class SeoBoostTests(TestCase):
             self.assertNotIn(f'https://alagme.com/blog/{p.slug}/', locs)
         from qna.models import PublicQuestion
         from qna.hubs import hub_pages, hub_url
-        self.assertFalse([l for l in locs if '/questions/question/' in l])
+        from urllib.parse import unquote
+        from qna.models import PublicQuestion
+        qlocs = [unquote(l).split('/questions/question/')[1].strip('/') for l in locs if '/questions/question/' in l]
+        # الأسئلة الفردية في الخريطة بس لو إجابتها اتوسعت وبقت مفتوحة لجوجل
+        self.assertTrue(all(PublicQuestion.objects.get(slug=s).is_indexable for s in qlocs))
         for cat, page, _ in hub_pages():
             self.assertIn('https://alagme.com' + hub_url(cat, page), locs)
         for path in ['/en/', '/en/pricing/', '/en/contact/', '/videos/']:
@@ -2361,6 +2365,29 @@ class Batch3QuestionPagesTests(TestCase):
         self.assertTrue(Post.objects.filter(slug='tahzib-al-quran-fami-bishawq', status='published').exists())
         self.assertIn('/blog/tahzib-al-quran-fami-bishawq/', Post.objects.get(slug='memory-science-and-hifz').content)
 
+
+
+class ExpandedQuestionIndexingTests(TestCase):
+    """الإجابة الموسعة (300+ كلمة) بتفتح صفحة السؤال لجوجل وتدخل السايت ماب، والقصيرة بتفضل noindex"""
+
+    def test_expanded_answer_page_is_indexable_and_in_sitemap(self):
+        from qna.models import PublicQuestion
+        from urllib.parse import quote
+        q = PublicQuestion.objects.select_related('official_answer').get(slug='كيف-أقرأ-هؤلاء-وكم-أمد-فيها')
+        self.assertTrue(q.is_indexable)
+        r = self.client.get(f'/questions/question/{q.slug}/')
+        self.assertContains(r, '<meta name="robots" content="index, follow')
+        sm = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn(quote(f'/questions/question/{q.slug}/'), sm)
+
+    def test_short_answer_page_stays_noindex(self):
+        from qna.models import PublicQuestion
+        from qna.views import question_redirects
+        short = next(q for q in PublicQuestion.objects.filter(status='approved', official_answer__isnull=False)
+                     .exclude(slug__in=list(question_redirects())).select_related('official_answer')
+                     if not q.is_indexable)
+        r = self.client.get(f'/questions/question/{short.slug}/')
+        self.assertContains(r, '<meta name="robots" content="noindex, follow">')
 
 
 class AdsensePublisherTests(TestCase):

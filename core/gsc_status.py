@@ -33,7 +33,11 @@ def page_status(url, _cache=None):
         return LIVE if post.is_indexable else NOINDEX
     m = re.match(r'^/questions/question/([^/]+)/$', path)
     if m:
-        return REDIRECT if m.group(1) in question_redirects() else NOINDEX  # صفحات الأسئلة noindex
+        if m.group(1) in question_redirects():
+            return REDIRECT
+        from qna.models import PublicQuestion
+        q = PublicQuestion.objects.filter(slug=m.group(1)).select_related('official_answer').first()
+        return LIVE if q and q.is_indexable else NOINDEX  # الإجابات القصيرة noindex
     if not is_public_path(path):
         return NOINDEX
     try:

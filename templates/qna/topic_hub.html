@@ -44,7 +44,9 @@
       <article class="answer official" id="q-{{ q.id }}" style="margin-bottom:26px; scroll-margin-top:90px;">
         <h2 style="font-size:1.3rem; margin:0 0 10px;">{{ q.title }}</h2>
         {% with qt=q.question_text|plain|striptags %}{% if qt|length > q.title|length|add:"15" %}<div class="article-body" style="color:var(--muted); margin-bottom:10px;">{{ q.question_text|rich }}</div>{% endif %}{% endwith %}
-        <div class="answer-body">{{ q.official_answer.answer_text|rich }}</div>
+        {% if q.is_indexable %}<div class="answer-body">{{ q.official_answer.answer_text|rich|truncatewords_html:70 }}</div>
+        <p style="margin:8px 0 0;"><a href="{% url 'qna:question_detail' q.slug %}">{% if en %}Read the full answer{% else %}اقرأ الإجابة كاملة بالأمثلة{% endif %} ←</a></p>
+        {% else %}<div class="answer-body">{{ q.official_answer.answer_text|rich }}</div>{% endif %}
       </article>
       {% if forloop.counter == 3 %}{% include "includes/ad_unit.html" %}{% endif %}
       {% endfor %}
