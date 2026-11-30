@@ -9,6 +9,8 @@ PRIVATE_PATHS = [
     '/questions/vote/', '/questions/vote-community/', '/questions/report/', '/questions/subscribe/',
     '/questions/verify-community/', '/questions/delete-community/',
     '/blog/?search=', '/questions/?search=', '/*?sort=',
+    # روابط فيها باراميترات تتبع/حاسبات، ليها canonical للرابط النضيف؛ بنقفلها عشان جوجل يصرف الزحف على المقالات
+    '/contact/?', '/en/contact/?', '/*?*kh=', '/*?*years=', '/blog/?category=', '/questions/?filter=',
 ]
 
 
