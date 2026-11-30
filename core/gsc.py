@@ -198,6 +198,8 @@ def sync_performance(s, days=28, write=None):
     from core.gsc_status import refresh_statuses, take_snapshot
     refresh_statuses()
     snap = take_snapshot()
+    from core.growth_export import safe_export
+    safe_export()  # بيانات مشفرة لمهام كتابة المحتوى (فرع growth-data)
     if write:
         write(f'GSC: اتسحب أداء {len(pages)} صفحة من نتائج البحث' + (f' (ولقطة الأسبوع اتحفظت)' if snap else ''))
     return len(pages)

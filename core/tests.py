@@ -2390,6 +2390,17 @@ class ExpandedQuestionIndexingTests(TestCase):
         self.assertContains(r, '<meta name="robots" content="noindex, follow">')
 
 
+class GrowthStatsExportTests(TestCase):
+    def test_export_is_noop_without_token_and_payload_is_encrypted(self):
+        import os
+        from core.growth_export import encrypt, export
+        os.environ.pop('GROWTH_GITHUB_TOKEN', None)
+        self.assertFalse(export())
+        blob = encrypt({'pages': [{'path': '/blog/x/', 'queries': 'سر'}]})
+        self.assertEqual(set(blob), {'v', 'key', 'nonce', 'data'})
+        self.assertNotIn('blog', blob['data'])
+
+
 class AdsensePublisherTests(TestCase):
     """الحساب الجديد (فرد): الكود العام بالرقم الجديد، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
 
