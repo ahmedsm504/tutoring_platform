@@ -12,7 +12,8 @@ def related_question_ids(question, limit=5):
     ids = cache.get(key)
     if ids is not None:
         return ids
-    qs = PublicQuestion.objects.filter(status='approved').exclude(pk=question.pk)
+    from .views import question_redirects
+    qs = PublicQuestion.objects.filter(status='approved').exclude(pk=question.pk).exclude(slug__in=list(question_redirects()))
     if question.category_id:
         qs = qs.filter(category_id=question.category_id)
     rows = list(qs.values_list('pk', 'title'))

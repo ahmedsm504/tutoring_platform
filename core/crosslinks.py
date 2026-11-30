@@ -63,8 +63,10 @@ def _question_rows():
 
 def _build_questions():
     from qna.models import PublicQuestion
+    from qna.views import question_redirects
     return [(pk, slug, title, _tokens(title, ''))
-            for pk, slug, title in PublicQuestion.objects.filter(status='approved').values_list('pk', 'slug', 'title')]
+            for pk, slug, title in PublicQuestion.objects.filter(status='approved')
+            .exclude(slug__in=list(question_redirects())).values_list('pk', 'slug', 'title')]
 
 
 def _latin(text):
