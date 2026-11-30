@@ -1,6 +1,7 @@
 from django.core.paginator import Paginator
 from django.db.models import F
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Video
 
@@ -25,8 +26,22 @@ def video_list(request):
     })
 
 
+# روابط الفيديوهات القديمة بالعربي (اتغيرت لروابط إنجليزي) -> 301 عشان جوجل ميشوفهاش 404
+OLD_SLUGS = {
+    'ربما-تأخر-ما-تتمناه-لكن-الله-لا-يؤخر-العطاء-إلا-لخير': 'wa-lasawfa-yutika-rabbuka',
+    'علم-يفهم-أثر-يبقى': 'first-quran-class-free-trial',
+    'تنبيه-مهم-بشأن-نطق-حرف-الضاد-تعليم-القرآن-للأطفال': 'dad-letter-pronunciation-kids',
+    'الصلاة-ليست-مجرد-عبادة-بل-هي-صلتك-بربك': 'prayer-is-your-connection-with-allah',
+}
+
+
 def video_detail(request, slug):
-    video = get_object_or_404(Video, slug=slug, is_published=True)
+    try:
+        video = Video.objects.get(slug=slug, is_published=True)
+    except Video.DoesNotExist:
+        if slug in OLD_SLUGS:
+            return redirect('video_detail', slug=OLD_SLUGS[slug], permanent=True)
+        raise Http404
     Video.objects.filter(pk=video.pk).update(views_count=F('views_count') + 1)
     related = list(Video.objects.filter(is_published=True, category=video.category).exclude(pk=video.pk)[:6])
     if len(related) < 6:
