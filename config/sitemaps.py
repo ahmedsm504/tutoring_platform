@@ -236,6 +236,28 @@ class QNAQuestionsSitemap(Sitemap):
         return 0.7
 
 
+class QNAIndexableQuestionsSitemap(Sitemap):
+    """الأسئلة اللي إجابتها اتوسعت وبقت مفتوحة لجوجل (qna/indexing.py)"""
+    changefreq = "monthly"
+    priority = 0.7
+    protocol = 'https'
+
+    def items(self):
+        if not HAS_QNA:
+            return []
+        from qna.views import question_redirects
+        qs = (PublicQuestion.objects.filter(status='approved', official_answer__isnull=False)
+              .exclude(slug='').exclude(slug__isnull=True).exclude(slug__in=list(question_redirects()))
+              .select_related('official_answer').order_by('id'))
+        return [q for q in qs if q.is_indexable]
+
+    def lastmod(self, obj):
+        return obj.official_answer.updated_at
+
+    def location(self, obj):
+        return reverse('qna:question_detail', args=[obj.slug])
+
+
 class QNACategorySitemap(Sitemap):
     """صفحات الأسئلة الشائعة المجمعة لكل تصنيف (qna/hubs.py). دي اللي بتتفهرس بدل الأسئلة الفردية القصيرة."""
     changefreq = "weekly"
