@@ -31,7 +31,7 @@ class QuestionListView(ListView):
     paginate_by = 8
     
     def get_queryset(self):
-        queryset = PublicQuestion.objects.filter(status='approved')
+        queryset = PublicQuestion.objects.filter(status='approved').exclude(slug__in=list(question_redirects()))
 
         queryset = queryset.annotate(
             has_official=Exists(

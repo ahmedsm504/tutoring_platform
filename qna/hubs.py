@@ -14,10 +14,16 @@ from .models import PublicQuestion, QuestionCategory
 PER_PAGE = 25
 
 
+def _redirected():
+    from .views import question_redirects  # أسئلة اتحولت لمقالات: متتعرضش
+    return list(question_redirects())
+
+
 def hub_questions(category):
     return (PublicQuestion.objects
             .filter(status='approved', category=category, official_answer__isnull=False)
             .exclude(slug='').exclude(slug__isnull=True)
+            .exclude(slug__in=_redirected())
             .select_related('official_answer')
             .order_by('created_at', 'id'))
 

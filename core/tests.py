@@ -2335,6 +2335,18 @@ class Batch3QuestionPagesTests(TestCase):
         self.assertEqual(q['ما-الفرق-بين-الآية-والسورة'], 'ayah-vs-surah-difference')
         self.assertEqual(q['ما-معنى-أم-الكتاب-في-القرآن'], 'umm-al-kitab-meaning')
 
+    def test_matched_questions_redirect_and_are_hidden_from_lists(self):
+        from qna.models import PublicQuestion
+        from qna.views import question_redirects
+        q = question_redirects()
+        self.assertEqual(q['من-أين-يبدأ-الجزء-الأول-من-القرآن-وما-أهم-موضوعاته'], 'juz-1-themes-and-summary')
+        self.assertEqual(q['ما-الفرق-بين-رواية-حفص-ورواية-ورش'], 'hafs-and-warsh-differences')
+        obj = PublicQuestion.objects.get(slug='ما-الفرق-بين-رواية-حفص-ورواية-ورش')
+        r = self.client.get(f'/questions/question/{obj.slug}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertIn('/blog/hafs-and-warsh-differences/', r['Location'])
+        self.assertNotContains(self.client.get('/questions/'), obj.slug)
+
     def test_new_articles_seeded_and_madd_retitled(self):
         for s in ('surahs-ending-with-ra', 'friday-surahs-sunnah', 'ayah-vs-surah-difference',
                   'umm-al-kitab-meaning'):

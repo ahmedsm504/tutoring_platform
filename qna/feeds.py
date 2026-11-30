@@ -10,7 +10,9 @@ class LatestQuestionsFeed(Feed):
     language = 'ar'
 
     def items(self):
+        from .views import question_redirects
         return (PublicQuestion.objects.filter(status='approved', official_answer__isnull=False)
+                .exclude(slug__in=list(question_redirects()))
                 .order_by('-created_at')[:80])
 
     def item_title(self, item):
