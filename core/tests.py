@@ -1983,7 +1983,7 @@ class GeoPricingTests(TestCase):
         self.assertEqual(self.get('/online-quran/egypt/', 'EG').status_code, 200)
 
     def test_unlisted_country_sees_dollars_only(self):
-        r = self.get('/online-quran/egypt/', 'JO')
+        r = self.get('/online-quran/egypt/', 'IQ')
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, '>200<')  # مش أسعار مصر
         self.assertContains(r, '>12<')  # 4 حصص بالدولار
@@ -1991,6 +1991,19 @@ class GeoPricingTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'دولار')
         self.assertNotContains(r, 'جنيه مصري')
+
+    def test_jordan_oman_bahrain_local_currency(self):
+        from core.pricing import package_price
+        self.assertEqual(package_price('JOD', 4), 9)
+        self.assertEqual(package_price('JOD', 4, 60), 14)
+        self.assertEqual(self.get('/pricing/', 'JO')['Location'], '/online-quran/jordan/#prices')
+        self.assertEqual(self.get('/online-quran/egypt/', 'OM')['Location'], '/online-quran/oman/')
+        r = self.get('/online-quran/bahrain/', 'BH')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'دينار بحريني')
+        r = self.get('/online-quran/jordan/', 'JO')
+        self.assertContains(r, 'دينار أردني')
+        self.assertNotContains(r, 'دولار أمريكي')
 
     def test_bots_are_not_redirected(self):
         googlebot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'

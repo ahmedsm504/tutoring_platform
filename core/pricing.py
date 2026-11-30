@@ -23,6 +23,9 @@ CURRENCIES = {
     'AED': {'rate': Decimal('3.673'), 'ar': 'درهم إماراتي', 'en': 'AED', 'sym': 'د.إ'},
     'QAR': {'rate': Decimal('3.682'), 'ar': 'ريال قطري', 'en': 'QAR', 'sym': 'ر.ق'},
     'KWD': {'rate': Decimal('0.3122'), 'ar': 'دينار كويتي', 'en': 'KWD', 'sym': 'د.ك'},
+    'JOD': {'rate': Decimal('0.709'), 'ar': 'دينار أردني', 'en': 'JOD', 'sym': 'د.أ'},
+    'OMR': {'rate': Decimal('0.3845'), 'ar': 'ريال عماني', 'en': 'OMR', 'sym': 'ر.ع'},
+    'BHD': {'rate': Decimal('0.376'), 'ar': 'دينار بحريني', 'en': 'BHD', 'sym': 'د.ب'},
     'USD': {'rate': Decimal('1'), 'ar': 'دولار أمريكي', 'en': 'USD', 'sym': '$'},
     'CAD': {'rate': Decimal('1.438'), 'ar': 'دولار كندي', 'en': 'CAD', 'sym': 'C$'},
     'GBP': {'rate': Decimal('0.7685'), 'ar': 'جنيه إسترليني', 'en': 'GBP', 'sym': '£'},
@@ -35,6 +38,7 @@ DEFAULT_EN = 'USD'
 # توقيت المتصفح -> العملة (الجافاسكربت بتختار بيه تلقائيًا، والزائر يقدر يغير)
 TZ_CURRENCY = {
     'Asia/Riyadh': 'SAR', 'Asia/Dubai': 'AED', 'Asia/Qatar': 'QAR', 'Asia/Kuwait': 'KWD',
+    'Asia/Amman': 'JOD', 'Asia/Muscat': 'OMR', 'Asia/Bahrain': 'BHD',
     'Africa/Cairo': 'EGP', 'Europe/London': 'GBP',
     'Europe/Berlin': 'EUR', 'Europe/Paris': 'EUR', 'Europe/Amsterdam': 'EUR', 'Europe/Brussels': 'EUR',
     'Europe/Vienna': 'EUR', 'Europe/Rome': 'EUR', 'Europe/Madrid': 'EUR', 'Europe/Dublin': 'EUR',

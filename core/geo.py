@@ -13,12 +13,14 @@ log = logging.getLogger(__name__)
 # بلد -> صفحة البلد عندنا (core/countries.py)
 COUNTRY_PAGE = {
     'SA': 'saudi-arabia', 'AE': 'uae', 'KW': 'kuwait', 'QA': 'qatar', 'EG': 'egypt',
+    'JO': 'jordan', 'OM': 'oman', 'BH': 'bahrain',
     'US': 'usa', 'CA': 'canada', 'GB': 'uk', 'DE': 'germany', 'FR': 'france',
 }
 _EURO = {'AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT',
          'SK', 'SI', 'ES', 'BG'}
 # بلد -> العملة؛ أي بلد مش هنا بيشوف الدولار
 COUNTRY_CURRENCY = {'SA': 'SAR', 'AE': 'AED', 'QA': 'QAR', 'KW': 'KWD', 'EG': 'EGP', 'US': 'USD',
+                    'JO': 'JOD', 'OM': 'OMR', 'BH': 'BHD',
                     'CA': 'CAD', 'GB': 'GBP', **{c: 'EUR' for c in _EURO}}
 FALLBACK_CURRENCY = 'USD'
 
