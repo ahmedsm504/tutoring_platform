@@ -83,9 +83,9 @@ def tools_for(post, key):
     if key in ('kids', 'teens'):
         tools += [('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم'), ('/quran/certificate/', 'شهادة حفظ باسم طفلك 🏅')]
     elif key == 'hifz':
-        tools += [('/quran/hifz-tracker/', 'متابعة الحفظ والمراجعة'), ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم')]
+        tools += [('/quran/tasmee/', 'سمّع حفظك بصوتك 🎙️'), ('/quran/hifz-tracker/', 'متابعة الحفظ والمراجعة'), ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم')]
     elif key in ('tajweed', 'reading'):
-        tools += [('/level-test/', 'اختبار تحديد المستوى'), ('/quran/', 'المصحف مع الاستماع لكل آية')]
+        tools += [('/tajweed-course/', 'كورس تجويد مجاني بشهادة 🎓'), ('/level-test/', 'اختبار تحديد المستوى'), ('/quran/', 'المصحف مع الاستماع لكل آية')]
     else:
         tools.append(('/quran/khatma/', 'حاسبة ختم القرآن'))
     return tools[:3]
