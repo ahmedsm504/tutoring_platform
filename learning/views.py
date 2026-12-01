@@ -374,6 +374,16 @@ def tasmee(request):
     })
 
 
+def kids_corner(request):
+    """ركن الأطفال: حكايات القرآن اللي في المدونة + 3 أسئلة لكل حكاية. النجوم بتتحفظ على جهاز الطفل،
+    والشهادة بالاسم بتتعمل في المتصفح وتتطبع (مفيش أي بيانات عن الطفل بتتبعت للسيرفر)."""
+    from . import kids_stories as ks
+    stories = ks.stories()
+    return render(request, 'learning/kids_corner.html', {
+        'stories': stories, 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE,
+        'quiz_data': {s['id']: s['quiz'] for s in stories}})
+
+
 def tasmee_en(request):
     """نفس أداة التسميع بواجهة إنجليزي (التعرف على الكلام عربي برضه)"""
     from core.en_content import SURAH_EN

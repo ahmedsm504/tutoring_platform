@@ -1,0 +1,23 @@
+{% load static %}{# صندوق «أجب واكسب النجوم» في آخر مقالات حكايات الأطفال: نفس أسئلة ركن الأطفال (learning/kids_stories.py) #}
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">
+<section class="kd-box" id="kids" data-cert="{{ kids_cert_stars }}" data-max="{{ kids_max_stars }}" aria-labelledby="kd-box-title">
+  <h2 id="kd-box-title">⭐ أجب عن أسئلة الحكاية واكسب النجوم</h2>
+  <p>كل إجابة صحيحة بنجمة، ونجومك تُجمع في <a href="{% url 'kids_corner' %}">ركن الأطفال</a>. اجمع {{ kids_cert_stars }} نجمة واطبع شهادة باسمك! <span class="kd-box-total">نجومك حتى الآن: <strong id="kd-stars">0</strong></span></p>
+  <ul class="kd-grid">
+    {% for s in kids_stories %}
+    <li class="kd-card" data-story="{{ s.id }}">
+      <span class="kd-emoji" aria-hidden="true">{{ s.emoji }}</span>
+      <h3 class="kd-title">{{ s.title }}</h3>
+      <p class="kd-stars" data-stars-for="{{ s.id }}" aria-label="لم تجب بعد">☆☆☆</p>
+      <div class="kd-actions">
+        {% if s.heading and kids_stories|length > 1 %}<a class="btn" href="{{ s.url }}">📖 الحكاية</a>{% endif %}
+        <button type="button" class="btn btn-primary" data-quiz="{{ s.id }}" aria-expanded="false">✏️ أجب واكسب النجوم</button>
+      </div>
+      <div class="kd-quiz" data-quiz-box="{{ s.id }}" hidden></div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="kd-box-more"><a class="btn btn-gold" href="{% url 'kids_corner' %}">🌟 كل الحكايات والشهادة في ركن الأطفال</a></p>
+</section>
+{{ kids_quiz|json_script:"kd-data" }}
+<script src="{% static 'js/kids.js' %}" defer></script>

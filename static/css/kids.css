@@ -1,0 +1,40 @@
+/* ركن الأطفال (templates/learning/kids_corner.html) وصندوق النجوم في آخر مقالات الحكايات (includes/kids_quiz_box.html) */
+.kd-score{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;background:rgba(255,255,255,.12);color:#fff;padding:10px 16px;border-radius:16px;max-width:540px;font-weight:600}
+.kd-score strong{color:var(--gold);font-size:1.35em}
+.kd-track{flex:1 1 160px;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.kd-track span{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+.kd-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.kd-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-width:0}
+.kd-card.done{border-color:var(--gold);background:linear-gradient(180deg,#fffaf0,var(--surface))}
+.kd-card:has(.kd-quiz:not([hidden])){grid-column:1/-1}
+.kd-emoji{font-size:2.2rem;line-height:1.1}
+.kd-title{font-size:1.15rem;margin:0}
+.kd-teaser{margin:0;color:var(--ink-soft);font-size:.95rem}
+.kd-stars{margin:2px 0;font-size:1.3rem;letter-spacing:2px;color:#d4a017}
+.kd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.kd-actions .btn{flex:1 1 auto;min-height:44px}
+.kd-quiz{margin-top:10px}
+.kd-quiz[hidden]{display:none}
+.kd-q{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.kd-q-title{font-weight:700;margin:0 0 8px}
+.kd-opts{display:grid;gap:8px}
+.kd-opt{font:inherit;font-weight:600;text-align:start;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);min-height:46px}
+.kd-opt:hover:not(:disabled){border-color:var(--green)}
+.kd-opt.ok{border-color:#1f9254;background:#e7f6ec}
+.kd-opt.bad{border-color:#d92d20;background:#fdeceb}
+.kd-why{font-size:.92rem;color:var(--ink-soft);margin:8px 0 0}
+.kd-result{background:var(--gold-soft);border-radius:14px;padding:12px 14px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kd-result p{margin:0;flex:1 1 100%}
+.kd-cert-box{margin-top:34px;background:var(--green-tint);border-radius:var(--radius-lg);padding:clamp(16px,3vw,26px)}
+.kd-cert-box h2{margin-top:0}
+.kd-cert-form label[for]{font-weight:700}
+.kd-cert-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.kd-cert-row #kd-name{flex:1 1 220px;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:46px;background:#fff}
+.kd-seg{display:flex;gap:8px}
+.kd-seg label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:600;min-height:44px}
+.kd-cert-box .cert{margin-top:16px}
+.kd-parents{margin-top:36px}
+.kd-box{margin-top:32px;background:var(--gold-soft);border-radius:var(--radius-lg);padding:clamp(16px,3vw,24px)}
+.kd-box h2{margin-top:0;font-size:1.3rem}
+.kd-box-total{display:inline-block;font-weight:700}
+.kd-box-more{margin:14px 0 0}

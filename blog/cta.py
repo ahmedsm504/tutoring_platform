@@ -81,7 +81,8 @@ def tools_for(post, key):
     if re.search(r'رمضان|ramadan', title, re.I) or (ramadan_season and key == 'general'):
         tools.append(('/ramadan/', 'خطة رمضان مع القرآن 🌙'))
     if key in ('kids', 'teens'):
-        tools += [('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم'), ('/quran/certificate/', 'شهادة حفظ باسم طفلك 🏅')]
+        tools += [('/kids/', 'ركن الأطفال: حكايات ونجوم ⭐'), ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم'),
+                  ('/quran/certificate/', 'شهادة حفظ باسم طفلك 🏅')]
     elif key == 'hifz':
         tools += [('/quran/tasmee/', 'سمّع حفظك بصوتك 🎙️'), ('/quran/hifz-tracker/', 'متابعة الحفظ والمراجعة'), ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم')]
     elif key in ('tajweed', 'reading'):
