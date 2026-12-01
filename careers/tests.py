@@ -61,12 +61,47 @@ class CareersTests(TestCase):
             self.assertIn('"@type": "JobPosting"', html)
             self.assertNotIn('noindex', html.split('</head>')[0])
 
-    def test_supervisor_salary_range_in_jobposting(self):
+    def test_no_pay_rates_on_job_pages(self):
+        """الأسعار بتتحدد في المقابلة (ممكن تتغير أو النظام ميبقاش بالساعة)، فمفيش أي سعر في الصفحات ولا في بيانات جوجل"""
         from .views import job_posting
-        sup = JobOpening.objects.get(slug='quran-supervisor')
-        v = job_posting(sup, 'https://alagme.com/jobs/quran-supervisor/')['baseSalary']['value']
-        self.assertEqual((v['minValue'], v['maxValue'], v['unitText']), (50.0, 80.0, 'HOUR'))
-        self.assertIn('50 إلى 80', sup.faq)
+        pages = [self.client.get('/jobs/').content.decode()]
+        for job in JobOpening.objects.all():
+            self.assertNotIn('baseSalary', job_posting(job, f'https://alagme.com/jobs/{job.slug}/'))
+            self.assertIn('ما المقابل المادي؟', job.faq)
+            self.assertNotEqual(job.faq_list()[0][0], 'ما المقابل المادي؟')
+            pages.append(self.client.get(f'/jobs/{job.slug}/').content.decode())
+        for html in pages:
+            for word in ('جنيه', 'سعر الساعة', 'الراتب', 'baseSalary'):
+                self.assertNotIn(word, html)
+
+    def test_pay_rate_migration_cleans_existing_texts(self):
+        """النصوص القديمة اللي على الموقع (قبل التعديل) بتتنضف من السعر بس، والباقي زي ما هو"""
+        import importlib
+
+        from django.apps import apps
+        mig = importlib.import_module('careers.migrations.0006_remove_pay_rates')
+        job = self.job
+        job.important_note = 'سعر الساعة 50 جنيهًا، وقابل للزيادة عند إثبات الكفاءة.'
+        job.card_text = 'تعليم القرآن والتجويد للأطفال والكبار أونلاين من البيت. 50 جنيهًا للساعة قابلة للزيادة، وعقد سنة.'
+        job.requirements += '\n💰 سعر الساعة 50 جنيهًا | قابل للزيادة عند إثبات الكفاءة.'
+        job.faq = 'ما سعر الساعة؟ | سعر الساعة 50 جنيهًا.\n' + job.faq.replace(mig.FAQ_PAY + '\n', '')
+        job.salary_value = 50
+        job.save()
+        q = FormQuestion.objects.filter(job=job, qtype='agree').exclude(policy_text='').last()
+        q.policy_text = 'فتح الكاميرا، أن تكون المتقدمة خريجة، وسعر الساعة 50 جنيهًا قابلة للزيادة عند إثبات الكفاءة، مع توقيع عقد عمل.'
+        q.save()
+        mig.run(apps, None)
+        job.refresh_from_db()
+        q.refresh_from_db()
+        self.assertEqual(job.important_note, '')
+        self.assertIsNone(job.salary_value)
+        self.assertEqual(job.card_text, 'تعليم القرآن والتجويد للأطفال والكبار أونلاين من البيت، بعقد عمل لمدة سنة قابل للتجديد.')
+        self.assertEqual(q.policy_text, 'فتح الكاميرا، أن تكون المتقدمة خريجة، مع توقيع عقد عمل.')
+        self.assertEqual(job.faq.count('ما المقابل المادي؟'), 1)
+        self.assertTrue(job.faq.startswith('هل العمل من المنزل؟'))
+        for f in ('requirements', 'faq', 'card_text', 'important_note'):
+            self.assertNotIn('جنيه', getattr(job, f))
+        self.assertIn('عقد عمل لمدة عام', job.requirements)
 
     def test_teacher_has_requested_questions(self):
         labels = ' | '.join(self.job.questions.values_list('label', flat=True))
