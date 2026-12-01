@@ -305,3 +305,60 @@ class PlannerTests(TestCase):
         # النسخ المطابقة للصفحة الرئيسية بتتحول لها، فمش في السايت ماب
         self.assertNotIn('https://alagme.com/quran/hifz-plan/3-years/', xml)
         self.assertNotIn('https://alagme.com/en/quran/khatam-planner/30-days/', xml)
+
+
+class KidsCornerTests(TestCase):
+    def test_stories_data(self):
+        from . import kids_stories as ks
+        stories = ks.stories()
+        self.assertEqual(len(stories), 20)
+        self.assertEqual(len({s['id'] for s in stories}), 20)
+        self.assertEqual(ks.max_stars(), 60)
+        self.assertLessEqual(ks.STARS_FOR_CERTIFICATE, ks.max_stars())
+        for s in stories:
+            self.assertEqual(len(s['quiz']), 3, s['id'])
+            for q in s['quiz']:
+                self.assertEqual(len(set(q['options'])), 3)
+                self.assertTrue(0 <= q['answer'] < 3)
+        # الحكايات في المقالات نفسها (من غير صفحات مكررة)، والرابط بيوصل لقسم الحكاية
+        pages = {}
+        for s in stories:
+            path, _, anchor = s['url'].partition('#')
+            if path not in pages:
+                r = self.client.get(path)
+                self.assertEqual(r.status_code, 200, path)
+                pages[path] = r.content.decode()
+            if anchor:
+                self.assertIn(f'id="{anchor}"', pages[path], s['id'])
+
+    def test_page_renders_and_indexable(self):
+        r = self.client.get('/kids/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, 'rel="canonical" href="https://alagme.com/kids/"')
+        self.assertContains(r, 'class="kd-card"', count=20)
+        self.assertContains(r, 'id="kd-data"')
+        self.assertContains(r, 'js/kids')
+        self.assertContains(r, 'ref=kids-corner')
+        self.assertContains(r, 'id="cert"')
+        data = json.loads(r.content.decode().split('id="kd-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(len(data), 20)
+        self.assertEqual(len(data['yunus']), 3)
+
+    def test_quiz_box_on_story_articles(self):
+        r = self.client.get('/blog/musa-story-for-kids/')
+        self.assertContains(r, 'data-quiz="nuh"')
+        self.assertContains(r, 'data-quiz="yunus"')
+        self.assertContains(r, 'href="/kids/"')
+        self.assertContains(self.client.get('/blog/hud-story-for-kids/'), 'data-quiz="hud"')
+        self.assertNotContains(self.client.get('/blog/quran-stories-for-kids-index/'), 'data-quiz=')
+
+    def test_links_and_sitemap(self):
+        self.assertContains(self.client.get('/sitemap.xml'), 'https://alagme.com/kids/</loc>')
+        self.assertContains(self.client.get('/'), '/kids/')
+        self.assertContains(self.client.get('/quran/for-kids/'), '/kids/')
+        self.assertContains(self.client.get('/llms.txt'), '/kids/')
+        from types import SimpleNamespace
+
+        from blog.cta import tools_for
+        self.assertEqual(tools_for(SimpleNamespace(title='قصة', slug='x'), 'kids')[0][0], '/kids/')

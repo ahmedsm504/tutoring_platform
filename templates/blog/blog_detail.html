@@ -207,6 +207,7 @@
       <article class="article-body">
         {% if shows_ads %}{{ post.content|rich|mid_cta:mid_cta_html|in_article_ad }}{% else %}{{ post.content|rich|mid_cta:mid_cta_html }}{% endif %}
       </article>
+      {% if kids_stories %}{% include 'includes/kids_quiz_box.html' %}{% endif %}
       {% if quran_surah %}
       <aside class="inline-cta" style="margin-top:28px;" aria-label="{% if en %}Read and listen to the surah{% else %}اقرأ واستمع للسورة{% endif %}">
         {% if en %}<p><strong>Read the full Arabic text of this surah and listen verse by verse</strong> with Al-Husary, Al-Minshawi, Abdul Basit and other great reciters, with verse repetition for memorisation.</p>

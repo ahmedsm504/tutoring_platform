@@ -231,6 +231,12 @@ def blog_detail(request, slug):
     from .cta import for_post as cta_for_post
     context['cta'] = cta_for_post(post, en=is_latin(post.title))
     context['mid_cta_html'] = render_to_string('blog/_mid_cta.html', {'en': is_latin(post.title), 'cta': context['cta']}, request=request)
+    # حكايات الأطفال: صندوق «أجب واكسب النجوم» في آخر المقال (نفس أسئلة ركن الأطفال /kids/)
+    from learning import kids_stories
+    context['kids_stories'] = kids_stories.for_article(post.slug)
+    if context['kids_stories']:
+        context.update(kids_quiz={s['id']: s['quiz'] for s in context['kids_stories']},
+                       kids_cert_stars=kids_stories.STARS_FOR_CERTIFICATE, kids_max_stars=kids_stories.max_stars())
     # المقال الإنجليزي بيتعرض بهيدر وفوتر إنجليزي (LTR)، وزرار اللغة بيودّي لترجمته لو موجودة
     from core.templatetags.content_tags import translation_of
     _alt = translation_of(post.slug)

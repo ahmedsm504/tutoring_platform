@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}مسابقة قصص القرآن للأطفال: أسئلة ونجوم وشهادة باسم طفلك | العجمي{% endblock %}
+{% block meta_description %}ركن الأطفال: {{ stories|length }} حكاية من قصص القرآن مكتوبة للأطفال، وبعد كل حكاية 3 أسئلة اختيار من متعدد. كل إجابة صحيحة بنجمة، واجمع {{ cert_stars }} نجمة واطبع شهادة باسم طفلك. مجانًا ومن غير تسجيل.{% endblock %}
+{% block meta_keywords %}مسابقة قصص الأنبياء للأطفال, أسئلة عن قصص الأنبياء للأطفال, أسئلة قصص القرآن للأطفال مع الإجابات, مسابقة دينية للأطفال, ركن الأطفال, قصص القرآن للأطفال, شهادة للأطفال{% endblock %}
+{% block og_title %}ركن الأطفال: اقرأ حكايات القرآن واجمع النجوم ⭐{% endblock %}
+{% block og_description %}بعد كل حكاية 3 أسئلة، وكل إجابة صحيحة بنجمة، وفي الآخر شهادة باسم طفلك. مجانًا.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_corner' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">ركن الأطفال</li></ol>
+  <h1>ركن الأطفال: مسابقة قصص القرآن بالنجوم ⭐</h1>
+  <p>اقرأ الحكاية مع أبيك أو أمك، ثم أجب عن 3 أسئلة. كل إجابة صحيحة تعطيك نجمة. اجمع {{ cert_stars }} نجمة واطبع شهادة باسمك!</p>
+  <div class="kd-score" aria-live="polite"><span>⭐ نجومك: <strong id="kd-stars">0</strong> من {{ max_stars }}</span><div class="kd-track" aria-hidden="true"><span id="kd-bar"></span></div></div>
+</div></header>
+
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  <ul class="kd-grid">
+    {% for s in stories %}
+    <li class="kd-card" id="story-{{ s.id }}" data-story="{{ s.id }}">
+      <span class="kd-emoji" aria-hidden="true">{{ s.emoji }}</span>
+      <h2 class="kd-title">{{ s.title }}</h2>
+      <p class="kd-teaser">{{ s.teaser }}</p>
+      <p class="kd-stars" data-stars-for="{{ s.id }}" aria-label="لم تجب بعد">☆☆☆</p>
+      <div class="kd-actions">
+        <a class="btn" href="{{ s.url }}">📖 اقرأ الحكاية</a>
+        <button type="button" class="btn btn-primary" data-quiz="{{ s.id }}" aria-expanded="false">✏️ أجب واكسب النجوم</button>
+      </div>
+      <div class="kd-quiz" data-quiz-box="{{ s.id }}" hidden></div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <section class="kd-cert-box" id="certificate" aria-labelledby="kd-cert-title">
+    <h2 id="kd-cert-title">🏅 شهادة بطل الحكايات</h2>
+    <p id="kd-cert-lock">اجمع {{ cert_stars }} نجمة لتفتح الشهادة. باقي لك <strong id="kd-left">{{ cert_stars }}</strong> نجمة.</p>
+    <form id="kd-cert-form" class="kd-cert-form" hidden>
+      <label for="kd-name">اكتب اسمك كما تحب أن يظهر في الشهادة</label>
+      <div class="kd-cert-row">
+        <input id="kd-name" maxlength="40" autocomplete="off" placeholder="مثلًا: يوسف أحمد" required>
+        <span class="kd-seg"><label><input type="radio" name="kd-g" value="m" checked> ولد</label><label><input type="radio" name="kd-g" value="f"> بنت</label></span>
+        <button type="submit" class="btn btn-gold">اعرض شهادتي</button>
+      </div>
+      <small>الاسم يبقى على جهازك فقط، ولا نرسله إلى أي مكان.</small>
+    </form>
+    <div class="cert" id="cert" hidden>
+      <div class="cert-inner">
+        <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
+        <p class="cert-org">مؤسسة العجمي لتحفيظ القرآن الكريم</p>
+        <p class="cert-title">شهادة بطل الحكايات</p>
+        <p class="cert-course">ركن الأطفال: مسابقة قصص القرآن</p>
+        <p class="cert-line">تشهد مؤسسة العجمي بأن <span id="kd-c-who">البطل</span></p>
+        <p class="cert-name" id="kd-c-name"></p>
+        <p class="cert-line"><span id="kd-c-did">قرأ</span> حكايات من القرآن الكريم، <span id="kd-c-got">وجمع</span> <strong id="kd-c-stars"></strong> نجمة في مسابقة ركن الأطفال. بارك الله فيك 🌟</p>
+        <div class="cert-foot"><span id="kd-c-date"></span><span dir="ltr">alagme.com/kids/</span></div>
+      </div>
+    </div>
+    <div class="cert-actions" id="kd-cert-actions" hidden>
+      <button type="button" class="btn btn-primary" id="kd-print">🖨️ اطبع الشهادة أو احفظها PDF</button>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'جرّب ركن الأطفال في موقع العجمي 🌟 حكايات من القرآن وأسئلة ونجوم وشهادة باسم طفلك، مجانًا: '|urlencode }}{{ SITE_URL|urlencode }}%2Fkids%2F">شارك ركن الأطفال على واتساب</a>
+    </div>
+  </section>
+
+  <div class="article kd-parents">
+    <h2>لولي الأمر: كيف تستفيد من ركن الأطفال؟</h2>
+    <ol>
+      <li><strong>اقرأ الحكاية مع طفلك</strong> من زر «اقرأ الحكاية». كل حكاية مكتوبة بأسلوب بسيط في مقال على الموقع، ويمكن أن تُحكى قبل النوم.</li>
+      <li><strong>اسأله قبل الأسئلة</strong>: ماذا أعجبك في الحكاية؟ ماذا كنت ستفعل مكان صاحبها؟</li>
+      <li><strong>اتركه يجيب وحده</strong> عن الأسئلة الثلاثة. بعد كل إجابة يظهر الجواب الصحيح وسببه، فيتعلم حتى من الخطأ.</li>
+      <li><strong>شجّعه على جمع النجوم</strong>: يمكنه إعادة أسئلة أي حكاية، وتُحسب له أعلى نتيجة. وعند {{ cert_stars }} نجمة يطبع شهادته.</li>
+    </ol>
+    <p>كل سؤال فيه سؤال عن معنى أو خُلق من الحكاية، مثل الصبر والصدق والعفو والثقة بالله، لأن الهدف أن يعيش الطفل مع القرآن، لا أن يحفظ معلومات فقط.</p>
+
+    <h2>أسئلة يسألها الآباء</h2>
+    <h3>هل ركن الأطفال مجاني؟</h3>
+    <p>نعم، مجاني بالكامل ومن غير تسجيل.</p>
+    <h3>لأي سن يناسب؟</h3>
+    <p>الأسئلة مناسبة للأطفال من 7 إلى 12 سنة تقريبًا. والأصغر من ذلك يستمتع بالحكاية حين يقرؤها عليه أحد والديه، ثم يجيب معه عن الأسئلة.</p>
+    <h3>هل تحفظون بيانات طفلي؟</h3>
+    <p>لا. النجوم والاسم محفوظة على جهازكم فقط، ولا يُرسل منها شيء إلى الموقع.</p>
+    <h3>أين أجد قصصًا أكثر؟</h3>
+    <p>في <a href="/blog/quran-stories-for-kids-index/">فهرس قصص القرآن للأطفال</a> قصص أكثر، وفي <a href="{% url 'quran_kids' %}">شرح سور القرآن للأطفال</a> شرح مبسط لكل سورة.</p>
+  </div>
+
+  <aside class="related-learn" aria-labelledby="kd-rel"><h2 id="kd-rel" style="font-size:1.2rem;">أنشطة أخرى للأطفال</h2>
+    <ul>
+      <li><a href="{% url 'juz_amma_challenge' %}">تحدي جزء عمّ في 30 يوم</a></li>
+      <li><a href="{% url 'quran_certificate' %}">شهادة حفظ القرآن باسم طفلك</a></li>
+      <li><a href="{% url 'quran_kids' %}">شرح سور القرآن للأطفال</a></li>
+      <li><a href="{% url 'quran_tasmee' %}">تسميع القرآن بالصوت</a></li>
+    </ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك القرآن مع معلمة صبورة؟</strong> حلقات فردية أونلاين للأطفال من سن 6 سنوات، بأسلوب محبب وتقرير شهري لولي الأمر، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=kids-corner">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>{% endblock %}
