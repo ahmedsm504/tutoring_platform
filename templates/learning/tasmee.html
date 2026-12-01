@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}تسميع القرآن بالصوت: سمّع حفظك واعرف أخطاءك مجانًا | العجمي{% endblock %}
+{% block meta_description %}أداة مجانية لتسميع القرآن الكريم بصوتك: اختار السورة واقرا من حفظك، والآيات المخفية بتظهر كلمة كلمة، والكلمة اللي تنساها أو تغيّرها بتتعلّم عشان تراجعها.{% endblock %}
+{% block meta_keywords %}تسميع القرآن, تسميع القرآن بالصوت, تسميع القرآن أونلاين, اختبار حفظ القرآن, مراجعة حفظ القرآن, سمع حفظك, تطبيق تسميع القرآن, تسميع سورة الملك, تسميع جزء عم{% endblock %}
+{% block og_title %}سمّع حفظك للقرآن بصوتك والموقع يقولك فين غلطت{% endblock %}
+{% block og_description %}اقرا من حفظك، والآيات المخفية بتظهر كلمة كلمة، والكلمة اللي تنساها بتتعلّم. مجانًا ومن غير تسجيل.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_tasmee' %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<meta name="static-url" content="{% static '' %}">
+<link rel="stylesheet" href="{% static 'css/tasmee.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"تسميع القرآن بالصوت","item":"{{ SITE_URL }}{% url 'quran_tasmee' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"تسميع القرآن بالصوت","url":"{{ SITE_URL }}{% url 'quran_tasmee' %}","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@id":"{{ SITE_URL }}/#organization"},"description":"أداة مجانية لتسميع القرآن الكريم من الحفظ بالصوت: الآيات المخفية بتظهر كلمة كلمة، والكلمات المنسية أو المتغيرة بتتعلّم للمراجعة."}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">تسميع القرآن بالصوت</li></ol>
+  <h1>تسميع القرآن بالصوت: سمّع حفظك واعرف غلطك</h1>
+  <p>اختار السورة والآيات، ودوس «ابدأ التسميع» واقرا من حفظك. الآيات مخفية، وكل كلمة تقولها صح بتظهر، والكلمة اللي تنساها أو تغيّرها بتتعلّم عشان تراجعها.</p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:940px;">
+  <div id="tasmee" class="tm tm-hidden">
+    <div class="tm-board" id="tm-board">
+      <div class="tm-controls">
+        <label class="tm-field" for="tm-surah">السورة<select id="tm-surah"></select></label>
+        <label class="tm-field" for="tm-from">من آية<input id="tm-from" type="number" min="1" inputmode="numeric" value="1"></label>
+        <label class="tm-field" for="tm-to">لحد آية<input id="tm-to" type="number" min="1" inputmode="numeric" value="7"></label>
+        <div class="tm-chips"><button type="button" class="tm-chip" id="tm-whole">السورة كاملة</button><button type="button" class="tm-chip" id="tm-ten">10 آيات</button></div>
+        <div class="tm-chips" role="group" aria-label="طريقة عرض الآيات">
+          <button type="button" class="tm-chip" id="tm-mode-hidden" aria-pressed="true">الآيات مخفية</button>
+          <button type="button" class="tm-chip" id="tm-mode-shown" aria-pressed="false">الآيات ظاهرة</button>
+        </div>
+      </div>
+      <ul class="tm-popular"><li>سور بيتسمّعوا كتير:</li>{% for n, name in popular %}<li><a href="?s={{ n }}">{{ name }}</a></li>{% endfor %}</ul>
+
+      <div class="tm-mic-row">
+        <button type="button" class="tm-mic" id="tm-mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>ابدأ التسميع</span></button>
+        <p class="tm-status" id="tm-status" role="status" aria-live="polite">جاري التحميل…</p>
+      </div>
+      <p class="tm-heard" id="tm-heard" aria-hidden="true"></p>
+      <div class="tm-progress" role="presentation"><span id="tm-bar"></span></div>
+      <p class="tm-count" id="tm-count"></p>
+      <div class="tm-tools">
+        <button type="button" class="btn" id="tm-hint">💡 الكلمة الجاية</button>
+        <button type="button" class="btn" id="tm-ayah">📖 اظهر الآية</button>
+        <button type="button" class="btn" id="tm-restart">↺ من الأول</button>
+        <button type="button" class="btn btn-primary" id="tm-finish">✓ خلصت، وريني النتيجة</button>
+      </div>
+      <p class="tm-manual-note" id="tm-manual-note" hidden><strong>التسميع اليدوي:</strong> اقرا الآية من حفظك بصوت مسموع، وبعدين دوس «الكلمة الجاية» أو «اظهر الآية» عشان تتأكد. لو غلطت في كلمة، دوس عليها وهتتعلّم بالأحمر.</p>
+
+      <div class="tm-text" id="tm-text" aria-live="off"></div>
+      <ul class="tm-legend" aria-hidden="true">
+        <li><i style="background:#fde8e7;border:1px solid #e5484d"></i>كلمة محتاجة مراجعة (دوس عليها لو قلتها صح)</li>
+        <li><i style="background:#fff1cc"></i>ظهرت بالمساعدة</li>
+        <li><i style="background:#e3f5e9"></i>صححتها بنفسك</li>
+      </ul>
+      <p class="tm-privacy">التعرف على الكلام بيعمله المتصفح نفسه (جوجل في كروم، وأبل في سفاري). موقعنا مش بيسجل صوتك ولا بيحفظه. نص المصحف: موسوعة القرآن الكريم QuranEnc (CC BY-SA 4.0) · التلاوة: EveryAyah.com</p>
+    </div>
+
+    <section class="tm-result" id="tm-result" aria-labelledby="tm-result-title" hidden></section>
+    <aside class="tm-history" id="tm-history" hidden><h2>آخر مرات سمّعت فيها</h2><ul></ul></aside>
+  </div>
+
+  <div class="article" style="margin-top:40px;">
+    <h2>إزاي تستخدم أداة التسميع؟</h2>
+    <ol>
+      <li><strong>اختار السورة والآيات</strong> اللي عايز تسمّعها. ابدأ بمقدار صغير (صفحة أو عشر آيات) لو بتراجع محفوظ جديد.</li>
+      <li><strong>دوس «ابدأ التسميع»</strong> واسمح للمتصفح يستخدم الميكروفون أول مرة بس.</li>
+      <li><strong>اقرا من حفظك بصوت واضح</strong> وبسرعة الترتيل العادية. الكلمات بتظهر وانت بتقرا، والإطار الأزرق بيوريك مكانك.</li>
+      <li><strong>لو نسيت</strong> دوس «الكلمة الجاية» أو «اظهر الآية»، وهتتعلّم إنك استعنت بالمساعدة.</li>
+      <li><strong>في الآخر</strong> هتشوف نسبتك والكلمات اللي محتاجة مراجعة، وتقدر تسمع الآية بصوت الشيخ الحصري وتسمّع تاني.</li>
+    </ol>
+
+    <h2>الأداة بتكشف إيه، ومش بتكشف إيه؟</h2>
+    <p>الأداة بتراجع <strong>الحفظ</strong>: الكلمة اللي نطّيتها، أو بدّلتها بكلمة تانية، أو قلتها ناقصة حرف في أولها زي «لم» بدل «ولم»، أو «يعلمون» بدل «تعلمون». ولو نطّيت آية كاملة بتلحقك وتعلّم الآية الناقصة.</p>
+    <p>لكنها <strong>مش بتحكم على التجويد</strong>: المد والغنة ومخارج الحروف والحركات محتاجين أذن معلم. وكمان التعرف على الكلام ممكن يفوّت كلمة قلتها صح، خصوصًا لو المكان فيه دوشة أو القراءة سريعة جدًا. ساعتها دوس على الكلمة المعلّمة وهتتحسب صح.</p>
+    <p>أفضل نتيجة بتبقى على <strong>كروم</strong> (موبايل أو كمبيوتر)، في مكان هادي، والموبايل قريب منك. ولو المتصفح مش بيدعم التعرف على الكلام، الأداة بتشتغل في «التسميع اليدوي» تلقائيًا.</p>
+
+    <h2>نصايح عشان التسميع يثبّت حفظك</h2>
+    <ul>
+      <li><strong>سمّع بعد الحفظ بساعات</strong>، وتاني يوم الصبح قبل ما تحفظ جديد. التسميع بعد فاصل هو اللي بيكشف الحفظ الحقيقي.</li>
+      <li><strong>ركّز على الكلمات المعلّمة</strong>: اسمع الآية من الشيخ، وكرر الموضع اللي غلطت فيه خمس مرات، وبعدين سمّع الآيات تاني.</li>
+      <li><strong>اربط آخر كل آية بأول اللي بعدها</strong>. أغلب النسيان بيحصل في الانتقال بين الآيات، مش في نص الآية.</li>
+      <li><strong>سمّع المحفوظ القديم بانتظام</strong>، وسجّل مراجعاتك في <a href="{% url 'quran_tracker' %}">متابعة حفظ القرآن</a> عشان تعرف السور اللي محتاجة مراجعة.</li>
+      <li><strong>سمّع لمعلم كل فترة</strong>. الأداة بتكشف أخطاء الحفظ، والمعلم بيكشف أخطاء النطق والأحكام اللي محدش بيحس بيها لوحده.</li>
+    </ul>
+
+    <h2>أسئلة بتتكرر</h2>
+    <h3>هل الأداة مجانية ومحتاجة تسجيل؟</h3>
+    <p>مجانية بالكامل ومن غير تسجيل. آخر مرات التسميع بتتحفظ على جهازك بس.</p>
+    <h3>ليه الأداة علّمت كلمة وأنا قلتها صح؟</h3>
+    <p>التعرف على الكلام مش مصمم للتلاوة بالمدود والوقفات، فممكن يسمع كلمة غلط أحيانًا. دوس على الكلمة وهتتحسب صح، وجرّب تقرا أبطأ شوية وفي مكان أهدى.</p>
+    <h3>بتشتغل على الآيفون؟</h3>
+    <p>جرّب سفاري بآخر تحديث. لو التعرف على الكلام مش متاح على جهازك، الأداة بتحوّل لوحدها للتسميع اليدوي، وتقدر تكمّل بيه.</p>
+    <h3>ينفع الأطفال يستخدموها؟</h3>
+    <p>أيوه، ومناسبة جدًا لمراجعة جزء عمّ. خلي الطفل يسمّع سورة صغيرة، ولو جاب نتيجة كويسة اعمله <a href="{% url 'quran_certificate' %}">شهادة حفظ باسمه</a>، أو ابدأوا <a href="{% url 'juz_amma_challenge' %}">تحدي جزء عمّ في 30 يوم</a>.</p>
+  </div>
+
+  <aside class="related-learn" aria-labelledby="tm-rel"><h2 id="tm-rel" style="font-size:1.2rem;">يفيدك في الحفظ والمراجعة</h2>
+    <ul>
+      <li><a href="{% url 'quran_tracker' %}">متابعة حفظ القرآن: سجّل السور اللي حفظتها ومواعيد مراجعتها</a></li>
+      <li><a href="{% url 'hifz_planner' %}">خطة حفظ القرآن: كم صفحة تحفظ يوميًا؟</a></li>
+      <li><a href="/blog/quran-revision-system/">كيف تراجع حفظك ولا تنساه</a></li>
+      <li><a href="/blog/how-to-memorize-quran-plan/">كيف تحفظ القرآن وتثبّته: خطة خطوة بخطوة</a></li>
+      <li><a href="{% url 'quran_index' %}">القرآن الكريم مكتوب واستماع آية بآية</a></li>
+    </ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز حد يسمّع لك ويصحح تلاوتك؟</strong> معلماتنا بيسمّعوا للطالب ويصححوا له الحفظ والتجويد في حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={{ 'تسميع وتصحيح تلاوة'|urlencode }}&amp;ref=tasmee-page">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{{ tm_index|json_script:"tm-index" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/tasmee.js' %}" defer></script>{% endblock %}

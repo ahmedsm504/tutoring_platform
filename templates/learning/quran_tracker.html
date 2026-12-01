@@ -60,6 +60,7 @@
       <label><input type="checkbox" aria-label="حفظت سورة {{ s.name }}"><span><span class="ht-name">سورة {{ s.name }}</span> <span class="ht-meta">({{ s.id }})</span><br><span class="ht-meta">{{ s.count }} آية · <span class="ht-last">لسه مش محفوظة</span></span></span></label>
       <button type="button" class="ht-rev" hidden>راجعتها النهارده ✓</button>
       <a href="{% url 'quran_surah' s.id %}">اقرأ واسمع</a>
+      <a href="{% url 'quran_tasmee' %}?s={{ s.id }}">🎙️ سمّع</a>
     </li>{% endfor %}
   </ul>
   <p class="ht-meta" style="margin-top:14px;">تقدمك محفوظ على جهازك ده بس (من غير تسجيل)، ولو مسحت بيانات المتصفح هيتمسح.</p>
@@ -71,6 +72,7 @@
       <li><strong>كل ما تراجع سورة دوس «راجعتها النهارده»</strong>، عشان الأداة تعرف آخر مرة راجعتها.</li>
       <li><strong>السور اللي عدّى على مراجعتها أكتر من 7 أيام بتتلوّن</strong>، واختار «محتاجة مراجعة» عشان تشوفها لوحدها وتبدأ بيها.</li>
       <li><strong>اختبر نفسك</strong> من صفحة السورة نفسها: فيها اختبار «إيه الآية اللي بعدها؟» من نص المصحف.</li>
+      <li><strong>سمّع بصوتك</strong> من <a href="{% url 'quran_tasmee' %}">أداة التسميع</a>: الآيات بتظهر وانت بتقرا من حفظك، والكلمة اللي تنساها بتتعلّم.</li>
     </ol>
     <h2>نصايح عشان حفظك ميتنسيش</h2>
     <ul>
