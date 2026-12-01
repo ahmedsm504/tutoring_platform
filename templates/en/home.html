@@ -165,7 +165,8 @@
     {% if latest_posts %}<ul class="posts">{% for post in latest_posts %}<li>{% include 'blog/_post_card.html' %}</li>{% endfor %}</ul>{% endif %}
     <div class="learn-links">
       <a href="{% url 'en_quran_index' %}"><strong>📖 Read and listen to the Quran</strong><span>All 114 surahs verse by verse, with repetition for memorising</span></a>
-      <a href="{% url 'en_blog_list' %}"><strong>🎙️ Tajweed in English</strong><span>Rules explained step by step with examples</span></a>
+      <a href="{% url 'en_tajweed_course' %}"><strong>🎓 Free Tajweed course</strong><span>30 short daily lessons with audio, quizzes and a certificate</span></a>
+      <a href="{% url 'en_quran_tasmee' %}"><strong>🎙️ Memorization test by voice</strong><span>Recite from memory and see the words you missed</span></a>
       <a href="{% url 'en_pricing' %}#nour-albayan"><strong>🔤 Learn to read Arabic</strong><span>Noor Al-Bayan: from the alphabet to fluent reading</span></a>
     </div>
   </div>

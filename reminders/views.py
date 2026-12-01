@@ -36,7 +36,8 @@ def subscribe(request):
     FCMToken.objects.get_or_create(token=token)
     r, _ = Reminder.objects.update_or_create(token=token, kind=kind, defaults={
         'hour': _int(data.get('hour'), 0, 23, 20), 'tz_offset': _int(data.get('tz'), -840, 840, -120),
-        'progress': _int(data.get('progress'), 0, 30, 0), 'active': True, 'expires': Reminder.default_expiry(kind)})
+        'progress': _int(data.get('progress'), 0, 30, 0), 'active': True, 'expires': Reminder.default_expiry(kind),
+        'lang': 'en' if data.get('lang') == 'en' else 'ar'})
     return JsonResponse({'ok': True, 'hour': r.hour, 'expires': r.expires.isoformat()})
 
 

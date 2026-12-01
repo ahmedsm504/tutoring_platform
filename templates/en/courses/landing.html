@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Free Tajweed Course Online with Certificate: 30 Lessons for Beginners | Al-Agmi{% endblock %}
+{% block meta_description %}Learn the rules of Tajweed for free in 30 days: one short lesson a day with Quran audio examples and quizzes, then a final test and a certificate of completion in your name. Hafs ʿan ʿAsim.{% endblock %}
+{% block meta_keywords %}free tajweed course, tajweed course online free, tajweed course with certificate, learn tajweed online, tajweed rules for beginners, learn tajweed step by step, online tajweed lessons{% endblock %}
+{% block og_title %}Free 30-day Tajweed course with a certificate{% endblock %}
+{% block og_description %}One short lesson a day with audio examples and quizzes, then a final test and a certificate in your name. Free, no sign-up.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_tajweed_course' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Free Tajweed course","item":"{{ SITE_URL }}{% url 'en_tajweed_course' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Free Tajweed Course in 30 Days","description":"30 short lessons on the rules of Tajweed in the recitation of Hafs ʿan ʿAsim: the articulation points and characteristics of the letters, Noon Sakinah, Tanween and Meem Sakinah, Madd, Qalqalah, heavy and light letters, the Lams, Idgham, Hamzat al-Wasl, and stopping and starting, with audio examples, quizzes, a final test and a certificate of completion.","provider":{"@type":"Organization","name":"Al-Agmi Quran Academy","sameAs":"{{ SITE_URL }}/en/"},"inLanguage":"en","isAccessibleForFree":true,"educationalLevel":"Beginner","teaches":"The rules of Tajweed in the recitation of Hafs ʿan ʿAsim","offers":[{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}],"hasCourseInstance":[{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT5H"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head crs-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li aria-current="page">Free Tajweed course</li></ol>
+  <h1>Free Tajweed Course in 30 Days, with a Certificate</h1>
+  <p>One short lesson a day, about ten minutes: a simple explanation, examples from the Quran recited by Sheikh Al-Husary, and questions to test yourself. On the last day there is a final test and a certificate in your name. The recitation of Hafs ʿan ʿAsim, no sign-up needed.</p>
+  <ul class="crs-facts"><li>📚 {{ total }} lessons</li><li>⏱️ 10 minutes a day</li><li>🎧 Audio examples</li><li>📝 A quiz in every lesson</li><li>🎓 Certificate of completion</li></ul>
+  <p class="crs-hero-cta"><a class="btn btn-gold" id="crs-start" href="{% url 'en_tajweed_lesson' 1 %}">Start day 1</a> <a class="btn btn-light" href="#syllabus">See the lessons</a></p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:980px;" id="crs-landing" data-total="{{ total }}">
+  <div class="crs-progress-card" id="crs-progress" hidden>
+    <div><strong id="crs-progress-text"></strong><div class="crs-track"><span id="crs-progress-bar"></span></div></div>
+    <a class="btn btn-primary" id="crs-continue" href="{% url 'en_tajweed_lesson' 1 %}">Continue</a>
+  </div>
+  {% include 'includes/reminder_box.html' with kind='course' text='Remind me of my Tajweed lesson every day: a notification on your phone with the day’s lesson until you finish the course.' %}
+  <div class="crs-reminder" style="margin-top:12px;">
+    <p><strong>📅 Or in your calendar:</strong> add a daily reminder to your phone’s calendar for 30 days.</p>
+    <button type="button" class="btn" id="crs-ics">Add the reminder to my calendar</button>
+  </div>
+
+  <h2 id="syllabus" style="margin-top:34px;">The lessons, day by day</h2>
+  {% for w in weeks %}
+  <section class="crs-week" aria-label="{{ w.title }}">
+    <h3>{{ w.title }}</h3>
+    <ol class="crs-list">
+      {% for les in w.lessons %}<li data-day="{{ les.n }}"><a href="{{ les.url }}"><span class="crs-n">{{ les.n }}</span><span><strong>{{ les.title }}</strong><small>{{ les.goal }}</small></span>{% if les.kind == 'review' %}<em class="crs-tag">Review</em>{% elif les.kind == 'final' %}<em class="crs-tag gold">Test and certificate</em>{% endif %}</a></li>{% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <div class="article" style="margin-top:36px;">
+    <h2>How the course works</h2>
+    <ol>
+      <li><strong>Open the day’s lesson</strong> and read the explanation. Each lesson focuses on one or two rules only.</li>
+      <li><strong>Listen to the examples and repeat them</strong>: the word in question is highlighted inside the verse, and the “Listen” button plays it in the voice of Sheikh Al-Husary.</li>
+      <li><strong>Do the day’s drill</strong> out loud. If you can, record yourself and listen back.</li>
+      <li><strong>Answer the “Test yourself” questions</strong>. You see the correct answer and the reason straight away.</li>
+      <li><strong>On day 30</strong>, take the final test ({{ final_count }} questions). Score {{ pass_mark }}% or more and you get a certificate of completion in your name, with its own verification number, to print or save as a PDF.</li>
+    </ol>
+    <p>Your progress is saved on your device, so you can pick up from the last lesson you finished at any time. If you want to move faster and do more than one lesson a day, go ahead.</p>
+
+    <h2>Who is this course for?</h2>
+    <ul>
+      <li>Anyone who reads the Quran from the Mushaf and wants to learn the rules of Tajweed and apply them correctly.</li>
+      <li>Reverts and Muslims who grew up outside the Arab world and want a clear, structured start in English.</li>
+      <li>Parents who want to follow their children’s Quran lessons and correct them at home.</li>
+      <li>Anyone who studied Tajweed years ago and wants an organized review.</li>
+    </ul>
+    <p>The course explains everything in English, but the examples are in Arabic, so you need to be able to read the Arabic letters of the Mushaf, even slowly. If you cannot read them yet, start with the <a href="{% url 'en_pricing' %}#nour-albayan">Noor Al-Bayan course</a> with a teacher, then come back to this course.</p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is the course really free?</h3>
+    <p>Yes. The lessons, the final test and the certificate are completely free, with no sign-up. The certificate only asks for the name to print on it and a WhatsApp number.</p>
+    <h3>Which recitation does the course follow?</h3>
+    <p>The recitation of Hafs ʿan ʿAsim via ash-Shatibiyyah, the most widespread recitation in the world. Where another route allows a different way, the lesson says so.</p>
+    <h3>Is the certificate an ijazah?</h3>
+    <p>No. It is a certificate of completion for a free educational course. An ijazah is given after reciting the whole Quran, from beginning to end, to a qualified sheikh.</p>
+    <h3>Can the course replace a teacher?</h3>
+    <p>The course teaches you the rules, but correct pronunciation is learned by listening to a teacher and being corrected. That is why we suggest reciting to a teacher, even once a week, who can hear and correct what you cannot notice on your own.</p>
+  </div>
+
+  <aside class="related-learn" aria-labelledby="crs-rel"><h2 id="crs-rel" style="font-size:1.2rem;">Free tools and guides</h2>
+    <ul>
+      <li><a href="{% url 'en_quran_tasmee' %}">Test your Quran memorization by voice</a></li>
+      <li><a href="{% url 'en_quran_index' %}">Read and listen to the Quran verse by verse</a></li>
+      <li><a href="/blog/learn-tajweed-roadmap-english/">Learn Tajweed step by step: a 6-stage roadmap</a></li>
+      <li><a href="/blog/tajweed-checklist-before-ramadan-english/">Tajweed checklist: 12 rules to review</a></li>
+    </ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>Want a teacher to listen to you and correct your recitation while you learn?</strong> One-to-one online Tajweed classes in your time zone, with male and female teachers. Your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program=ghiras&amp;ref=course-landing-en">Book a free trial class</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}

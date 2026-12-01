@@ -374,6 +374,16 @@ def tasmee(request):
     })
 
 
+def tasmee_en(request):
+    """نفس أداة التسميع بواجهة إنجليزي (التعرف على الكلام عربي برضه)"""
+    from core.en_content import SURAH_EN
+    idx = quran.index()
+    return render(request, 'en/tasmee.html', {
+        'tm_index': [[s['id'], tr, s['count']] for s, (tr, _) in zip(idx, SURAH_EN)],
+        'popular': [(n, SURAH_EN[n - 1][0]) for n in (1, 67, 18, 36, 55, 56, 78, 87, 112)],
+    })
+
+
 def juz_amma_challenge(request):
     import copy
     from .challenge import RAMADAN_START, plan

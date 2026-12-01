@@ -443,6 +443,7 @@ p { margin: 0 0 1em; }
 .article-body h2 { font-size: clamp(1.35rem, 2.6vw, 1.7rem); color: var(--green-deep); scroll-margin-top: 90px; }
 .article-body h3 { font-size: 1.2rem; color: var(--green); scroll-margin-top: 90px; }
 .qv { font-family: 'Amiri Quran', serif; font-size: 1.18em; color: var(--green-deep); line-height: 2.2; }
+html[dir="ltr"] .qv { direction: rtl; unicode-bidi: isolate; }
 .table-wrap { overflow-x: auto; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); }
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: .98rem; line-height: 1.8; }
 .table-wrap th { background: var(--green-tint); color: var(--green-deep); font-weight: 700; text-align: start; padding: 10px 14px; }

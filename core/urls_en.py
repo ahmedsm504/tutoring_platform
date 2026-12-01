@@ -1,5 +1,7 @@
 from django.urls import path
 
+from courses import views as cv
+from learning import views as lv
 from learning import views_planner as vp
 
 from . import views_en as v
@@ -21,6 +23,12 @@ urlpatterns = [
     path('quran/for-kids/', v.quran_kids, name='en_quran_kids'),
     path('quran/juz-amma-challenge/', v.juz_amma_challenge, name='en_juz_amma_challenge'),
     path('quran/certificate/', v.quran_certificate, name='en_quran_certificate'),
+    path('quran/memorization-test/', lv.tasmee_en, name='en_quran_tasmee'),
+    path('tajweed-course/', cv.landing, {'lang': 'en'}, name='en_tajweed_course'),
+    path('tajweed-course/day-<int:n>/', cv.lesson, {'lang': 'en'}, name='en_tajweed_lesson'),
+    path('tajweed-course/final-test/', cv.final_test, {'lang': 'en'}, name='en_course_final'),
+    path('tajweed-course/certificate/', cv.issue, {'lang': 'en'}, name='en_course_issue'),
+    path('tajweed-course/certificate/<str:code>/', cv.certificate, {'lang': 'en'}, name='en_course_certificate'),
     path('ramadan/', v.ramadan, name='en_ramadan'),
     path('quran/khatam-planner/', vp.khatma_en, name='en_khatma_planner'),
     path('quran/khatam-planner/<slug:slug>/', vp.khatma_en, name='en_khatma_preset'),

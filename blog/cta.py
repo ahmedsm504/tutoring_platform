@@ -91,10 +91,28 @@ def tools_for(post, key):
     return tools[:3]
 
 
+def tools_for_en(post, key):
+    """نفس فكرة tools_for للمقالات الإنجليزي: روابط للأدوات المجانية الإنجليزي"""
+    from datetime import date
+    title = f'{post.title} {post.slug}'
+    tools = []
+    if re.search(r'ramadan', title, re.I) or (date.today() <= date(*RAMADAN_UNTIL) and key == 'general'):
+        tools.append(('/en/ramadan/', 'Ramadan Quran plan 🌙'))
+    if key in ('kids', 'teens'):
+        tools += [('/en/quran/juz-amma-challenge/', 'Juz Amma 30-day challenge'), ('/en/quran/certificate/', 'A memorization certificate for your child 🏅')]
+    elif key == 'hifz':
+        tools += [('/en/quran/memorization-test/', 'Test your memorization by voice 🎙️'), ('/en/quran/memorization-planner/', 'Quran memorization planner')]
+    elif key in ('tajweed', 'reading'):
+        tools += [('/en/tajweed-course/', 'Free Tajweed course with a certificate 🎓'), ('/en/quran/', 'Read and listen to the Quran verse by verse')]
+    else:
+        tools.append(('/en/quran/khatam-planner/', 'Quran khatam planner'))
+    return tools[:3]
+
+
 def for_post(post, en=False):
     key = topic_for(post)
     t = TOPICS[key]
     text, button, program_label = t['en' if en else 'ar']
     return {'topic': key, 'program': t['program'], 'text': text, 'button': button, 'program_label': program_label,
-            'tools': [] if en else tools_for(post, key),
+            'tools': tools_for_en(post, key) if en else tools_for(post, key),
             'program_url': f"/programs/{t['program']}/" if t['program'] in ('nourania', 'ghiras', 'himma', 'sufaraa') else ''}

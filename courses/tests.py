@@ -148,3 +148,145 @@ class CourseLinksTests(TestCase):
         r = self.client.get('/')
         self.assertContains(r, '/tajweed-course/')
         self.assertContains(r, '/quran/tasmee/')
+
+
+# ---------------- النسخة الإنجليزي (/en/tajweed-course/) ----------------
+EN_FINAL = '/en/tajweed-course/final-test/'
+EN_ISSUE = '/en/tajweed-course/certificate/'
+
+
+def correct_answers_en(wrong=0):
+    out = {}
+    for i, les in enumerate(l for l in tajweed.lessons('en') if l['kind'] == 'lesson'):
+        q = les['quiz'][tajweed.FINAL_Q]
+        a = q['answer'] if i >= wrong else (q['answer'] + 1) % len(q['options'])
+        out['q_' + q['id']] = str(a)
+    return out
+
+
+class EnglishCourseContentTests(TestCase):
+    def test_english_lessons_mirror_the_arabic_course(self):
+        """نفس الأيام والأمثلة والآيات وعدد الأسئلة والاختيارات، عشان النسختين يفضلوا متطابقين"""
+        import re
+
+        from .tajweed_lessons import LESSONS as AR, WEEKS as AR_WEEKS
+        from .tajweed_lessons_en import LESSONS as EN, WEEKS as EN_WEEKS
+        self.assertEqual([w[1:] for w in EN_WEEKS], [w[1:] for w in AR_WEEKS])
+        mac = re.compile(r'\{\{a:\d+:\d+(?:-\d+)?\}\}')
+        self.assertEqual(len(AR), len(EN))
+        for a, e in zip(AR, EN):
+            self.assertEqual((a['n'], a['kind']), (e['n'], e['kind']))
+            self.assertEqual([x[:3] for x in a['examples']], [x[:3] for x in e['examples']], e['n'])
+            self.assertEqual(sorted(mac.findall(a['body'])), sorted(mac.findall(e['body'])), e['n'])
+            self.assertEqual([len(q[1]) for q in a['quiz']], [len(q[1]) for q in e['quiz']], e['n'])
+            for text in filter(None, (e['title'], e['goal'], e['drill'])):
+                self.assertRegex(text, '^[A-Z]', e['n'])  # النص إنجليزي مش عربي
+
+    def test_english_lessons_valid(self):
+        from core.en_content import SURAH_EN
+        ls = tajweed.lessons('en')
+        articles = {os.path.basename(f).split('_', 1)[1][:-4]
+                    for f in glob.glob(os.path.join(settings.BASE_DIR, 'content_seed', 'articles', '*.txt'))}
+        for les in ls:
+            self.assertEqual(les['url'], f'/en/tajweed-course/day-{les["n"]}/')
+            self.assertNotIn('{{a:', les['body'])
+            for ex in les['examples']:
+                self.assertTrue(any(marked for _, marked in ex['tokens']), (les['n'], ex['s'], ex['a']))
+                self.assertEqual(ex['surah'], SURAH_EN[ex['s'] - 1][0])
+            for slug, _ in les['more']:
+                self.assertTrue(slug.endswith('-english'), slug)
+                self.assertIn(slug, articles, les['n'])
+            for q in les['quiz']:
+                self.assertTrue(q['id'].startswith('en-'))
+                self.assertEqual(len(set(q['options'])), len(q['options']))
+        self.assertIn(f'({SURAH_EN[72][0]} 73:4)', ls[0]['body'])
+        self.assertEqual(len(tajweed.final_questions('en')), 26)
+        spread = Counter(q['answer'] for les in ls for q in les['quiz'])
+        self.assertGreater(len(spread), 2)
+
+    def test_english_grade(self):
+        pct, review, right, total = tajweed.grade({k[2:]: v for k, v in correct_answers_en().items()}, 'en')
+        self.assertEqual((pct, right, total, review), (100, 26, 26, []))
+        # إجابات النسخة العربي متتحسبش في الإنجليزي (أرقام الأسئلة مختلفة)
+        pct, *_ = tajweed.grade({k[2:]: v for k, v in correct_answers().items()}, 'en')
+        self.assertEqual(pct, 0)
+
+
+class EnglishCoursePagesTests(TestCase):
+    def test_landing_indexable_with_hreflang(self):
+        r = self.client.get('/en/tajweed-course/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, '<html lang="en" dir="ltr">')
+        self.assertContains(r, 'rel="canonical" href="https://alagme.com/en/tajweed-course/"')
+        self.assertContains(r, 'hreflang="ar" href="https://alagme.com/tajweed-course/"')
+        self.assertContains(r, '"inLanguage":"en"')
+        self.assertContains(r, '/en/tajweed-course/day-1/')
+        self.assertContains(r, '/en/tajweed-course/day-30/')
+        self.assertContains(r, 'ref=course-landing-en')
+        self.assertContains(self.client.get('/tajweed-course/'), 'hreflang="en" href="https://alagme.com/en/tajweed-course/"')
+
+    def test_lessons_render_noindex(self):
+        for n in (1, 7, 18, 29, 30):
+            r = self.client.get(f'/en/tajweed-course/day-{n}/')
+            self.assertEqual(r.status_code, 200, n)
+            self.assertContains(r, 'content="noindex, follow"')
+            self.assertContains(r, f'ref=course-en-day-{n}')
+            self.assertContains(r, f'hreflang="ar" href="https://alagme.com/tajweed-course/day-{n}/"')
+        r = self.client.get('/en/tajweed-course/day-1/')
+        self.assertContains(r, 'Examples from the Quran')
+        self.assertContains(r, 'id="crs-quiz-data"')
+        self.assertContains(r, '<mark>')
+        self.assertContains(r, 'class="qv"')
+        self.assertContains(self.client.get('/en/tajweed-course/day-29/'), 'href="/en/quran/memorization-test/"')
+        self.assertContains(self.client.get('/en/tajweed-course/day-30/'), EN_FINAL)
+        self.assertContains(self.client.get('/tajweed-course/day-5/'), 'hreflang="en" href="https://alagme.com/en/tajweed-course/day-5/"')
+        self.assertEqual(self.client.get('/en/tajweed-course/day-31/').status_code, 404)
+
+    def test_sitemap_has_english_landing_only(self):
+        r = self.client.get('/sitemap.xml')
+        self.assertContains(r, 'https://alagme.com/en/tajweed-course/</loc>')
+        self.assertContains(r, 'https://alagme.com/en/quran/memorization-test/</loc>')
+        self.assertNotContains(r, '/en/tajweed-course/day-')
+
+    @mock.patch('accounts.notifications.send_admin_notification')
+    def test_english_pass_and_certificate(self, notify):
+        r = self.client.post(EN_FINAL, correct_answers_en())
+        self.assertContains(r, 'Congratulations')
+        self.assertContains(r, 'action="/en/tajweed-course/certificate/"')
+        # النجاح في الإنجليزي ميطلعش شهادة عربي
+        self.assertRedirects(self.client.post(ISSUE, {'name': 'Maryam Ahmed', 'phone': '+44 7700 900000'}), FINAL)
+        r = self.client.post(EN_ISSUE, {'name': 'Maryam Ahmed', 'phone': '+44 7700 900000', 'gender': 'f', 'country': 'UK'})
+        cert = CourseCertificate.objects.get()
+        self.assertEqual(cert.lang, 'en')
+        self.assertRedirects(r, f'/en/tajweed-course/certificate/{cert.code}/')
+        self.assertIn('الإنجليزي', notify.call_args[0][0])
+        page = self.client.get(cert.get_absolute_url())
+        self.assertContains(page, 'Maryam Ahmed')
+        self.assertContains(page, 'Certificate of Completion')
+        self.assertContains(page, 'noindex')
+        self.assertContains(page, 'ref=course-certificate-en')
+        # رابط الشهادة على المسار العربي بيحوّل للإنجليزي والعكس
+        self.assertRedirects(self.client.get(f'/tajweed-course/certificate/{cert.code}/'), cert.get_absolute_url(),
+                             status_code=301)
+
+    def test_english_fail_and_validation(self):
+        r = self.client.post(EN_FINAL, correct_answers_en(wrong=10))
+        self.assertContains(r, 'You need 70%')
+        self.assertContains(r, '/en/tajweed-course/day-')
+        self.client.post(EN_FINAL, correct_answers_en(wrong=2))
+        r = self.client.post(EN_ISSUE, {'name': 'A', 'phone': '12', 'email': 'x@'})
+        self.assertContains(r, 'Enter a valid WhatsApp number')
+        self.assertContains(r, 'This email address is not valid')
+        self.assertFalse(CourseCertificate.objects.exists())
+
+    def test_english_links(self):
+        from blog.cta import tools_for_en
+        post = SimpleNamespace(title='Idgham rules', slug='idgham-english')
+        self.assertEqual(tools_for_en(post, 'tajweed')[0][0], '/en/tajweed-course/')
+        self.assertEqual(tools_for_en(post, 'hifz')[0][0], '/en/quran/memorization-test/')
+        for url in ('/en/', '/en/quran/'):
+            r = self.client.get(url)
+            self.assertContains(r, '/en/tajweed-course/')
+            self.assertContains(r, '/en/quran/memorization-test/')
+        self.assertContains(self.client.get('/llms.txt'), '/en/tajweed-course/')

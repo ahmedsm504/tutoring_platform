@@ -72,6 +72,22 @@ class TasmeeTests(TestCase):
         self.assertEqual(data[66], [67, 'الملك', 30])
         self.assertContains(r, 'ref=tasmee-page')
 
+    def test_english_page(self):
+        r = self.client.get('/en/quran/memorization-test/?s=67')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, '<html lang="en" dir="ltr">')
+        self.assertContains(r, 'rel="canonical" href="https://alagme.com/en/quran/memorization-test/"')
+        self.assertContains(r, 'hreflang="ar" href="https://alagme.com/quran/tasmee/"')
+        self.assertContains(r, 'data-lang="en"')
+        self.assertContains(r, 'id="tm-text" dir="rtl"')
+        self.assertContains(r, 'ref=tasmee-en-page')
+        data = json.loads(r.content.decode().split('id="tm-index" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(len(data), 114)
+        self.assertEqual(data[66][0], 67)
+        self.assertRegex(data[66][1], '^Al-Mulk')
+        self.assertContains(self.client.get('/quran/tasmee/'), 'hreflang="en" href="https://alagme.com/en/quran/memorization-test/"')
+
     def test_entry_points_link_to_tool(self):
         self.assertContains(self.client.get('/quran/67/'), '/quran/tasmee/?s=67')
         self.assertContains(self.client.get('/quran/hifz-tracker/'), '/quran/tasmee/?s=114')

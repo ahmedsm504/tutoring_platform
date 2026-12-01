@@ -14,8 +14,10 @@ class CourseCertificate(models.Model):
     للإدارة (contact_ok = وافق إننا نكلمه عن الحلقات)."""
     COURSES = [('tajweed', 'كورس التجويد في 30 يوم')]
     GENDERS = [('m', 'طالب'), ('f', 'طالبة')]
+    LANGS = [('ar', 'عربي'), ('en', 'إنجليزي')]
 
     course = models.CharField('الكورس', max_length=30, choices=COURSES, default='tajweed')
+    lang = models.CharField('لغة الكورس', max_length=2, choices=LANGS, default='ar')
     code = models.CharField('رقم الشهادة', max_length=12, unique=True, default=new_code, editable=False)
     name = models.CharField('الاسم على الشهادة', max_length=60)
     gender = models.CharField('طالب/طالبة', max_length=1, choices=GENDERS, default='m')
@@ -38,4 +40,4 @@ class CourseCertificate(models.Model):
 
     def get_absolute_url(self):
         from django.urls import reverse
-        return reverse('course_certificate', args=[self.code])
+        return reverse('en_course_certificate' if self.lang == 'en' else 'course_certificate', args=[self.code])

@@ -13,16 +13,24 @@ log = logging.getLogger(__name__)
 
 def message(r, local_date):
     """(عنوان، نص، رابط) أو None لو مفيش حاجة تتبعت"""
+    en = r.lang == 'en'
     if r.kind == 'course':
         from courses import tajweed
         day = r.progress + 1
-        les = tajweed.lesson(day)
+        les = tajweed.lesson(day, 'en' if en else 'ar')
         if not les:
             return None
         if les['kind'] == 'final':
+            if en:
+                return ('Last day of the Tajweed course 🎓', 'Your final test is waiting, and then your certificate in your name.', les['url'])
             return ('آخر يوم في كورس التجويد 🎓', 'الاختبار النهائي مستنيك، وبعده شهادتك باسمك.', les['url'])
+        if en:
+            return (f'Day {day}: {les["title"]}', 'Your Tajweed lesson is ready: 10 minutes and you are done ✨', les['url'])
         return (f'اليوم {day}: {les["title"]}', 'درس التجويد بتاعك جاهز: 10 دقايق وتخلّصه ✨', les['url'])
     if r.kind == 'tasmee':
+        if en:
+            return ('Revise your memorization today 🎙️', 'Two minutes to recite the last page you memorized. The tool tells you if you miss a word.',
+                    '/en/quran/memorization-test/')
         return ('سمّع وردك النهارده 🎙️', 'دقيقتين تسمّع فيهم آخر صفحة حفظتها، والأداة هتقولك لو نسيت كلمة.', '/quran/tasmee/')
     if r.kind == 'contest':
         from contest.views import competition
