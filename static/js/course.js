@@ -38,6 +38,7 @@
       if (doneBtn) { doneBtn.textContent = '✓ اتسجّل إنك خلّصت الدرس'; doneBtn.disabled = true; }
       if (doneMsg) doneMsg.textContent = 'خلّصت ' + ar(count) + ' من ' + ar(total) + ' درس.' + (day < total ? ' درس بكرة مستنيك ✨' : '');
       track('course_lesson_done', { day: day, count: count });
+      window.dispatchEvent(new CustomEvent('alagme:course-progress'));
     };
     if (st.done[day] && doneBtn) doneBtn.textContent = '✓ خلّصت الدرس ده قبل كده';
     if (doneBtn) doneBtn.addEventListener('click', function () { markDone(null); });

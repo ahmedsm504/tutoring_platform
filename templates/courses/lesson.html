@@ -45,6 +45,7 @@
   <div class="crs-final-cta"><a class="btn btn-gold" href="{% url 'course_final' %}">ابدأ الاختبار النهائي ({{ final_count }} سؤال)</a></div>
   {% else %}
   <div class="crs-done"><button type="button" class="btn btn-primary" id="crs-done">✓ خلّصت درس اليوم</button><span id="crs-done-msg" role="status"></span></div>
+  {% include 'includes/reminder_box.html' with kind='course' text='عايز نفكّرك بدرس بكرة؟ إشعار على الموبايل كل يوم في الساعة اللي تختارها.' %}
   {% endif %}
 
   {% if les.more %}<aside class="related-learn" aria-labelledby="crs-more-title"><h2 id="crs-more-title" style="font-size:1.1rem;">للتوسع في الدرس</h2><ul>{% for slug, label in les.more %}<li><a href="/blog/{{ slug }}/">{{ label }}</a></li>{% endfor %}</ul></aside>{% endif %}

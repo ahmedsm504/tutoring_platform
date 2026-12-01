@@ -333,7 +333,9 @@
             serviceWorkerRegistration: registration
           });
           if (token) {
+            window.__pushToken = token;
             fetch('/save-fcm-token/', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'}, body: JSON.stringify({ token })});
+            window.dispatchEvent(new CustomEvent('alagme:push-token', { detail: token }));
           }
           // الإشعار وهو فاتح الموقع: نعرضه من الـ service worker عشان الضغط عليه يفتح المقال
           onMessage(messaging, (payload) => {
@@ -342,7 +344,10 @@
             if (n.title) registration.showNotification(n.title, { body: n.body || '', icon: '{% static "images/icon-192.png" %}', dir: 'rtl', lang: 'ar', data: { url } });
           });
           document.querySelectorAll('#enable-push, [data-push-card]').forEach((el) => { el.hidden = true; });
+          return token;
         }
+        // التذكير اليومي (static/js/reminders.js) بيطلب التوكن من هنا: بيسأل عن الإذن لما الزائر يدوس
+        window.alagmePush = (ask) => initPush(ask);
         if (Notification.permission === 'granted') {
           const idle = window.requestIdleCallback || ((f) => setTimeout(f, 3000));
           idle(() => initPush(false).catch(reportPushError));
