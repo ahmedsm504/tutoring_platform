@@ -1,0 +1,150 @@
+import glob
+import os
+from collections import Counter
+from types import SimpleNamespace
+from unittest import mock
+
+from django.conf import settings
+from django.test import TestCase
+
+from . import tajweed
+from .models import CourseCertificate
+
+FINAL = '/tajweed-course/final-test/'
+ISSUE = '/tajweed-course/certificate/'
+
+
+def correct_answers(wrong=0):
+    """إجابات الاختبار النهائي؛ wrong = عدد الأسئلة اللي تتجاوب غلط"""
+    out = {}
+    for i, les in enumerate(l for l in tajweed.lessons() if l['kind'] == 'lesson'):
+        q = les['quiz'][tajweed.FINAL_Q]
+        a = q['answer'] if i >= wrong else (q['answer'] + 1) % len(q['options'])
+        out['q_' + q['id']] = str(a)
+    return out
+
+
+class CourseContentTests(TestCase):
+    def test_thirty_lessons_valid(self):
+        ls = tajweed.lessons()
+        self.assertEqual([l['n'] for l in ls], list(range(1, 31)))
+        articles = {os.path.basename(f).split('_', 1)[1][:-4]
+                    for f in glob.glob(os.path.join(settings.BASE_DIR, 'content_seed', 'articles', '*.txt'))}
+        for les in ls:
+            expected = {'lesson': 3, 'review': 5, 'final': 0}[les['kind']]
+            self.assertEqual(len(les['quiz']), expected, les['n'])
+            self.assertNotIn('{{a:', les['body'])
+            self.assertTrue(les['title'] and les['goal'])
+            for ex in les['examples']:
+                self.assertTrue(any(marked for _, marked in ex['tokens']), (les['n'], ex['s'], ex['a']))
+                self.assertTrue(ex['audio'].startswith('https://everyayah.com/'))
+            for slug, _ in les['more']:
+                self.assertIn(slug, articles, les['n'])
+            for q in les['quiz']:
+                self.assertEqual(len(set(q['options'])), len(q['options']))
+                self.assertTrue(0 <= q['answer'] < len(q['options']))
+        self.assertEqual(len(tajweed.final_questions()), 26)
+
+    def test_answers_not_always_first(self):
+        spread = Counter(q['answer'] for les in tajweed.lessons() for q in les['quiz'])
+        self.assertGreater(len(spread), 2)
+        self.assertLess(max(spread.values()), 45)
+
+    def test_grade(self):
+        pct, review, right, total = tajweed.grade({k[2:]: v for k, v in correct_answers().items()})
+        self.assertEqual((pct, right, total, review), (100, 26, 26, []))
+        pct, review, *_ = tajweed.grade({k[2:]: v for k, v in correct_answers(wrong=9).items()})
+        self.assertLess(pct, tajweed.PASS_MARK)
+        self.assertEqual(len(review), 9)
+
+
+class CoursePagesTests(TestCase):
+    def test_landing_indexable(self):
+        r = self.client.get('/tajweed-course/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, 'rel="canonical" href="https://alagme.com/tajweed-course/"')
+        self.assertContains(r, '"@type":"Course"')
+        self.assertContains(r, '/tajweed-course/day-1/')
+        self.assertContains(r, '/tajweed-course/day-30/')
+        self.assertContains(r, 'ref=course-landing')
+
+    def test_lessons_render_noindex(self):
+        for n in (1, 7, 18, 29, 30):
+            r = self.client.get(f'/tajweed-course/day-{n}/')
+            self.assertEqual(r.status_code, 200, n)
+            self.assertContains(r, 'content="noindex, follow"')
+            self.assertContains(r, f'ref=course-day-{n}')
+        r = self.client.get('/tajweed-course/day-1/')
+        self.assertContains(r, 'id="crs-quiz-data"')
+        self.assertContains(r, '<mark>')
+        self.assertContains(r, 'class="qv"')  # الآية في الشرح بخط المصحف
+        self.assertContains(self.client.get('/tajweed-course/day-30/'), FINAL)
+        self.assertEqual(self.client.get('/tajweed-course/day-31/').status_code, 404)
+        self.assertEqual(self.client.get('/tajweed-course/day-0/').status_code, 404)
+
+    def test_sitemap_has_landing_only(self):
+        r = self.client.get('/sitemap.xml')
+        self.assertContains(r, 'https://alagme.com/tajweed-course/</loc>')
+        self.assertNotContains(r, '/tajweed-course/day-')
+
+    def test_final_test_hides_answers(self):
+        r = self.client.get(FINAL)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'type="radio"', count=26 * 3)
+        self.assertNotContains(r, 'crs-quiz-data')
+
+    @mock.patch('accounts.notifications.send_admin_notification')
+    def test_pass_and_certificate(self, notify):
+        r = self.client.post(FINAL, correct_answers())
+        self.assertContains(r, 'مبروك')
+        self.assertContains(r, 'action="/tajweed-course/certificate/"')
+        r = self.client.post(ISSUE, {'name': 'مريم أحمد', 'phone': '+966 50 000 0000', 'gender': 'f', 'contact_ok': '1',
+                                     'country': 'السعودية'})
+        cert = CourseCertificate.objects.get()
+        self.assertRedirects(r, f'/tajweed-course/certificate/{cert.code}/')
+        self.assertEqual((cert.score, cert.contact_ok, cert.gender), (100, True, 'f'))
+        notify.assert_called_once()
+        page = self.client.get(cert.get_absolute_url())
+        self.assertContains(page, 'مريم أحمد')
+        self.assertContains(page, 'أتمّت')
+        self.assertContains(page, 'noindex')
+        self.assertContains(page, 'ref=course-certificate')
+        self.assertEqual(self.client.get(f'/tajweed-course/certificate/{cert.code.lower()}/').status_code, 200)
+        # النجاح بيتستخدم مرة واحدة
+        self.assertRedirects(self.client.post(ISSUE, {'name': 'حد تاني', 'phone': '0100000000'}), FINAL)
+        self.assertEqual(CourseCertificate.objects.count(), 1)
+
+    def test_fail_shows_lessons_to_review(self):
+        r = self.client.post(FINAL, correct_answers(wrong=10))
+        self.assertContains(r, 'محتاج 70%')
+        self.assertContains(r, '/tajweed-course/day-')
+        self.assertRedirects(self.client.post(ISSUE, {'name': 'أحمد', 'phone': '0100000000'}), FINAL)
+        self.assertFalse(CourseCertificate.objects.exists())
+
+    def test_certificate_form_validation_and_honeypot(self):
+        self.client.post(FINAL, correct_answers(wrong=2))
+        r = self.client.post(ISSUE, {'name': 'أ', 'phone': '12', 'email': 'x@'})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'اكتب رقم واتساب صحيح')
+        self.assertContains(r, 'الإيميل مش صحيح')
+        self.assertFalse(CourseCertificate.objects.exists())
+        self.assertRedirects(self.client.post(ISSUE, {'name': 'روبوت', 'phone': '0100000000', 'website': 'x'}),
+                             '/tajweed-course/', fetch_redirect_response=False)
+        self.assertFalse(CourseCertificate.objects.exists())
+
+    def test_unknown_certificate_404(self):
+        self.assertEqual(self.client.get('/tajweed-course/certificate/NOPE1234/').status_code, 404)
+
+
+class CourseLinksTests(TestCase):
+    def test_tools_in_article_ctas(self):
+        from blog.cta import tools_for
+        post = SimpleNamespace(title='أحكام الإدغام', slug='idgham')
+        self.assertEqual(tools_for(post, 'tajweed')[0][0], '/tajweed-course/')
+        self.assertEqual(tools_for(post, 'hifz')[0][0], '/quran/tasmee/')
+
+    def test_home_and_footer_link_course(self):
+        r = self.client.get('/')
+        self.assertContains(r, '/tajweed-course/')
+        self.assertContains(r, '/quran/tasmee/')

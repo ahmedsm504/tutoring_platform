@@ -1,0 +1,41 @@
+import secrets
+
+from django.db import models
+
+ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+
+def new_code():
+    return ''.join(secrets.choice(ALPHABET) for _ in range(8))
+
+
+class CourseCertificate(models.Model):
+    """شهادة إتمام كورس مجاني. الاسم ورقم الواتساب بيتسجلوا هنا، فكل واحد خلّص الكورس عميل محتمل
+    للإدارة (contact_ok = وافق إننا نكلمه عن الحلقات)."""
+    COURSES = [('tajweed', 'كورس التجويد في 30 يوم')]
+    GENDERS = [('m', 'طالب'), ('f', 'طالبة')]
+
+    course = models.CharField('الكورس', max_length=30, choices=COURSES, default='tajweed')
+    code = models.CharField('رقم الشهادة', max_length=12, unique=True, default=new_code, editable=False)
+    name = models.CharField('الاسم على الشهادة', max_length=60)
+    gender = models.CharField('طالب/طالبة', max_length=1, choices=GENDERS, default='m')
+    phone = models.CharField('واتساب', max_length=25)
+    country = models.CharField('الدولة', max_length=60, blank=True, default='')
+    email = models.EmailField('الإيميل', blank=True, default='')
+    score = models.PositiveSmallIntegerField('نتيجة الاختبار النهائي %')
+    contact_ok = models.BooleanField('موافق نكلمه عن الحلقات', default=False)
+    contacted = models.BooleanField('اتكلمنا معاه', default=False)
+    notes = models.TextField('ملاحظات الإدارة', blank=True, default='')
+    created_at = models.DateTimeField('التاريخ', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'شهادة كورس'
+        verbose_name_plural = 'شهادات الكورسات (عملاء محتملين)'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.name} ({self.get_course_display()})'
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('course_certificate', args=[self.code])

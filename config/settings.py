@@ -109,6 +109,7 @@ INSTALLED_APPS = [
     'blog.apps.BlogConfig',
     'qna.apps.QnaConfig',
     'videos.apps.VideosConfig',
+    'courses.apps.CoursesConfig',
 ]
 
 MIDDLEWARE = [

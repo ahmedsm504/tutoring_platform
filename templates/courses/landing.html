@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}كورس تجويد مجاني أونلاين بشهادة: 30 درسًا من الصفر | العجمي{% endblock %}
+{% block meta_description %}تعلّم أحكام التجويد مجانًا في 30 يوم: درس قصير كل يوم بأمثلة صوتية من القرآن وأسئلة تختبر نفسك بيها، وفي الآخر اختبار نهائي وشهادة إتمام باسمك. برواية حفص.{% endblock %}
+{% block meta_keywords %}كورس تجويد مجاني, دورة تجويد مجانية بشهادة, تعلم التجويد أونلاين, تعلم أحكام التجويد من الصفر, دورة تجويد للمبتدئين, كورس تجويد أونلاين{% endblock %}
+{% block og_title %}كورس تجويد مجاني في 30 يوم بشهادة إتمام{% endblock %}
+{% block og_description %}درس قصير كل يوم بأمثلة صوتية وأسئلة، واختبار نهائي وشهادة باسمك. مجانًا ومن غير تسجيل.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'tajweed_course' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"كورس التجويد المجاني","item":"{{ SITE_URL }}{% url 'tajweed_course' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"كورس التجويد المجاني في 30 يوم","description":"30 درسًا قصيرًا في أحكام التجويد برواية حفص عن عاصم: مخارج الحروف وصفاتها، أحكام النون والميم، المدود، القلقلة، التفخيم والترقيق، اللامات، الإدغام، همزة الوصل، والوقف والابتداء، مع أمثلة صوتية وأسئلة واختبار نهائي وشهادة إتمام.","provider":{"@type":"Organization","name":"مؤسسة العجمي","sameAs":"{{ SITE_URL }}/"},"inLanguage":"ar","isAccessibleForFree":true,"educationalLevel":"Beginner","teaches":"أحكام التجويد برواية حفص عن عاصم","offers":[{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}],"hasCourseInstance":[{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT5H"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head crs-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">كورس التجويد المجاني</li></ol>
+  <h1>كورس تجويد مجاني في 30 يوم بشهادة إتمام</h1>
+  <p>درس قصير كل يوم في حدود عشر دقايق: شرح بسيط، وأمثلة من القرآن تسمعها بصوت الشيخ الحصري، وأسئلة تختبر بيها نفسك. وفي آخر يوم اختبار نهائي وشهادة باسمك. برواية حفص عن عاصم، ومن غير تسجيل.</p>
+  <ul class="crs-facts"><li>📚 {{ total }} درس</li><li>⏱️ 10 دقايق في اليوم</li><li>🎧 أمثلة صوتية</li><li>📝 اختبار في كل درس</li><li>🎓 شهادة إتمام</li></ul>
+  <p class="crs-hero-cta"><a class="btn btn-gold" id="crs-start" href="{% url 'tajweed_lesson' 1 %}">ابدأ اليوم الأول</a> <a class="btn btn-light" href="#syllabus">شوف الدروس</a></p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:980px;" id="crs-landing" data-total="{{ total }}">
+  <div class="crs-progress-card" id="crs-progress" hidden>
+    <div><strong id="crs-progress-text"></strong><div class="crs-track"><span id="crs-progress-bar"></span></div></div>
+    <a class="btn btn-primary" id="crs-continue" href="{% url 'tajweed_lesson' 1 %}">كمّل</a>
+  </div>
+  <div class="crs-reminder">
+    <p><strong>📅 ذكّرني كل يوم:</strong> نضيف لك تذكير يومي في تقويم موبايلك لمدة 30 يوم، عشان متفوّتش درس.</p>
+    <button type="button" class="btn" id="crs-ics">أضف التذكير للتقويم</button>
+  </div>
+
+  <h2 id="syllabus" style="margin-top:34px;">الدروس يوم بيوم</h2>
+  {% for w in weeks %}
+  <section class="crs-week" aria-label="{{ w.title }}">
+    <h3>{{ w.title }}</h3>
+    <ol class="crs-list">
+      {% for les in w.lessons %}<li data-day="{{ les.n }}"><a href="{{ les.url }}"><span class="crs-n">{{ les.n }}</span><span><strong>{{ les.title }}</strong><small>{{ les.goal }}</small></span>{% if les.kind == 'review' %}<em class="crs-tag">مراجعة</em>{% elif les.kind == 'final' %}<em class="crs-tag gold">اختبار وشهادة</em>{% endif %}</a></li>{% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <div class="article" style="margin-top:36px;">
+    <h2>إزاي الكورس ماشي؟</h2>
+    <ol>
+      <li><strong>ادخل على درس اليوم</strong> واقرا الشرح. كل درس مركّز على حكم واحد أو اتنين بس.</li>
+      <li><strong>اسمع الأمثلة وكررها</strong>: الكلمة المقصودة متعلّمة جوه الآية، وزرار «اسمع الآية» بيشغّلها بصوت الحصري.</li>
+      <li><strong>اعمل تمرين اليوم</strong> بصوت مسموع، ولو تقدر سجّل صوتك واسمعه.</li>
+      <li><strong>جاوب على أسئلة «اختبر نفسك»</strong>، وهتعرف الإجابة الصح وسببها على طول.</li>
+      <li><strong>في اليوم الثلاثين</strong> ادخل الاختبار النهائي ({{ final_count }} سؤال). لو جبت {{ pass_mark }}% أو أكتر، تاخد شهادة إتمام باسمك برقم تحقق خاص، تطبعها أو تحفظها PDF.</li>
+    </ol>
+    <p>تقدمك بيتحفظ على جهازك، فتقدر تكمّل من آخر درس وقفت عنده في أي وقت. ولو حابب تسبق وتخلّص أكتر من درس في اليوم، مفيش مانع.</p>
+
+    <h2>الكورس ده مناسب لمين؟</h2>
+    <ul>
+      <li>لأي حد بيقرا القرآن من المصحف وعايز يعرف أحكام التجويد ويطبقها صح.</li>
+      <li>للأمهات والآباء اللي عايزين يتابعوا ولادهم في الحفظ ويصححوا لهم.</li>
+      <li>للي درس تجويد زمان وعايز مراجعة منظمة.</li>
+    </ul>
+    <p>لو لسه مش بتعرف تقرا الحروف العربية من المصحف، ابدأ الأول بـ <a href="{% url 'pricing' %}#nour-albayan">دورة نور البيان</a> مع معلمة، وبعدها ارجع للكورس ده.</p>
+
+    <h2>أسئلة بتتكرر</h2>
+    <h3>هل الكورس مجاني فعلًا؟</h3>
+    <p>أيوه، الدروس والاختبار والشهادة مجانًا بالكامل، ومن غير تسجيل. بس الشهادة بتطلب الاسم اللي يتكتب عليها ورقم واتساب.</p>
+    <h3>الكورس برواية إيه؟</h3>
+    <p>برواية حفص عن عاصم من طريق الشاطبية، وهي الرواية المنتشرة في أغلب البلاد. ولو فيه وجه من طريق تاني، بنوضح ذلك.</p>
+    <h3>هل الشهادة دي إجازة في القرآن؟</h3>
+    <p>لأ. دي شهادة إتمام لكورس تعليمي مجاني. أما الإجازة فبتكون بالقراءة على شيخ متقن من أول المصحف لآخره.</p>
+    <h3>هل الكورس يغنيني عن المعلم؟</h3>
+    <p>الكورس بيعلّمك الأحكام، لكن النطق الصحيح بيتصحح بالسماع والتلقي. عشان كده بنقترح تقرا على معلم ولو حصة في الأسبوع، يسمع لك ويصحح لك اللي متحسش بيه لوحدك.</p>
+  </div>
+
+  <aside class="related-learn" aria-labelledby="crs-rel"><h2 id="crs-rel" style="font-size:1.2rem;">أدوات مجانية تساعدك</h2>
+    <ul>
+      <li><a href="{% url 'quran_tasmee' %}">تسميع القرآن بالصوت: سمّع حفظك واعرف غلطك</a></li>
+      <li><a href="{% url 'quran_index' %}">المصحف مكتوب واستماع آية بآية</a></li>
+      <li><a href="{% url 'level_test' %}">اختبار تحديد المستوى</a></li>
+      <li><a href="{% url 'category_posts' 'tajweed' %}">كل مقالات أحكام التجويد</a></li>
+    </ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز معلمة تسمع لك وتصحح تلاوتك وانت بتتعلم؟</strong> حصص تجويد فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={{ 'تعليم التجويد'|urlencode }}&amp;ref=course-landing">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}
