@@ -42,6 +42,12 @@ def _run():
     except Exception:
         logger.exception('IndexNow scheduler فشل')
     try:
+        if _claim('__scheduler__/reminders', timedelta(minutes=9)):
+            from reminders.dispatch import run as send_reminders
+            send_reminders()  # تذكير يومي (الكورس والتسميع والمسابقة) بتوقيت كل زائر
+    except Exception:
+        logger.exception('التذكير اليومي فشل')
+    try:
         from accounts.booking_alerts import notify_abandoned
         notify_abandoned()  # تنبيه الأدمن بالحجوزات اللي وقفت عند الخطوة الأولى
     except Exception:

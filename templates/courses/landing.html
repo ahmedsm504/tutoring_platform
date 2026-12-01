@@ -25,8 +25,9 @@
     <div><strong id="crs-progress-text"></strong><div class="crs-track"><span id="crs-progress-bar"></span></div></div>
     <a class="btn btn-primary" id="crs-continue" href="{% url 'tajweed_lesson' 1 %}">كمّل</a>
   </div>
-  <div class="crs-reminder">
-    <p><strong>📅 ذكّرني كل يوم:</strong> نضيف لك تذكير يومي في تقويم موبايلك لمدة 30 يوم، عشان متفوّتش درس.</p>
+  {% include 'includes/reminder_box.html' with kind='course' text='ذكّرني بدرس التجويد كل يوم: إشعار على الموبايل بدرس اليوم لحد ما تخلّص الكورس.' %}
+  <div class="crs-reminder" style="margin-top:12px;">
+    <p><strong>📅 أو في التقويم:</strong> نضيف لك تذكير يومي في تقويم موبايلك لمدة 30 يوم.</p>
     <button type="button" class="btn" id="crs-ics">أضف التذكير للتقويم</button>
   </div>
 

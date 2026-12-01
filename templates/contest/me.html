@@ -82,6 +82,7 @@
   </section>
   {% endif %}
 
+  {% if phase != 'after' %}{% include 'includes/reminder_box.html' with kind='contest' text='ذكّرني كل يوم في رمضان بأسئلة المسابقة.' hour=20 %}{% endif %}
   <section class="rc-card rc-link">
     <h2>رابط صفحتك (افتحه من أي جهاز)</h2>
     <p class="rc-url" dir="ltr" id="rc-url">{{ link }}</p>

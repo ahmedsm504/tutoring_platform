@@ -111,6 +111,7 @@ INSTALLED_APPS = [
     'videos.apps.VideosConfig',
     'courses.apps.CoursesConfig',
     'contest.apps.ContestConfig',
+    'reminders.apps.RemindersConfig',
 ]
 
 MIDDLEWARE = [

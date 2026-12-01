@@ -1,0 +1,30 @@
+{% load static %}{# kind = course | tasmee | contest ، text = جملة الدعوة ، hour = الساعة الافتراضية #}
+<style>
+.rm-box{margin-top:18px;background:var(--green-tint);border-radius:var(--radius);padding:14px 18px}
+.rm-box[hidden],.rm-box [hidden]{display:none!important}
+.rm-text{margin:0 0 10px;font-weight:600}
+.rm-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rm-row select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:44px}
+.rm-row .btn{min-height:44px;padding-inline:18px}
+.rm-msg{margin:8px 0 0;font-size:.92rem;color:var(--green-deep);font-weight:600}
+.rm-msg:empty{display:none}
+</style>
+<div class="rm-box" data-reminder-box="{{ kind }}">
+  <p class="rm-text">🔔 {{ text }}</p>
+  <div class="rm-row">
+    <label class="rm-hour">الساعة
+      <select data-reminder-hour aria-label="ساعة التذكير">
+        {% with h=hour|default:20 %}
+        <option value="8"{% if h == 8 %} selected{% endif %}>8 الصبح</option>
+        <option value="13"{% if h == 13 %} selected{% endif %}>1 الضهر</option>
+        <option value="17"{% if h == 17 %} selected{% endif %}>5 العصر</option>
+        <option value="20"{% if h == 20 %} selected{% endif %}>8 بالليل</option>
+        <option value="22"{% if h == 22 %} selected{% endif %}>10 بالليل</option>
+        {% endwith %}
+      </select></label>
+    <button type="button" class="btn btn-primary" data-reminder>فعّل التذكير اليومي</button>
+    <button type="button" class="btn" data-reminder-off hidden>إيقاف التذكير</button>
+  </div>
+  <p class="rm-msg" data-reminder-msg role="status"></p>
+</div>
+<script src="{% static 'js/reminders.js' %}" defer></script>
