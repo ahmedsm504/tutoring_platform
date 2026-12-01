@@ -59,11 +59,12 @@ def season(request):
     days = (date(*RAMADAN_START) - today).days
     if days > 0:
         text = (f'{days} day{"" if days == 1 else "s"} to Ramadan 🌙 Get your Quran plan ready' if en
-                else f'باقي {days} {"أيام" if 3 <= days <= 10 else "يوم"} على رمضان 🌙 جهّز خطة ختمتك وتحدي طفلك')
+                else f'باقي {days} {"أيام" if 3 <= days <= 10 else "يوم"} على رمضان 🌙 سجّل في مسابقة رمضان القرآنية للكبار والصغار')
     else:
         text = ('Ramadan Mubarak 🌙 Your daily Quran plan and kids\' challenge' if en
-                else 'رمضان كريم 🌙 خطة الختمة اليومية وتحدي الأطفال')
-    return {'RAMADAN_BANNER': {'text': text, 'url': '/en/ramadan/' if en else '/ramadan/'}}
+                else 'رمضان كريم 🌙 أسئلة مسابقة رمضان النهارده مستنياك')
+    # بالعربي الشريط بيودي على المسابقة (contest)، وصفحة رمضان فيها الخطط
+    return {'RAMADAN_BANNER': {'text': text, 'url': '/en/ramadan/' if en else '/ramadan/competition/'}}
 
 
 def ads(request):

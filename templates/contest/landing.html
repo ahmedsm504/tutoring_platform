@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}مسابقة رمضان القرآنية 2027 للكبار والصغار: ورد يومي وأسئلة ونقاط | العجمي{% endblock %}
+{% block meta_description %}مسابقة رمضان القرآنية مجانًا من مؤسسة العجمي: ورد يومي و3 أسئلة كل يوم من جزء اليوم، ونقاط ولوحة شرف للكبار والأطفال، وشهادة لكل اللي يكمّل. سجّل من دلوقتي.{% endblock %}
+{% block meta_keywords %}مسابقة رمضان, مسابقة رمضان القرآنية, مسابقة قرآنية أونلاين, مسابقة رمضان للأطفال, أسئلة رمضان, مسابقة حفظ القرآن, مسابقة رمضان 2027{% endblock %}
+{% block og_title %}مسابقة رمضان القرآنية للكبار والصغار: ورد يومي وأسئلة ونقاط وشهادة{% endblock %}
+{% block og_description %}كل يوم في رمضان: ورد، و3 أسئلة من جزء اليوم، ونقاط ولوحة شرف. مجانًا ومن أي دولة.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'ramadan_competition' %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/contest.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"رمضان مع القرآن","item":"{{ SITE_URL }}{% url 'ramadan' %}"},{"@type":"ListItem","position":3,"name":"مسابقة رمضان القرآنية","item":"{{ SITE_URL }}{% url 'ramadan_competition' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"{{ comp.title }}","description":"مسابقة قرآنية مجانية أونلاين طوال شهر رمضان للكبار والأطفال: ورد يومي وثلاثة أسئلة كل يوم من جزء اليوم، ونقاط ولوحة شرف وشهادات.","startDate":"{{ comp.start_date|date:'Y-m-d' }}","endDate":"{{ comp.end_date|date:'Y-m-d' }}","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode","location":{"@type":"VirtualLocation","url":"{{ SITE_URL }}{% url 'ramadan_competition' %}"},"image":"{{ SITE_URL }}{% static 'images/og-image.jpg' %}","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"{{ SITE_URL }}{% url 'ramadan_competition' %}"},"organizer":{"@type":"Organization","name":"مؤسسة العجمي","url":"{{ SITE_URL }}/"},"inLanguage":"ar"}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'ramadan' %}">رمضان مع القرآن</a></li><li aria-current="page">مسابقة رمضان</li></ol>
+  <h1>مسابقة رمضان القرآنية للكبار والصغار 🌙</h1>
+  <p>كل يوم في رمضان: ورد من القرآن، و3 أسئلة سريعة من جزء اليوم، ونقاط بتجمعها ولوحة شرف للكبار ولوحة للأطفال. ولكل اللي يكمّل شهادة باسمه. مجانًا ومن أي دولة.</p>
+  {% if phase == 'before' %}<p class="rc-count"><strong>{{ days_left }}</strong> يوم على بداية المسابقة (أول رمضان 1448 إن شاء الله)</p>
+  {% elif phase == 'running' %}<p class="rc-count">المسابقة شغالة: النهارده اليوم <strong>{{ today }}</strong> من {{ comp.days }}</p>
+  {% else %}<p class="rc-count">انتهت {{ comp.title }}. شكرًا لكل اللي شاركوا 🤍</p>{% endif %}
+  <p class="rc-cta">{% if me %}<a class="btn btn-gold" href="{% url 'contest_me' %}">صفحتي في المسابقة</a>{% elif comp.registration_open and phase != 'after' %}<a class="btn btn-gold" href="#register">سجّل مجانًا</a>{% endif %}
+    <a class="btn btn-light" href="#how">إزاي بتمشي؟</a></p>
+</div></header>
+
+<section class="section"><div class="container rc-wrap" id="rc-landing">
+  <div class="article">
+    <h2 id="how">إزاي المسابقة بتمشي؟</h2>
+    <ol>
+      <li><strong>سجّل من دلوقتي</strong> بالاسم ورقم الواتساب (لو المتسابق طفل، اكتب رقم ولي الأمر). مش محتاج حساب ولا باسورد.</li>
+      <li><strong>كل يوم في رمضان</strong> افتح صفحتك في المسابقة، وسجّل وردك، وجاوب على 3 أسئلة من <strong>جزء اليوم</strong>: اليوم الأول من الجزء الأول، والتاني من التاني، لحد الجزء الثلاثين.</li>
+      <li><strong>اجمع نقاط</strong> وشوف ترتيبك في لوحة الشرف. الأطفال ليهم لوحة لوحدهم.</li>
+      <li><strong>في آخر رمضان</strong>، كل اللي شارك {{ cert_days }} يوم أو أكتر ياخد شهادة مشاركة باسمه، والأوائل في كل فئة ياخدوا شهادة تفوق.</li>
+    </ol>
+    <p>أسئلة كل يوم بتفضل مفتوحة يومين، عشان فرق التوقيت بين الدول. والأسئلة طالعة من نص المصحف نفسه، فهي نفس الأسئلة لكل المتسابقين.</p>
+
+    <h2 id="points">النقاط</h2>
+    <div class="table-wrap"><table><thead><tr><th scope="col">المهمة اليومية</th><th scope="col">النقاط</th></tr></thead><tbody>
+      <tr><td>قريت جزء كامل</td><td>10</td></tr>
+      <tr><td>نص جزء / ربع جزء / صفحة أو أكتر</td><td>6 / 3 / 1</td></tr>
+      <tr><td>كل إجابة صح من الأسئلة التلاتة</td><td>5</td></tr>
+      <tr><td>سمّعت جزء من حفظك النهارده</td><td>3</td></tr>
+      <tr><td><strong>أقصى نقاط في اليوم</strong></td><td><strong>28</strong></td></tr>
+    </tbody></table></div>
+
+    <h2 id="prizes">الجوائز</h2>
+    {% if prizes %}<ul>{% for line in prizes %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% else %}<p>الجوائز هتتعلن هنا قبل رمضان إن شاء الله. والشهادات لكل اللي يكمّل.</p>{% endif %}
+  </div>
+
+  {% if board %}
+  <section class="rc-board" aria-labelledby="rc-board-title">
+    <h2 id="rc-board-title">🏆 لوحة الشرف</h2>
+    <div class="rc-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="all">الكل</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="adults">الكبار</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="kids">الأطفال</button>
+    </div>
+    {% for key, rows in board.items %}
+    <ol class="rc-rank" data-panel="{{ key }}"{% if key != 'all' %} hidden{% endif %}>
+      {% for r in rows %}<li><span class="rc-place">{{ forloop.counter }}</span><span class="rc-who">{{ r.name }}{% if r.country %} <small>· {{ r.country }}</small>{% endif %}</span><span class="rc-pts">{{ r.points }} نقطة</span></li>
+      {% empty %}<li class="rc-empty">لسه محدش جمع نقاط في الفئة دي.</li>{% endfor %}
+    </ol>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if comp.registration_open and phase != 'after' and not me %}
+  <section class="rc-register" id="register" aria-labelledby="rc-reg-title">
+    <h2 id="rc-reg-title">سجّل في المسابقة مجانًا</h2>
+    {% if errors %}<div class="notice notice-error" role="alert">من فضلك راجع الحقول اللي عليها ملاحظة.</div>{% endif %}
+    <form method="post" action="{% url 'contest_register' %}" class="form-card" novalidate>
+      {% csrf_token %}
+      <div class="hp-field" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="field"><label for="rc-name">اسم المتسابق (بيظهر في لوحة الشرف والشهادة)<span class="req" aria-hidden="true">*</span></label>
+        <input id="rc-name" name="name" maxlength="40" required value="{{ form.name|default:'' }}" placeholder="مثلًا: يوسف أحمد">
+        {% if errors.name %}<div class="err">{{ errors.name }}</div>{% endif %}</div>
+      <div class="field-row">
+        <div class="field"><span class="lbl">الفئة</span><div class="rc-seg">{% for v, label in age_choices %}<label><input type="radio" name="age_group" value="{{ v }}"{% if form.age_group == v or not form.age_group and v == 'adults' %} checked{% endif %}> {{ label }}</label>{% endfor %}</div></div>
+        <div class="field"><span class="lbl">المتسابق</span><div class="rc-seg"><label><input type="radio" name="gender" value="m"{% if form.gender != 'f' %} checked{% endif %}> ولد / رجل</label><label><input type="radio" name="gender" value="f"{% if form.gender == 'f' %} checked{% endif %}> بنت / سيدة</label></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="rc-phone">رقم الواتساب (أو رقم ولي الأمر)<span class="req" aria-hidden="true">*</span></label>
+          <input id="rc-phone" name="phone" type="tel" dir="ltr" style="text-align:right" maxlength="25" required value="{{ form.phone|default:'' }}" placeholder="+966 50 000 0000">
+          {% if errors.phone %}<div class="err">{{ errors.phone }}</div>{% endif %}</div>
+        <div class="field"><label for="rc-country">الدولة</label><input id="rc-country" name="country" maxlength="60" value="{{ form.country|default:'' }}" placeholder="مثلًا: السعودية"></div>
+      </div>
+      <label class="rc-check"><input type="checkbox" name="contact_ok" value="1"{% if form.contact_ok %} checked{% endif %}> ابعتولي على واتساب عرض رمضان لحلقات التحفيظ مع معلمة</label>
+      <button type="submit" class="btn btn-gold btn-block">سجّلني في المسابقة</button>
+      <p class="rc-note">بنعرض الاسم والدولة بس في لوحة الشرف، ورقم الواتساب مش بيظهر لحد.</p>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="rc-demo" id="demo" aria-labelledby="rc-demo-title">
+    <h2 id="rc-demo-title">جرّب أسئلة زي أسئلة المسابقة</h2>
+    <p>دي أسئلة تجريبية من جزء عمّ، ومش بتتحسب في النقاط.</p>
+    <div id="rc-demo"></div>
+    <p class="rc-demo-result" id="rc-demo-result" role="status" aria-live="polite"></p>
+  </section>
+  {{ demo|json_script:"rc-demo-data" }}
+
+  <div class="article" style="margin-top:34px;">
+    <h2>أسئلة بتتكرر</h2>
+    <h3>المسابقة مجانية؟ ومين يقدر يشارك؟</h3>
+    <p>مجانية بالكامل، ولأي حد من أي دولة: كبير أو طفل. والطفل الصغير يقدر يشارك مع ماما أو بابا، يقروا الأسئلة سوا.</p>
+    <h3>لو فاتني يوم؟</h3>
+    <p>أسئلة كل يوم بتفضل مفتوحة يومين. ولو فاتك اليومين، كمّل من بعدها عادي. الشهادة بتحتاج {{ cert_days }} يوم مشاركة من {{ comp.days }}.</p>
+    <h3>إزاي أدخل صفحتي من موبايل تاني؟</h3>
+    <p>بعد التسجيل هتلاقي في صفحتك رابط خاص بيك. احفظه أو ابعته لنفسك على واتساب، وافتحه من أي جهاز.</p>
+    <h3>مين بيشوف بياناتي؟</h3>
+    <p>لوحة الشرف فيها الاسم والدولة والنقاط بس. رقم الواتساب بيوصل لإدارة المؤسسة بس، عشان التواصل بخصوص المسابقة والجوائز.</p>
+  </div>
+
+  <div class="rc-share">
+    <p><strong>ادعُ أهلك وصحابك ينافسوك 🤍</strong> «مَن دلّ على خيرٍ فله مثلُ أجرِ فاعله» (رواه مسلم).</p>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'تعالى نتسابق في رمضان 🌙 مسابقة رمضان القرآنية للكبار والصغار: ورد يومي وأسئلة ونقاط وشهادة، مجانًا. سجّل من هنا: '|urlencode }}{{ SITE_URL|urlencode }}{{ request.path|urlencode }}">ابعت المسابقة على واتساب</a>
+  </div>
+
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز ولادك يحفظوا ويتقنوا القرآن في رمضان مع معلمة؟</strong> حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=ramadan-competition">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/contest.js' %}" defer></script>{% endblock %}

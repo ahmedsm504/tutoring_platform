@@ -8,6 +8,7 @@ PRIVATE_PATHS = [
     '/report/', '/accounts/', '/save-fcm-token/', '/learning/', '/homework-audio/',
     '/questions/vote/', '/questions/vote-community/', '/questions/report/', '/questions/subscribe/',
     '/questions/verify-community/', '/questions/delete-community/',
+    '/ramadan/competition/p/', '/ramadan/competition/me/', '/ramadan/competition/certificate/',
     '/blog/?search=', '/questions/?search=', '/*?sort=',
     # روابط فيها باراميترات تتبع/حاسبات، ليها canonical للرابط النضيف؛ بنقفلها عشان جوجل يصرف الزحف على المقالات
     '/contact/?', '/en/contact/?', '/*?*kh=', '/*?*years=', '/blog/?category=', '/questions/?filter=',
@@ -41,6 +42,7 @@ def llms_txt(request):
 - [المدونة]({site}/blog/): مقالات عن الحفظ والتجويد والتربية القرآنية
 - [أسئلة وأجوبة]({site}/questions/): أسئلة الناس عن القرآن والتجويد وإجاباتها
 - [كورس التجويد المجاني]({site}/tajweed-course/): 30 درسًا قصيرًا في أحكام التجويد برواية حفص مع أمثلة صوتية وأسئلة واختبار نهائي وشهادة إتمام
+- [مسابقة رمضان القرآنية]({site}/ramadan/competition/): مسابقة مجانية طوال رمضان للكبار والأطفال: ورد يومي وأسئلة من جزء اليوم ونقاط ولوحة شرف وشهادات
 - [تسميع القرآن بالصوت]({site}/quran/tasmee/): أداة مجانية تخفي الآيات وتظهرها كلمة كلمة أثناء التسميع من الحفظ وتعلّم الكلمات المنسية
 - [القرآن الكريم مكتوب واستماع]({site}/quran/): نص المصحف بالرسم العثماني لكل السور مع استماع آية بآية بصوت الحصري والمنشاوي وغيرهم
 - [وظائف مؤسسة العجمي]({site}/jobs/): وظائف معلمات قرآن وتجويد ومشرفات حلقات أونلاين من البيت، مع نموذج تقديم إلكتروني

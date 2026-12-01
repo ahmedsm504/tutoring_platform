@@ -93,6 +93,7 @@ urlpatterns = [
     path('videos/', include('videos.urls')),
     path('', include('careers.urls')),
     path('', include('courses.urls')),
+    path('', include('contest.urls')),
     path('firebase-messaging-sw.js', TemplateView.as_view(
         template_name='firebase-messaging-sw.js', content_type='application/javascript'
     ), name='firebase-sw'),
