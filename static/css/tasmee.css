@@ -1,0 +1,66 @@
+/* أداة تسميع القرآن بالصوت (templates/learning/tasmee.html + static/js/tasmee.js) */
+#tasmee [hidden]{display:none!important}
+.tm-board{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:clamp(14px,3vw,26px);box-shadow:var(--shadow)}
+.tm-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.tm-field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--ink-soft);min-width:0}
+.tm-field select,.tm-field input{font:inherit;font-size:1rem;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:46px}
+.tm-field select{max-width:100%;width:min(340px,86vw)}
+.tm-field input{width:86px}
+.tm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tm-chip{font:inherit;font-size:.86rem;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.tm-chip:hover{border-color:var(--gold)}
+.tm-chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tm-popular{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none;font-size:.85rem}
+.tm-popular li:first-child{color:var(--muted);font-weight:600;align-self:center}
+.tm-popular a{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--green-tint);text-decoration:none;font-weight:600}
+.tm-mic-row{display:flex;align-items:center;gap:14px 18px;margin:20px 0 4px;flex-wrap:wrap}
+.tm-mic{display:inline-flex;align-items:center;gap:10px;border:none;border-radius:999px;padding:14px 28px;font:inherit;font-weight:800;font-size:1.08rem;color:#fff;background:linear-gradient(135deg,var(--green),var(--green-deep));cursor:pointer;box-shadow:0 10px 24px rgba(39,71,217,.28);min-height:58px}
+.tm-mic svg{width:24px;height:24px;flex-shrink:0}
+.tm-mic.on{background:linear-gradient(135deg,#e5484d,#b42318);animation:tm-pulse 1.4s infinite}
+@keyframes tm-pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%{box-shadow:0 0 0 16px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+@media (prefers-reduced-motion:reduce){.tm-mic.on{animation:none}}
+.tm-status{margin:0;flex:1 1 240px;font-weight:600;color:var(--ink-soft);line-height:1.6}
+.tm-heard{min-height:1.5em;margin:6px 0 0;font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+.tm-progress{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 4px}
+.tm-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .3s}
+.tm-count{font-size:.8rem;color:var(--muted);margin:0}
+.tm-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.tm-tools .btn{min-height:44px;padding-inline:16px}
+.tm-manual-note{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--gold-soft);font-size:.92rem}
+.tm-text{background:#fffdf7;border-radius:20px;padding:clamp(16px,4vw,32px);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--gold) 8%,transparent);margin-top:14px}
+.tm-basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:clamp(1.3rem,3.4vw,1.8rem);color:var(--green);margin:0 0 8px}
+.tm-flow{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(1.4rem,3.8vw,2rem);line-height:2.7;text-align:justify;text-align-last:center;margin:0;color:var(--ink)}
+.tm-flow .w{border-radius:8px;padding:0 2px;transition:color .25s,background .25s}
+.tm-num{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;margin:0 .15em;border-radius:50%;border:1.5px solid var(--gold);color:#b7791f;font-family:var(--font-body);font-size:.5em;font-weight:700;vertical-align:middle;line-height:1}
+/* الآيات مخفية: الكلمة بتظهر لما تتقال */
+.tm-hidden .tm-flow .w:not(.ok):not(.skip):not(.hint):not(.fixed):not(.maybe){color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent);user-select:none}
+.tm-flow .w.maybe{color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.tm-flow .w.ok{color:var(--ink)}
+.tm-flow .w.skip{color:#b42318;background:#fde8e7;text-decoration:underline wavy #e5484d;text-underline-offset:7px;cursor:pointer}
+.tm-flow .w.hint{color:#8a5300;background:#fff1cc;cursor:pointer}
+.tm-flow .w.fixed{color:var(--ink);background:#e3f5e9;cursor:pointer}
+.tm-flow .w.next{box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 60%,transparent)}
+.tm-manual .tm-flow .w.ok{cursor:pointer}
+.tm-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;padding:0;list-style:none;font-size:.8rem;color:var(--muted)}
+.tm-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-1px}
+.tm-privacy{font-size:.78rem;color:var(--muted);margin:10px 2px 0}
+.tm-result{margin-top:22px;border:2px solid var(--green-tint);border-radius:var(--radius-lg);padding:clamp(16px,3vw,26px);background:#fff;box-shadow:var(--shadow)}
+.tm-result h2{margin-bottom:6px}
+.tm-msg{font-weight:700;color:var(--green-deep);margin:0}
+.tm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:0;margin:14px 0;list-style:none}
+.tm-stats li{background:var(--green-tint);border-radius:14px;padding:12px 14px;font-size:.88rem;line-height:1.5}
+.tm-stats strong{display:block;font-size:1.4rem;color:var(--green-deep)}
+.tm-result h3{font-size:1.05rem;margin:16px 0 6px}
+.tm-badlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.tm-badlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.tm-badwords{font-family:'Amiri Quran',serif;font-size:1.3rem;line-height:2}
+.tm-badwords mark{background:#fde8e7;color:#b42318;border-radius:6px;padding:0 4px}
+.tm-play{font:inherit;font-weight:700;font-size:.85rem;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px}
+.tm-play:hover{border-color:var(--gold)}
+.tm-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tm-note{font-size:.85rem;color:var(--muted)}
+.tm-cta{margin-top:16px}
+.tm-history{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+.tm-history h2{font-size:1.05rem;margin:0 0 4px}
+.tm-history ul{padding-inline-start:18px;margin:4px 0 0;font-size:.92rem}
+@media (max-width:560px){.tm-mic{width:100%;justify-content:center}.tm-field input{width:72px}}

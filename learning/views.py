@@ -364,6 +364,16 @@ def quran_surah(request, n):
     }))
 
 
+def tasmee(request):
+    """تسميع القرآن بالصوت: الآيات مخفية وبتظهر وانت بتقرا من حفظك (static/js/tasmee.js).
+    ?s=رقم السورة&from=&to= بتختار الآيات من الأول (الرابط الأساسي هو الـ canonical)."""
+    idx = quran.index()
+    return render(request, 'learning/tasmee.html', {
+        'tm_index': [[s['id'], s['name'], s['count']] for s in idx],
+        'popular': [(n, idx[n - 1]['name']) for n in (1, 67, 18, 36, 55, 56, 78, 87, 112)],
+    })
+
+
 def juz_amma_challenge(request):
     import copy
     from .challenge import RAMADAN_START, plan

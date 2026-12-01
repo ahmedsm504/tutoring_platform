@@ -54,6 +54,29 @@ class PublicQuranTests(TestCase):
     def test_sitemap_has_surahs(self):
         r = self.client.get('/sitemap.xml')
         self.assertContains(r, '/quran/114/')
+        self.assertContains(r, '/quran/tasmee/')
+
+
+class TasmeeTests(TestCase):
+    def test_page_renders_tool_and_seo(self):
+        r = self.client.get('/quran/tasmee/?s=67&from=1&to=5')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        # الرابط الأساسي من غير باراميترات عشان صفحة واحدة بس تتفهرس
+        self.assertContains(r, 'rel="canonical" href="https://alagme.com/quran/tasmee/"')
+        self.assertContains(r, 'id="tasmee"')
+        self.assertContains(r, 'js/tasmee')
+        self.assertContains(r, 'WebApplication')
+        data = json.loads(r.content.decode().split('id="tm-index" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(len(data), 114)
+        self.assertEqual(data[66], [67, 'الملك', 30])
+        self.assertContains(r, 'ref=tasmee-page')
+
+    def test_entry_points_link_to_tool(self):
+        self.assertContains(self.client.get('/quran/67/'), '/quran/tasmee/?s=67')
+        self.assertContains(self.client.get('/quran/hifz-tracker/'), '/quran/tasmee/?s=114')
+        self.assertContains(self.client.get('/quran/juz-amma-challenge/'), '/quran/tasmee/?s=114&amp;from=1&amp;to=6')
+        self.assertContains(self.client.get('/quran/'), '/quran/tasmee/')
 
 
 @override_settings(**SETTINGS)
