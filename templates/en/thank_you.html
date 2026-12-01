@@ -18,6 +18,10 @@
       <a class="btn btn-primary" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">Want a faster reply? WhatsApp us</a>
       <a class="btn btn-ghost" href="{% url 'en_home' %}">Home</a>
     </div>
+    <div style="text-align:left;margin-top:40px;">
+      <h2 style="font-size:1.25rem;">🎁 While you wait: try our free tools</h2>
+      {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS compact=1 %}
+    </div>
   </div>
 </section>
 <script>

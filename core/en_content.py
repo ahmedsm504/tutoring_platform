@@ -253,6 +253,6 @@ PAIRS = {
     'editorial_policy': 'en_editorial_policy', 'quran_index': 'en_quran_index', 'blog_list': 'en_blog_list',
     'thank_you': 'en_thank_you',
     'khatma_planner': 'en_khatma_planner', 'hifz_planner': 'en_hifz_planner',
-    'quran_tasmee': 'en_quran_tasmee', 'tajweed_course': 'en_tajweed_course', 'course_final': 'en_course_final',
+    'free_tools': 'en_free_tools', 'quran_tasmee': 'en_quran_tasmee', 'tajweed_course': 'en_tajweed_course', 'course_final': 'en_course_final',
 }
 PAIRS.update({v: k for k, v in list(PAIRS.items())})

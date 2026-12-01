@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}أدوات قرآنية مجانية: كورس تجويد، تسميع بالصوت، مسابقات للأطفال وخطط حفظ | العجمي{% endblock %}
+{% block meta_description %}كل الأدوات والمسابقات المجانية في مؤسسة العجمي: كورس تجويد بشهادة، تسميع القرآن بالصوت، ركن الأطفال، مسابقة رمضان، خطة الحفظ، حاسبة الختمة والمصحف مع الاستماع. مجانًا ومن غير تسجيل.{% endblock %}
+{% block meta_keywords %}أدوات قرآنية مجانية, تطبيق تسميع القرآن, كورس تجويد مجاني, مسابقة قرآنية للأطفال, خطة حفظ القرآن, حاسبة ختم القرآن, مصحف استماع{% endblock %}
+{% block og_title %}أدوات ومسابقات قرآنية مجانية للعيلة كلها{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'free_tools' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الأدوات المجانية","item":"{{ SITE_URL }}{% url 'free_tools' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">الأدوات المجانية</li></ol>
+  <h1>🎁 أدوات ومسابقات قرآنية مجانية</h1>
+  <p>{{ count }} أداة مجانية تساعدك تتعلم التجويد، وتحفظ وتراجع، وتحبّب ولادك في القرآن، وتنظم ختمتك. كلها شغالة من الموبايل، ومن غير تسجيل ولا اشتراك.</p>
+</div></header>
+
+<section class="section"><div class="container">
+  {% for g in groups %}{% if g.tools %}
+  <section class="tools-group" aria-labelledby="tg-{{ g.key }}">
+    <h2 id="tg-{{ g.key }}">{{ g.title }}</h2>
+    {% include 'includes/tool_cards.html' with tools=g.tools %}
+  </section>
+  {% endif %}{% endfor %}
+
+  <div class="article" style="margin-top:40px;">
+    <h2>تبدأ بإيه؟</h2>
+    <ul>
+      <li><strong>لو عايز تتعلم أحكام التجويد:</strong> ابدأ <a href="{% url 'tajweed_course' %}">كورس التجويد المجاني</a>، درس قصير كل يوم، وفي الآخر شهادة.</li>
+      <li><strong>لو بتحفظ:</strong> اعمل <a href="{% url 'hifz_planner' %}">خطة حفظ</a> تناسب وقتك، وسمّع كل يوم <a href="{% url 'quran_tasmee' %}">بصوتك</a>، وعلّم اللي حفظته في <a href="{% url 'quran_tracker' %}">متابعة الحفظ</a>.</li>
+      <li><strong>لو عندك أطفال:</strong> اقروا مع بعض حكاية من <a href="{% url 'kids_corner' %}">ركن الأطفال</a> واجمعوا النجوم، وجرّبوا <a href="{% url 'juz_amma_challenge' %}">تحدي جزء عمّ</a>.</li>
+      <li><strong>في رمضان:</strong> اعمل <a href="{% url 'khatma_planner' %}">جدول ختمتك</a> وشارك في <a href="{% url 'ramadan_competition' %}">مسابقة رمضان</a>.</li>
+    </ul>
+    <p>الأدوات بتساعدك تنظّم وتراجع، لكن التلاوة الصحيحة بتتعلّم بالسماع من معلم. عشان كده لو حابب حد يسمع لك ويصحح لك، احجز حلقة تجريبية مجانية.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز معلمة تسمع لك وتصحح تلاوتك؟</strong> حصص فردية أونلاين على توقيت بلدك، للأطفال والكبار، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=free-tools">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}

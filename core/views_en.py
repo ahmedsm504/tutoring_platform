@@ -202,3 +202,9 @@ def ramadan(request):
     juz = [(n, f'/blog/juz-{n}-of-the-quran-summary-english/' if f'juz-{n}-of-the-quran-summary-english' in live else '')
            for n in range(1, 31)]
     return render(request, 'en/ramadan.html', {'ALT_URL': '/ramadan/', 'juz': juz})
+
+
+def free_tools(request):
+    """All the free tools in one page (the list itself is in core/free_tools.py)"""
+    from . import free_tools as ft
+    return render(request, 'en/free_tools.html', {'groups': ft.grouped('en'), 'count': len(ft.tools('en'))})

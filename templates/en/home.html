@@ -54,6 +54,15 @@
   </div>
 </section>
 
+<section class="section tools-home" aria-labelledby="tools-title">
+  <div class="container">
+    <div class="section-head center"><h2 id="tools-title">🎁 Free Quran tools for the whole family</h2>
+      <p>Learn Tajweed, test your memorization by voice and plan your hifz or khatam. All free, no sign-up.</p></div>
+    {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS %}
+    <p class="tools-more"><a class="btn btn-ghost" href="{% url 'en_free_tools' %}">All free tools ({{ TOOLS_COUNT }}) →</a></p>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="steps-title">
   <div class="container">
     <div class="section-head">

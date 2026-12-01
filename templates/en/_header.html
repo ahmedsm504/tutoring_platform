@@ -7,9 +7,15 @@
         {% with u=request.resolver_match.url_name %}
         <nav class="nav" id="site-nav" aria-label="Main menu">
           <a href="{% url 'en_home' %}" {% if u == 'en_home' %}aria-current="page"{% endif %}>Home</a>
+          <div class="nav-drop">
+            <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools">🎁 Free tools <span class="nav-new">New</span></button>
+            <div class="nav-drop-panel" id="nav-tools">
+              {% for t in NAV_TOOLS %}<a href="{{ t.href }}"><span aria-hidden="true">{{ t.emoji }}</span>{{ t.title }}{% if t.badge %} <em>{{ t.badge }}</em>{% endif %}</a>{% endfor %}
+              <a class="nav-drop-all" href="{{ FREE_TOOLS_URL }}">All free tools →</a>
+            </div>
+          </div>
           <a href="{% url 'en_pricing' %}" {% if u == 'en_pricing' %}aria-current="page"{% endif %}>Programmes</a>
           <a href="{% url 'en_about' %}" {% if u == 'en_about' %}aria-current="page"{% endif %}>About us</a>
-          <a href="{% url 'en_quran_index' %}" {% if u == 'en_quran_index' %}aria-current="page"{% endif %}>Read the Quran</a>
           <a href="{% url 'en_blog_list' %}" {% if u == 'en_blog_list' or u == 'blog_detail' %}aria-current="page"{% endif %}>Articles</a>
           <a href="{% url 'video_list' %}" {% if u == 'video_detail' or u == 'video_list' %}aria-current="page"{% endif %}>Videos</a>
           <a href="{% url 'en_contact' %}" {% if u == 'en_contact' %}aria-current="page"{% endif %}>Contact</a>

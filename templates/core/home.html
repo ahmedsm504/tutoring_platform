@@ -57,6 +57,15 @@
   </div>
 </section>
 
+<section class="section tools-home" aria-labelledby="tools-title">
+  <div class="container">
+    <div class="section-head center"><h2 id="tools-title">🎁 أدوات ومسابقات مجانية للعيلة كلها</h2>
+      <p>اتعلّم التجويد، وسمّع حفظك بصوتك، وخلّي ولادك يحبوا حكايات القرآن. كله مجاني ومن غير تسجيل.</p></div>
+    {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS %}
+    <p class="tools-more"><a class="btn btn-ghost" href="{% url 'free_tools' %}">كل الأدوات المجانية ({{ TOOLS_COUNT }}) ←</a></p>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="steps-title">
   <div class="container">
     <div class="section-head">

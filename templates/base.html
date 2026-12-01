@@ -161,9 +161,15 @@
         {% with u=request.resolver_match.url_name ns=request.resolver_match.namespace %}
         <nav class="nav" id="site-nav" aria-label="القائمة الرئيسية">
           <a href="{% url 'home' %}" {% if u == 'home' %}aria-current="page"{% endif %}>الرئيسية</a>
+          <div class="nav-drop">
+            <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools">🎁 أدوات مجانية <span class="nav-new">جديد</span></button>
+            <div class="nav-drop-panel" id="nav-tools">
+              {% for t in NAV_TOOLS %}<a href="{{ t.href }}"><span aria-hidden="true">{{ t.emoji }}</span>{{ t.title }}{% if t.badge %} <em>{{ t.badge }}</em>{% endif %}</a>{% endfor %}
+              <a class="nav-drop-all" href="{{ FREE_TOOLS_URL }}">كل الأدوات المجانية ←</a>
+            </div>
+          </div>
           <a href="{% url 'pricing' %}" {% if u == 'pricing' %}aria-current="page"{% endif %}>الباقات</a>
           <a href="{% url 'about' %}" {% if u == 'about' %}aria-current="page"{% endif %}>من نحن</a>
-          <a href="{% url 'quran_index' %}" {% if '/quran/' in request.path %}aria-current="page"{% endif %}>المصحف</a>
           <a href="{% url 'blog_list' %}" {% if '/blog/' in request.path %}aria-current="page"{% endif %}>المدونة</a>
           <a href="{% url 'video_list' %}" {% if '/videos/' in request.path %}aria-current="page"{% endif %}>الفيديوهات</a>
           <a href="{% url 'qna:question_list' %}" {% if ns == 'qna' %}aria-current="page"{% endif %}>أسئلة وأجوبة</a>
@@ -188,7 +194,9 @@
     </header>
     {% endif %}
 
-    {% if RAMADAN_BANNER %}<a class="season-bar" href="{{ RAMADAN_BANNER.url }}" style="display:block;text-align:center;padding:9px 16px;background:linear-gradient(90deg,#152a8f,#1e3bbd);color:#fff;font-weight:700;text-decoration:none">{{ RAMADAN_BANNER.text }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a>{% endif %}
+    {% if RAMADAN_BANNER %}<a class="season-bar" href="{{ RAMADAN_BANNER.url }}" style="display:block;text-align:center;padding:9px 16px;background:linear-gradient(90deg,#152a8f,#1e3bbd);color:#fff;font-weight:700;text-decoration:none">{{ RAMADAN_BANNER.text }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a>{% elif PROMO_BAR %}
+    <div class="promo-bar" data-promo="{{ PROMO_BAR.key }}"><a href="{{ PROMO_BAR.href }}">{{ PROMO_BAR.promo }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a><button type="button" class="promo-x" aria-label="{% if LANG == 'en' %}Hide{% else %}إخفاء{% endif %}">×</button></div>
+    <script>(function(){var b=document.currentScript.previousElementSibling,k='promo-hide-'+b.dataset.promo;try{if(localStorage.getItem(k)){b.remove();return;}}catch(e){}b.querySelector('.promo-x').addEventListener('click',function(){try{localStorage.setItem(k,'1');}catch(e){}b.remove();});b.querySelector('a').addEventListener('click',function(){if(window.gtag)gtag('event','promo_bar_click',{tool:b.dataset.promo});});})();</script>{% endif %}
     <main id="main">
       {% block content %}{% endblock %}
     </main>
@@ -235,6 +243,7 @@
             <li><a href="{% url 'ramadan' %}">رمضان مع القرآن 🌙</a></li>
             <li><a href="{% url 'ramadan_competition' %}">مسابقة رمضان القرآنية 🏆</a></li>
             <li><a href="{% url 'juz_amma_challenge' %}">تحدي جزء عمّ في 30 يوم</a></li>
+            <li><a href="{% url 'free_tools' %}"><strong>🎁 كل الأدوات المجانية</strong></a></li>
             <li><a href="{% url 'kids_corner' %}">ركن الأطفال: حكايات ونجوم ⭐</a></li>
             <li><a href="{% url 'quran_kids' %}">شرح سور القرآن للأطفال</a></li>
             <li><a href="{% url 'quran_certificate' %}">شهادة حفظ للأطفال</a></li>
@@ -278,6 +287,15 @@
         if(!b || !n) return;
         b.addEventListener('click', function(){ var o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
         document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && n.classList.contains('open')){ n.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); b.focus(); } });
+      })();
+      (function(){
+        var d = document.querySelector('.nav-drop'); if(!d) return;
+        var btn = d.querySelector('.nav-drop-btn');
+        function set(o){ d.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+        btn.addEventListener('click', function(e){ e.stopPropagation(); set(!d.classList.contains('open')); });
+        document.addEventListener('click', function(e){ if(!d.contains(e.target)) set(false); });
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && d.classList.contains('open')){ set(false); btn.focus(); } });
+        d.querySelectorAll('.nav-drop-panel a').forEach(function(a){ a.addEventListener('click', function(){ if(window.gtag) gtag('event', 'nav_tools_click', {href: a.getAttribute('href')}); }); });
       })();
     </script>
     <script>

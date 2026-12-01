@@ -2412,3 +2412,76 @@ class AdsensePublisherTests(TestCase):
         self.assertIn('client=ca-pub-2002969531438023', html)
         self.assertNotIn('4253419170065458', html)
         self.assertNotIn('data-ad-slot', html)
+
+
+@override_settings(**TEST_SETTINGS)
+class FreeToolsShowcaseTests(TestCase):
+    """الأدوات المجانية ظاهرة في كل الموقع: قائمة الهيدر، الرئيسية، صفحة الأدوات، شريط «جديد»، وصفحات الأسئلة"""
+
+    def test_registry_links_resolve(self):
+        from datetime import date
+
+        from core import free_tools as ft
+        for lang in ('ar', 'en'):
+            items = ft.tools(lang, today=date(2026, 12, 1))
+            self.assertEqual(len({t['key'] for t in items}), len(items))
+            for t in items:
+                self.assertTrue(t['href'].startswith('/en/' if lang == 'en' else '/'), t)
+                self.assertEqual(self.client.get(t['href']).status_code, 200, t['href'])
+            for key in ft.FEATURED[lang] + ft.NAV[lang]:
+                self.assertIn(key, {t['key'] for t in items})
+        # المسابقة بتختفي من القوايم بعد رمضان
+        self.assertIn('contest', [t['key'] for t in ft.tools('ar', today=date(2027, 3, 1))])
+        self.assertNotIn('contest', [t['key'] for t in ft.tools('ar', today=date(2027, 3, 20))])
+
+    def test_promo_rotates_and_skips_own_page(self):
+        from datetime import date, timedelta
+
+        from core import free_tools as ft
+        day = date(2026, 12, 1)
+        seen = {ft.promo_for('/blog/', 'ar', day + timedelta(days=i))['key'] for i in range(6)}
+        self.assertEqual(seen, {'course', 'tasmee', 'kids'})
+        for i in range(6):
+            self.assertNotEqual(ft.promo_for('/tajweed-course/day-3/', 'ar', day + timedelta(days=i))['key'], 'course')
+            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'tasmee'})
+        for path in ('/dashboard/', '/teacher-portal/x/', '/contact/', '/jobs/quran-teacher/'):
+            self.assertIsNone(ft.promo_for(path, 'ar', day))
+
+    def test_header_menu_on_every_page(self):
+        for url, lang_all in (('/', 'كل الأدوات المجانية'), ('/blog/', 'كل الأدوات المجانية'), ('/en/', 'All free tools')):
+            r = self.client.get(url)
+            self.assertContains(r, 'class="nav-drop"')
+            self.assertContains(r, 'href="/tajweed-course/"' if not url.startswith('/en/') else 'href="/en/tajweed-course/"')
+            self.assertContains(r, lang_all)
+        r = self.client.get('/')
+        self.assertContains(r, 'href="/quran/tasmee/"')
+        self.assertContains(r, 'href="/kids/"')
+        self.assertContains(r, 'href="/quran/"')  # المصحف جوه القائمة
+
+    def test_home_showcase_and_hub_pages(self):
+        r = self.client.get('/')
+        self.assertContains(r, 'id="tools-title"')
+        self.assertContains(r, 'class="tool-card"', count=6)
+        self.assertContains(self.client.get('/en/'), 'class="tool-card"', count=6)
+        r = self.client.get('/free-tools/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, 'hreflang="en" href="https://alagme.com/en/free-tools/"')
+        self.assertContains(r, 'href="/kids/"')
+        r = self.client.get('/en/free-tools/')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'href="/en/quran/memorization-test/"')
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn('https://alagme.com/free-tools/</loc>', sitemap)
+        self.assertIn('https://alagme.com/en/free-tools/</loc>', sitemap)
+
+    def test_promo_bar_and_question_aside(self):
+        # من أول شعبان شريط رمضان بياخد مكان شريط «جديد»
+        html = self.client.get('/blog/').content.decode()
+        self.assertTrue('class="promo-bar"' in html or 'class="season-bar"' in html)
+        self.assertNotContains(self.client.get('/contact/'), 'class="promo-bar"')
+        q = PublicQuestion.objects.first()
+        if q:
+            r = self.client.get(reverse('qna:question_detail', args=[q.slug]))
+            if r.status_code == 200:
+                self.assertContains(r, 'class="tool-grid compact"')
