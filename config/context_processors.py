@@ -67,6 +67,18 @@ def season(request):
     return {'RAMADAN_BANNER': {'text': text, 'url': '/en/ramadan/' if en else '/ramadan/competition/'}}
 
 
+def free_tools(request):
+    """قائمة «أدوات مجانية» في الهيدر وشريط «جديد» أعلى الصفحات (الأدوات نفسها في core/free_tools.py)"""
+    from django.urls import reverse
+    from core import free_tools as ft
+    path = request.path or '/'
+    lang = 'en' if path == '/en' or path.startswith('/en/') else 'ar'
+    return {'NAV_TOOLS': ft.tools(lang, ft.NAV[lang]), 'PROMO_BAR': ft.promo_for(path, lang),
+            'FEATURED_TOOLS': ft.tools(lang, ft.FEATURED[lang]), 'ASIDE_TOOLS': ft.tools(lang, ft.QNA_ASIDE),
+            'TOOLS_COUNT': len(ft.tools(lang)),
+            'FREE_TOOLS_URL': reverse('en_free_tools' if lang == 'en' else 'free_tools')}
+
+
 def ads(request):
     """رقم ناشر أدسنس وأرقام الوحدات الإعلانية للقوالب"""
     from django.conf import settings

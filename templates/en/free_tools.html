@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Free Quran Tools: Tajweed Course, Memorization Test by Voice and Planners | Al-Agmi{% endblock %}
+{% block meta_description %}All the free Quran tools from Al-Agmi Quran Academy: a Tajweed course with a certificate, a memorization test by voice, hifz and khatam planners, the Quran with audio and activities for kids. Free, no sign-up.{% endblock %}
+{% block meta_keywords %}free Quran tools, free tajweed course, Quran memorization test, hifz planner, khatam planner, Quran with audio, Quran activities for kids{% endblock %}
+{% block og_title %}Free Quran tools for the whole family{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_free_tools' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"{{ SITE_URL }}{% url 'en_free_tools' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li aria-current="page">Free tools</li></ol>
+  <h1>🎁 Free Quran tools</h1>
+  <p>{{ count }} free tools to learn Tajweed, memorize and revise, plan your khatam and help your children love the Quran. They all work on your phone, with no sign-up and no subscription.</p>
+</div></header>
+
+<section class="section"><div class="container">
+  {% for g in groups %}{% if g.tools %}
+  <section class="tools-group" aria-labelledby="tg-{{ g.key }}">
+    <h2 id="tg-{{ g.key }}">{{ g.title }}</h2>
+    {% include 'includes/tool_cards.html' with tools=g.tools %}
+  </section>
+  {% endif %}{% endfor %}
+
+  <div class="article" style="margin-top:40px;">
+    <h2>Where to start</h2>
+    <ul>
+      <li><strong>To learn the rules of Tajweed:</strong> start the <a href="{% url 'en_tajweed_course' %}">free Tajweed course</a>, one short lesson a day with a certificate at the end.</li>
+      <li><strong>If you are memorizing:</strong> make a <a href="{% url 'en_hifz_planner' %}">memorization plan</a> that fits your time, and recite every day with the <a href="{% url 'en_quran_tasmee' %}">memorization test by voice</a>.</li>
+      <li><strong>For your children:</strong> try the <a href="{% url 'en_juz_amma_challenge' %}">Juz Amma challenge</a> and read the <a href="{% url 'en_quran_kids' %}">surahs explained for kids</a> together.</li>
+      <li><strong>In Ramadan:</strong> build your <a href="{% url 'en_khatma_planner' %}">khatam schedule</a> and follow the <a href="{% url 'en_ramadan' %}">Ramadan Quran plan</a>.</li>
+    </ul>
+    <p>Tools help you organize and revise, but correct recitation is learned by listening to a teacher. If you would like someone to listen to you and correct you, book a free trial class.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Want a teacher to listen to you and correct your recitation?</strong> One-to-one online classes in your time zone, for kids and adults. Your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=free-tools-en">Book a free trial class</a></div>
+</div></section>
+{% endblock %}

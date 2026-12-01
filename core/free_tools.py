@@ -1,0 +1,113 @@
+"""الأدوات والمسابقات المجانية في مكان واحد، عشان تتعرض في كل الموقع بنفس الكلام:
+قائمة «أدوات مجانية» في الهيدر، قسم الأدوات في الرئيسية، صفحة /free-tools/، شريط «جديد» أعلى الصفحات،
+وصندوق الأدوات في صفحات الأسئلة.
+
+كل أداة: key، url (اسم الـ url)، emoji، title، desc، group، badge (اختياري)، promo (جملة شريط «جديد»، للأدوات الجديدة بس)."""
+from datetime import date
+from functools import lru_cache
+
+from django.urls import reverse
+
+GROUPS = {
+    'ar': [('learn', 'تعلّم التجويد والقراءة'), ('hifz', 'الحفظ والمراجعة'), ('kids', 'للأطفال'), ('ramadan', 'رمضان والختمة')],
+    'en': [('learn', 'Learn to recite'), ('hifz', 'Memorize and revise'), ('kids', 'For kids'), ('ramadan', 'Ramadan and khatam')],
+}
+
+TOOLS = {
+    'ar': [
+        dict(key='course', url='tajweed_course', emoji='🎓', title='كورس التجويد المجاني بشهادة', group='learn', badge='جديد',
+             desc='30 درس قصير في أحكام التجويد بأمثلة صوتية وأسئلة، وفي الآخر اختبار وشهادة باسمك.',
+             promo='🎓 جديد: كورس تجويد مجاني في 30 يوم وشهادة باسمك. ابدأ الدرس الأول'),
+        dict(key='tasmee', url='quran_tasmee', emoji='🎙️', title='سمّع حفظك بصوتك', group='hifz', badge='جديد',
+             desc='اقرا من حفظك والآيات المخفية بتظهر كلمة كلمة، والكلمة اللي تنساها بتتعلّم عشان تراجعها.',
+             promo='🎙️ جديد: سمّع حفظك للقرآن بصوتك والموقع يقولك فين غلطت. جرّبها مجانًا'),
+        dict(key='kids', url='kids_corner', emoji='⭐', title='ركن الأطفال', group='kids', badge='جديد',
+             desc='20 حكاية من القرآن، وبعد كل حكاية 3 أسئلة ونجوم، وفي الآخر شهادة باسم طفلك.',
+             promo='⭐ جديد: ركن الأطفال. حكايات من القرآن وأسئلة ونجوم وشهادة باسم طفلك'),
+        dict(key='contest', url='ramadan_competition', emoji='🏆', title='مسابقة رمضان القرآنية', group='ramadan', badge='سجّل الآن',
+             desc='ورد يومي و3 أسئلة من جزء اليوم ونقاط ولوحة شرف وشهادات، للكبار والأطفال طول رمضان.',
+             until=date(2027, 3, 11)),  # بعد المسابقة بتختفي من القوايم (غيّر التاريخ مع مسابقة رمضان الجاي)
+        dict(key='quran', url='quran_index', emoji='📖', title='المصحف مكتوب واستماع', group='learn',
+             desc='114 سورة بالرسم العثماني، واستماع آية بآية بصوت الحصري والمنشاوي وكبار القراء مع التكرار.'),
+        dict(key='hifz_plan', url='hifz_planner', emoji='🗓️', title='خطة حفظ القرآن', group='hifz',
+             desc='كم صفحة تحفظ في اليوم عشان تختم حفظك في سنة أو 3 أو 5 سنين، بجدول شهري بالسور.'),
+        dict(key='tracker', url='quran_tracker', emoji='✅', title='متابعة الحفظ والمراجعة', group='hifz',
+             desc='علّم السور اللي حفظتها وتاريخ آخر مراجعة لكل سورة، وشوف اللي محتاج مراجعة.'),
+        dict(key='level', url='level_test', emoji='🧭', title='اختبار تحديد المستوى', group='learn',
+             desc='أسئلة قصيرة تعرف منها مستواك في القراءة والحفظ والبرنامج المناسب ليك.'),
+        dict(key='juz_amma', url='juz_amma_challenge', emoji='🌙', title='تحدي جزء عمّ في 30 يوم', group='kids',
+             desc='خطة يومية سهلة للأطفال لحفظ جزء عمّ في شهر، مع متابعة وتسميع.'),
+        dict(key='kids_surahs', url='quran_kids', emoji='🧒', title='شرح سور القرآن للأطفال', group='kids',
+             desc='شرح مبسط لكل سورة بكلام يفهمه الطفل، مع معاني الكلمات والدروس.'),
+        dict(key='certificate', url='quran_certificate', emoji='🏅', title='شهادة حفظ باسم طفلك', group='kids',
+             desc='اطبع لطفلك شهادة باسمه لما يحفظ سورة أو جزء، تشجيعًا له.'),
+        dict(key='khatma', url='khatma_planner', emoji='📅', title='حاسبة ختم القرآن', group='ramadan',
+             desc='جدول ختمة يوم بيوم بالصفحات والسور، لرمضان أو لشهر أو أسبوع أو سنة.'),
+        dict(key='ramadan', url='ramadan', emoji='🌙', title='رمضان مع القرآن', group='ramadan',
+             desc='خطة ختمة وورد يومي وأفكار للأسرة عشان تعيش رمضان مع القرآن.'),
+    ],
+    'en': [
+        dict(key='course', url='en_tajweed_course', emoji='🎓', title='Free Tajweed course with certificate', group='learn', badge='New',
+             desc='30 short lessons on the rules of Tajweed with audio examples and quizzes, then a final test and a certificate.',
+             promo='🎓 New: a free 30-day Tajweed course with a certificate in your name. Start lesson 1'),
+        dict(key='tasmee', url='en_quran_tasmee', emoji='🎙️', title='Memorization test by voice', group='hifz', badge='New',
+             desc='Recite from memory in Arabic: the hidden verses appear word by word and the words you miss are marked.',
+             promo='🎙️ New: test your Quran memorization by voice and see the words you missed. Try it free'),
+        dict(key='quran', url='en_quran_index', emoji='📖', title='Read and listen to the Quran', group='learn',
+             desc='All 114 surahs in Arabic, verse by verse with audio by great reciters and verse repeat for memorizing.'),
+        dict(key='hifz_plan', url='en_hifz_planner', emoji='🗓️', title='Quran memorization planner', group='hifz',
+             desc='How many pages a day to memorize the Quran in 1, 3 or 5 years, with a monthly schedule by surah.'),
+        dict(key='juz_amma', url='en_juz_amma_challenge', emoji='🌙', title='Juz Amma 30-day challenge', group='kids',
+             desc='An easy daily plan for children to memorize Juz Amma in a month.'),
+        dict(key='kids_surahs', url='en_quran_kids', emoji='🧒', title='Surahs explained for kids', group='kids',
+             desc='Simple explanations of the surahs in words children understand.'),
+        dict(key='certificate', url='en_quran_certificate', emoji='🏅', title='Memorization certificate for kids', group='kids',
+             desc='Print a certificate with your child’s name when they memorize a surah or a juz.'),
+        dict(key='khatma', url='en_khatma_planner', emoji='📅', title='Quran khatam planner', group='ramadan',
+             desc='A day-by-day reading schedule by pages and surahs, for Ramadan or any goal.'),
+        dict(key='ramadan', url='en_ramadan', emoji='🌙', title='Ramadan Quran plan', group='ramadan',
+             desc='A khatam plan, a daily portion and family ideas for living Ramadan with the Quran.'),
+    ],
+}
+
+# الترتيب في قائمة الهيدر وقسم الرئيسية (الأهم والأجدد الأول)
+FEATURED = {'ar': ['course', 'tasmee', 'kids', 'contest', 'quran', 'hifz_plan'],
+            'en': ['course', 'tasmee', 'quran', 'hifz_plan', 'khatma', 'juz_amma']}
+NAV = {'ar': ['course', 'tasmee', 'kids', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
+       'en': ['course', 'tasmee', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
+QNA_ASIDE = ['course', 'tasmee', 'kids']
+
+# الصفحات اللي مفيهاش شريط «جديد»: لوحات التحكم والبوابات وتسجيل الدخول
+_NO_PROMO = ('/admin', '/dashboard', '/teacher', '/student', '/supervisor', '/learning/admin', '/login', '/register',
+             '/accounts', '/jobs', '/reminders', '/contact', '/en/contact')
+
+
+@lru_cache(maxsize=4)
+def _all(lang):
+    return tuple(dict(t, href=reverse(t['url'])) for t in TOOLS[lang])
+
+
+def tools(lang='ar', keys=None, today=None):
+    """الأدوات بالروابط، من غير اللي خلص وقتها (المسابقة بعد رمضان)"""
+    today = today or date.today()
+    items = [t for t in _all(lang) if not t.get('until') or today < t['until']]
+    if keys is not None:
+        by_key = {t['key']: t for t in items}
+        items = [by_key[k] for k in keys if k in by_key]
+    return items
+
+
+def grouped(lang='ar'):
+    items = tools(lang)
+    return [{'key': g, 'title': title, 'tools': [t for t in items if t['group'] == g]} for g, title in GROUPS[lang]]
+
+
+def promo_for(path, lang='ar', today=None):
+    """شريط «جديد» أعلى الصفحة: أداة جديدة كل يوم بالتناوب، ومش بيظهر في صفحة الأداة نفسها"""
+    if path.startswith(_NO_PROMO):
+        return None
+    candidates = [t for t in tools(lang) if t.get('promo') and not path.startswith(t['href'])]
+    if not candidates:
+        return None
+    today = today or date.today()
+    return candidates[today.toordinal() % len(candidates)]

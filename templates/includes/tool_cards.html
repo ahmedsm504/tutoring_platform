@@ -1,0 +1,4 @@
+{# كروت الأدوات المجانية (core/free_tools.py): tools = القائمة، compact = نسخة صغيرة للأماكن الضيقة #}
+<ul class="tool-grid{% if compact %} compact{% endif %}">
+  {% for t in tools %}<li><a class="tool-card" href="{{ t.href }}" data-tool="{{ t.key }}"><span class="tool-ic" aria-hidden="true">{{ t.emoji }}</span><span class="tool-txt"><strong>{{ t.title }}{% if t.badge %} <em class="tool-badge">{{ t.badge }}</em>{% endif %}</strong>{% if not compact %}<small>{{ t.desc }}</small>{% endif %}</span></a></li>{% endfor %}
+</ul>

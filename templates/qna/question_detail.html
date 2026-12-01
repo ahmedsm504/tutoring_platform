@@ -199,6 +199,11 @@
       </div>
       {% endif %}
       <div class="aside-block">
+        <h2>🎁 أدوات مجانية</h2>
+        {% include 'includes/tool_cards.html' with tools=ASIDE_TOOLS compact=1 %}
+        <p style="margin:10px 0 0;"><a href="{% url 'free_tools' %}">كل الأدوات المجانية ←</a></p>
+      </div>
+      <div class="aside-block">
         <h2>عندك سؤال تاني؟</h2>
         <p style="color:var(--muted);">اكتب سؤالك وهترد عليك معلمة من المؤسسة.</p>
         <a class="btn btn-ghost btn-block" href="{% url 'qna:ask' %}">اسأل سؤالك</a>

@@ -23,6 +23,10 @@
       <a class="btn btn-primary" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">عايز ترد أسرع؟ كلمنا واتساب</a>
       <a class="btn btn-ghost" href="{% url 'home' %}">الرئيسية</a>
     </div>
+    <div style="text-align:right;margin-top:40px;">
+      <h2 style="font-size:1.25rem;">🎁 لحد ما نكلمك: جرّب أدواتنا المجانية</h2>
+      {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS compact=1 %}
+    </div>
   </div>
 </section>
 <script>

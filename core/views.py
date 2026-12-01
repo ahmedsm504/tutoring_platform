@@ -2623,3 +2623,9 @@ def revoke_student_login(request, student_id):
         old.save(update_fields=['is_active'])
         messages.success(request, f'تم إلغاء حساب "{student.name}".')
     return redirect('student_detail', student_id=student.id)
+
+
+def free_tools(request):
+    """كل الأدوات والمسابقات المجانية في صفحة واحدة (القائمة نفسها في core/free_tools.py)"""
+    from . import free_tools as ft
+    return render(request, 'core/free_tools.html', {'groups': ft.grouped('ar'), 'count': len(ft.tools('ar'))})
