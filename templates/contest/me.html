@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}صفحتي في مسابقة رمضان | العجمي{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'ramadan_competition' %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/contest.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'ramadan_competition' %}">مسابقة رمضان</a></li><li aria-current="page">صفحتي</li></ol>
+  <h1>أهلًا {{ p.name }} 🌙</h1>
+  <ul class="rc-stats">
+    <li><strong>{{ p.points }}</strong>نقطة</li>
+    <li><strong>{% if rank %}{{ rank }}{% else %}–{% endif %}</strong>ترتيبك العام</li>
+    <li><strong>{% if group_rank %}{{ group_rank }}{% else %}–{% endif %}</strong>ترتيبك في {% if p.age_group == 'kids' %}الأطفال{% else %}الكبار{% endif %}</li>
+    <li><strong>{{ streak }}</strong>يوم ورا بعض</li>
+    <li><strong>{{ p.days_active }}</strong>من {{ comp.days }} يوم</li>
+  </ul>
+</div></header>
+
+<section class="section"><div class="container rc-wrap">
+  {% if phase == 'before' %}
+  <div class="rc-card">
+    <h2>المسابقة هتبدأ أول رمضان إن شاء الله</h2>
+    <p>باقي <strong>{{ days_left }}</strong> يوم تقريبًا (متوقع يوم {{ comp.start_date|date:"l j F Y" }}، والإعلان الرسمي برؤية الهلال). من أول يوم هتلاقي هنا ورد اليوم و3 أسئلة من جزء اليوم.</p>
+    <h3>استعد من دلوقتي</h3>
+    <ul>
+      <li><a href="{% url 'tajweed_course' %}">ابدأ كورس التجويد المجاني</a>: جزء من أسئلة المسابقة في التجويد.</li>
+      <li><a href="{% url 'khatma_planner' %}">اعمل جدول ختمتك في رمضان</a> عشان تقرا جزء كل يوم.</li>
+      <li><a href="{% url 'quran_tasmee' %}">سمّع حفظك بصوتك</a> وخلي التسميع عادة يومية.</li>
+      <li><a href="{% url 'ramadan_competition' %}#demo">جرّب أسئلة تجريبية</a> زي أسئلة المسابقة.</li>
+    </ul>
+  </div>
+  {% endif %}
+
+  {% for c in cards %}
+  <section class="rc-card rc-day" id="day-{{ c.day }}" aria-labelledby="day-{{ c.day }}-t">
+    <h2 id="day-{{ c.day }}-t">اليوم {{ c.day }} · الجزء {{ c.juz }}</h2>
+    {% if c.entry %}
+      <p class="rc-done">✓ سجّلت مشاركتك: <strong>{{ c.entry.points }} نقطة</strong> ({{ c.entry.get_reading_display }}، {{ c.entry.quiz_right }} إجابات صح من 3{% if c.entry.tasmee %}، وسمّعت{% endif %}).</p>
+      {% for q in c.questions %}
+      <div class="rc-q">
+        <p class="rc-q-title">{{ forloop.counter }}. {{ q.q }}</p>
+        {% if q.text %}<p class="rc-ayah" lang="ar">{{ q.text }}</p>{% endif %}
+        <ul class="rc-answers">{% for o in q.options %}<li class="{% if forloop.counter0 == q.answer %}ok{% endif %}{% if q.kind == 'complete' %} quran{% endif %}">{{ o }}</li>{% endfor %}</ul>
+        <p class="rc-why">{{ q.why }}{% if q.lesson_url %} · <a href="{{ q.lesson_url }}">الدرس في كورس التجويد</a>{% endif %}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <form method="post" action="{% url 'contest_submit' %}" class="rc-form">
+        {% csrf_token %}<input type="hidden" name="day" value="{{ c.day }}">
+        <fieldset class="rc-q"><legend class="rc-q-title">📖 ورد اليوم</legend>
+          {% for v, label in reading %}<label><input type="radio" name="reading" value="{{ v }}"{% if v == 'none' %} checked{% endif %}> {{ label }}</label>{% endfor %}
+        </fieldset>
+        {% for q in c.questions %}
+        <fieldset class="rc-q"><legend class="rc-q-title">{{ forloop.counter }}. {{ q.q }}</legend>
+          {% if q.text %}<p class="rc-ayah" lang="ar">{{ q.text }}</p>{% endif %}
+          {% with i=forloop.counter0 %}{% for o in q.options %}<label{% if q.kind == 'complete' %} class="quran"{% endif %}><input type="radio" name="a{{ i }}" value="{{ forloop.counter0 }}"> {{ o }}</label>{% endfor %}{% endwith %}
+        </fieldset>
+        {% endfor %}
+        <label class="rc-check"><input type="checkbox" name="tasmee" value="1"> سمّعت جزء من حفظي النهارده (ممكن من <a href="{% url 'quran_tasmee' %}" target="_blank" rel="noopener">أداة التسميع</a>)</label>
+        <button type="submit" class="btn btn-gold btn-block">سجّل مشاركة اليوم {{ c.day }}</button>
+        <p class="rc-note">مرة واحدة بس لكل يوم، فراجع إجاباتك قبل ما تسجّل.</p>
+      </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {% if phase == 'after' %}
+  <div class="rc-card">
+    <h2>انتهت المسابقة 🤍</h2>
+    <p>جمعت <strong>{{ p.points }}</strong> نقطة في <strong>{{ p.days_active }}</strong> يوم. تقبّل الله منك.</p>
+    {% if cert_ok %}<a class="btn btn-gold" href="{% url 'contest_certificate' p.token %}">🎓 شهادتك</a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if history %}
+  <section class="rc-card"><h2>مشاركاتك</h2>
+    <div class="table-wrap"><table><thead><tr><th scope="col">اليوم</th><th scope="col">الورد</th><th scope="col">الأسئلة</th><th scope="col">النقاط</th></tr></thead><tbody>
+      {% for e in history %}<tr><td>{{ e.day }}</td><td>{{ e.get_reading_display }}</td><td>{{ e.quiz_right }} من 3</td><td>{{ e.points }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  {% endif %}
+
+  <section class="rc-card rc-link">
+    <h2>رابط صفحتك (افتحه من أي جهاز)</h2>
+    <p class="rc-url" dir="ltr" id="rc-url">{{ link }}</p>
+    <p><button type="button" class="btn" data-copy="#rc-url">انسخ الرابط</button>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'رابط صفحتي في مسابقة رمضان: '|urlencode }}{{ link|urlencode }}">ابعته لنفسك على واتساب</a></p>
+    <p class="rc-note">الرابط ده خاص بيك، متبعتوش لحد غير أهلك.</p>
+  </section>
+
+  <div class="rc-share">
+    <p><strong>نافس أهلك وصحابك 🤍</strong></p>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'تعالى نتسابق في رمضان 🌙 مسابقة رمضان القرآنية: ورد يومي وأسئلة ونقاط وشهادة، مجانًا. سجّل من هنا: '|urlencode }}{{ SITE_URL|urlencode }}%2Framadan%2Fcompetition%2F">ادعُ حد للمسابقة</a>
+  </div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز تحفظ أو تصحح تلاوتك مع معلمة في رمضان؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=ramadan-competition-me">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/contest.js' %}" defer></script>{% endblock %}

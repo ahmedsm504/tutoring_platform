@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}شهادة {{ comp.title }}: {{ p.name }} | العجمي{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'ramadan_competition' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width:1000px;">
+  <div class="cert" id="cert">
+    <div class="cert-inner">
+      <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
+      <p class="cert-org">مؤسسة العجمي لتحفيظ القرآن الكريم</p>
+      <h1 class="cert-title">{% if place %}شهادة تفوّق{% else %}شهادة مشاركة{% endif %}</h1>
+      <p class="cert-course">{{ comp.title }}</p>
+      <p class="cert-line">تشهد مؤسسة العجمي بأن {% if p.gender == 'f' %}المتسابقة{% else %}المتسابق{% endif %}</p>
+      <p class="cert-name">{{ p.name }}</p>
+      <p class="cert-line">{% if place %}{% if p.gender == 'f' %}حصلت{% else %}حصل{% endif %} على المركز {% if place == 1 %}الأول{% elif place == 2 %}الثاني{% else %}الثالث{% endif %} في فئة {% if p.age_group == 'kids' %}الأطفال{% else %}الكبار{% endif %}،{% endif %}
+        {% if p.gender == 'f' %}وشاركت{% else %}وشارك{% endif %} في المسابقة {{ p.days_active }} يومًا من أيام رمضان، {% if p.gender == 'f' %}وجمعت{% else %}وجمع{% endif %} {{ p.points }} نقطة. تقبّل الله منا ومنكم.</p>
+      <div class="cert-foot"><span>رمضان 1448 هـ</span><span>alagme.com</span></div>
+    </div>
+  </div>
+  <div class="cert-actions">
+    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ اطبع أو احفظ PDF</button>
+    <a class="btn" href="{% url 'contest_me' %}">رجوع لصفحتي</a>
+  </div>
+</div></section>
+{% endblock %}

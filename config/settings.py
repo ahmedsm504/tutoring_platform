@@ -110,6 +110,7 @@ INSTALLED_APPS = [
     'qna.apps.QnaConfig',
     'videos.apps.VideosConfig',
     'courses.apps.CoursesConfig',
+    'contest.apps.ContestConfig',
 ]
 
 MIDDLEWARE = [
