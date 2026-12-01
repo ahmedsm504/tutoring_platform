@@ -1,5 +1,6 @@
 /* أداة تسميع القرآن بالصوت (templates/learning/tasmee.html + static/js/tasmee.js) */
 #tasmee [hidden]{display:none!important}
+.tm-text,.tm-badwords{direction:rtl}
 .tm-board{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:clamp(14px,3vw,26px);box-shadow:var(--shadow)}
 .tm-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .tm-field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--ink-soft);min-width:0}

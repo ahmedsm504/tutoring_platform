@@ -8,6 +8,7 @@
 import json
 import logging
 import os
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -144,8 +145,15 @@ def _log(kind, title='', tokens=0, success=0, failure=0, error=''):
         logger.exception('فشل تسجيل محاولة الإشعار')
 
 
+def _is_rtl(text):
+    """اتجاه الإشعار من أول حرف في النص (زي dir=auto): العربي يمين، والإنجليزي (التذكير الإنجليزي) شمال"""
+    m = re.search(r'[A-Za-z\u00C0-\u024F\u0600-\u06FF]', text or '')
+    return not m or m.group() >= '\u0600'
+
+
 def _build_message(tokens, title, message, url):
     from firebase_admin import messaging
+    rtl = _is_rtl(f'{title} {message}')
     return messaging.MulticastMessage(
         notification=messaging.Notification(title=title, body=message),
         data={'url': url, 'title': title, 'body': message},
@@ -156,7 +164,7 @@ def _build_message(tokens, title, message, url):
                 title=title, body=message,
                 icon=_absolute('/static/images/icon-192.png'),
                 badge=_absolute('/static/images/favicon.png'),
-                direction='rtl', language='ar',
+                direction='rtl' if rtl else 'ltr', language='ar' if rtl else 'en',
             ),
         ),
         tokens=tokens,

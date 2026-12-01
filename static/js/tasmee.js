@@ -134,9 +134,72 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var DIG = '٠١٢٣٤٥٦٧٨٩';
   var INDEX = JSON.parse(document.getElementById('tm-index').textContent); // [[رقم، اسم، عدد الآيات]]
+  var EN = app.dataset.lang === 'en';  // نفس الأداة بالإنجليزي: /en/quran/memorization-test/
 
   function $(id) { return document.getElementById(id); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return DIG[d]; }); }
+  function num(n) { return EN ? String(n) : ar(n); }
+  var T = EN ? {
+    option: function (s) { return s[0] + '. ' + s[1] + ' (' + s[2] + ' verses)'; },
+    loading: 'Loading the verses…', loadError: 'Could not load the verses. Check your connection and try again.',
+    ready: 'Ready. Press “Start reciting” and recite from memory in a clear voice.',
+    readyManual: 'Manual mode: recite from memory, then press “Next word” to check yourself.',
+    count: function (d, t) { return d + ' of ' + t + ' words'; },
+    micBlocked: 'Your browser is blocking the microphone for this site. Allow it from the lock icon next to the address and try again, or continue in manual mode.',
+    network: 'Speech recognition needs an internet connection. Check it and try again.',
+    noMic: 'No working microphone was found on this device.',
+    noArabic: 'This browser cannot recognise Arabic speech. Use Chrome, or continue in manual mode.',
+    stopped: 'Listening stopped. Press “Continue” to carry on from where you are.',
+    stop: 'Stop', cont: 'Continue', start: 'Start reciting',
+    listening: 'Listening… recite from memory, clearly and without rushing.',
+    micFail: 'Could not start the microphone. Please try again.',
+    pausedAt: function (n) { return 'Paused at word ' + n + '. Press “Continue”, or “Finish” to see your result.'; },
+    nothing: 'You have not recited anything yet. Press “Start reciting” and begin.',
+    restart: 'Start again from the beginning.',
+    noSR: 'This browser does not support speech recognition, so manual mode is on. For voice checking, open this page in Chrome on your phone or computer.',
+    great: 'Excellent, your memorisation is solid! 🌟', good: 'Good. Review the marked words and recite again.',
+    weak: 'This needs revision: listen to the marked verses, repeat them, then recite again.',
+    play: function (a) { return '▶ Listen to verse ' + a; },
+    share: function (name, a, b, p, link) { return 'I recited Surah ' + name + ' (verses ' + a + '–' + b + ') from memory and scored ' + p + '%. Test your memorisation by voice: ' + link; },
+    title: function (p) { return 'Your result: ' + p + '%'; },
+    sOk: 'words correct', sSkip: 'words to review', sHint: 'hints used', sRange: 'verses recited',
+    review: 'Words to review', reviewNote: 'If you said one of these correctly and the tool missed it, tap it in the text above and it will count as correct.',
+    perfect: 'Not a single word missed. 👏', again: 'Recite the same verses again', next: 'Next verses', shareBtn: 'Share on WhatsApp',
+    cta: '<strong>The tool checks your memorisation; pronunciation and tajweed need a teacher’s ear.</strong> Our teachers listen to students and correct their letters and rules in one-to-one online classes. Your first class is free.',
+    ctaBtn: 'Book a free trial class', ctaHref: '/en/contact/?ref=tasmee-en',
+    when: function (days) { return days < 1 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'; },
+    surah: function (name) { return name; }
+  } : {
+    option: function (s) { return ar(s[0]) + '. سورة ' + s[1] + ' (' + ar(s[2]) + ' آية)'; },
+    loading: 'جاري تحميل الآيات…', loadError: 'حصل خطأ في تحميل الآيات، اتأكد من الإنترنت وجرّب تاني.',
+    ready: 'جاهز. دوس «ابدأ التسميع» واقرا من حفظك بصوت واضح.',
+    readyManual: 'التسميع اليدوي: اقرا من حفظك، ودوس «الكلمة الجاية» عشان تتأكد.',
+    count: function (d, t) { return ar(d) + ' من ' + ar(t) + ' كلمة'; },
+    micBlocked: 'المتصفح مش سامح للموقع يستخدم الميكروفون. اسمح بالميكروفون من علامة القفل جنب الرابط وجرّب تاني، أو كمّل بالتسميع اليدوي.',
+    network: 'التعرف على الصوت محتاج إنترنت. اتأكد من الاتصال وجرّب تاني.',
+    noMic: 'مش لاقيين ميكروفون شغال على الجهاز ده.',
+    noArabic: 'المتصفح ده مش بيتعرف على الكلام العربي. استخدم كروم، أو كمّل بالتسميع اليدوي.',
+    stopped: 'الاستماع وقف. دوس «كمّل التسميع» وكمّل من مكانك.',
+    stop: 'وقّف', cont: 'كمّل التسميع', start: 'ابدأ التسميع',
+    listening: 'بسمعك… اقرا من حفظك بصوت واضح ومن غير استعجال.',
+    micFail: 'مقدرناش نشغّل الميكروفون. جرّب تاني.',
+    pausedAt: function (n) { return 'وقفت عند الكلمة ' + ar(n) + '. دوس «كمّل التسميع» أو «خلصت» عشان تشوف النتيجة.'; },
+    nothing: 'لسه مسمّعتش حاجة. دوس «ابدأ التسميع» واقرا.',
+    restart: 'ابدأ من الأول.',
+    noSR: 'المتصفح ده مش بيدعم التعرف على الصوت، فشغّلنا التسميع اليدوي. للتسميع بالصوت افتح الصفحة من كروم على الموبايل أو الكمبيوتر.',
+    great: 'ما شاء الله، حفظ متقن! 🌟', good: 'حفظك كويس، راجع الكلمات المعلّمة وسمّع تاني.',
+    weak: 'محتاج مراجعة: اسمع الآيات المعلّمة وكررها، وبعدين سمّع تاني.',
+    play: function (a) { return '▶ اسمع الآية ' + ar(a); },
+    share: function (name, a, b, p, link) { return 'سمّعت سورة ' + name + ' (الآيات ' + a + '–' + b + ') من حفظي ونتيجتي ' + p + '%. جرّب تسمّع حفظك بصوتك: ' + link; },
+    title: function (p) { return 'نتيجة التسميع: ' + ar(p) + '%'; },
+    sOk: 'كلمة صح', sSkip: 'كلمة محتاجة مراجعة', sHint: 'مرة استعنت بالمساعدة', sRange: 'الآيات اللي سمّعتها',
+    review: 'الكلمات اللي محتاجة مراجعة', reviewNote: 'لو قلت كلمة منهم صح والأداة ملحقتهاش، دوس عليها في النص فوق وهتتحسب صح.',
+    perfect: 'مفيش ولا كلمة اتنطت. 👏', again: 'سمّع نفس الآيات تاني', next: 'الآيات اللي بعدها', shareBtn: 'شارك نتيجتك على واتساب',
+    cta: '<strong>الأداة بتكشف أخطاء الحفظ، لكن النطق والتجويد محتاجين حد يسمعك.</strong> معلماتنا بيسمّعوا للطالب ويصححوا له مخارج الحروف والأحكام في حصص فردية أونلاين، وأول حلقة مجانية.',
+    ctaBtn: 'احجز حلقة تجريبية مجانية', ctaHref: '/contact/?program=' + encodeURIComponent('تسميع وتصحيح تلاوة') + '&ref=tasmee',
+    when: function (days) { return days < 1 ? 'النهارده' : days === 1 ? 'امبارح' : 'من ' + ar(days) + ' أيام'; },
+    surah: function (name) { return 'سورة ' + name; }
+  };
   function pad(n) { return ('00' + n).slice(-3); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
@@ -156,7 +219,7 @@
 
   /* ---------- اختيار السورة والآيات ---------- */
   INDEX.forEach(function (s) {
-    var o = document.createElement('option'); o.value = s[0]; o.textContent = ar(s[0]) + '. سورة ' + s[1] + ' (' + ar(s[2]) + ' آية)';
+    var o = document.createElement('option'); o.value = s[0]; o.textContent = T.option(s);
     els.surah.appendChild(o);
   });
   function count(n) { return INDEX[n - 1][2]; }
@@ -223,7 +286,7 @@
     }
     var total = state.exp.length || 1, done = state.pos;
     els.bar.style.width = Math.round(done / total * 100) + '%';
-    els.count.textContent = ar(done) + ' من ' + ar(state.exp.length) + ' كلمة';
+    els.count.textContent = T.count(done, state.exp.length);
     var cur = state.nodes[state.pos];
     if (cur && state.listening) { var r = cur.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 140) cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
@@ -237,14 +300,14 @@
   function open() {
     stop();
     clampRange();
-    setStatus('جاري تحميل الآيات…');
+    setStatus(T.loading);
     var n = state.surah;
     return fetch(STATIC + 'quran/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
       if (n !== state.surah) return;
       state.data = d; render();
-      setStatus(SR ? 'جاهز. دوس «ابدأ التسميع» واقرا من حفظك بصوت واضح.' : 'التسميع اليدوي: اقرا من حفظك، ودوس «الكلمة الجاية» عشان تتأكد.');
+      setStatus(SR ? T.ready : T.readyManual);
       remember();
-    }).catch(function () { setStatus('حصل خطأ في تحميل الآيات، اتأكد من الإنترنت وجرّب تاني.'); });
+    }).catch(function () { setStatus(T.loadError); });
   }
 
   function remember() {
@@ -272,19 +335,19 @@
       if (e === 'no-speech' || e === 'aborted') return;
       track('tasmee_error', { error: e });
       if (e === 'not-allowed' || e === 'service-not-allowed') {
-        stop(); setStatus('المتصفح مش سامح للموقع يستخدم الميكروفون. اسمح بالميكروفون من علامة القفل جنب الرابط وجرّب تاني، أو كمّل بالتسميع اليدوي.');
+        stop(); setStatus(T.micBlocked);
       } else if (e === 'network') {
-        stop(); setStatus('التعرف على الصوت محتاج إنترنت. اتأكد من الاتصال وجرّب تاني.');
+        stop(); setStatus(T.network);
       } else if (e === 'audio-capture') {
-        stop(); setStatus('مش لاقيين ميكروفون شغال على الجهاز ده.');
+        stop(); setStatus(T.noMic);
       } else if (e === 'language-not-supported') {
-        stop(); manualOnly('المتصفح ده مش بيتعرف على الكلام العربي. استخدم كروم، أو كمّل بالتسميع اليدوي.');
+        stop(); manualOnly(T.noArabic);
       }
     };
     rec.onend = function () {
       // كروم بيقفل الاستماع بعد سكوت أو دقيقة تقريبًا: بنكمّل لوحدنا طول ما القارئ مدوسش «وقّف»
       if (!state.listening) return;
-      if (++state.restarts > 6) { stop(); setStatus('الاستماع وقف. دوس «كمّل التسميع» وكمّل من مكانك.'); return; }
+      if (++state.restarts > 6) { stop(); setStatus(T.stopped); return; }
       state.doneIdx = 0;
       setTimeout(function () { if (state.listening) { try { state.rec.start(); } catch (e) {} } }, 250);
     };
@@ -297,17 +360,17 @@
     if (state.finished) render();
     state.listening = true; state.restarts = 0;
     if (!state.startedAt) { state.startedAt = Date.now(); track('tasmee_start', { mode: state.hidden ? 'hidden' : 'shown', surah: state.surah }); }
-    els.mic.classList.add('on'); els.mic.setAttribute('aria-pressed', 'true'); els.mic.querySelector('span').textContent = 'وقّف';
-    setStatus('بسمعك… اقرا من حفظك بصوت واضح ومن غير استعجال.');
-    try { startRec(); } catch (e) { stop(); setStatus('مقدرناش نشغّل الميكروفون. جرّب تاني.'); }
+    els.mic.classList.add('on'); els.mic.setAttribute('aria-pressed', 'true'); els.mic.querySelector('span').textContent = T.stop;
+    setStatus(T.listening);
+    try { startRec(); } catch (e) { stop(); setStatus(T.micFail); }
   }
 
   function stop() {
     state.listening = false;
     if (state.rec) { try { state.rec.onend = null; state.rec.abort(); } catch (e) {} state.rec = null; }
     els.mic.classList.remove('on'); els.mic.setAttribute('aria-pressed', 'false');
-    els.mic.querySelector('span').textContent = state.pos > 0 && !state.finished ? 'كمّل التسميع' : 'ابدأ التسميع';
-    if (state.data && state.pos > 0 && !state.finished) setStatus('وقفت عند الكلمة ' + ar(state.pos + 1) + '. دوس «كمّل التسميع» أو «خلصت» عشان تشوف النتيجة.');
+    els.mic.querySelector('span').textContent = state.pos > 0 && !state.finished ? T.cont : T.start;
+    if (state.data && state.pos > 0 && !state.finished) setStatus(T.pausedAt(state.pos + 1));
   }
 
   function manualOnly(msg) {
@@ -343,7 +406,7 @@
   function finish(auto) {
     if (state.finished) return;
     state.finished = true; stop();
-    if (!state.pos) { state.finished = false; setStatus('لسه مسمّعتش حاجة. دوس «ابدأ التسميع» واقرا.'); return; }
+    if (!state.pos) { state.finished = false; setStatus(T.nothing); return; }
     paint(); showResult();
     var res = summary(), d = load();
     d.hist = [{ s: state.surah, a: state.from, b: state.to, p: res.pct, t: Date.now() }].concat(d.hist || []).slice(0, 20); save(d);
@@ -364,27 +427,27 @@
   function showResult() {
     var s = summary(), name = INDEX[state.surah - 1][1];
     var lastA = state.exp[Math.max(0, s.reached - 1)].a;
-    var msg = s.pct >= 95 ? 'ما شاء الله، حفظ متقن! 🌟' : s.pct >= 80 ? 'حفظك كويس، راجع الكلمات المعلّمة وسمّع تاني.' : 'محتاج مراجعة: اسمع الآيات المعلّمة وكررها، وبعدين سمّع تاني.';
+    var msg = s.pct >= 95 ? T.great : s.pct >= 80 ? T.good : T.weak;
     var bad = {};
     for (var i = 0; i < s.reached; i++) if (state.status[i] === 'skip' || state.status[i] === 'hint') (bad[state.exp[i].a] = bad[state.exp[i].a] || []).push(state.nodes[i].textContent);
     var rows = Object.keys(bad).map(function (a) {
-      return '<li><button type="button" class="tm-play" data-a="' + a + '">▶ اسمع الآية ' + ar(a) + '</button> <span class="tm-badwords" lang="ar">' +
+      return '<li><button type="button" class="tm-play" data-a="' + a + '">' + T.play(a) + '</button> <span class="tm-badwords" lang="ar">' +
         bad[a].map(function (w) { return '<mark>' + w + '</mark>'; }).join(' ') + '</span></li>';
     }).join('');
     var link = location.origin + location.pathname + '?s=' + state.surah + '&from=' + state.from + '&to=' + state.to;
-    var share = 'سمّعت سورة ' + name + ' (الآيات ' + state.from + '–' + lastA + ') من حفظي ونتيجتي ' + s.pct + '%. جرّب تسمّع حفظك بصوتك: ' + link;
+    var share = T.share(name, state.from, lastA, s.pct, link);
     els.result.innerHTML =
-      '<h2 id="tm-result-title">نتيجة التسميع: ' + ar(s.pct) + '%</h2>' +
+      '<h2 id="tm-result-title">' + T.title(s.pct) + '</h2>' +
       '<p class="tm-msg">' + msg + '</p>' +
-      '<ul class="tm-stats"><li><strong>' + ar(s.ok) + '</strong>كلمة صح</li><li><strong>' + ar(s.skip) + '</strong>كلمة محتاجة مراجعة</li><li><strong>' + ar(s.hint) + '</strong>مرة استعنت بالمساعدة</li>' +
-      '<li><strong>' + ar(state.from) + '–' + ar(lastA) + '</strong>الآيات اللي سمّعتها</li></ul>' +
-      (rows ? '<h3>الكلمات اللي محتاجة مراجعة</h3><ul class="tm-badlist">' + rows + '</ul>' +
-        '<p class="tm-note">لو قلت كلمة منهم صح والأداة ملحقتهاش، دوس عليها في النص فوق وهتتحسب صح.</p>' : '<p>مفيش ولا كلمة اتنطت. 👏</p>') +
-      '<div class="tm-actions"><button type="button" class="btn btn-primary" id="tm-again">سمّع نفس الآيات تاني</button>' +
-      (state.to < count(state.surah) ? '<button type="button" class="btn" id="tm-nextpart">الآيات اللي بعدها</button>' : '') +
-      '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">شارك نتيجتك على واتساب</a></div>' +
-      '<div class="inline-cta tm-cta"><p><strong>الأداة بتكشف أخطاء الحفظ، لكن النطق والتجويد محتاجين حد يسمعك.</strong> معلماتنا بيسمّعوا للطالب ويصححوا له مخارج الحروف والأحكام في حصص فردية أونلاين، وأول حلقة مجانية.</p>' +
-      '<a class="btn btn-gold" data-cta="tasmee" href="/contact/?program=' + encodeURIComponent('تسميع وتصحيح تلاوة') + '&ref=tasmee">احجز حلقة تجريبية مجانية</a></div>';
+      '<ul class="tm-stats"><li><strong>' + num(s.ok) + '</strong>' + T.sOk + '</li><li><strong>' + num(s.skip) + '</strong>' + T.sSkip + '</li><li><strong>' + num(s.hint) + '</strong>' + T.sHint + '</li>' +
+      '<li><strong>' + num(state.from) + '–' + num(lastA) + '</strong>' + T.sRange + '</li></ul>' +
+      (rows ? '<h3>' + T.review + '</h3><ul class="tm-badlist">' + rows + '</ul>' +
+        '<p class="tm-note">' + T.reviewNote + '</p>' : '<p>' + T.perfect + '</p>') +
+      '<div class="tm-actions"><button type="button" class="btn btn-primary" id="tm-again">' + T.again + '</button>' +
+      (state.to < count(state.surah) ? '<button type="button" class="btn" id="tm-nextpart">' + T.next + '</button>' : '') +
+      '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + T.shareBtn + '</a></div>' +
+      '<div class="inline-cta tm-cta"><p>' + T.cta + '</p>' +
+      '<a class="btn btn-gold" data-cta="tasmee" href="' + T.ctaHref + '">' + T.ctaBtn + '</a></div>';
     els.result.hidden = false;
     els.result.querySelectorAll('.tm-play').forEach(function (b) {
       b.addEventListener('click', function () { player.src = AUDIO + pad(state.surah) + pad(b.dataset.a) + '.mp3'; player.play(); });
@@ -405,8 +468,8 @@
     els.history.hidden = false;
     els.history.querySelector('ul').innerHTML = h.map(function (x) {
       var days = Math.floor((Date.now() - x.t) / 864e5);
-      return '<li><a href="?s=' + x.s + '&from=' + x.a + '&to=' + x.b + '">سورة ' + INDEX[x.s - 1][1] + ' (' + ar(x.a) + '–' + ar(x.b) + ')</a> · ' + ar(x.p) + '% · ' +
-        (days < 1 ? 'النهارده' : days === 1 ? 'امبارح' : 'من ' + ar(days) + ' أيام') + '</li>';
+      return '<li><a href="?s=' + x.s + '&from=' + x.a + '&to=' + x.b + '">' + T.surah(INDEX[x.s - 1][1]) + ' (' + num(x.a) + '–' + num(x.b) + ')</a> · ' + num(x.p) + '% · ' +
+        T.when(days) + '</li>';
     }).join('');
   }
 
@@ -421,11 +484,11 @@
   els.mic.addEventListener('click', function () { if (state.listening) stop(); else listen(); });
   els.hint.addEventListener('click', hintWord);
   els.ayahBtn.addEventListener('click', revealAyah);
-  els.restart.addEventListener('click', function () { stop(); render(); setStatus('ابدأ من الأول.'); });
+  els.restart.addEventListener('click', function () { stop(); render(); setStatus(T.restart); });
   els.finish.addEventListener('click', function () { finish(false); });
 
   setMode(state.hidden);
-  if (!SR) manualOnly('المتصفح ده مش بيدعم التعرف على الصوت، فشغّلنا التسميع اليدوي. للتسميع بالصوت افتح الصفحة من كروم على الموبايل أو الكمبيوتر.');
+  if (!SR) manualOnly(T.noSR);
   renderHistory();
   open();
 })();

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quran Memorization Test by Voice: Recite and See Your Mistakes | Al-Agmi{% endblock %}
+{% block meta_description %}Free Quran memorization test: choose a surah and recite from memory in Arabic. The hidden verses appear word by word as you recite, and any word you skip or change is marked for review.{% endblock %}
+{% block meta_keywords %}Quran memorization test, test my Quran memorization, Quran recitation checker, hifz test online, recite Quran from memory, Quran revision tool{% endblock %}
+{% block og_title %}Test your Quran memorization by voice{% endblock %}
+{% block og_description %}Recite from memory: the hidden verses appear word by word and the words you miss are marked. Free, no sign-up.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_tasmee' %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<meta name="static-url" content="{% static '' %}">
+<link rel="stylesheet" href="{% static 'css/tasmee.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"The Holy Quran","item":"{{ SITE_URL }}{% url 'en_quran_index' %}"},{"@type":"ListItem","position":3,"name":"Quran memorization test","item":"{{ SITE_URL }}{% url 'en_quran_tasmee' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Quran memorization test by voice","url":"{{ SITE_URL }}{% url 'en_quran_tasmee' %}","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@id":"{{ SITE_URL }}/#organization"},"description":"A free tool to recite the Quran from memory: the hidden verses appear word by word, and skipped or changed words are marked for review."}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_index' %}">The Holy Quran</a></li><li aria-current="page">Memorization test</li></ol>
+  <h1>Test your Quran memorization by voice</h1>
+  <p>Choose a surah and the verses, press “Start reciting” and recite from memory in Arabic. The verses are hidden: each word you say correctly appears, and any word you skip or change is marked so you can revise it.</p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:940px;">
+  <div id="tasmee" class="tm tm-hidden" data-lang="en">
+    <div class="tm-board" id="tm-board">
+      <div class="tm-controls">
+        <label class="tm-field" for="tm-surah">Surah<select id="tm-surah"></select></label>
+        <label class="tm-field" for="tm-from">From verse<input id="tm-from" type="number" min="1" inputmode="numeric" value="1"></label>
+        <label class="tm-field" for="tm-to">To verse<input id="tm-to" type="number" min="1" inputmode="numeric" value="7"></label>
+        <div class="tm-chips"><button type="button" class="tm-chip" id="tm-whole">Whole surah</button><button type="button" class="tm-chip" id="tm-ten">10 verses</button></div>
+        <div class="tm-chips" role="group" aria-label="Verse display">
+          <button type="button" class="tm-chip" id="tm-mode-hidden" aria-pressed="true">Hide verses</button>
+          <button type="button" class="tm-chip" id="tm-mode-shown" aria-pressed="false">Show verses</button>
+        </div>
+      </div>
+      <ul class="tm-popular"><li>Popular:</li>{% for n, name in popular %}<li><a href="?s={{ n }}">{{ name }}</a></li>{% endfor %}</ul>
+
+      <div class="tm-mic-row">
+        <button type="button" class="tm-mic" id="tm-mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Start reciting</span></button>
+        <p class="tm-status" id="tm-status" role="status" aria-live="polite">Loading…</p>
+      </div>
+      <p class="tm-heard" id="tm-heard" aria-hidden="true" dir="rtl"></p>
+      <div class="tm-progress" role="presentation"><span id="tm-bar"></span></div>
+      <p class="tm-count" id="tm-count"></p>
+      <div class="tm-tools">
+        <button type="button" class="btn" id="tm-hint">💡 Next word</button>
+        <button type="button" class="btn" id="tm-ayah">📖 Show verse</button>
+        <button type="button" class="btn" id="tm-restart">↺ Start over</button>
+        <button type="button" class="btn btn-primary" id="tm-finish">✓ Finish and see my result</button>
+      </div>
+      <p class="tm-manual-note" id="tm-manual-note" hidden><strong>Manual mode:</strong> recite the verse from memory out loud, then press “Next word” or “Show verse” to check yourself. If you made a mistake on a word, tap it and it will be marked in red.</p>
+
+      <div class="tm-text" id="tm-text" dir="rtl" lang="ar" aria-live="off"></div>
+      <ul class="tm-legend" aria-hidden="true">
+        <li><i style="background:#fde8e7;border:1px solid #e5484d"></i>Word to review (tap it if you said it correctly)</li>
+        <li><i style="background:#fff1cc"></i>Shown with a hint</li>
+        <li><i style="background:#e3f5e9"></i>Corrected by you</li>
+      </ul>
+      <p class="tm-privacy">Speech recognition is done by your browser (Google in Chrome, Apple in Safari). We do not record or store your voice. Quran text: QuranEnc (CC BY-SA 4.0) · Recitation: EveryAyah.com</p>
+    </div>
+
+    <section class="tm-result" id="tm-result" aria-labelledby="tm-result-title" hidden></section>
+    <aside class="tm-history" id="tm-history" hidden><h2>Your recent sessions</h2><ul></ul></aside>
+  </div>
+  {% include 'includes/reminder_box.html' with kind='tasmee' text='Remind me to revise my memorization every day (for one month). Two minutes a day keep your hifz strong.' %}
+
+  <div class="article" style="margin-top:40px;">
+    <h2>How to use the memorization test</h2>
+    <ol>
+      <li><strong>Choose the surah and the verses</strong> you want to revise. Start small (a page or ten verses) for newly memorised passages.</li>
+      <li><strong>Press “Start reciting”</strong> and allow the microphone the first time.</li>
+      <li><strong>Recite from memory in Arabic</strong>, clearly and at a normal tartil pace. Words appear as you recite, and the blue frame shows where you are.</li>
+      <li><strong>If you forget</strong>, press “Next word” or “Show verse”; it will be marked as a hint.</li>
+      <li><strong>At the end</strong> you get your score and the words to revise, with the verse recited by Sheikh Al-Husary so you can listen and try again.</li>
+    </ol>
+
+    <h2>What the tool checks, and what it does not</h2>
+    <p>The tool checks your <strong>memorization</strong>: skipped words, a word replaced by another, a missing letter at the start of a word (for example «لم» instead of «ولم», or «يعلمون» instead of «تعلمون»), and whole verses you skipped.</p>
+    <p>It does <strong>not</strong> judge your tajweed: elongation, nasalisation, letter articulation and vowels need a teacher’s ear. Speech recognition can also miss a word you said correctly, especially in a noisy place; just tap that word and it counts as correct.</p>
+    <p>It works best in <strong>Chrome</strong> on a phone or computer, in a quiet place. If your browser cannot recognise speech, the tool switches to manual mode automatically.</p>
+
+    <h2>Tips to make revision stick</h2>
+    <ul>
+      <li><strong>Recite a few hours after memorising</strong>, and again the next morning before learning anything new.</li>
+      <li><strong>Focus on the marked words</strong>: listen to the verse, repeat the weak spot five times, then recite the passage again.</li>
+      <li><strong>Link the end of each verse to the start of the next</strong>; most forgetting happens at the transitions.</li>
+      <li><strong>Recite to a teacher regularly.</strong> The tool finds memorization slips; a teacher finds the pronunciation mistakes you cannot hear yourself.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is it free? Do I need an account?</h3>
+    <p>It is completely free and needs no sign-up. Your recent sessions are saved on your device only.</p>
+    <h3>Do I need to speak Arabic?</h3>
+    <p>You need to recite the Quran in Arabic, as you memorised it. The interface is in English, but the recognition listens for Arabic recitation.</p>
+    <h3>Does it work on iPhone?</h3>
+    <p>Try the latest Safari. If speech recognition is not available on your device, the tool switches to manual mode and you can continue with it.</p>
+  </div>
+
+  <aside class="related-learn" aria-labelledby="tm-rel"><h2 id="tm-rel" style="font-size:1.2rem;">More free tools</h2>
+    <ul>
+      <li><a href="{% url 'en_hifz_planner' %}">Quran memorization planner: how many pages a day?</a></li>
+      <li><a href="{% url 'en_quran_index' %}">Read and listen to the Quran verse by verse</a></li>
+      <li><a href="{% url 'en_juz_amma_challenge' %}">Juz Amma 30-day challenge for kids</a></li>
+    </ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>Want a teacher to listen to you and correct your recitation?</strong> One-to-one online Quran classes in your time zone, with male and female teachers. Your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=tasmee-en-page">Book a free trial class</a></div>
+</div></section>
+{{ tm_index|json_script:"tm-index" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/tasmee.js' %}" defer></script>{% endblock %}

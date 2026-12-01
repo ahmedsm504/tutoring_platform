@@ -255,7 +255,7 @@
         <a class="btn" data-cta="pricing" href="{% if en %}{% url 'en_pricing' %}{% if cta.program %}#{{ cta.program }}{% endif %}{% elif cta.program_url %}{{ cta.program_url }}{% else %}{% url 'pricing' %}{% if cta.program %}#{{ cta.program }}{% endif %}{% endif %}">{{ cta.program_label }}</a>
         {% if WHATSAPP_LINK %}<a class="btn" data-cta="whatsapp" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">{% if en %}Chat on WhatsApp{% else %}كلمنا واتساب{% endif %}</a>{% endif %}
       </div>
-      {% if cta.tools %}<p class="post-tools" style="margin:14px 0 0;"><strong>أدوات مجانية:</strong> {% for u, label in cta.tools %}<a href="{{ u }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      {% if cta.tools %}<p class="post-tools" style="margin:14px 0 0;"><strong>{% if en %}Free tools:{% else %}أدوات مجانية:{% endif %}</strong> {% for u, label in cta.tools %}<a href="{{ u }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 
       {% if not en %}{% include 'includes/push_card.html' with push_title="يوصلك كل مقال جديد أول ما ينزل" %}{% endif %}
 

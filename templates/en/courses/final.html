@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Final Test of the Free Tajweed Course | Al-Agmi{% endblock %}
+{% block meta_description %}The final test of the free 30-day Tajweed course: {{ questions|length }} questions. Score {{ pass_mark }}% or more to receive a certificate of completion in your name.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_course_final' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_tajweed_course' %}">Tajweed course</a></li><li aria-current="page">Final test</li></ol>
+  <h1>Final Test of the Tajweed Course</h1>
+  <p>{{ questions|length }} questions from the course lessons. You pass with {{ pass_mark }}% or more, then you enter your name and get your certificate of completion.</p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:860px;">
+{% if result and result.passed %}
+  <div class="crs-result ok" role="status">
+    <h2>🎉 Congratulations! You passed with {{ result.pct }}%</h2>
+    <p>Enter your details so we can issue your certificate of completion with its own verification number.</p>
+  </div>
+  <form method="post" action="{% url 'en_course_issue' %}" class="form-card crs-cert-form" novalidate>
+    {% csrf_token %}
+    <div class="hp-field" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="field"><label for="c-name">Your name as you want it on the certificate<span class="req" aria-hidden="true">*</span></label>
+      <input id="c-name" name="name" maxlength="60" required autocomplete="name" value="{{ form.name|default:'' }}" placeholder="For example: Maryam Ahmed">
+      {% if errors.name %}<div class="err">{{ errors.name }}</div>{% endif %}</div>
+    <div class="field"><span class="lbl">The certificate is for</span>
+      <div class="crs-seg"><label><input type="radio" name="gender" value="m"{% if form.gender != 'f' %} checked{% endif %}> A brother</label><label><input type="radio" name="gender" value="f"{% if form.gender == 'f' %} checked{% endif %}> A sister</label></div></div>
+    <div class="field"><label for="c-phone">WhatsApp number<span class="req" aria-hidden="true">*</span></label>
+      <input id="c-phone" name="phone" type="tel" maxlength="25" required autocomplete="tel" value="{{ form.phone|default:'' }}" placeholder="+44 7700 900000">
+      {% if errors.phone %}<div class="err">{{ errors.phone }}</div>{% endif %}
+      <small>So we can send you a copy of your certificate or its number if you ever need it.</small></div>
+    <div class="field-row">
+      <div class="field"><label for="c-country">Country (optional)</label><input id="c-country" name="country" maxlength="60" autocomplete="country-name" value="{{ form.country|default:'' }}"></div>
+      <div class="field"><label for="c-email">Email (optional)</label><input id="c-email" name="email" type="email" maxlength="120" autocomplete="email" value="{{ form.email|default:'' }}">
+        {% if errors.email %}<div class="err">{{ errors.email }}</div>{% endif %}</div>
+    </div>
+    <label class="crs-check"><input type="checkbox" name="contact_ok" value="1"{% if form.contact_ok %} checked{% endif %}> Send me the details of a free trial class with a Tajweed teacher on WhatsApp</label>
+    <button type="submit" class="btn btn-gold btn-block">Issue my certificate</button>
+  </form>
+{% elif result %}
+  <div class="crs-result" role="status">
+    <h2>Your score: {{ result.pct }}% ({{ result.right }} of {{ result.total }})</h2>
+    <p>You need {{ pass_mark }}% to pass. Review these lessons, then take the test again:</p>
+    <ul class="crs-review">{% for les in result.review %}<li><a href="{{ les.url }}">Day {{ les.n }}: {{ les.title }}</a></li>{% endfor %}</ul>
+    <a class="btn btn-primary" href="{% url 'en_course_final' %}">Take the test again</a>
+  </div>
+{% else %}
+  <form method="post" id="crs-final" class="crs-final">
+    {% csrf_token %}
+    {% for q in questions %}
+    <fieldset class="crs-fq">
+      <legend><span class="crs-fq-n">{{ forloop.counter }}</span>{{ q.q }}</legend>
+      {% for opt in q.options %}<label><input type="radio" name="q_{{ q.id }}" value="{{ forloop.counter0 }}"> {{ opt }}</label>{% endfor %}
+      <small>From day {{ q.day }}: {{ q.title }}</small>
+    </fieldset>
+    {% endfor %}
+    <p class="crs-final-note" id="crs-final-note" role="status"></p>
+    <button type="submit" class="btn btn-gold btn-block">Submit my answers and see the result</button>
+  </form>
+{% endif %}
+  <p style="margin-top:22px;"><a href="{% url 'en_tajweed_course' %}">← Back to the course</a></p>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}

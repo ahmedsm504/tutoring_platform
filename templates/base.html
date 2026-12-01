@@ -341,7 +341,7 @@
           onMessage(messaging, (payload) => {
             const n = payload.notification || {};
             const url = (payload.data && payload.data.url) || (payload.fcmOptions && payload.fcmOptions.link) || '/';
-            if (n.title) registration.showNotification(n.title, { body: n.body || '', icon: '{% static "images/icon-192.png" %}', dir: 'rtl', lang: 'ar', data: { url } });
+            if (n.title) registration.showNotification(n.title, { body: n.body || '', icon: '{% static "images/icon-192.png" %}', dir: 'auto', data: { url } });
           });
           document.querySelectorAll('#enable-push, [data-push-card]').forEach((el) => { el.hidden = true; });
           return token;

@@ -1,10 +1,30 @@
 /* كورس التجويد المجاني: التقدم محفوظ على جهاز الزائر (localStorage)، أسئلة كل درس، الأمثلة الصوتية،
-   تذكير يومي في التقويم (.ics)، وتنبيه الأسئلة الناقصة في الاختبار النهائي (التصحيح نفسه على السيرفر). */
+   تذكير يومي في التقويم (.ics)، وتنبيه الأسئلة الناقصة في الاختبار النهائي (التصحيح نفسه على السيرفر).
+   النسخة الإنجليزي (/en/tajweed-course/) نفس السكريبت بنصوص إنجليزي وتقدّم محفوظ لوحده. */
 (function () {
   'use strict';
-  var KEY = 'tajweed-course-v1';
+  var EN = document.documentElement.lang === 'en';
+  var KEY = EN ? 'tajweed-course-en-v1' : 'tajweed-course-v1';
+  var BASE = EN ? '/en/tajweed-course/' : '/tajweed-course/';
   var DIG = '٠١٢٣٤٥٦٧٨٩';
-  function ar(n) { return String(n).replace(/\d/g, function (d) { return DIG[d]; }); }
+  function ar(n) { return EN ? String(n) : String(n).replace(/\d/g, function (d) { return DIG[d]; }); }
+  var T = EN ? {
+    marked: '✓ Marked as done', doneOf: function (c, t) { return 'You have finished ' + c + ' of ' + t + ' lessons.'; },
+    tomorrow: ' Your next lesson is waiting for you tomorrow ✨', before: '✓ You finished this lesson before',
+    right: '✓ Correct. ', wrong: '✗ The correct answer is marked in green. ',
+    score: function (r, t) { return 'Your score: ' + r + ' of ' + t; }, perfect: '. Excellent! 🌟', review: '. Read the explanations of the questions you missed.',
+    final: 'Take the final test', from: function (n) { return 'Continue from day ' + n; }, progress: function (c, t) { return c + ' of ' + t + ' lessons done'; },
+    ics: 'Daily Tajweed lesson', icsDone: '✓ Open the file to add the reminder',
+    missing: function (n) { return n + (n === 1 ? ' question has' : ' questions have') + ' no answer (marked in red). Answer them, or press “Submit” again to submit as it is.'; }
+  } : {
+    marked: '✓ اتسجّل إنك خلّصت الدرس', doneOf: function (c, t) { return 'خلّصت ' + c + ' من ' + t + ' درس.'; },
+    tomorrow: ' درس بكرة مستنيك ✨', before: '✓ خلّصت الدرس ده قبل كده',
+    right: '✓ إجابة صحيحة. ', wrong: '✗ الإجابة الصحيحة متعلّمة بالأخضر. ',
+    score: function (r, t) { return 'نتيجتك ' + r + ' من ' + t; }, perfect: '. ممتاز! 🌟', review: '. راجع شرح الأسئلة اللي فاتتك.',
+    final: 'ادخل الاختبار النهائي', from: function (n) { return 'كمّل من اليوم ' + n; }, progress: function (c, t) { return 'خلّصت ' + c + ' من ' + t + ' درس'; },
+    ics: 'درس التجويد اليومي', icsDone: '✓ افتح الملف وأضف التذكير',
+    missing: function (n) { return 'فيه ' + n + ' سؤال من غير إجابة (متعلّمين بالأحمر). جاوب عليهم، أو دوس «سلّم» تاني لو عايز تسلّم كده.'; }
+  };
   function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); return d && d.done ? d : { done: {} }; } catch (e) { return { done: {} }; } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function track(name, params) { if (window.gtag) window.gtag('event', name, params || {}); }
@@ -35,12 +55,12 @@
       if (score != null) { d.scores = d.scores || {}; d.scores[day] = score; }
       save(d);
       var count = Object.keys(d.done).length;
-      if (doneBtn) { doneBtn.textContent = '✓ اتسجّل إنك خلّصت الدرس'; doneBtn.disabled = true; }
-      if (doneMsg) doneMsg.textContent = 'خلّصت ' + ar(count) + ' من ' + ar(total) + ' درس.' + (day < total ? ' درس بكرة مستنيك ✨' : '');
+      if (doneBtn) { doneBtn.textContent = T.marked; doneBtn.disabled = true; }
+      if (doneMsg) doneMsg.textContent = T.doneOf(ar(count), ar(total)) + (day < total ? T.tomorrow : '');
       track('course_lesson_done', { day: day, count: count });
       window.dispatchEvent(new CustomEvent('alagme:course-progress'));
     };
-    if (st.done[day] && doneBtn) doneBtn.textContent = '✓ خلّصت الدرس ده قبل كده';
+    if (st.done[day] && doneBtn) doneBtn.textContent = T.before;
     if (doneBtn) doneBtn.addEventListener('click', function () { markDone(null); });
 
     var data = $('crs-quiz-data'), box = $('crs-quiz');
@@ -57,10 +77,10 @@
             var ok = j === q.answer; answered++; if (ok) right++;
             opts.querySelectorAll('button').forEach(function (x, k) { x.disabled = true; if (k === q.answer) x.classList.add('ok'); });
             if (!ok) b.classList.add('bad');
-            why.textContent = (ok ? '✓ إجابة صحيحة. ' : '✗ الإجابة الصحيحة متعلّمة بالأخضر. ') + q.why;
+            why.textContent = (ok ? T.right : T.wrong) + q.why;
             why.hidden = false;
             if (answered === qs.length) {
-              res.textContent = 'نتيجتك ' + ar(right) + ' من ' + ar(qs.length) + (right === qs.length ? '. ممتاز! 🌟' : '. راجع شرح الأسئلة اللي فاتتك.');
+              res.textContent = T.score(ar(right), ar(qs.length)) + (right === qs.length ? T.perfect : T.review);
               markDone(right);
               track('course_quiz', { day: day, score: right, total: qs.length });
             }
@@ -79,10 +99,10 @@
     document.querySelectorAll('.crs-list li[data-day]').forEach(function (li) { if (s2.done[li.dataset.day]) li.classList.add('done'); });
     if (count2 || s2.last) {
       var next = 1; while (s2.done[next] && next < total2) next++;
-      var href = '/tajweed-course/day-' + next + '/', label = count2 >= total2 ? 'ادخل الاختبار النهائي' : 'كمّل من اليوم ' + ar(next);
-      if (count2 >= total2) href = '/tajweed-course/final-test/';
+      var href = BASE + 'day-' + next + '/', label = count2 >= total2 ? T.final : T.from(ar(next));
+      if (count2 >= total2) href = BASE + 'final-test/';
       $('crs-progress').hidden = false;
-      $('crs-progress-text').textContent = 'خلّصت ' + ar(count2) + ' من ' + ar(total2) + ' درس';
+      $('crs-progress-text').textContent = T.progress(ar(count2), ar(total2));
       $('crs-progress-bar').style.width = Math.round(count2 / total2 * 100) + '%';
       var cont = $('crs-continue'); cont.href = href; cont.textContent = label;
       var start = $('crs-start'); if (start) { start.href = href; start.textContent = label; }
@@ -92,17 +112,17 @@
     if (ics) ics.addEventListener('click', function () {
       var pad = function (n) { return ('0' + n).slice(-2); };
       var t = new Date(); t.setDate(t.getDate() + 1);
-      var now = new Date(), url = location.origin + '/tajweed-course/';
-      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//alagme.com//tajweed-course//AR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      var now = new Date(), url = location.origin + BASE;
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//alagme.com//tajweed-course//' + (EN ? 'EN' : 'AR'), 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
         'UID:tajweed-' + now.getTime() + '@alagme.com', 'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z',
         'DTSTART:' + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + 'T200000', 'DURATION:PT15M',
-        'RRULE:FREQ=DAILY;COUNT=30', 'SUMMARY:درس التجويد اليومي', 'DESCRIPTION:' + url, 'URL:' + url,
-        'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:درس التجويد اليومي', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+        'RRULE:FREQ=DAILY;COUNT=30', 'SUMMARY:' + T.ics, 'DESCRIPTION:' + url, 'URL:' + url,
+        'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + T.ics, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
       a.download = 'tajweed-course.ics'; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-      ics.textContent = '✓ افتح الملف وأضف التذكير';
+      ics.textContent = T.icsDone;
       track('course_reminder', {});
     });
   }
@@ -114,7 +134,7 @@
     fin.querySelectorAll('.crs-fq').forEach(function (fs) { var ok = fs.querySelector('input:checked'); fs.classList.toggle('missing', !ok); if (!ok) missing.push(fs); });
     if (missing.length && !fin.dataset.warned) {
       e.preventDefault(); fin.dataset.warned = '1';
-      note.textContent = 'فيه ' + ar(missing.length) + ' سؤال من غير إجابة (متعلّمين بالأحمر). جاوب عليهم، أو دوس «سلّم» تاني لو عايز تسلّم كده.';
+      note.textContent = T.missing(ar(missing.length));
       missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }

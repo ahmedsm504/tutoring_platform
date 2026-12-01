@@ -50,6 +50,8 @@ def llms_txt(request):
 - [خطة حفظ القرآن]({site}/quran/hifz-plan/): كم صفحة تحفظ يوميًا لحفظ القرآن في سنة أو 3 أو 5 سنوات، مع جدول شهري بالسور والأجزاء
 - [Quran Khatam Planner (English)]({site}/en/quran/khatam-planner/): day-by-day Quran reading schedule for Ramadan, 30 days or any plan
 - [Quran Memorization Planner (English)]({site}/en/quran/memorization-planner/): hifz calculator with a monthly schedule by surah and juz
+- [Free Tajweed Course (English)]({site}/en/tajweed-course/): 30 short daily Tajweed lessons (Hafs), with audio examples, quizzes, a final test and a certificate
+- [Quran Memorization Test by Voice (English)]({site}/en/quran/memorization-test/): recite from memory in Arabic; hidden verses appear word by word and missed words are marked
 
 ## تواصل
 - واتساب: https://wa.me/{getattr(settings, 'WHATSAPP_PUBLIC_NUMBER', '')}

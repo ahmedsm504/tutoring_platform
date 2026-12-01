@@ -13,6 +13,7 @@ class Reminder(models.Model):
 
     token = models.TextField('توكن الإشعارات')
     kind = models.CharField('النوع', max_length=10, choices=KINDS)
+    lang = models.CharField('اللغة', max_length=2, choices=[('ar', 'عربي'), ('en', 'إنجليزي')], default='ar')
     hour = models.PositiveSmallIntegerField('الساعة بتوقيت الزائر', default=20)
     tz_offset = models.SmallIntegerField('فرق التوقيت (دقايق، زي getTimezoneOffset)', default=-120)
     progress = models.PositiveSmallIntegerField('آخر درس خلّصه', default=0)

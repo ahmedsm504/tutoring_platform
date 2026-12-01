@@ -86,6 +86,22 @@ class DispatchTests(TestCase):
         self.assertEqual(len(sent.calls), 1)
         self.assertFalse(Reminder.objects.get(token='c').active)
 
+    def test_english_reminders(self):
+        r = post(self.client, '/reminders/subscribe/', token='en1', kind='course', hour=20, tz=-120, progress=2, lang='en')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Reminder.objects.get(token='en1').lang, 'en')
+        post(self.client, '/reminders/subscribe/', token='en2', kind='tasmee', hour=20, tz=-120, lang='en')
+        self.make('ar1')
+        sent = Sent()
+        dispatch.run(now=at(20), send=sent)
+        by_url = {c[3]: c for c in sent.calls}
+        self.assertTrue(by_url['/en/tajweed-course/day-3/'][1].startswith('Day 3:'))
+        self.assertEqual(by_url['/en/quran/memorization-test/'][0], ['en2'])
+        self.assertEqual(by_url['/quran/tasmee/'][0], ['ar1'])  # العربي والإنجليزي في رسايل منفصلة
+        # أي قيمة غير en بتبقى عربي
+        post(self.client, '/reminders/subscribe/', token='x', kind='tasmee', hour=20, lang='fr')
+        self.assertEqual(Reminder.objects.get(token='x').lang, 'ar')
+
     def test_expired_and_dead_tokens_stop(self):
         old = self.make('old', days=-2)
         self.make('dead')
@@ -110,6 +126,20 @@ class DispatchTests(TestCase):
 
 
 class ReminderBoxTests(TestCase):
+    def test_english_boxes(self):
+        for url, kind in (('/en/tajweed-course/', 'course'), ('/en/tajweed-course/day-3/', 'course'),
+                          ('/en/quran/memorization-test/', 'tasmee')):
+            r = self.client.get(url)
+            self.assertContains(r, f'data-reminder-box="{kind}"')
+            self.assertContains(r, 'Turn on the daily reminder')
+            self.assertNotContains(r, 'فعّل التذكير اليومي')
+
+    def test_push_direction_follows_text(self):
+        from accounts.notifications import _is_rtl
+        self.assertTrue(_is_rtl('اليوم 5: الإدغام'))
+        self.assertTrue(_is_rtl('🎙️ سمّع وردك'))
+        self.assertFalse(_is_rtl('Day 6: Sifat: Why Is Ṭa (ط) Different from Ta (ت)?'))
+
     def test_boxes_on_pages(self):
         self.assertContains(self.client.get('/tajweed-course/'), 'data-reminder-box="course"')
         self.assertContains(self.client.get('/tajweed-course/day-3/'), 'data-reminder-box="course"')

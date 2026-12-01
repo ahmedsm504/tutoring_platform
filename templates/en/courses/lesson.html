@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static content_tags %}
+{% block title %}Day {{ les.n }}: {{ les.title }} | Free Tajweed Course{% endblock %}
+{% block meta_description %}{{ les.goal }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{{ les.url }}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_tajweed_course' %}">Tajweed course</a></li><li aria-current="page">Day {{ les.n }}</li></ol>
+  <p class="crs-day">Day {{ les.n }} of {{ total }}{% if les.kind == 'review' %} · Review{% endif %}</p>
+  <h1>{{ les.title }}</h1>
+  <p>🎯 {{ les.goal }}</p>
+  <div class="crs-track crs-track-head" aria-hidden="true"><span style="width:{% widthratio les.n total 100 %}%"></span></div>
+</div></header>
+
+<section class="section"><div class="container crs-wrap" id="crs-lesson" data-day="{{ les.n }}" data-total="{{ total }}">
+  <article class="article crs-body">{{ les.body|rich }}</article>
+
+  {% if les.examples %}
+  <section class="crs-examples" aria-labelledby="crs-ex-title">
+    <h2 id="crs-ex-title">Examples from the Quran: listen and repeat</h2>
+    {% for ex in les.examples %}
+    <figure class="crs-ex">
+      <p class="crs-ayah" lang="ar" dir="rtl">{% for t, m in ex.tokens %}{% if m %}<mark>{{ t }}</mark>{% else %}{{ t }}{% endif %} {% endfor %}<span class="crs-ref" dir="ltr">({{ ex.surah }} {{ ex.s }}:{{ ex.a }})</span></p>
+      <figcaption><button type="button" class="crs-play" data-src="{{ ex.audio }}" aria-label="Listen to {{ ex.surah }}, verse {{ ex.a }}">▶ Listen</button><span>{{ ex.note }}</span></figcaption>
+    </figure>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if les.drill %}<aside class="crs-drill" aria-labelledby="crs-drill-title"><h2 id="crs-drill-title">🗣️ Today’s drill</h2>{{ les.drill|rich }}</aside>{% endif %}
+
+  {% if quiz %}
+  <section class="crs-quiz" aria-labelledby="crs-quiz-title">
+    <h2 id="crs-quiz-title">📝 Test yourself</h2>
+    <div id="crs-quiz"></div>
+    <p class="crs-quiz-result" id="crs-quiz-result" role="status" aria-live="polite"></p>
+  </section>
+  {{ quiz|json_script:"crs-quiz-data" }}
+  {% endif %}
+
+  {% if les.kind == 'final' %}
+  <div class="crs-final-cta"><a class="btn btn-gold" href="{% url 'en_course_final' %}">Start the final test ({{ final_count }} questions)</a></div>
+  {% else %}
+  <div class="crs-done"><button type="button" class="btn btn-primary" id="crs-done">✓ I finished today’s lesson</button><span id="crs-done-msg" role="status"></span></div>
+  {% include 'includes/reminder_box.html' with kind='course' text='Want a reminder for tomorrow’s lesson? A notification on your phone every day at the hour you choose.' %}
+  {% endif %}
+
+  {% if les.more %}<aside class="related-learn" aria-labelledby="crs-more-title"><h2 id="crs-more-title" style="font-size:1.1rem;">Go deeper</h2><ul>{% for slug, label in les.more %}<li><a href="/blog/{{ slug }}/">{{ label }}</a></li>{% endfor %}</ul></aside>{% endif %}
+
+  <nav class="crs-nav" aria-label="Lesson navigation">
+    {% if prev %}<a href="{{ prev.url }}" rel="prev">← Day {{ prev.n }}</a>{% else %}<span></span>{% endif %}
+    <a href="{% url 'en_tajweed_course' %}">All lessons</a>
+    {% if next %}<a href="{{ next.url }}" rel="next" id="crs-next">Day {{ next.n }} →</a>{% else %}<span></span>{% endif %}
+  </nav>
+
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Want someone to listen to you recite the examples and correct your pronunciation?</strong> Our teachers teach Tajweed in one-to-one online classes, and your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program=ghiras&amp;ref=course-en-day-{{ les.n }}">Book a free trial class</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}

@@ -77,6 +77,8 @@ class StaticViewSitemap(Sitemap):
         ('en_ramadan', 0.8, 'weekly'),
         ('en_juz_amma_challenge', 0.7, 'monthly'),
         ('en_quran_certificate', 0.6, 'monthly'),
+        ('en_quran_tasmee', 0.7, 'monthly'),
+        ('en_tajweed_course', 0.8, 'weekly'),
         ('en_editorial_policy', 0.3, 'yearly'),
         ('en_privacy', 0.3, 'yearly'),
         ('en_terms', 0.3, 'yearly'),
