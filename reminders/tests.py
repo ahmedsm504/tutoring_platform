@@ -102,6 +102,19 @@ class DispatchTests(TestCase):
         post(self.client, '/reminders/subscribe/', token='x', kind='tasmee', hour=20, lang='fr')
         self.assertEqual(Reminder.objects.get(token='x').lang, 'ar')
 
+    def test_weekly_quiz_only_on_fridays(self):
+        from datetime import timedelta as td
+        r = post(self.client, '/reminders/subscribe/', token='w1', kind='weekly', hour=17, tz=-120)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Reminder.objects.get(token='w1').expires, timezone.localdate() + td(days=365))
+        sent = Sent()
+        days_to_friday = (4 - timezone.localdate().weekday()) % 7
+        dispatch.run(now=at(18, day=days_to_friday - 1 if days_to_friday else 6), send=sent)  # يوم قبل الجمعة
+        self.assertEqual(sent.calls, [])
+        dispatch.run(now=at(18, day=days_to_friday), send=sent)
+        self.assertEqual(sent.calls[0][3], '/quiz/')
+        self.assertIn('مسابقة الجمعة', sent.calls[0][1])
+
     def test_expired_and_dead_tokens_stop(self):
         old = self.make('old', days=-2)
         self.make('dead')

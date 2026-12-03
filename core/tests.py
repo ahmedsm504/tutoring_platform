@@ -2439,11 +2439,11 @@ class FreeToolsShowcaseTests(TestCase):
 
         from core import free_tools as ft
         day = date(2026, 12, 1)
-        seen = {ft.promo_for('/blog/', 'ar', day + timedelta(days=i))['key'] for i in range(6)}
-        self.assertEqual(seen, {'course', 'tasmee', 'kids'})
+        seen = {ft.promo_for('/blog/', 'ar', day + timedelta(days=i))['key'] for i in range(8)}
+        self.assertEqual(seen, {'course', 'tasmee', 'kids', 'quiz'})
         for i in range(6):
             self.assertNotEqual(ft.promo_for('/tajweed-course/day-3/', 'ar', day + timedelta(days=i))['key'], 'course')
-            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'tasmee', 'kids'})
+            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'tasmee', 'kids', 'quiz'})
         for path in ('/dashboard/', '/teacher-portal/x/', '/contact/', '/jobs/quran-teacher/'):
             self.assertIsNone(ft.promo_for(path, 'ar', day))
 

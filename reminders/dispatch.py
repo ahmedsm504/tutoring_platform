@@ -32,6 +32,12 @@ def message(r, local_date):
             return ('Revise your memorization today 🎙️', 'Two minutes to recite the last page you memorized. The tool tells you if you miss a word.',
                     '/en/quran/memorization-test/')
         return ('سمّع وردك النهارده 🎙️', 'دقيقتين تسمّع فيهم آخر صفحة حفظتها، والأداة هتقولك لو نسيت كلمة.', '/quran/tasmee/')
+    if r.kind == 'weekly':
+        if local_date.weekday() != 4:  # الجمعة بس
+            return None
+        if en:
+            return ('The Friday family quiz is ready 🎁', '7 new questions for the whole family. Who will get them all right?', '/en/quiz/')
+        return ('مسابقة الجمعة العائلية جاهزة 🎁', '7 أسئلة جديدة للعيلة كلها من القرآن والتجويد والحكايات. مين هياخد الدرجة النهائية؟', '/quiz/')
     if r.kind == 'contest':
         from contest.views import competition
         comp = competition()
