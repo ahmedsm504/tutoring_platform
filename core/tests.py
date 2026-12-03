@@ -2417,6 +2417,11 @@ class ExpandExistingTests(TestCase):
         self.assertEqual(v.related_post.slug, 'noon-sakinah-tanween-rules')
         self.assertContains(self.client.get(f'/videos/{v.slug}/'), '/blog/noon-sakinah-tanween-rules/')
 
+    def test_surah_page_links_merged_article_directly(self):
+        r = self.client.get('/quran/100/')
+        self.assertNotContains(r, 'href="/blog/juz-amma-plan-for-kids/"')
+        self.assertContains(r, 'href="/blog/homeschool-quran-curriculum/#')
+
     def test_kids_corner_has_whatsapp_share(self):
         self.assertContains(self.client.get('/kids/'), 'id="kd-share"')
 

@@ -354,6 +354,7 @@ def quran_surah(request, n):
     else:
         related.insert(0, ('/blog/quran-revision-system/', 'كيف تراجع حفظك ولا تنساه'))
     related.append((reverse('quran_tracker'), 'متابعة حفظ القرآن: سجّل السور اللي حفظتها ومواعيد مراجعتها'))
+    related = [(_live_blog_url(u), t) for u, t in related]
     return render(request, 'learning/quran_surah.html', _player_ctx({
         'surah': s, 'meta': meta, 'verses': list(enumerate(s['verses'], start=1)),
         'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
@@ -363,6 +364,18 @@ def quran_surah(request, n):
         'kids_article': quran.kids_articles().get(n),
         'surah_questions': _surah_questions(meta['name']),
     }))
+
+
+def _live_blog_url(url):
+    """لينك لمقال اتدمج في صفحة شاملة -> لينك مباشر للقسم (من غير 301 يعدّي عليه جوجل)"""
+    from blog.views import merged_redirects
+    from urllib.parse import quote
+    if url.startswith('/blog/'):
+        target = merged_redirects().get(url[6:].strip('/'))
+        if target:
+            slug, _, anchor = target.partition('#')
+            return f'/blog/{slug}/' + (f'#{quote(anchor)}' if anchor else '')
+    return url
 
 
 def _surah_questions(name, limit=5):
