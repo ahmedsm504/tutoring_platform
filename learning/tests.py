@@ -362,3 +362,33 @@ class KidsCornerTests(TestCase):
 
         from blog.cta import tools_for
         self.assertEqual(tools_for(SimpleNamespace(title='قصة', slug='x'), 'kids')[0][0], '/kids/')
+
+
+class EnglishKidsCornerTests(TestCase):
+    def test_english_data_and_page(self):
+        from . import kids_stories as ks
+        stories = ks.stories('en')
+        self.assertEqual(len(stories), 20)
+        self.assertEqual(ks.max_stars('en'), 60)
+        for s in stories:
+            self.assertTrue(s['article'].endswith('-for-kids-english'))
+            self.assertEqual(self.client.get(s['url']).status_code, 200, s['url'])
+            self.assertEqual(len(s['quiz']), 3)
+        r = self.client.get('/en/kids/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, '<html lang="en" dir="ltr">')
+        self.assertContains(r, 'class="kd-card"', count=20)
+        self.assertContains(r, 'hreflang="ar" href="https://alagme.com/kids/"')
+        self.assertContains(r, 'ref=kids-corner-en')
+        self.assertContains(self.client.get('/kids/'), 'hreflang="en" href="https://alagme.com/en/kids/"')
+        self.assertContains(self.client.get('/sitemap.xml'), 'https://alagme.com/en/kids/</loc>')
+
+    def test_english_article_box_and_links(self):
+        r = self.client.get('/blog/surah-yusuf-for-kids-english/')
+        self.assertContains(r, 'data-quiz="yusuf"')
+        self.assertContains(r, 'Answer the quiz and earn stars')
+        self.assertContains(r, 'href="/en/kids/"')
+        self.assertNotContains(r, 'أجب عن أسئلة الحكاية')
+        self.assertContains(self.client.get('/en/quran/for-kids/'), '/en/kids/')
+        self.assertContains(self.client.get('/en/'), 'href="/en/kids/"')

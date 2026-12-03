@@ -57,6 +57,7 @@ class StaticViewSitemap(Sitemap):
         ('kids_corner', 0.8, 'weekly'),
         ('free_tools', 0.8, 'weekly'),
         ('en_free_tools', 0.7, 'weekly'),
+        ('en_kids_corner', 0.7, 'weekly'),
         ('quran_certificate', 0.6, 'monthly'),
         ('contact', 0.8, 'monthly'),
         ('about', 0.7, 'monthly'),

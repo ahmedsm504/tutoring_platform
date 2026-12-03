@@ -38,7 +38,8 @@
       <span class="klinks">{% if r.en_slug %}<a href="/blog/{{ r.en_slug }}/">Explanation and story</a>{% endif %}<a href="{% url 'quran_surah' r.id %}" hreflang="ar">Read and listen</a></span></span></div></li>{% endfor %}
   </ul>
   <aside class="related-learn" style="margin-top:28px;"><h2 style="font-size:1.2rem;">Free tools for families</h2>
-    <ul><li><a href="{% url 'en_hifz_planner' %}">Quran memorization planner</a></li>
+    <ul><li><a href="{% url 'en_kids_corner' %}">Kids corner: a quiz after each surah, with stars and a certificate</a></li>
+    <li><a href="{% url 'en_hifz_planner' %}">Quran memorization planner</a></li>
     <li><a href="{% url 'en_khatma_planner' %}">Quran khatam planner</a></li>
     <li><a href="{% url 'quran_kids' %}" hreflang="ar">All 114 surahs explained for kids in Arabic</a></li></ul></aside>
   <div class="inline-cta" style="margin-top:28px;"><p><strong>Want your child to memorize and understand the Quran with a teacher who specializes in kids?</strong> Your first online class is free, at a time that suits your time zone.</p><a class="btn btn-gold" href="{% url 'en_contact' %}">Book a free trial class</a></div>

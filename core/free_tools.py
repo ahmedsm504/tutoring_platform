@@ -53,6 +53,9 @@ TOOLS = {
         dict(key='tasmee', url='en_quran_tasmee', emoji='🎙️', title='Memorization test by voice', group='hifz', badge='New',
              desc='Recite from memory in Arabic: the hidden verses appear word by word and the words you miss are marked.',
              promo='🎙️ New: test your Quran memorization by voice and see the words you missed. Try it free'),
+        dict(key='kids', url='en_kids_corner', emoji='⭐', title='Kids corner: Quran quiz', group='kids', badge='New',
+             desc='20 surahs explained for kids, a 3-question quiz after each, stars and a certificate with your child’s name.',
+             promo='⭐ New: the Quran quiz for kids. Surahs explained for children, stars and a certificate'),
         dict(key='quran', url='en_quran_index', emoji='📖', title='Read and listen to the Quran', group='learn',
              desc='All 114 surahs in Arabic, verse by verse with audio by great reciters and verse repeat for memorizing.'),
         dict(key='hifz_plan', url='en_hifz_planner', emoji='🗓️', title='Quran memorization planner', group='hifz',
@@ -72,9 +75,9 @@ TOOLS = {
 
 # الترتيب في قائمة الهيدر وقسم الرئيسية (الأهم والأجدد الأول)
 FEATURED = {'ar': ['course', 'tasmee', 'kids', 'contest', 'quran', 'hifz_plan'],
-            'en': ['course', 'tasmee', 'quran', 'hifz_plan', 'khatma', 'juz_amma']}
+            'en': ['course', 'tasmee', 'kids', 'quran', 'hifz_plan', 'khatma']}
 NAV = {'ar': ['course', 'tasmee', 'kids', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
-       'en': ['course', 'tasmee', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
+       'en': ['course', 'tasmee', 'kids', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
 QNA_ASIDE = ['course', 'tasmee', 'kids']
 
 # الصفحات اللي مفيهاش شريط «جديد»: لوحات التحكم والبوابات وتسجيل الدخول

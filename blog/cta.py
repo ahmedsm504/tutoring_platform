@@ -100,7 +100,8 @@ def tools_for_en(post, key):
     if re.search(r'ramadan', title, re.I) or (date.today() <= date(*RAMADAN_UNTIL) and key == 'general'):
         tools.append(('/en/ramadan/', 'Ramadan Quran plan 🌙'))
     if key in ('kids', 'teens'):
-        tools += [('/en/quran/juz-amma-challenge/', 'Juz Amma 30-day challenge'), ('/en/quran/certificate/', 'A memorization certificate for your child 🏅')]
+        tools += [('/en/kids/', 'Kids corner: Quran quiz with stars ⭐'), ('/en/quran/juz-amma-challenge/', 'Juz Amma 30-day challenge'),
+                  ('/en/quran/certificate/', 'A memorization certificate for your child 🏅')]
     elif key == 'hifz':
         tools += [('/en/quran/memorization-test/', 'Test your memorization by voice 🎙️'), ('/en/quran/memorization-planner/', 'Quran memorization planner')]
     elif key in ('tajweed', 'reading'):

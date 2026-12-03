@@ -3,7 +3,27 @@
    نفس السكريبت شغال في /kids/ وفي صندوق آخر مقالات الحكايات (includes/kids_quiz_box.html). */
 (function () {
   'use strict';
-  var KEY = 'kids-stars-v1', NAME_KEY = 'kids-name';
+  var EN = document.documentElement.lang === 'en';
+  var KEY = EN ? 'kids-stars-en-v1' : 'kids-stars-v1', NAME_KEY = 'kids-name';
+  var T = EN ? {
+    notYet: 'Not answered yet', storyStars: function (n) { return 'Your stars for this surah: ' + n + ' of 3'; },
+    unlocked: function (t) { return 'Well done! You collected ' + t + ' stars and unlocked your certificate 🎉 Type your name and print it.'; },
+    right: '⭐ Well done! ', wrong: 'The right answer is in green. ',
+    all: 'Amazing! You earned all three stars ', some: function (s) { return 'Good job! Your stars for this surah: ' + s + '. Read it again to earn the rest.'; },
+    none: 'That’s OK! Read the surah again and have another try.',
+    total: function (t, max) { return 'Your stars: ' + t + ' of ' + max; }, ready: '. Your certificate is ready! 🏅',
+    left: function (n) { return '. ' + n + ' more for your certificate.'; }, again: '↺ Try again', print: '🏅 Print your certificate',
+    certUrl: '/en/kids/#certificate', locale: 'en-GB'
+  } : {
+    notYet: 'لم تجب بعد', storyStars: function (n) { return 'نجومك في هذه الحكاية: ' + n + ' من 3'; },
+    unlocked: function (t) { return 'مبروك! جمعت ' + t + ' نجمة وفتحت الشهادة 🎉 اكتب اسمك واطبعها.'; },
+    right: '⭐ أحسنت! ', wrong: 'الإجابة الصحيحة باللون الأخضر. ',
+    all: 'رائع! حصلت على النجوم الثلاث ', some: function (s) { return 'أحسنت! نجومك في هذه الحكاية: ' + s + '. اقرأ الحكاية مرة أخرى لتكمل نجومك.'; },
+    none: 'لا بأس! اقرأ الحكاية مرة أخرى ثم حاول من جديد.',
+    total: function (t, max) { return 'مجموع نجومك: ' + t + ' من ' + max; }, ready: '. شهادتك جاهزة! 🏅',
+    left: function (n) { return '. باقي ' + n + ' نجمة على الشهادة.'; }, again: '↺ حاول مرة أخرى', print: '🏅 اطبع شهادتك',
+    certUrl: '/kids/#certificate', locale: 'ar-EG'
+  };
   var dataEl = document.getElementById('kd-data'), root = document.getElementById('kids');
   if (!dataEl || !root) return;
   var DATA = JSON.parse(dataEl.textContent);
@@ -24,14 +44,14 @@
     document.querySelectorAll('[data-stars-for]').forEach(function (e) {
       var n = d[e.dataset.starsFor];
       e.textContent = n == null ? '☆☆☆' : starsText(n);
-      e.setAttribute('aria-label', n == null ? 'لم تجب بعد' : 'نجومك في هذه الحكاية: ' + n + ' من 3');
+      e.setAttribute('aria-label', n == null ? T.notYet : T.storyStars(n));
       var card = e.closest('.kd-card'); if (card) card.classList.toggle('done', n === 3);
     });
     if ($('kd-stars')) $('kd-stars').textContent = t;
     if ($('kd-bar')) $('kd-bar').style.width = Math.min(100, Math.round(t / MAX * 100)) + '%';
     if ($('kd-left')) $('kd-left').textContent = Math.max(0, CERT - t);
     if ($('kd-cert-lock') && $('kd-cert-form') && t >= CERT) {
-      $('kd-cert-lock').textContent = 'مبروك! جمعت ' + t + ' نجمة وفتحت الشهادة 🎉 اكتب اسمك واطبعها.';
+      $('kd-cert-lock').textContent = T.unlocked(t);
       $('kd-cert-form').hidden = false;
     }
     return t;
@@ -50,7 +70,7 @@
           var ok = j === q.answer; answered++; if (ok) right++;
           opts.querySelectorAll('button').forEach(function (x, k) { x.disabled = true; if (k === q.answer) x.classList.add('ok'); });
           if (!ok) b.classList.add('bad');
-          why.textContent = (ok ? '⭐ أحسنت! ' : 'الإجابة الصحيحة باللون الأخضر. ') + q.why;
+          why.textContent = (ok ? T.right : T.wrong) + q.why;
           why.hidden = false;
           if (answered === qs.length) finish(box, id, right, qs.length);
         });
@@ -67,18 +87,16 @@
     var t = paint();
     var res = el('div', 'kd-result'), p1 = el('p'), p2 = el('p');
     res.setAttribute('role', 'status');
-    p1.textContent = right === n ? 'رائع! حصلت على النجوم الثلاث ' + starsText(3)
-      : right ? 'أحسنت! نجومك في هذه الحكاية: ' + starsText(right) + '. اقرأ الحكاية مرة أخرى لتكمل نجومك.'
-      : 'لا بأس! اقرأ الحكاية مرة أخرى ثم حاول من جديد.';
-    p2.textContent = 'مجموع نجومك: ' + t + ' من ' + MAX + (t >= CERT ? '. شهادتك جاهزة! 🏅' : '. باقي ' + (CERT - t) + ' نجمة على الشهادة.');
+    p1.textContent = right === n ? T.all + starsText(3) : right ? T.some(starsText(right)) : T.none;
+    p2.textContent = T.total(t, MAX) + (t >= CERT ? T.ready : T.left(CERT - t));
     res.appendChild(p1); res.appendChild(p2);
     if (right < n) {
-      var again = el('button', 'btn'); again.type = 'button'; again.textContent = '↺ حاول مرة أخرى';
+      var again = el('button', 'btn'); again.type = 'button'; again.textContent = T.again;
       again.addEventListener('click', function () { build(box, id); });
       res.appendChild(again);
     }
     if (t >= CERT && !$('kd-cert-form')) {
-      var a = el('a', 'btn btn-gold'); a.href = '/kids/#certificate'; a.textContent = '🏅 اطبع شهادتك';
+      var a = el('a', 'btn btn-gold'); a.href = T.certUrl; a.textContent = T.print;
       res.appendChild(a);
     }
     box.appendChild(res);
@@ -107,13 +125,13 @@
       if (name.length < 2) { $('kd-name').focus(); return; }
       if (t < CERT) return;
       var girl = (form.querySelector('input[name="kd-g"]:checked') || {}).value === 'f';
-      $('kd-c-who').textContent = girl ? 'البطلة' : 'البطل';
-      $('kd-c-did').textContent = girl ? 'قرأت' : 'قرأ';
-      $('kd-c-got').textContent = girl ? 'وجمعت' : 'وجمع';
+      if ($('kd-c-who')) $('kd-c-who').textContent = girl ? 'البطلة' : 'البطل';
+      if ($('kd-c-did')) $('kd-c-did').textContent = girl ? 'قرأت' : 'قرأ';
+      if ($('kd-c-got')) $('kd-c-got').textContent = girl ? 'وجمعت' : 'وجمع';
       $('kd-c-name').textContent = name;
       $('kd-c-stars').textContent = t;
       var date = new Date();
-      try { $('kd-c-date').textContent = date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }); }
+      try { $('kd-c-date').textContent = date.toLocaleDateString(T.locale, { year: 'numeric', month: 'long', day: 'numeric' }); }
       catch (err) { $('kd-c-date').textContent = date.toISOString().slice(0, 10); }
       set(NAME_KEY, name);
       cert.hidden = false; $('kd-cert-actions').hidden = false;
