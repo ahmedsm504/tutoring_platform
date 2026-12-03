@@ -8,7 +8,7 @@
   var LABEL = EN ? { 8: '8 am', 13: '1 pm', 17: '5 pm', 20: '8 pm', 22: '10 pm' }
                  : { 8: '8 الصبح', 13: '1 الضهر', 17: '5 العصر', 20: '8 بالليل', 22: '10 بالليل' };
   var T = EN ? {
-    on: function (h) { return '✓ The reminder is on, every day at ' + h + '.'; },
+    on: function (h, weekly) { return '✓ The reminder is on, every ' + (weekly ? 'Friday' : 'day') + ' at ' + h + '.'; },
     unsupported: 'This browser does not support notifications. On iPhone: add the site to your Home Screen from the Share button, then open it from there.',
     denied: 'Notifications are blocked for this site in your browser settings. Allow them from the lock icon next to the address so the reminder can work.',
     asking: 'Allow notifications in the message that appears…',
@@ -16,7 +16,7 @@
     error: 'Something went wrong. Please try again.', failed: 'Notifications could not be turned on. Please try again.',
     off: 'The reminder is off.'
   } : {
-    on: function (h) { return '✓ التذكير شغال كل يوم الساعة ' + h + '.'; },
+    on: function (h, weekly) { return '✓ التذكير شغال كل ' + (weekly ? 'جمعة' : 'يوم') + ' الساعة ' + h + '.'; },
     unsupported: 'المتصفح ده مش بيدعم الإشعارات. على الآيفون: ضيف الموقع للشاشة الرئيسية من زرار المشاركة، وافتحه من هناك.',
     denied: 'الإشعارات مقفولة للموقع ده من إعدادات المتصفح. افتحها من علامة القفل جنب الرابط عشان التذكير يشتغل.',
     asking: 'وافق على الإشعارات من الرسالة اللي هتظهر…',
@@ -48,7 +48,7 @@
     function show() {
       var h = get(key);
       on.hidden = !!h; hourLabel.hidden = !!h; off.hidden = !h;
-      msg.textContent = h ? T.on(LABEL[h] || h + ':00') : '';
+      msg.textContent = h ? T.on(LABEL[h] || h + ':00', kind === 'weekly') : '';
     }
     // نفس شرط سكريبت Firebase في base.html (اللي بيعرّف window.alagmePush بعد السكريبت ده)
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {

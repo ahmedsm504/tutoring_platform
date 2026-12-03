@@ -24,6 +24,9 @@ TOOLS = {
         dict(key='kids', url='kids_corner', emoji='⭐', title='ركن الأطفال', group='kids', badge='جديد',
              desc='20 حكاية من القرآن، وبعد كل حكاية 3 أسئلة ونجوم، وفي الآخر شهادة باسم طفلك.',
              promo='⭐ جديد: ركن الأطفال. حكايات من القرآن وأسئلة ونجوم وشهادة باسم طفلك'),
+        dict(key='quiz', url='weekly_quiz', emoji='🎁', title='مسابقة الجمعة العائلية', group='kids', badge='جديد',
+             desc='كل جمعة 7 أسئلة جديدة من القرآن والتجويد والحكايات، والعيلة كلها تلعب ولوحة نتايج.',
+             promo='🎁 جديد: مسابقة الجمعة العائلية. 7 أسئلة جديدة كل جمعة للعيلة كلها'),
         dict(key='contest', url='ramadan_competition', emoji='🏆', title='مسابقة رمضان القرآنية', group='ramadan', badge='سجّل الآن',
              desc='ورد يومي و3 أسئلة من جزء اليوم ونقاط ولوحة شرف وشهادات، للكبار والأطفال طول رمضان.',
              until=date(2027, 3, 11)),  # بعد المسابقة بتختفي من القوايم (غيّر التاريخ مع مسابقة رمضان الجاي)
@@ -56,6 +59,9 @@ TOOLS = {
         dict(key='kids', url='en_kids_corner', emoji='⭐', title='Kids corner: Quran quiz', group='kids', badge='New',
              desc='20 surahs explained for kids, a 3-question quiz after each, stars and a certificate with your child’s name.',
              promo='⭐ New: the Quran quiz for kids. Surahs explained for children, stars and a certificate'),
+        dict(key='quiz', url='en_weekly_quiz', emoji='🎁', title='Friday family quiz', group='kids', badge='New',
+             desc='7 new questions every Friday for the whole family, with answers, explanations and a family scoreboard.',
+             promo='🎁 New: the Friday family quiz. 7 new questions every week for the whole family'),
         dict(key='quran', url='en_quran_index', emoji='📖', title='Read and listen to the Quran', group='learn',
              desc='All 114 surahs in Arabic, verse by verse with audio by great reciters and verse repeat for memorizing.'),
         dict(key='hifz_plan', url='en_hifz_planner', emoji='🗓️', title='Quran memorization planner', group='hifz',
@@ -74,11 +80,11 @@ TOOLS = {
 }
 
 # الترتيب في قائمة الهيدر وقسم الرئيسية (الأهم والأجدد الأول)
-FEATURED = {'ar': ['course', 'tasmee', 'kids', 'contest', 'quran', 'hifz_plan'],
-            'en': ['course', 'tasmee', 'kids', 'quran', 'hifz_plan', 'khatma']}
-NAV = {'ar': ['course', 'tasmee', 'kids', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
-       'en': ['course', 'tasmee', 'kids', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
-QNA_ASIDE = ['course', 'tasmee', 'kids']
+FEATURED = {'ar': ['course', 'tasmee', 'kids', 'quiz', 'contest', 'quran'],
+            'en': ['course', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan']}
+NAV = {'ar': ['course', 'tasmee', 'kids', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
+       'en': ['course', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
+QNA_ASIDE = ['course', 'tasmee', 'kids', 'quiz']
 
 # الصفحات اللي مفيهاش شريط «جديد»: لوحات التحكم والبوابات وتسجيل الدخول
 _NO_PROMO = ('/admin', '/dashboard', '/teacher', '/student', '/supervisor', '/learning/admin', '/login', '/register',

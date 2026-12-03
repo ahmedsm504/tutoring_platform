@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}مسابقة الجمعة العائلية: أسئلة دينية للأطفال والكبار مع الإجابات (الأسبوع {{ n }}) | العجمي{% endblock %}
+{% block meta_description %}مسابقة دينية للعيلة كل جمعة: 7 أسئلة جديدة من القرآن والتجويد وحكايات الأنبياء، للأطفال والكبار، مع الإجابات وشرحها. العبوا مع بعض على نفس الموبايل وشاركوا النتيجة. مجانًا ومن غير تسجيل.{% endblock %}
+{% block meta_keywords %}مسابقة دينية للعائلة, أسئلة دينية للأطفال مع الإجابات, أسئلة دينية للكبار, مسابقة إسلامية, أسئلة عن القرآن, مسابقة الجمعة, أسئلة وأجوبة دينية{% endblock %}
+{% block og_title %}مسابقة الجمعة العائلية 🎁 7 أسئلة جديدة كل أسبوع{% endblock %}
+{% block og_description %}أسئلة من القرآن والتجويد وحكايات الأنبياء للعيلة كلها. مين هياخد الدرجة النهائية؟{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'weekly_quiz' %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/weekly.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"مسابقة الجمعة العائلية","item":"{{ SITE_URL }}{% url 'weekly_quiz' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">مسابقة الجمعة العائلية</li></ol>
+  <h1>مسابقة الجمعة العائلية 🎁</h1>
+  <p>كل جمعة 7 أسئلة جديدة من القرآن والتجويد وحكايات الأنبياء، للأطفال والكبار. العبوا واحد ورا التاني على نفس الموبايل، وشوفوا مين هياخد الدرجة النهائية!</p>
+  <p class="wq-week">الأسبوع {{ n }} · الأسئلة الجديدة بعد {% if days_left == 1 %}يوم واحد{% else %}{{ days_left }} أيام{% endif %} (الجمعة {{ next_friday|date:"j F" }})</p>
+</div></header>
+
+<section class="section"><div class="container wq-wrap">
+  <div class="wq-app" id="wq" data-lang="ar">
+    <div class="wq-start" id="wq-start">
+      <label for="wq-name">اسم اللاعب</label>
+      <div class="wq-row"><input id="wq-name" maxlength="30" autocomplete="off" placeholder="مثلًا: ماما، أحمد، مريم"><button type="button" class="btn btn-gold" id="wq-go">ابدأ المسابقة</button></div>
+      <small>الاسم بيظهر في لوحة نتايج عيلتك على الجهاز ده بس.</small>
+    </div>
+    <div class="wq-play" id="wq-play" hidden></div>
+    <section class="wq-board" id="wq-board" hidden aria-labelledby="wq-board-title"><h2 id="wq-board-title">🏆 لوحة نتايج العيلة (الأسبوع {{ n }})</h2><ol id="wq-board-list"></ol></section>
+  </div>
+
+  {% include 'includes/reminder_box.html' with kind='weekly' text='ذكّرني كل جمعة لما الأسئلة الجديدة تنزل.' hour=17 %}
+
+  {% if prev %}
+  <section class="wq-prev" aria-labelledby="wq-prev-title">
+    <h2 id="wq-prev-title">أسئلة الأسبوع اللي فات وإجاباتها</h2>
+    {% for q in prev %}
+    <details class="wq-prev-q"><summary><span class="wq-cat">{{ q.cat_label }}</span> {{ q.q }}{% if q.text %} <span class="wq-ayah-inline" lang="ar">{{ q.text }}</span>{% endif %}</summary>
+      <ul>{% for o in q.options %}<li{% if forloop.counter0 == q.answer %} class="ok"{% endif %}>{{ o }}</li>{% endfor %}</ul>
+      <p>{{ q.why }}{% if q.link %} · <a href="{{ q.link }}">{{ q.link_title }}</a>{% endif %}</p>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <div class="article" style="margin-top:36px;">
+    <h2>إزاي تلعبوها في البيت؟</h2>
+    <ol>
+      <li>اقعدوا مع بعض بعد صلاة الجمعة أو على الغدا، وكل واحد يكتب اسمه ويجاوب على الـ7 أسئلة.</li>
+      <li>بعد كل سؤال بتظهر الإجابة الصح وشرحها، ولينك للدرس أو الحكاية لو حبيتوا تعرفوا أكتر.</li>
+      <li>في الآخر لوحة نتايج العيلة بتقولكم مين الأول. والصغار ممكن حد يقرا لهم الأسئلة.</li>
+    </ol>
+    <p>الأسئلة بتيجي من حكايات <a href="{% url 'kids_corner' %}">ركن الأطفال</a>، ومن دروس <a href="{% url 'tajweed_course' %}">كورس التجويد المجاني</a>، ومن آيات جزء مختلف كل أسبوع، بنبدأ بجزء عمّ.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز ولادك يحفظوا القرآن ويفهموه مع معلمة؟</strong> حلقات فردية أونلاين للأطفال والكبار، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=weekly-quiz">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{{ quiz_data|json_script:"wq-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/weekly.js' %}" defer></script>{% endblock %}

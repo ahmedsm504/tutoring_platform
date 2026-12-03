@@ -392,3 +392,48 @@ class EnglishKidsCornerTests(TestCase):
         self.assertNotContains(r, 'أجب عن أسئلة الحكاية')
         self.assertContains(self.client.get('/en/quran/for-kids/'), '/en/kids/')
         self.assertContains(self.client.get('/en/'), 'href="/en/kids/"')
+
+
+class WeeklyQuizTests(TestCase):
+    def test_questions_stable_and_varied(self):
+        from datetime import date
+
+        from . import weekly_quiz as wq
+        self.assertEqual(wq.week_number(date(2026, 11, 27)), 1)
+        self.assertEqual(wq.week_number(date(2026, 12, 3)), 1)
+        self.assertEqual(wq.week_number(date(2026, 12, 4)), 2)
+        self.assertEqual(wq.week_juz(1), 30)
+        for lang in ('ar', 'en'):
+            seen = set()
+            for n in range(1, 31):
+                qs = wq.questions(n, lang)
+                self.assertEqual(len(qs), 7)
+                self.assertEqual(qs, wq.questions(n, lang))
+                for q in qs:
+                    self.assertTrue(0 <= q['answer'] < len(q['options']))
+                    self.assertEqual(len(set(q['options'])), len(q['options']))
+                seen.add(tuple(q['q'] + q.get('text', '') for q in qs))
+            self.assertEqual(len(seen), 30)  # كل أسبوع أسئلة مختلفة
+        # سؤال الاختبار النهائي لكورس التجويد مبيظهرش في المسابقة
+        from courses import tajweed
+        final = {q['q'] for q in tajweed.final_questions()}
+        for n in range(1, 31):
+            self.assertFalse(final & {q['q'] for q in wq.questions(n) if q['cat'] == 'tajweed'})
+
+    def test_pages(self):
+        r = self.client.get('/quiz/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, 'rel="canonical" href="https://alagme.com/quiz/"')
+        self.assertContains(r, 'hreflang="en" href="https://alagme.com/en/quiz/"')
+        self.assertContains(r, 'id="wq-data"')
+        self.assertContains(r, 'data-reminder-box="weekly"')
+        self.assertContains(r, 'ref=weekly-quiz')
+        data = json.loads(r.content.decode().split('id="wq-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(len(data['questions']), 7)
+        r = self.client.get('/en/quiz/')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '<html lang="en" dir="ltr">')
+        self.assertContains(r, 'Turn on the Friday reminder')
+        self.assertContains(self.client.get('/sitemap.xml'), 'https://alagme.com/quiz/</loc>')
+        self.assertContains(self.client.get('/'), 'href="/quiz/"')

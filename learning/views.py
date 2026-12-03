@@ -384,6 +384,18 @@ def kids_corner(request):
         'quiz_data': {s['id']: s['quiz'] for s in stories}})
 
 
+def weekly_quiz(request, lang='ar'):
+    """مسابقة الجمعة العائلية: 7 أسئلة جديدة كل جمعة (learning/weekly_quiz.py)، وإجابات الأسبوع اللي فات"""
+    from . import weekly_quiz as wq
+    today = timezone.localdate()
+    n = wq.week_number(today)
+    nxt = wq.week_start(n + 1)
+    return render(request, 'en/weekly_quiz.html' if lang == 'en' else 'learning/weekly_quiz.html', {
+        'n': n, 'questions': wq.questions(n, lang), 'prev': wq.questions(n - 1, lang) if n > 1 else [],
+        'week_start': wq.week_start(n), 'next_friday': nxt, 'days_left': (nxt - today).days,
+        'quiz_data': {'week': n, 'questions': wq.questions(n, lang)}})
+
+
 def kids_corner_en(request):
     """English kids corner: the English «Surah X for kids» articles, 3 questions each, stars and a certificate"""
     from . import kids_stories as ks

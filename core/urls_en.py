@@ -26,6 +26,7 @@ urlpatterns = [
     path('quran/memorization-test/', lv.tasmee_en, name='en_quran_tasmee'),
     path('free-tools/', v.free_tools, name='en_free_tools'),
     path('kids/', lv.kids_corner_en, name='en_kids_corner'),
+    path('quiz/', lv.weekly_quiz, {'lang': 'en'}, name='en_weekly_quiz'),
     path('tajweed-course/', cv.landing, {'lang': 'en'}, name='en_tajweed_course'),
     path('tajweed-course/day-<int:n>/', cv.lesson, {'lang': 'en'}, name='en_tajweed_lesson'),
     path('tajweed-course/final-test/', cv.final_test, {'lang': 'en'}, name='en_course_final'),

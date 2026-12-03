@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Friday Family Quiz: Islamic Quiz Questions for Kids and Adults (Week {{ n }}) | Al-Agmi{% endblock %}
+{% block meta_description %}A free Islamic quiz for the whole family every Friday: 7 new questions on Tajweed and the surahs explained for kids, with answers and explanations. Play together on one phone and share your score.{% endblock %}
+{% block meta_keywords %}Islamic quiz for kids, Islamic quiz questions and answers, family Islamic quiz, Quran quiz, Friday quiz, Muslim family activities{% endblock %}
+{% block og_title %}The Friday family quiz 🎁 7 new questions every week{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_weekly_quiz' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/weekly.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Friday family quiz","item":"{{ SITE_URL }}{% url 'en_weekly_quiz' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li aria-current="page">Friday family quiz</li></ol>
+  <h1>The Friday family quiz 🎁</h1>
+  <p>Every Friday, 7 new questions on Tajweed and the surahs explained for kids, for children and adults. Take turns on the same phone and see who gets them all right!</p>
+  <p class="wq-week">Week {{ n }} · New questions in {{ days_left }} day{{ days_left|pluralize }} (Friday {{ next_friday|date:"j F" }})</p>
+</div></header>
+
+<section class="section"><div class="container wq-wrap">
+  <div class="wq-app" id="wq" data-lang="en">
+    <div class="wq-start" id="wq-start">
+      <label for="wq-name">Player’s name</label>
+      <div class="wq-row"><input id="wq-name" maxlength="30" autocomplete="off" placeholder="For example: Mum, Adam, Maryam"><button type="button" class="btn btn-gold" id="wq-go">Start the quiz</button></div>
+      <small>The name only appears on your family scoreboard on this device.</small>
+    </div>
+    <div class="wq-play" id="wq-play" hidden></div>
+    <section class="wq-board" id="wq-board" hidden aria-labelledby="wq-board-title"><h2 id="wq-board-title">🏆 Family scoreboard (week {{ n }})</h2><ol id="wq-board-list"></ol></section>
+  </div>
+
+  {% include 'includes/reminder_box.html' with kind='weekly' text='Remind me every Friday when the new questions are out.' hour=17 %}
+
+  {% if prev %}
+  <section class="wq-prev" aria-labelledby="wq-prev-title">
+    <h2 id="wq-prev-title">Last week’s questions and answers</h2>
+    {% for q in prev %}
+    <details class="wq-prev-q"><summary><span class="wq-cat">{{ q.cat_label }}</span> {{ q.q }}</summary>
+      <ul>{% for o in q.options %}<li{% if forloop.counter0 == q.answer %} class="ok"{% endif %}>{{ o }}</li>{% endfor %}</ul>
+      <p>{{ q.why }}{% if q.link %} · <a href="{{ q.link }}">{{ q.link_title }}</a>{% endif %}</p>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <div class="article" style="margin-top:36px;">
+    <h2>How to play at home</h2>
+    <ol>
+      <li>Sit together after Jumu’ah or at lunch. Each person types their name and answers the 7 questions.</li>
+      <li>After each question you see the right answer, a short explanation and a link to learn more.</li>
+      <li>At the end, the family scoreboard shows who came first. Someone can read the questions to younger children.</li>
+    </ol>
+    <p>The questions come from the <a href="{% url 'en_kids_corner' %}">Kids corner</a> surahs and the lessons of the <a href="{% url 'en_tajweed_course' %}">free Tajweed course</a>.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Would you like your children to learn and memorize the Quran with a teacher?</strong> One-to-one online classes for kids and adults, and the first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program=nourania&amp;ref=weekly-quiz-en">Book a free trial class</a></div>
+</div></section>
+{{ quiz_data|json_script:"wq-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/weekly.js' %}" defer></script>{% endblock %}

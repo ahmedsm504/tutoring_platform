@@ -5,11 +5,12 @@ from datetime import timedelta
 from django.db import models
 from django.utils import timezone
 
-DAYS = {'course': 40, 'tasmee': 30}
+DAYS = {'course': 40, 'tasmee': 30, 'weekly': 365}
 
 
 class Reminder(models.Model):
-    KINDS = [('course', 'كورس التجويد'), ('tasmee', 'التسميع اليومي'), ('contest', 'مسابقة رمضان')]
+    KINDS = [('course', 'كورس التجويد'), ('tasmee', 'التسميع اليومي'), ('contest', 'مسابقة رمضان'),
+             ('weekly', 'مسابقة الجمعة (كل جمعة)')]
 
     token = models.TextField('توكن الإشعارات')
     kind = models.CharField('النوع', max_length=10, choices=KINDS)

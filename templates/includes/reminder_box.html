@@ -22,7 +22,7 @@
         <option value="22"{% if h == 22 %} selected{% endif %}>10 pm</option>
         {% endwith %}
       </select></label>
-    <button type="button" class="btn btn-primary" data-reminder>Turn on the daily reminder</button>
+    <button type="button" class="btn btn-primary" data-reminder>{% if kind == 'weekly' %}Turn on the Friday reminder{% else %}Turn on the daily reminder{% endif %}</button>
     <button type="button" class="btn" data-reminder-off hidden>Turn off the reminder</button>
     {% else %}<label class="rm-hour">الساعة
       <select data-reminder-hour aria-label="ساعة التذكير">
@@ -34,7 +34,7 @@
         <option value="22"{% if h == 22 %} selected{% endif %}>10 بالليل</option>
         {% endwith %}
       </select></label>
-    <button type="button" class="btn btn-primary" data-reminder>فعّل التذكير اليومي</button>
+    <button type="button" class="btn btn-primary" data-reminder>{% if kind == 'weekly' %}فعّل تذكير الجمعة{% else %}فعّل التذكير اليومي{% endif %}</button>
     <button type="button" class="btn" data-reminder-off hidden>إيقاف التذكير</button>{% endif %}
   </div>
   <p class="rm-msg" data-reminder-msg role="status"></p>

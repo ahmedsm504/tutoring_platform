@@ -1,0 +1,43 @@
+/* مسابقة الجمعة العائلية (templates/learning/weekly_quiz.html و en/weekly_quiz.html) */
+.wq-wrap{max-width:820px}
+.wq-week{display:inline-block;margin-top:12px!important;background:rgba(255,255,255,.12);color:#fff!important;padding:8px 16px;border-radius:999px;font-weight:700}
+.wq-app{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:clamp(16px,3vw,28px)}
+.wq-start label{display:block;font-weight:800;font-size:1.1rem;margin-bottom:8px}
+.wq-row{display:flex;flex-wrap:wrap;gap:10px}
+.wq-row input{flex:1 1 220px;font:inherit;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;min-height:48px}
+.wq-row .btn{min-height:48px}
+.wq-start small{display:block;color:var(--muted);margin-top:8px}
+.wq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.wq-cat{display:inline-block;background:var(--gold-soft);color:#7a4a00;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px}
+.wq-count{color:var(--muted);font-weight:700;font-size:.9rem}
+.wq-bar{height:8px;background:var(--green-tint);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.wq-bar span{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.wq-q{font-size:1.2rem;font-weight:800;margin:0 0 10px}
+.wq-ayah{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(1.3rem,3.6vw,1.7rem);line-height:2.3;background:#fffdf7;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.wq-opts{display:grid;gap:10px}
+.wq-opt{font:inherit;font-weight:700;text-align:start;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 16px;cursor:pointer;color:var(--ink);min-height:52px}
+.wq-opt.quran{font-family:'Amiri Quran','Amiri',serif;font-weight:400;font-size:1.25rem;line-height:2}
+.wq-opt:hover:not(:disabled){border-color:var(--green)}
+.wq-opt.ok{border-color:#1f9254;background:#e7f6ec}
+.wq-opt.bad{border-color:#d92d20;background:#fdeceb}
+.wq-why{margin-top:14px;background:var(--green-tint);border-radius:14px;padding:12px 14px}
+.wq-why p{margin:0 0 8px}
+.wq-more{font-size:.92rem}
+.wq-result{text-align:center;padding:10px 0}
+.wq-score{font-size:clamp(2.2rem,8vw,3.2rem);font-weight:900;color:var(--green-deep);margin:0}
+.wq-msg{font-size:1.1rem;font-weight:700;margin:6px 0 16px}
+.wq-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wq-board{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px}
+.wq-board h2{font-size:1.15rem;margin:0 0 10px}
+.wq-board ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.wq-board li{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+.wq-board li.me{border-color:var(--gold);background:#fffaf0}
+.wq-medal{width:30px;text-align:center;font-weight:800}
+.wq-who{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.wq-prev{margin-top:34px}
+.wq-prev-q{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;background:var(--surface)}
+.wq-prev-q summary{cursor:pointer;font-weight:700;line-height:1.8}
+.wq-ayah-inline{font-family:'Amiri Quran','Amiri',serif;font-weight:400}
+.wq-prev-q ul{margin:10px 0;padding-inline-start:20px}
+.wq-prev-q li.ok{color:#1f9254;font-weight:800}
+.wq-prev-q li.ok::after{content:" ✓"}
