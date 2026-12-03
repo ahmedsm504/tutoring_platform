@@ -57,15 +57,6 @@
   </div>
 </section>
 
-<section class="section tools-home" aria-labelledby="tools-title">
-  <div class="container">
-    <div class="section-head center"><h2 id="tools-title">🎁 أدوات ومسابقات مجانية للعيلة كلها</h2>
-      <p>اتعلّم التجويد، وسمّع حفظك بصوتك، وخلّي ولادك يحبوا حكايات القرآن. كله مجاني ومن غير تسجيل.</p></div>
-    {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS %}
-    <p class="tools-more"><a class="btn btn-ghost" href="{% url 'free_tools' %}">كل الأدوات المجانية ({{ TOOLS_COUNT }}) ←</a></p>
-  </div>
-</section>
-
 <section class="section" aria-labelledby="steps-title">
   <div class="container">
     <div class="section-head">
@@ -121,17 +112,6 @@
   </div>
 </section>
 
-<section class="container" aria-labelledby="offer-title">
-  <div class="offer">
-    <div class="offer-badge">مجانًا<small>أول حلقة</small></div>
-    <div>
-      <h2 id="offer-title">جرّب قبل ما تشترك</h2>
-      <p>الحلقة الأولى تجريبية ومجانية بالكامل: نحدد فيها مستوى الطالب ونقترح الباقة المناسبة.</p>
-    </div>
-    <a class="btn btn-gold" href="{% url 'contact' %}">احجز حلقتك</a>
-  </div>
-</section>
-
 <section class="section" aria-labelledby="reviews-title">
   <div class="container">
     <div class="row-head">
@@ -149,6 +129,37 @@
       <figure><img src="{% static 'images/'|add:r %}" alt="رسالة من ولي أمر عن تجربته مع مؤسسة العجمي ({{ forloop.counter }})" width="360" height="360" loading="lazy" decoding="async"></figure>
       {% endfor %}
     </div>
+  </div>
+</section>
+
+<section class="container" aria-labelledby="offer-title">
+  <div class="offer">
+    <div class="offer-badge">مجانًا<small>أول حلقة</small></div>
+    <div>
+      <h2 id="offer-title">جرّب قبل ما تشترك</h2>
+      <p>الحلقة الأولى تجريبية ومجانية بالكامل: نحدد فيها مستوى الطالب ونقترح الباقة المناسبة.</p>
+    </div>
+    <a class="btn btn-gold" href="{% url 'contact' %}">احجز حلقتك</a>
+  </div>
+</section>
+
+<section class="section band" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-head center"><h2 id="faq-title">أسئلة بتتكرر</h2></div>
+    <div class="faq">
+      {% for q, a in faq %}
+      <details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section tools-home" aria-labelledby="tools-title">
+  <div class="container">
+    <div class="section-head center"><h2 id="tools-title">🎁 أدوات ومسابقات مجانية للعيلة كلها</h2>
+      <p>اتعلّم التجويد، وسمّع حفظك بصوتك، وخلّي ولادك يحبوا حكايات القرآن. كله مجاني ومن غير تسجيل.</p></div>
+    {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS %}
+    <p class="tools-more"><a class="btn btn-ghost" href="{% url 'free_tools' %}">كل الأدوات المجانية ({{ TOOLS_COUNT }}) ←</a></p>
   </div>
 </section>
 
@@ -175,25 +186,6 @@
       <a class="btn btn-ghost" href="{% url 'blog_list' %}">كل المقالات</a>
     </div>
     {% if latest_posts %}<ul class="posts">{% for post in latest_posts %}<li>{% include 'blog/_post_card.html' %}</li>{% endfor %}</ul>{% endif %}
-    <div class="learn-links">
-      <a href="{% url 'quran_index' %}"><strong>📖 المصحف مكتوب واستماع</strong><span>114 سورة آية بآية مع تكرار للحفظ</span></a>
-      <a href="{% url 'qna:question_list' %}"><strong>❓ أسئلة وأجوبة</strong><span>إجابات عن التجويد والحفظ وتحفيظ الأطفال</span></a>
-      <a href="{% url 'tajweed_course' %}"><strong>🎓 كورس تجويد مجاني بشهادة</strong><span>30 درس قصير بأمثلة صوتية واختبار وشهادة</span></a>
-      <a href="{% url 'quran_tasmee' %}"><strong>🎙️ سمّع حفظك بصوتك</strong><span>الآيات بتظهر وانت بتقرا، والغلط بيتعلّم</span></a>
-      <a href="{% url 'kids_corner' %}"><strong>⭐ ركن الأطفال</strong><span>حكايات من القرآن وأسئلة ونجوم وشهادة باسم طفلك</span></a>
-      <a href="{% url 'category_posts' 'tajweed' %}"><strong>📚 أحكام التجويد</strong><span>من مخارج الحروف حتى المدود بالأمثلة</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="section band" aria-labelledby="faq-title">
-  <div class="container">
-    <div class="section-head center"><h2 id="faq-title">أسئلة بتتكرر</h2></div>
-    <div class="faq">
-      {% for q, a in faq %}
-      <details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>
-      {% endfor %}
-    </div>
   </div>
 </section>
 
