@@ -715,3 +715,4 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 /* الهيدر أوسع من محتوى الصفحة على الشاشات الكبيرة عشان القائمة كلها (ومعاها «أدوات مجانية») تكفي في سطر واحد */
 @media (min-width: 1181px) { .header-inner.container { max-width: 1480px; } }
 @media (max-width: 560px) { .nav-drop-panel a em { display: none; } .nav-drop-panel a { font-size: .88rem; gap: 8px; } .nav-drop-panel a > span { width: 22px; } }
+.nav-drop-panel .nav-drop-me { background: var(--gold-soft); color: #7a4a00; }

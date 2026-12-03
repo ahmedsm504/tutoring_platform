@@ -311,9 +311,9 @@ class KidsCornerTests(TestCase):
     def test_stories_data(self):
         from . import kids_stories as ks
         stories = ks.stories()
-        self.assertEqual(len(stories), 20)
-        self.assertEqual(len({s['id'] for s in stories}), 20)
-        self.assertEqual(ks.max_stars(), 60)
+        self.assertEqual(len(stories), 30)
+        self.assertEqual(len({s['id'] for s in stories}), 30)
+        self.assertEqual(ks.max_stars(), 90)
         self.assertLessEqual(ks.STARS_FOR_CERTIFICATE, ks.max_stars())
         for s in stories:
             self.assertEqual(len(s['quiz']), 3, s['id'])
@@ -336,14 +336,15 @@ class KidsCornerTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertNotIn('X-Robots-Tag', r)
         self.assertContains(r, 'rel="canonical" href="https://alagme.com/kids/"')
-        self.assertContains(r, 'class="kd-card"', count=20)
+        self.assertContains(r, 'class="kd-card"', count=30)
         self.assertContains(r, 'id="kd-data"')
         self.assertContains(r, 'js/kids')
         self.assertContains(r, 'ref=kids-corner')
         self.assertContains(r, 'id="cert"')
         data = json.loads(r.content.decode().split('id="kd-data" type="application/json">')[1].split('</script>')[0])
-        self.assertEqual(len(data), 20)
+        self.assertEqual(len(data), 30)
         self.assertEqual(len(data['yunus']), 3)
+        self.assertEqual(len(data['khidr']), 3)
 
     def test_quiz_box_on_story_articles(self):
         r = self.client.get('/blog/musa-story-for-kids/')
@@ -437,3 +438,35 @@ class WeeklyQuizTests(TestCase):
         self.assertContains(r, 'Turn on the Friday reminder')
         self.assertContains(self.client.get('/sitemap.xml'), 'https://alagme.com/quiz/</loc>')
         self.assertContains(self.client.get('/'), 'href="/quiz/"')
+
+
+class JourneyTests(TestCase):
+    def test_pages_noindex_with_config(self):
+        r = self.client.get('/journey/')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'noindex')
+        self.assertContains(r, 'data-card="course"')
+        self.assertContains(r, 'data-card="contest"')
+        cfg = json.loads(r.content.decode().split('id="jr-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(cfg['urls']['course'], '/tajweed-course/')
+        self.assertEqual(len(cfg['names']), 114)
+        self.assertEqual(cfg['kids_max'], 90)
+        r = self.client.get('/en/journey/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, 'data-card="contest"')
+        cfg = json.loads(r.content.decode().split('id="jr-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(cfg['urls']['quiz'], '/en/quiz/')
+        self.assertNotIn('/journey/', self.client.get('/sitemap.xml').content.decode())
+        self.assertContains(self.client.get('/'), 'href="/journey/"')
+        self.assertContains(self.client.get('/en/'), 'href="/en/journey/"')
+
+    def test_contest_participant_shown(self):
+        from contest.models import Participant
+        from contest.views import competition
+        comp = competition()
+        p = Participant.objects.create(competition=comp, name='مريم', gender='f', age_group='kids', phone='0100000000')
+        resp = self.client.get('/journey/')
+        self.assertNotContains(resp, 'مسجّل باسم')
+        from django.urls import reverse
+        self.client.get(reverse('contest_magic', args=[p.token]))  # رابط المتسابق بيسجّل دخوله (الكوكي)
+        self.assertContains(self.client.get('/journey/'), 'مسجّل باسم <strong>مريم</strong>')

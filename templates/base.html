@@ -165,6 +165,7 @@
             <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools">🎁 أدوات مجانية <span class="nav-new">جديد</span></button>
             <div class="nav-drop-panel" id="nav-tools">
               {% for t in NAV_TOOLS %}<a href="{{ t.href }}"><span aria-hidden="true">{{ t.emoji }}</span>{{ t.title }}{% if t.badge %} <em>{{ t.badge }}</em>{% endif %}</a>{% endfor %}
+              <a class="nav-drop-all nav-drop-me" href="{% url 'journey' %}">📊 رحلتي: تقدمي في كل الأدوات</a>
               <a class="nav-drop-all" href="{{ FREE_TOOLS_URL }}">كل الأدوات المجانية ←</a>
             </div>
           </div>

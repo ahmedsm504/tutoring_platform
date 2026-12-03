@@ -1,0 +1,16 @@
+/* «رحلتي» (templates/learning/journey.html و en/journey.html) */
+.jr-summary{display:inline-block;margin-top:12px!important;background:rgba(255,255,255,.14);color:#fff!important;padding:8px 16px;border-radius:999px;font-weight:700}
+.jr-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.jr-card{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow);opacity:.92}
+.jr-card.on{opacity:1;border-color:var(--gold);background:linear-gradient(180deg,#fffaf0,var(--surface))}
+.jr-ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--green-tint);font-size:1.6rem}
+.jr-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.jr-body h2{font-size:1.1rem;margin:0}
+.jr-status{margin:0;color:var(--ink-soft)}
+.jr-card.on .jr-status{color:var(--ink);font-weight:600}
+.jr-bar{height:8px;background:var(--green-tint);border-radius:99px;overflow:hidden}
+.jr-bar span{display:block;height:100%;width:0;background:var(--green);border-radius:99px}
+.jr-btn{align-self:flex-start;min-height:42px}
+.jr-reminders{margin-top:22px;background:var(--green-tint);border-radius:var(--radius);padding:14px 18px}
+.jr-reminders h2{font-size:1.1rem;margin:0 0 8px}
+.jr-reminders ul{margin:0;padding-inline-start:18px}

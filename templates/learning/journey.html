@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}رحلتي مع القرآن: تقدمي في كل الأدوات | العجمي{% endblock %}
+{% block meta_description %}تقدّمك في كورس التجويد والتسميع وركن الأطفال ومسابقة الجمعة وتحدي جزء عمّ في صفحة واحدة، مع زرار تكمّل منه.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'journey' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/journey.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'free_tools' %}">الأدوات المجانية</a></li><li aria-current="page">رحلتي</li></ol>
+  <h1>📊 رحلتي مع القرآن</h1>
+  <p>كل تقدمك في الأدوات المجانية في مكان واحد، وزرار تكمّل منه من آخر حتة وقفت عندها.</p>
+  <p class="jr-summary" id="jr-summary" hidden></p>
+</div></header>
+
+<section class="section"><div class="container" id="journey" data-lang="ar">
+  <ul class="jr-grid">
+    <li class="jr-card" data-card="course"><span class="jr-ic" aria-hidden="true">🎓</span><div class="jr-body"><h2>كورس التجويد</h2><p class="jr-status">لسه مبدأتش الكورس. 30 درس قصير وشهادة في الآخر.</p><div class="jr-bar" hidden><span></span></div><a class="btn btn-primary jr-btn" href="{% url 'tajweed_course' %}">ابدأ الكورس</a></div></li>
+    <li class="jr-card" data-card="tasmee"><span class="jr-ic" aria-hidden="true">🎙️</span><div class="jr-body"><h2>تسميع القرآن بالصوت</h2><p class="jr-status">لسه مسمّعتش. اقرا من حفظك والأداة تقولك فين غلطت.</p><a class="btn btn-primary jr-btn" href="{% url 'quran_tasmee' %}">جرّب التسميع</a></div></li>
+    <li class="jr-card" data-card="kids"><span class="jr-ic" aria-hidden="true">⭐</span><div class="jr-body"><h2>ركن الأطفال</h2><p class="jr-status">لسه مفيش نجوم. اقروا حكاية وجاوبوا على أسئلتها.</p><div class="jr-bar" hidden><span></span></div><a class="btn btn-primary jr-btn" href="{% url 'kids_corner' %}">ادخل ركن الأطفال</a></div></li>
+    <li class="jr-card" data-card="quiz"><span class="jr-ic" aria-hidden="true">🎁</span><div class="jr-body"><h2>مسابقة الجمعة العائلية</h2><p class="jr-status">لسه ملعبتوش أسئلة الأسبوع ده.</p><a class="btn btn-primary jr-btn" href="{% url 'weekly_quiz' %}">العب الأسبوع ده</a></div></li>
+    <li class="jr-card" data-card="tracker"><span class="jr-ic" aria-hidden="true">✅</span><div class="jr-body"><h2>متابعة الحفظ والمراجعة</h2><p class="jr-status">لسه معلّمتش السور اللي حفظتها.</p><a class="btn btn-primary jr-btn" href="{% url 'quran_tracker' %}">علّم محفوظك</a></div></li>
+    <li class="jr-card" data-card="juz"><span class="jr-ic" aria-hidden="true">🌙</span><div class="jr-body"><h2>تحدي جزء عمّ</h2><p class="jr-status">لسه مبدأتش التحدي: جزء عمّ في 30 يوم.</p><div class="jr-bar" hidden><span></span></div><a class="btn btn-primary jr-btn" href="{% url 'juz_amma_challenge' %}">ابدأ التحدي</a></div></li>
+    <li class="jr-card{% if contest %} on{% endif %}" data-card="contest"><span class="jr-ic" aria-hidden="true">🏆</span><div class="jr-body"><h2>مسابقة رمضان القرآنية</h2>
+      {% if contest %}<p class="jr-status">مسجّل باسم <strong>{{ contest.name }}</strong>: {{ contest.points }} نقطة في {{ contest.days }} يوم{% if contest.rank %}، وترتيبك {{ contest.rank }}{% endif %}.</p><a class="btn btn-primary jr-btn" href="{% url 'contest_me' %}">صفحتي في المسابقة</a>
+      {% else %}<p class="jr-status">مسابقة طول رمضان للكبار والصغار: ورد يومي وأسئلة ونقاط وشهادات.</p><a class="btn btn-primary jr-btn" href="{% url 'ramadan_competition' %}">سجّل في المسابقة</a>{% endif %}</div></li>
+  </ul>
+
+  <section class="jr-reminders" id="jr-reminders" hidden><h2>🔔 تذكيراتك الشغالة</h2><ul></ul></section>
+
+  <div class="article" style="margin-top:32px;">
+    <h2>إزاي رحلتك بتتحفظ؟</h2>
+    <p>تقدّمك محفوظ على الجهاز والمتصفح ده بس، من غير تسجيل. لو فتحت الموقع من موبايل تاني هتبدأ من الأول عليه، ولو مسحت بيانات المتصفح التقدم بيتمسح.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:20px;"><p><strong>عايز حد يتابع رحلتك بنفسه؟</strong> معلمة بتسمع لك كل أسبوع وتصحح لك وتبعتلك تقرير شهري. أول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=journey">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{{ cfg|json_script:"jr-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/journey.js' %}" defer></script>{% endblock %}
