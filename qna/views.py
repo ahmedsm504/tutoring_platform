@@ -137,9 +137,7 @@ class QuestionListView(ListView):
             is_spam=False
         ).count()
 
-        context['total_views'] = PublicQuestion.objects.filter(
-            status='approved'
-        ).aggregate(total=Sum('view_count'))['total'] or 0
+
 
         return context
 

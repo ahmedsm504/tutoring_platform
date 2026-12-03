@@ -383,11 +383,11 @@ class Wave3Tests(TestCase):
         r = self.client.get('/blog/')
         self.assertContains(r, 'class="stats-band"')
         self.assertContains(r, 'مقال منشور')
-        self.assertContains(r, 'قراءة')
+        self.assertNotIn('total_views', r.context)
         r = self.client.get(reverse('qna:question_list'))
         self.assertContains(r, 'class="stats-band"')
         self.assertContains(r, 'سؤال مُجاب')
-        self.assertContains(r, 'مشاهدة')
+        self.assertNotIn('total_views', r.context)  # مفيش أرقام مشاهدات حقيقية معروضة
 
     def test_wave3_content_seeded(self):
         self.assertTrue(Post.objects.filter(slug=live_slug('quran-revision-games-kids-english'), status='published').exists())

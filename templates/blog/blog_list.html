@@ -106,7 +106,6 @@
     <ul class="stats-band" aria-label="إحصائيات المدونة">
       {% include 'includes/stat_item.html' with n=total_posts label='مقال منشور' icon='book' %}
       {% include 'includes/stat_item.html' with n=categories|length label='تصنيف' icon='grid' %}
-      {% include 'includes/stat_item.html' with n=total_views label='قراءة' icon='eye' %}
       {% if total_questions %}{% url 'qna:question_list' as qurl %}{% include 'includes/stat_item.html' with n=total_questions label='سؤال مُجاب' icon='q' href=qurl %}{% endif %}
     </ul>
   </div>
