@@ -1,8 +1,9 @@
 {% load static %}    <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="{% url 'en_home' %}" aria-label="Al-Agmi Quran Academy - home">
-          <img src="{% static 'images/logo.jpeg' %}" alt="" width="46" height="46">
-          <span class="brand-name">Al-Agmi<small>Online Quran Academy</small></span>
+          <img class="brand-wordmark" src="{% static 'images/logo-wordmark.png' %}" alt="Al-Ajami Educational Platform" width="202" height="48">
+          <img class="brand-mark" src="{% static 'images/logo-mark.png' %}" alt="" width="40" height="40">
+          <span class="brand-name brand-name-mobile">Al-Agmi</span>
         </a>
         {% with u=request.resolver_match.url_name %}
         <nav class="nav" id="site-nav" aria-label="Main menu">

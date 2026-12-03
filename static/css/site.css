@@ -716,3 +716,27 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 @media (min-width: 1181px) { .header-inner.container { max-width: 1480px; } }
 @media (max-width: 560px) { .nav-drop-panel a em { display: none; } .nav-drop-panel a { font-size: .88rem; gap: 8px; } .nav-drop-panel a > span { width: 22px; } }
 .nav-drop-panel .nav-drop-me { background: var(--gold-soft); color: #7a4a00; }
+
+/* ---------- اللوجو في الهيدر (الأصلي متقصوص) ---------- */
+.brand .brand-wordmark { width: auto; height: 48px; border: 0; border-radius: 0; background: none; object-fit: contain; }
+.brand .brand-mark, .brand .brand-name-mobile { display: none; }
+@media (max-width: 900px) {
+  .brand .brand-wordmark { display: none; }
+  .brand .brand-mark { display: block; width: 42px; height: 42px; border: 0; border-radius: 0; background: none; object-fit: contain; }
+  .brand .brand-name-mobile { display: inline; }
+}
+
+/* ---------- أول المقال على الموبايل: القارئ يوصل للكلام بسرعة ---------- */
+@media (max-width: 600px) {
+  .page-head .container.article-head { padding-block: 22px 26px; }
+  .article-head h1 { font-size: 1.55rem; line-height: 1.35; margin-bottom: 8px; }
+  .article-head > p { display: none; }
+  .article-head .post-meta { font-size: .85rem; margin-bottom: 0; }
+  .article-head .crumbs { margin-bottom: 8px; font-size: .82rem; }
+}
+/* ---------- الرئيسية على الموبايل: أقصر ---------- */
+@media (max-width: 640px) {
+  section[aria-labelledby="videos-title"] .vgrid > li:nth-child(n+3),
+  section[aria-labelledby="learn-title"] .posts > li:nth-child(n+3),
+  section[aria-labelledby="tools-title"] .tool-grid > li:nth-child(n+5) { display: none; }
+}
