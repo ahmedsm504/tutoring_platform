@@ -2401,6 +2401,26 @@ class GrowthStatsExportTests(TestCase):
         self.assertNotIn('blog', blob['data'])
 
 
+class ExpandExistingTests(TestCase):
+    def test_article_ayat_have_listen_buttons(self):
+        r = self.client.get('/blog/surahs-ending-with-ra/')
+        self.assertContains(r, 'class="ayah-play" data-src="https://everyayah.com/data/Husary_128kbps/054001.mp3"')
+        self.assertContains(r, 'js/ayah-audio')
+
+    def test_surah_page_lists_questions_about_the_surah(self):
+        r = self.client.get('/quran/18/')
+        self.assertContains(r, 'أسئلة عن سورة الكهف')
+
+    def test_videos_link_to_articles(self):
+        from videos.models import Video
+        v = Video.objects.get(slug='tajweed-class-noon-sakinah-recording')
+        self.assertEqual(v.related_post.slug, 'noon-sakinah-tanween-rules')
+        self.assertContains(self.client.get(f'/videos/{v.slug}/'), '/blog/noon-sakinah-tanween-rules/')
+
+    def test_kids_corner_has_whatsapp_share(self):
+        self.assertContains(self.client.get('/kids/'), 'id="kd-share"')
+
+
 class AdsensePublisherTests(TestCase):
     """الحساب الجديد (فرد): الكود العام بالرقم الجديد، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
 
