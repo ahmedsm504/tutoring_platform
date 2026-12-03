@@ -446,3 +446,32 @@ def quran_json(n):
         return staticfiles_storage.url(f'quran/{int(n)}.json')
     except Exception:
         return ''
+
+
+_AYAH_REF_AR = None
+
+
+@register.filter
+def ayah_audio(html):
+    """زرار «استمع» جنب كل آية متكتبة في المقال (﴿...﴾ [السورة: 5] أو (Quran 2:255)) بصوت الحصري
+    من نفس مصدر صوت المصحف. static/js/ayah-audio.js بيشغّل الآيات ورا بعض لو المرجع مدى (حد أقصى 10)."""
+    import re as _re
+    from learning import quran
+    global _AYAH_REF_AR
+    if _AYAH_REF_AR is None:
+        names = {s['name']: s['id'] for s in quran.index()}
+        _AYAH_REF_AR = (names, _re.compile(r'\[(' + '|'.join(map(_re.escape, sorted(names, key=len, reverse=True)))
+                                              + r'): (\d+)(?:-(\d+))?\]'))
+    names, rx_ar = _AYAH_REF_AR
+    rx_en = _re.compile(r'\(Quran (\d+):(\d+)(?:-(\d+))?\)')
+
+    def button(s, a, b, label):
+        a, b = int(a), int(b or a)
+        if not (1 <= s <= 114 and 1 <= a <= b <= quran.ayah_count(s)) or b - a > 9:
+            return ''
+        srcs = ' '.join(quran.audio_url(quran.DEFAULT_RECITER, s, i) for i in range(a, b + 1))
+        return f' <button type="button" class="ayah-play" data-src="{srcs}" aria-label="{label}">▶</button>'
+
+    html = rx_ar.sub(lambda m: m.group(0) + button(names[m.group(1)], m.group(2), m.group(3), 'استمع للآية'), str(html))
+    html = rx_en.sub(lambda m: m.group(0) + button(int(m.group(1)), m.group(2), m.group(3), 'Listen'), html)
+    return mark_safe(html)

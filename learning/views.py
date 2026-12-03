@@ -361,7 +361,18 @@ def quran_surah(request, n):
         'audio_first': quran.audio_url(quran.DEFAULT_RECITER, n, 1), 'related': related,
         'surah_articles': quran.surah_articles(n),
         'kids_article': quran.kids_articles().get(n),
+        'surah_questions': _surah_questions(meta['name']),
     }))
+
+
+def _surah_questions(name, limit=5):
+    """أسئلة الموقع عن السورة (اللي إجابتها موسعة الأول) عشان صفحة المصحف تلينك عليها"""
+    from qna.models import PublicQuestion
+    from qna.views import question_redirects
+    qs = (PublicQuestion.objects.filter(status='approved', official_answer__isnull=False, title__contains=f'سورة {name}')
+          .exclude(slug__in=list(question_redirects())).select_related('official_answer')[:20])
+    qs = sorted(qs, key=lambda q: not q.is_indexable)
+    return [(reverse('qna:question_detail', args=[q.slug]), q.title) for q in qs[:limit]]
 
 
 def tasmee(request):

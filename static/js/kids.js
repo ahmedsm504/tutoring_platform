@@ -13,7 +13,8 @@
     none: 'That’s OK! Read the surah again and have another try.',
     total: function (t, max) { return 'Your stars: ' + t + ' of ' + max; }, ready: '. Your certificate is ready! 🏅',
     left: function (n) { return '. ' + n + ' more for your certificate.'; }, again: '↺ Try again', print: '🏅 Print your certificate',
-    certUrl: '/en/kids/#certificate', locale: 'en-GB'
+    certUrl: '/en/kids/#certificate', locale: 'en-GB',
+    shareText: function (t) { return 'My child collected ' + t + ' stars ⭐ in the Quran stories corner at Al-Agmi! Free stories and quizzes for kids: '; }
   } : {
     notYet: 'لم تجب بعد', storyStars: function (n) { return 'نجومك في هذه الحكاية: ' + n + ' من 3'; },
     unlocked: function (t) { return 'مبروك! جمعت ' + t + ' نجمة وفتحت الشهادة 🎉 اكتب اسمك واطبعها.'; },
@@ -22,7 +23,8 @@
     none: 'لا بأس! اقرأ الحكاية مرة أخرى ثم حاول من جديد.',
     total: function (t, max) { return 'مجموع نجومك: ' + t + ' من ' + max; }, ready: '. شهادتك جاهزة! 🏅',
     left: function (n) { return '. باقي ' + n + ' نجمة على الشهادة.'; }, again: '↺ حاول مرة أخرى', print: '🏅 اطبع شهادتك',
-    certUrl: '/kids/#certificate', locale: 'ar-EG'
+    certUrl: '/kids/#certificate', locale: 'ar-EG',
+    shareText: function (t) { return 'طفلي جمع ' + t + ' نجمة ⭐ في ركن حكايات القرآن على موقع العجمي! حكايات وأسئلة مجانية للأطفال: '; }
   };
   var dataEl = document.getElementById('kd-data'), root = document.getElementById('kids');
   if (!dataEl || !root) return;
@@ -50,6 +52,11 @@
     if ($('kd-stars')) $('kd-stars').textContent = t;
     if ($('kd-bar')) $('kd-bar').style.width = Math.min(100, Math.round(t / MAX * 100)) + '%';
     if ($('kd-left')) $('kd-left').textContent = Math.max(0, CERT - t);
+    var sh = $('kd-share');  // شارك النجوم على واتساب (أول ما الطفل يجمع نجمة)
+    if (sh && t > 0) {
+      sh.href = 'https://wa.me/?text=' + encodeURIComponent(T.shareText(t) + location.origin + T.certUrl.split('#')[0]);
+      sh.hidden = false;
+    }
     if ($('kd-cert-lock') && $('kd-cert-form') && t >= CERT) {
       $('kd-cert-lock').textContent = T.unlocked(t);
       $('kd-cert-form').hidden = false;
