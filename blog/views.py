@@ -66,10 +66,6 @@ def blog_list(request):
     # المقالات الأكثر قراءة
     popular_posts = Post.objects.indexable().order_by('-views_count')[:5]
     
-    # مجموع المشاهدات ✅
-    total_views = Post.objects.indexable().aggregate(
-        total=Sum('views_count')
-    )['total'] or 0
 
     # ✅ جديد: أحدث الفيديوهات من كل المقالات المنشورة (لعرضها في الشريط الجانبي)
     recent_videos = PostVideo.objects.filter(
@@ -94,7 +90,6 @@ def blog_list(request):
         'search_query': search_query,
         'current_category': category_slug,
         'current_sort': sort_by,
-        'total_views': total_views,
         'recent_videos': recent_videos,
     }
     

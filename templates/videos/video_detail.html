@@ -24,8 +24,7 @@
  "url":"{{ canonical_url }}",
  "inLanguage":"{{ video.language }}",
  {% if video.transcript %}"transcript":"{{ video.transcript|striptags|escapejs }}",{% endif %}
- "publisher":{"@id":"{{ SITE_URL }}/#organization"},
- "interactionStatistic":{"@type":"InteractionCounter","interactionType":{"@type":"WatchAction"},"userInteractionCount":{{ video.views_count }}}}
+ "publisher":{"@id":"{{ SITE_URL }}/#organization"}}
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"{% if video.is_english %}Home{% else %}الرئيسية{% endif %}","item":"{{ SITE_URL }}{% if video.is_english %}/en/{% else %}/{% endif %}"},{"@type":"ListItem","position":2,"name":"{% if video.is_english %}Videos{% else %}الفيديوهات{% endif %}","item":"{{ SITE_URL }}/videos/"},{"@type":"ListItem","position":3,"name":"{{ video.title|escapejs }}","item":"{{ canonical_url }}"}]}</script>
 {% endblock %}
