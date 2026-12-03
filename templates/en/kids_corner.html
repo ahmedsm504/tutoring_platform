@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quran Quiz for Kids: Surah Questions, Stars and a Certificate | Al-Agmi{% endblock %}
+{% block meta_description %}Kids corner: {{ stories|length }} surahs explained for children, each followed by a 3-question quiz. Every right answer earns a star; collect {{ cert_stars }} stars and print a certificate with your child's name. Free, no sign-up.{% endblock %}
+{% block meta_keywords %}Quran quiz for kids, Islamic quiz for kids, surah quiz for children, Quran questions and answers for kids, kids Quran activities, Quran certificate for kids{% endblock %}
+{% block og_title %}Kids corner: read the surah, answer the quiz, collect stars ⭐{% endblock %}
+{% block og_description %}A 3-question quiz after every surah explained for kids, stars for every right answer and a certificate with your child's name. Free.{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_kids_corner' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Kids corner","item":"{{ SITE_URL }}{% url 'en_kids_corner' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li aria-current="page">Kids corner</li></ol>
+  <h1>Kids corner: the Quran quiz with stars ⭐</h1>
+  <p>Read a surah explained for kids with your mum or dad, then answer 3 questions. Every right answer earns a star. Collect {{ cert_stars }} stars and print a certificate with your name!</p>
+  <div class="kd-score" aria-live="polite"><span>⭐ Your stars: <strong id="kd-stars">0</strong> of {{ max_stars }}</span><div class="kd-track" aria-hidden="true"><span id="kd-bar"></span></div></div>
+</div></header>
+
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  <ul class="kd-grid">
+    {% for s in stories %}
+    <li class="kd-card" id="story-{{ s.id }}" data-story="{{ s.id }}">
+      <span class="kd-emoji" aria-hidden="true">{{ s.emoji }}</span>
+      <h2 class="kd-title">{{ s.title }}</h2>
+      <p class="kd-teaser">{{ s.teaser }}</p>
+      <p class="kd-stars" data-stars-for="{{ s.id }}" aria-label="Not answered yet">☆☆☆</p>
+      <div class="kd-actions">
+        <a class="btn" href="{{ s.url }}">📖 Read the surah</a>
+        <button type="button" class="btn btn-primary" data-quiz="{{ s.id }}" aria-expanded="false">✏️ Answer and earn stars</button>
+      </div>
+      <div class="kd-quiz" data-quiz-box="{{ s.id }}" hidden></div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <section class="kd-cert-box" id="certificate" aria-labelledby="kd-cert-title">
+    <h2 id="kd-cert-title">🏅 Quran Star certificate</h2>
+    <p id="kd-cert-lock">Collect {{ cert_stars }} stars to unlock your certificate. You need <strong id="kd-left">{{ cert_stars }}</strong> more.</p>
+    <form id="kd-cert-form" class="kd-cert-form" hidden>
+      <label for="kd-name">Type your name as you want it on the certificate</label>
+      <div class="kd-cert-row">
+        <input id="kd-name" maxlength="40" autocomplete="off" placeholder="For example: Yusuf Ahmed" required>
+        <button type="submit" class="btn btn-gold">Show my certificate</button>
+      </div>
+      <small>Your name stays on this device only. We never send it anywhere.</small>
+    </form>
+    <div class="cert" id="cert" hidden>
+      <div class="cert-inner">
+        <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
+        <p class="cert-org">Al-Agmi Quran Academy</p>
+        <p class="cert-title">Quran Star</p>
+        <p class="cert-course">Kids corner: the Quran quiz</p>
+        <p class="cert-line">This certificate is proudly presented to</p>
+        <p class="cert-name" id="kd-c-name"></p>
+        <p class="cert-line">for reading surahs of the Holy Quran and collecting <strong id="kd-c-stars"></strong> stars in the Kids corner quiz. May Allah bless you 🌟</p>
+        <div class="cert-foot"><span id="kd-c-date"></span><span>alagme.com/en/kids/</span></div>
+      </div>
+    </div>
+    <div class="cert-actions" id="kd-cert-actions" hidden>
+      <button type="button" class="btn btn-primary" id="kd-print">🖨️ Print or save as PDF</button>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'Try the free Quran quiz for kids from Al-Agmi 🌟 Surahs explained for children, questions, stars and a certificate with your child’s name: '|urlencode }}{{ SITE_URL|urlencode }}%2Fen%2Fkids%2F">Share on WhatsApp</a>
+    </div>
+  </section>
+
+  <div class="article kd-parents">
+    <h2>For parents: how to use the kids corner</h2>
+    <ol>
+      <li><strong>Read the surah with your child</strong> using the “Read the surah” button. Each article explains the surah in simple words, with its story and its lessons.</li>
+      <li><strong>Talk about it first</strong>: what did you like? What would you do in that story?</li>
+      <li><strong>Let your child answer alone.</strong> After each answer the right one appears with a short explanation, so they learn even from a mistake.</li>
+      <li><strong>Encourage them to collect stars.</strong> They can retry any quiz and their best score counts. At {{ cert_stars }} stars they print their certificate.</li>
+    </ol>
+    <p>One question in every quiz is about a lesson of the surah, such as patience, honesty, kindness or trusting Allah, because the goal is for children to live with the Quran, not just remember facts.</p>
+
+    <h2>Questions parents ask</h2>
+    <h3>Is it free?</h3>
+    <p>Yes, completely free and with no sign-up.</p>
+    <h3>Which age is it for?</h3>
+    <p>The questions suit children aged about 7 to 12. Younger children enjoy it when a parent reads the article to them and answers the questions with them.</p>
+    <h3>Do you store my child’s data?</h3>
+    <p>No. The stars and the name stay on your device only, and nothing is sent to us.</p>
+  </div>
+
+  <aside class="related-learn" aria-labelledby="kd-rel"><h2 id="kd-rel" style="font-size:1.2rem;">More for kids</h2>
+    <ul>
+      <li><a href="{% url 'en_quran_kids' %}">All surahs explained for kids</a></li>
+      <li><a href="{% url 'en_juz_amma_challenge' %}">Juz Amma 30-day challenge</a></li>
+      <li><a href="{% url 'en_quran_certificate' %}">Memorization certificate for your child</a></li>
+    </ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>Would you like your child to learn and memorize the Quran with a patient teacher?</strong> One-to-one online classes for children from age 6, in your time zone, with a monthly report for parents. The first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program=nourania&amp;ref=kids-corner-en">Book a free trial class</a></div>
+</div></section>
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>{% endblock %}

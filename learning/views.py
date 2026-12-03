@@ -384,6 +384,15 @@ def kids_corner(request):
         'quiz_data': {s['id']: s['quiz'] for s in stories}})
 
 
+def kids_corner_en(request):
+    """English kids corner: the English «Surah X for kids» articles, 3 questions each, stars and a certificate"""
+    from . import kids_stories as ks
+    stories = ks.stories('en')
+    return render(request, 'en/kids_corner.html', {
+        'stories': stories, 'max_stars': ks.max_stars('en'), 'cert_stars': ks.STARS_FOR_CERTIFICATE,
+        'quiz_data': {s['id']: s['quiz'] for s in stories}})
+
+
 def tasmee_en(request):
     """نفس أداة التسميع بواجهة إنجليزي (التعرف على الكلام عربي برضه)"""
     from core.en_content import SURAH_EN

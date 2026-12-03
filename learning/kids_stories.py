@@ -1,8 +1,9 @@
-"""ركن الأطفال (/kids/): حكايات القرآن اللي في المدونة (مقالات «قصة … للأطفال») مع 3 أسئلة لكل حكاية.
+"""ركن الأطفال (/kids/ و /en/kids/): حكايات القرآن اللي في المدونة (مقالات «قصة … للأطفال») مع 3 أسئلة لكل حكاية.
 الحكاية نفسها بتفضل في المقال (مفيش صفحات مكررة)، وهنا بس: الأسئلة والنجوم والشهادة.
 
 كل حكاية: id، article (slug المقال)، heading (عنوان القسم «## » بالظبط، أو فاضي لو المقال كله الحكاية)،
-title، emoji، teaser، quiz [(سؤال، [الصح، غلط، غلط]، شرح)] - الإجابة الصح أول اختيار، والعرض بيلخبط الترتيب."""
+title، emoji، teaser، quiz [(سؤال، [الصح، غلط، غلط]، شرح)] - الإجابة الصح أول اختيار، والعرض بيلخبط الترتيب.
+النسخة الإنجليزي (STORIES_EN): 20 سورة من مقالات «Surah X for kids» الإنجليزي، والسؤال على المقال كله (heading فاضي)."""
 import random
 from functools import lru_cache
 
@@ -310,33 +311,297 @@ STORIES = [
 ]
 
 
+STORIES_EN = [
+    dict(id='al-fatiha', article='surah-al-fatiha-for-kids-english', heading='', title='Surah Al-Fatiha', emoji='📖',
+         teaser='Discover the surah we recite in every prayer!',
+         quiz=[
+             ('What does "Lord of the worlds" mean?',
+              ['Creator and Caretaker of all', 'King of one country', 'The first of the angels'],
+              'Great job! Allah is the Creator, Owner and Caretaker of all the worlds: people, animals, plants, angels and jinn.'),
+             ('What is the straight path we ask Allah for?',
+              ['Islam, the road to Jannah', 'A road to the market', 'A long and twisty road'],
+              'Well done! The straight path is Islam, the road that leads to Jannah, and we ask for it in every prayer.'),
+             ('Why should we recite Al-Fatiha slowly?',
+              ['Allah answers us after each verse', 'So we can rest our legs', 'Because it is the longest surah'],
+              'Wonderful! Prayer is a conversation with Allah, and He answers us after every verse, so we take our time.'),
+         ]),
+    dict(id='al-ikhlas', article='surah-al-ikhlas-for-kids-english', heading='', title='Surah Al-Ikhlas', emoji='☀️',
+         teaser='Four short verses that tell us who Allah is!',
+         quiz=[
+             ('What does the word "Ahad" mean?',
+              ['One', 'Strong', 'Kind'],
+              'Great job! Ahad means One: there is only one God, Allah, with no partner and no one like Him.'),
+             ('What does "As-Samad" mean?',
+              ['The One everyone needs', 'A river in Paradise', 'The name of an angel'],
+              'Well done! As-Samad is the One everyone turns to when they need something, and He needs no one.'),
+             ('What did the companion who loved this surah get?',
+              ["Allah's love", 'Lots of money', 'A big house'],
+              'Wonderful! The Prophet ﷺ said, "Tell him that Allah loves him," because he loved this surah about Allah.'),
+         ]),
+    dict(id='al-falaq', article='surah-al-falaq-for-kids-english', heading='', title='Surah Al-Falaq', emoji='🌅',
+         teaser='Learn the surah that helps us feel safe at night!',
+         quiz=[
+             ('What does "Al-Falaq" mean?',
+              ['The daybreak', 'The full moon', 'The deep sea'],
+              'Great job! Al-Falaq is the daybreak, when the morning light splits the dark night open.'),
+             ('What does "A\'udhu" mean?',
+              ['I seek refuge', 'I say thank you', 'I am sorry'],
+              'Well done! A\'udhu means "I seek refuge": we run to Allah, the strongest protector of all.'),
+             ('What can you say when a friend has something nice?',
+              ["Masha'Allah, barakAllahu lak", 'I want it too', "That's not fair"],
+              "Wonderful! Saying Masha'Allah, barakAllahu lak protects your friend from envy and keeps your heart clean too."),
+         ]),
+    dict(id='an-nas', article='surah-an-nas-for-kids-english', heading='', title='Surah An-Nas', emoji='🛡️',
+         teaser='The last surah of the Quran: chase bad whispers away!',
+         quiz=[
+             ('What does "al-waswas" mean?',
+              ['The whisperer', 'The protector', 'The king'],
+              'Great job! Al-waswas is the whisperer, Shaytan, who tries to put bad ideas into our hearts.'),
+             ('What makes the whisperer hide and run away?',
+              ['Remembering Allah', 'Running very fast', 'Staying very quiet'],
+              'Well done! When we remember Allah, Shaytan backs away and hides, which is why he is called al-khannas.'),
+             ('What does a good friend do?',
+              ['Reminds you to do good', 'Tells you to cheat', 'Says pray later'],
+              'Wonderful! A good friend reminds you of Allah and helps you do good, like a perfume seller sharing a nice smell.'),
+         ]),
+    dict(id='al-kawthar', article='surah-al-kawthar-for-kids-english', heading='', title='Surah Al-Kawthar', emoji='🏞️',
+         teaser='The shortest surah tells of a river in Paradise!',
+         quiz=[
+             ('What is Al-Kawthar?',
+              ['A river in Paradise', 'A mountain in Makkah', 'A big tree'],
+              'Great job! Al-Kawthar is a special river in Paradise that Allah gave to the Prophet ﷺ.'),
+             ('What did Allah tell the Prophet ﷺ to do in verse 2?',
+              ['Pray and sacrifice', 'Travel and trade', 'Sleep and rest'],
+              'Well done! Allah said: So pray to your Lord and sacrifice, as a way of saying thank you for His gifts.'),
+             ('How can you be "a little Kawthar" for a sad friend?',
+              ['Comfort them with kind words', 'Laugh at them', 'Walk away quickly'],
+              'Wonderful! Just as Allah comforted the Prophet ﷺ, we can comfort a sad friend with kind words and care.'),
+         ]),
+    dict(id='al-asr', article='surah-al-asr-for-kids-english', heading='', title='Surah Al-Asr', emoji='⏳',
+         teaser='Three verses that show how precious time is!',
+         quiz=[
+             ('What does Allah swear by at the start of this surah?',
+              ['Time', 'The moon', 'The sea'],
+              'Great job! Allah swears by time, and Allah only swears by something very important.'),
+             ('Who is saved from loss in this surah?',
+              ['Those who believe and do good', 'Those who have lots of money', 'Those who play all day'],
+              'Well done! Those who believe, do good deeds, and encourage each other to truth and patience are saved from loss.'),
+             ('Why is time so precious?',
+              ['A minute that passes never returns', 'We can always buy more time', 'Time is only for playing'],
+              'Wonderful! Like sand falling in a timer, every minute that passes never comes back, so we use it well.'),
+         ]),
+    dict(id='al-fil', article='surah-al-fil-for-kids-english', heading='', title='Surah Al-Fil', emoji='🐘',
+         teaser='How tiny birds stopped a huge elephant army!',
+         quiz=[
+             ('What did the elephant do when it faced the Kaaba?',
+              ['It knelt and refused to move', 'It ran toward the Kaaba', 'It fell fast asleep'],
+              'Great job! When they turned the elephant toward the Kaaba, it knelt down and would not move at all.'),
+             ('What did the birds carry?',
+              ['Small stones of baked clay', 'Seeds and fruit', 'Drops of water'],
+              "Well done! Each bird carried small stones of baked clay, and by Allah's command they defeated the army."),
+             ('What does this story teach us about strength?',
+              ['True strength belongs to Allah', 'The biggest army always wins', 'Elephants are the strongest'],
+              'Wonderful! A huge army was beaten by tiny birds, because being big does not make anyone truly strong.'),
+         ]),
+    dict(id='quraysh', article='surah-quraysh-for-kids-english', heading='', title='Surah Quraysh', emoji='🐪',
+         teaser='Winter trips, summer trips and two big blessings!',
+         quiz=[
+             ('Where did the Quraysh travel in winter?',
+              ['South to Yemen', 'North to Syria', 'West to Egypt'],
+              'Great job! In winter the Quraysh traveled south to warm Yemen, and in summer north to cooler Syria.'),
+             ('What two blessings does verse 4 mention?',
+              ['Food and safety', 'Gold and silver', 'Rain and snow'],
+              'Well done! Allah fed the Quraysh against hunger and made them safe from fear: food and safety.'),
+             ('How do we say thank you to Allah for His gifts?',
+              ['By praying and obeying Him', 'By wasting our food', 'By showing off our things'],
+              'Wonderful! Our thank you to Allah is to worship Him: to pray, to obey Him and to be kind.'),
+         ]),
+    dict(id='al-kafirun', article='surah-al-kafirun-for-kids-english', heading='', title='Surah Al-Kafirun', emoji='🧭',
+         teaser='Stand firm in your faith and be kind to everyone!',
+         quiz=[
+             ('What offer did the leaders of Makkah make?',
+              ['To take turns in worship', 'To share their camels', 'To build a new city'],
+              'Great job! They offered to take turns in worship, one year each, but our worship belongs only to Allah.'),
+             ('What does the last verse of the surah say?',
+              ['To you your religion, and to me mine', 'Let us all worship together', 'Leave Makkah right now'],
+              'Well done! The last verse says: To you your religion, and to me mine, so each person answers for their own choice.'),
+             ('How should we treat friends of other faiths?',
+              ['Be kind, fair and respectful', 'Make fun of their beliefs', 'Never talk to them'],
+              'Wonderful! We stay firm in our faith and are kind, fair and respectful to everyone, just like the Prophet ﷺ.'),
+         ]),
+    dict(id='an-nasr', article='surah-an-nasr-for-kids-english', heading='', title='Surah An-Nasr', emoji='🏆',
+         teaser='Victory came! Learn what to say when you win.',
+         quiz=[
+             ('What does "An-Nasr" mean?',
+              ['The help or the victory', 'The long journey', 'The rain'],
+              'Great job! An-Nasr means the help or the victory, and the Muslims won because Allah helped them.'),
+             ('What did the Prophet ﷺ do to the people of Makkah who hurt him?',
+              ['He forgave them all', 'He punished them', 'He stopped talking to them'],
+              'Well done! Instead of taking revenge, the Prophet ﷺ forgave the people of Makkah who had hurt him.'),
+             ('What should we do when we win?',
+              ['Thank Allah and stay humble', "Shout 'I'm the best!'", 'Laugh at those who lost'],
+              'Wonderful! When we succeed, we praise Allah, ask His forgiveness and stay humble, just like the Prophet ﷺ.'),
+         ]),
+    dict(id='ad-duha', article='surah-ad-duha-for-kids-english', heading='', title='Surah Ad-Duha', emoji='☀️',
+         teaser="A warm hug from Allah for sad and lonely days",
+         quiz=[
+             ("Why did the Prophet ﷺ feel sad before this surah came?",
+              ["The revelation stopped for a while", "His camel ran away", "It rained for many days"],
+              "That's right! The revelation paused for a while and some people mocked him, so Allah sent this surah to comfort him."),
+             ("What does Allah swear by at the start of the surah?",
+              ["The bright morning and the still night", "The rain and the clouds", "The mountains and the sea"],
+              "Well done! Allah swears by the bright morning and the calm night, to show that after every night comes a morning."),
+             ("How does this surah teach us to treat orphans?",
+              ["Be gentle and kind to them", "Leave them to play alone", "Only help them on Eid"],
+              "Yes! Allah tells us never to be harsh with orphans, and to be gentle and kind to them instead."),
+         ]),
+    dict(id='ash-sharh', article='surah-ash-sharh-for-kids-english', heading='', title='Surah Ash-Sharh', emoji='🌈',
+         teaser="A double promise from Allah for every hard day",
+         quiz=[
+             ("Which promise does Allah say twice in this surah?",
+              ["With hardship comes ease", "Every day will be easy", "Hard days will never come"],
+              "Great job! Allah says twice, 'Indeed, with hardship comes ease,' so that we never forget it."),
+             ("How is the name of the Prophet ﷺ raised every day?",
+              ["It is called out in the adhan", "It is written on every door", "It is carved on every mountain"],
+              "Yes! Five times a day, all over the world, his name is mentioned in the adhan, so it never stops being called."),
+             ("What can you do when a big task feels too hard?",
+              ["Break it into small steps", "Give up and push it away", "Wait for it to vanish"],
+              "That's it! Like Nour with her puzzle, we break hard things into small steps and look for the ease Allah gives."),
+         ]),
+    dict(id='al-qadr', article='surah-al-qadr-for-kids-english', heading='', title='Surah Al-Qadr', emoji='🌙',
+         teaser="A night so special that angels fill the earth!",
+         quiz=[
+             ("What was first sent down on Laylat al-Qadr?",
+              ["The Quran", "The first rain", "The Kaaba"],
+              "Wonderful! The Quran was first sent down on Laylat al-Qadr, the Night of Power, in the month of Ramadan."),
+             ("Laylat al-Qadr is better than how many months?",
+              ["A thousand months", "Ten months", "A hundred months"],
+              "Yes! This one night is better than a thousand months, which is about eighty-three years."),
+             ("How can kids search for Laylat al-Qadr?",
+              ["Do small good deeds in the last ten nights", "Stay awake all month long", "Look only on the first night"],
+              "Well done! Like Maryam's family, we do small acts like prayer, du'a and charity on each of the last ten nights."),
+         ]),
+    dict(id='az-zalzalah', article='surah-az-zalzalah-for-kids-english', heading='', title='Surah Az-Zalzalah', emoji='🌍',
+         teaser="The day the earth tells its news, and every tiny good counts",
+         quiz=[
+             ("What will the earth tell on the Day of Judgment?",
+              ["What people did on it", "How old it is", "Where treasure is hidden"],
+              "Yes! Allah inspires the earth to tell its news, and it will speak about what people did on it."),
+             ("What is a 'dharrah'?",
+              ["Something very, very tiny", "A huge mountain", "A heavy bag of gold"],
+              "Great! A dharrah is something incredibly tiny, like a speck of dust or a tiny ant."),
+             ("Why should we be honest even when no one is watching?",
+              ["Allah sees everything", "We might win a prize", "It makes us look clever"],
+              "Exactly! Allah sees everything and the earth is a witness, so we do what's right even when alone, like Adam with the lost coin."),
+         ]),
+    dict(id='luqman', article='surah-luqman-for-kids-english', heading='', title='Surah Luqman', emoji='🌱',
+         teaser="A wise father's loving advice to his son",
+         quiz=[
+             ("What was Luqman's first advice to his son?",
+              ["Worship Allah alone", "Wake up very early", "Always eat healthy food"],
+              "Well done! Luqman's first and most important advice was to worship Allah alone and never associate partners with Him."),
+             ("What tiny thing did Luqman compare a small deed to?",
+              ["A mustard seed", "A drop of rain", "A grain of rice"],
+              "Yes! Luqman said that even a deed as tiny as a mustard seed, hidden in a rock, is brought out by Allah."),
+             ("How did Luqman teach his son to speak?",
+              ["With a calm, lower voice", "As loud as he can", "Very fast and rushed"],
+              "Great! Luqman told his son to lower his voice, because the ugliest of sounds is the loud braying of a donkey."),
+         ]),
+    dict(id='yusuf', article='surah-yusuf-for-kids-english', heading='', title='Surah Yusuf', emoji='⭐',
+         teaser="A dream, a deep well, and a wonderful happy ending",
+         quiz=[
+             ("What did young Yusuf see in his dream?",
+              ["Eleven stars, the sun and the moon", "A garden full of flowers", "A great ship on the sea"],
+              "Well done! Yusuf (peace be upon him) dreamed that eleven stars, the sun and the moon were bowing to him."),
+             ("How did Ya'qub know the brothers' wolf story was a lie?",
+              ["The shirt was not torn", "A neighbor told him", "He found Yusuf's footprints"],
+              "Well spotted! The brothers brought Yusuf's shirt with fake blood, but it was not torn, so Ya'qub knew it was a lie."),
+             ("What does Yusuf teach us about people who hurt us?",
+              ["We can forgive them", "We should pay them back", "We should never speak to them"],
+              "Yes! When Yusuf was powerful, he told his brothers, 'No blame on you today,' and forgave them with a big heart."),
+         ]),
+    dict(id='al-kahf', article='surah-al-kahf-for-kids-english', heading='', title='Surah Al-Kahf', emoji='⛰️',
+         teaser="Four amazing stories, starting with young men in a cave",
+         quiz=[
+             ("Why did the young men go into the cave?",
+              ["To protect their faith in Allah", "To look for hidden treasure", "To hide from a storm"],
+              "Yes! A cruel king forced people to worship idols, so the young believers went to the cave to protect their faith."),
+             ("How long did Allah make them sleep in the cave?",
+              ["309 years", "Forty days", "Three months"],
+              "Amazing but true! Allah made them sleep for 309 years, and when they woke up, they thought it had been only a day."),
+             ("What should we say when we see a lovely blessing?",
+              ["Masha'Allah", "I made this all by myself", "Mine is better than yours"],
+              "Great! Saying 'Masha'Allah, la quwwata illa billah' reminds us the blessing is from Allah, unlike the proud man with two gardens."),
+         ]),
+    dict(id='maryam', article='surah-maryam-for-kids-english', heading='', title='Surah Maryam', emoji='🌴',
+         teaser="A quiet du'a, a palm tree, and a baby who spoke!",
+         quiz=[
+             ("What fell when Maryam shook the palm tree?",
+              ["Fresh, ripe dates", "Shiny gold coins", "Soft white snow"],
+              "Yes! A voice told Maryam to shake the palm tree's trunk, and fresh, ripe dates fell on her, with a little stream beneath her."),
+             ("What did baby Isa say when he spoke from the cradle?",
+              ["I am the servant of Allah", "Hello, my dear mother", "I am a great king"],
+              "Well done! Baby Isa (peace be upon him) spoke from the cradle and said, 'I am the servant of Allah,' to defend his mother."),
+             ("How should we speak to our parents, like Ibrahim did?",
+              ["Gently, with kind words", "Loudly, so they listen", "Only when we want something"],
+              "Yes! Ibrahim (peace be upon him) said 'O my dear father' with love, so we speak gently to our parents too."),
+         ]),
+    dict(id='yunus', article='surah-yunus-for-kids-english', heading='', title='Surah Yunus', emoji='🐋',
+         teaser="The shining sun, the glowing moon, and a town saved in time",
+         quiz=[
+             ("How did Yunus's people first answer his message?",
+              ["They refused to believe", "They made him their king", "They moved to a new city"],
+              "That's right! At first, the people of Yunus (peace be upon him) refused to believe his message."),
+             ("What did his people do when they saw punishment coming?",
+              ["They all turned back to Allah", "They ran to the mountains", "They built a big ship"],
+              "Yes! Men, women and children turned back to Allah together and asked forgiveness, so Allah removed the punishment."),
+             ("What does the story of Yunus's people teach us?",
+              ["Say sorry before it's too late", "Wait until the very last minute", "Stay stubborn and never change"],
+              "Exactly! Like Bilal and the people of Yunus, we turn back and say sorry now, because Allah accepts sincere repentance."),
+         ]),
+    dict(id='an-naml', article='surah-an-naml-for-kids-english', heading='', title='Surah An-Naml', emoji='🐜',
+         teaser="A clever ant, a mighty king, and a throne in a blink",
+         quiz=[
+             ("What did the ant tell the other ants?",
+              ["Go into your homes", "Climb up the trees", "Fight the soldiers"],
+              "Great! The ant called out, 'O ants, go into your homes,' so Sulayman (peace be upon him) and his soldiers would not crush them."),
+             ("Which bird brought Sulayman news from Sheba?",
+              ["The hoopoe", "The eagle", "The crow"],
+              "Yes! The hoopoe came back from Sheba with news of a queen with a magnificent throne whose people bowed to the sun."),
+             ("What can we learn from the clever ant?",
+              ["Think of others, not just ourselves", "Save ourselves and forget others", "Stay quiet when danger comes"],
+              "Exactly! The ant warned her whole colony, not just herself, just like Salma helped all her friends get inside."),
+         ]),
+]
+
+
 def _shuffle(qid, options):
     order = list(range(len(options)))
     random.Random(qid).shuffle(order)
     return [options[i] for i in order], order.index(0)
 
 
-@lru_cache(maxsize=1)
-def stories():
+@lru_cache(maxsize=2)
+def stories(lang='ar'):
     """الحكايات جاهزة للعرض: رابط المقال على قسم الحكاية، والاختيارات متلخبطة بشكل ثابت"""
     from core.templatetags.content_tags import _slug
     out = []
-    for s in STORIES:
+    for s in (STORIES_EN if lang == 'en' else STORIES):
         url = f'/blog/{s["article"]}/'
         if s['heading']:
             url += '#' + _slug(s['heading'], set())
         quiz = []
         for i, (q, options, why) in enumerate(s['quiz']):
-            shown, answer = _shuffle(f'kids-{s["id"]}-{i}', options)
+            shown, answer = _shuffle(f'kids-{lang}-{s["id"]}-{i}' if lang == 'en' else f'kids-{s["id"]}-{i}', options)
             quiz.append({'q': q, 'options': shown, 'answer': answer, 'why': why})
         out.append(dict(s, url=url, quiz=quiz))
     return out
 
 
-def for_article(slug):
+def for_article(slug, lang='ar'):
     """الحكايات اللي في مقال معين (لصندوق «اجمع النجوم» في آخر المقال)"""
-    return [s for s in stories() if s['article'] == slug]
+    return [s for s in stories(lang) if s['article'] == slug]
 
 
-def max_stars():
-    return sum(len(s['quiz']) for s in STORIES)
+def max_stars(lang='ar'):
+    return sum(len(s['quiz']) for s in (STORIES_EN if lang == 'en' else STORIES))
