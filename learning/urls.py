@@ -26,6 +26,7 @@ urlpatterns = [
     path('quran/for-kids/', views.kids_surahs, name='quran_kids'),
     path('kids/', views.kids_corner, name='kids_corner'),
     path('quiz/', views.weekly_quiz, name='weekly_quiz'),
+    path('journey/', views.journey, name='journey'),
     path('quran/hifz-tracker/', views.quran_tracker, name='quran_tracker'),
     path('quran/tasmee/', views.tasmee, name='quran_tasmee'),
     path('quran/juz-amma-challenge/', views.juz_amma_challenge, name='juz_amma_challenge'),

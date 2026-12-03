@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Quran Journey: My Progress in All the Free Tools | Al-Agmi{% endblock %}
+{% block meta_description %}Your progress in the Tajweed course, the memorization test, the kids corner, the Friday quiz and the Juz Amma challenge in one page, with a button to continue each one.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_journey' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/journey.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_free_tools' %}">Free tools</a></li><li aria-current="page">My journey</li></ol>
+  <h1>📊 My Quran journey</h1>
+  <p>All your progress in the free tools in one place, with a button to continue each one from where you stopped.</p>
+  <p class="jr-summary" id="jr-summary" hidden></p>
+</div></header>
+
+<section class="section"><div class="container" id="journey" data-lang="en">
+  <ul class="jr-grid">
+    <li class="jr-card" data-card="course"><span class="jr-ic" aria-hidden="true">🎓</span><div class="jr-body"><h2>Tajweed course</h2><p class="jr-status">Not started yet. 30 short lessons and a certificate at the end.</p><div class="jr-bar" hidden><span></span></div><a class="btn btn-primary jr-btn" href="{% url 'en_tajweed_course' %}">Start the course</a></div></li>
+    <li class="jr-card" data-card="tasmee"><span class="jr-ic" aria-hidden="true">🎙️</span><div class="jr-body"><h2>Memorization test by voice</h2><p class="jr-status">No sessions yet. Recite from memory and see the words you missed.</p><a class="btn btn-primary jr-btn" href="{% url 'en_quran_tasmee' %}">Try it</a></div></li>
+    <li class="jr-card" data-card="kids"><span class="jr-ic" aria-hidden="true">⭐</span><div class="jr-body"><h2>Kids corner</h2><p class="jr-status">No stars yet. Read a surah for kids and answer its quiz.</p><div class="jr-bar" hidden><span></span></div><a class="btn btn-primary jr-btn" href="{% url 'en_kids_corner' %}">Open the kids corner</a></div></li>
+    <li class="jr-card" data-card="quiz"><span class="jr-ic" aria-hidden="true">🎁</span><div class="jr-body"><h2>Friday family quiz</h2><p class="jr-status">You haven’t played this week’s questions yet.</p><a class="btn btn-primary jr-btn" href="{% url 'en_weekly_quiz' %}">Play this week</a></div></li>
+    <li class="jr-card" data-card="juz"><span class="jr-ic" aria-hidden="true">🌙</span><div class="jr-body"><h2>Juz Amma challenge</h2><p class="jr-status">Not started yet: Juz Amma in 30 days.</p><div class="jr-bar" hidden><span></span></div><a class="btn btn-primary jr-btn" href="{% url 'en_juz_amma_challenge' %}">Start the challenge</a></div></li>
+  </ul>
+
+  <section class="jr-reminders" id="jr-reminders" hidden><h2>🔔 Your active reminders</h2><ul></ul></section>
+
+  <div class="article" style="margin-top:32px;">
+    <h2>How is my progress saved?</h2>
+    <p>Your progress is saved on this device and browser only, with no sign-up. On another phone you start again, and clearing your browser data clears your progress.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:20px;"><p><strong>Would you like a teacher to follow your journey?</strong> A teacher listens to you every week, corrects you and sends a monthly report. The first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=journey-en">Book a free trial class</a></div>
+</div></section>
+{{ cfg|json_script:"jr-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/journey.js' %}" defer></script>{% endblock %}

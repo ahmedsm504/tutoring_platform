@@ -11,6 +11,7 @@
             <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools">🎁 Free tools <span class="nav-new">New</span></button>
             <div class="nav-drop-panel" id="nav-tools">
               {% for t in NAV_TOOLS %}<a href="{{ t.href }}"><span aria-hidden="true">{{ t.emoji }}</span>{{ t.title }}{% if t.badge %} <em>{{ t.badge }}</em>{% endif %}</a>{% endfor %}
+              <a class="nav-drop-all nav-drop-me" href="{% url 'en_journey' %}">📊 My journey: my progress</a>
               <a class="nav-drop-all" href="{{ FREE_TOOLS_URL }}">All free tools →</a>
             </div>
           </div>

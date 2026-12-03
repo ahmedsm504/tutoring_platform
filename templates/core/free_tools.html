@@ -15,6 +15,7 @@
 </div></header>
 
 <section class="section"><div class="container">
+  <p class="tools-me"><a class="btn btn-ghost" href="{% url 'journey' %}">📊 شوف تقدمك في كل الأدوات (رحلتي)</a></p>
   {% for g in groups %}{% if g.tools %}
   <section class="tools-group" aria-labelledby="tg-{{ g.key }}">
     <h2 id="tg-{{ g.key }}">{{ g.title }}</h2>

@@ -384,6 +384,37 @@ def kids_corner(request):
         'quiz_data': {s['id']: s['quiz'] for s in stories}})
 
 
+def journey(request, lang='ar'):
+    """«رحلتي»: تقدّم الزائر في كل الأدوات المجانية في صفحة واحدة. التقدم نفسه محفوظ على جهازه (static/js/journey.js
+    بيقراه)، ومسابقة رمضان بس من السيرفر (كوكي المتسابق). صفحة شخصية: noindex."""
+    from django.urls import reverse
+    en = lang == 'en'
+    contest = None
+    if not en:
+        try:
+            from contest.views import _me, competition
+            comp = competition()
+            p = _me(request, comp)
+            if p:
+                contest = {'name': p.name, 'points': p.points, 'days': p.days_active, 'rank': p.rank()}
+        except Exception:
+            contest = None
+    if en:
+        from core.en_content import SURAH_EN
+        names = [tr for tr, _ in SURAH_EN]
+    else:
+        names = [s['name'] for s in quran.index()]
+    n = 'en_' if en else ''
+    urls = {'course': reverse(n + 'tajweed_course'), 'tasmee': reverse(n + 'quran_tasmee'), 'kids': reverse(n + 'kids_corner'),
+            'quiz': reverse(n + 'weekly_quiz'), 'juz': reverse(n + 'juz_amma_challenge')}
+    if not en:
+        urls['tracker'] = reverse('quran_tracker')
+    from . import kids_stories, weekly_quiz as wq
+    cfg = {'urls': urls, 'names': names, 'kids_max': kids_stories.max_stars(lang), 'kids_cert': kids_stories.STARS_FOR_CERTIFICATE,
+           'week': wq.week_number(timezone.localdate())}
+    return render(request, 'en/journey.html' if en else 'learning/journey.html', {'cfg': cfg, 'contest': contest})
+
+
 def weekly_quiz(request, lang='ar'):
     """مسابقة الجمعة العائلية: 7 أسئلة جديدة كل جمعة (learning/weekly_quiz.py)، وإجابات الأسبوع اللي فات"""
     from . import weekly_quiz as wq
