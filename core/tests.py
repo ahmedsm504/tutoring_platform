@@ -2510,3 +2510,15 @@ class FreeToolsShowcaseTests(TestCase):
             r = self.client.get(reverse('qna:question_detail', args=[q.slug]))
             if r.status_code == 200:
                 self.assertContains(r, 'class="tool-grid compact"')
+
+
+class WeeklyContent20261204Tests(TestCase):
+    def test_new_articles_published(self):
+        from blog.models import Post
+        for slug in ('daf-surat-ar-rum-hafs', 'nabi-and-rasul-difference'):
+            p = Post.objects.get(slug=slug)
+            self.assertEqual(p.status, 'published', slug)
+            r = self.client.get(f'/blog/{slug}/')
+            self.assertEqual(r.status_code, 200, slug)
+        self.assertContains(self.client.get('/blog/izhar-yasin-nun-hafs/'), '/blog/daf-surat-ar-rum-hafs/')
+        self.assertContains(self.client.get('/blog/tafsir-ayah-khatam-an-nabiyyin/'), '/blog/nabi-and-rasul-difference/')
