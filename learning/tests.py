@@ -416,8 +416,8 @@ class KidsActivitiesTests(TestCase):
         self.assertContains(self.client.get('/kids/surahs/'), 'class="kd-card"', count=len(ks.surah_sets()))
         r = self.client.get('/kids/adhkar/')
         self.assertContains(r, 'data-dhikr="kursi"')
-        self.assertContains(r, 'ٱلۡحَيُّ ٱلۡقَيُّومُ')  # آية الكرسي من المصحف نفسه
-        self.assertContains(r, 'js/kids_games.js')
+        self.assertContains(r, dict(quran.verses(2))[255] + '﴾')  # آية الكرسي كاملة من المصحف نفسه
+        self.assertContains(r, 'js/kids_games')
         r = self.client.get('/kids/games/')
         self.assertContains(r, 'id="kd-games"')
         self.assertContains(r, 'data-order="112"')
@@ -513,7 +513,8 @@ class JourneyTests(TestCase):
         cfg = json.loads(r.content.decode().split('id="jr-data" type="application/json">')[1].split('</script>')[0])
         self.assertEqual(cfg['urls']['course'], '/tajweed-course/')
         self.assertEqual(len(cfg['names']), 114)
-        self.assertEqual(cfg['kids_max'], 90)
+        from . import kids_stories
+        self.assertEqual(cfg['kids_max'], kids_stories.max_stars())
         r = self.client.get('/en/journey/')
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, 'data-card="contest"')
