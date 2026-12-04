@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}مسابقة قصص القرآن للأطفال: أسئلة ونجوم وشهادة باسم طفلك | العجمي{% endblock %}
-{% block meta_description %}ركن الأطفال: {{ stories|length }} حكاية من قصص القرآن مكتوبة للأطفال، وبعد كل حكاية 3 أسئلة اختيار من متعدد. كل إجابة صحيحة بنجمة، واجمع {{ cert_stars }} نجمة واطبع شهادة باسم طفلك. مجانًا ومن غير تسجيل.{% endblock %}
+{% block title %}ركن الأطفال: قصص القرآن ومسابقات وأذكار وألعاب بالنجوم وشهادة باسم طفلك | العجمي{% endblock %}
+{% block meta_description %}ركن الأطفال: {{ story_count }} حكاية من القرآن، ومسابقة {{ surah_count }} سورة، وأذكار الطفل اليومية، وآداب، وألعاب. كل إجابة بنجمة، وشهادة باسم طفلك. مجانًا.{% endblock %}
 {% block meta_keywords %}مسابقة قصص الأنبياء للأطفال, أسئلة عن قصص الأنبياء للأطفال, أسئلة قصص القرآن للأطفال مع الإجابات, مسابقة دينية للأطفال, ركن الأطفال, قصص القرآن للأطفال, شهادة للأطفال{% endblock %}
 {% block og_title %}ركن الأطفال: اقرأ حكايات القرآن واجمع النجوم ⭐{% endblock %}
 {% block og_description %}بعد كل حكاية 3 أسئلة، وكل إجابة صحيحة بنجمة، وفي الآخر شهادة باسم طفلك. مجانًا.{% endblock %}
@@ -14,32 +14,32 @@
 {% block content %}
 <header class="page-head kd-hero"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">ركن الأطفال</li></ol>
-  <h1>ركن الأطفال: مسابقة قصص القرآن بالنجوم ⭐</h1>
-  <p>اقرأ الحكاية مع أبيك أو أمك، ثم أجب عن 3 أسئلة. كل إجابة صحيحة تعطيك نجمة. اجمع {{ cert_stars }} نجمة واطبع شهادة باسمك!</p>
-  <div class="kd-score" aria-live="polite"><span>⭐ نجومك: <strong id="kd-stars">0</strong> من {{ max_stars }}</span><div class="kd-track" aria-hidden="true"><span id="kd-bar"></span></div></div>
+  <h1>ركن الأطفال: حكايات القرآن ومسابقات وألعاب بالنجوم ⭐</h1>
+  <p>اقرأ الحكاية مع أبيك أو أمك، ثم أجب عن 3 أسئلة. كل إجابة صحيحة تعطيك نجمة، والنجوم تُجمع من الحكايات والسور والأذكار والآداب والألعاب. اجمع {{ cert_stars }} نجمة واطبع شهادة باسمك!</p>
+  {% include 'learning/kids/_score.html' %}
   <p style="margin:10px 0 0;"><a id="kd-share" class="btn btn-ghost" target="_blank" rel="noopener" hidden>📲 شارك نجومك على واتساب</a></p>
 </div></header>
 
 <section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
-  <ul class="kd-grid">
-    {% for s in stories %}
-    <li class="kd-card" id="story-{{ s.id }}" data-story="{{ s.id }}">
-      <span class="kd-emoji" aria-hidden="true">{{ s.emoji }}</span>
-      <h2 class="kd-title">{{ s.title }}</h2>
-      <p class="kd-teaser">{{ s.teaser }}</p>
-      <p class="kd-stars" data-stars-for="{{ s.id }}" aria-label="لم تجب بعد">☆☆☆</p>
-      <div class="kd-actions">
-        <a class="btn" href="{{ s.url }}">📖 اقرأ الحكاية</a>
-        <button type="button" class="btn btn-primary" data-quiz="{{ s.id }}" aria-expanded="false">✏️ أجب واكسب النجوم</button>
-      </div>
-      <div class="kd-quiz" data-quiz-box="{{ s.id }}" hidden></div>
-    </li>
-    {% endfor %}
+  {% include 'learning/kids/_nav.html' with current='stories' %}
+  <ul class="kd-hub">
+    <li><a href="{% url 'kids_surah_quiz' %}"><span aria-hidden="true">🌟</span><strong>مسابقة سور القرآن</strong><small>{{ surah_count }} سورة، وكل سورة 3 أسئلة</small></a></li>
+    <li><a href="{% url 'kids_adhkar' %}"><span aria-hidden="true">🤲</span><strong>أذكاري اليومية</strong><small>علّم على كل ذكر قلته اليوم</small></a></li>
+    <li><a href="{% url 'kids_adab' %}"><span aria-hidden="true">🌷</span><strong>آداب الطفل المسلم</strong><small>الطعام والسلام والوالدين والمسجد…</small></a></li>
+    <li><a href="{% url 'kids_games' %}"><span aria-hidden="true">🎮</span><strong>ألعاب القرآن</strong><small>رتّب الآيات، وخمّن النبي</small></a></li>
+    <li><a href="{% url 'weekly_quiz' %}"><span aria-hidden="true">🎁</span><strong>مسابقة الجمعة</strong><small>7 أسئلة جديدة كل أسبوع للعيلة</small></a></li>
+    <li><a href="{% url 'juz_amma_challenge' %}"><span aria-hidden="true">🌙</span><strong>تحدي جزء عمّ</strong><small>احفظ جزء عمّ في 30 يوم</small></a></li>
   </ul>
+
+  <h2 class="kd-sec" id="anbiya">📜 قصص الأنبياء</h2>
+  {% include 'learning/kids/_cards.html' with items=anbiya %}
+  <h2 class="kd-sec" id="qasas">📚 قصص من القرآن والسيرة</h2>
+  {% include 'learning/kids/_cards.html' with items=qasas %}
 
   <section class="kd-cert-box" id="certificate" aria-labelledby="kd-cert-title">
     <h2 id="kd-cert-title">🏅 شهادة بطل الحكايات</h2>
     <p id="kd-cert-lock">اجمع {{ cert_stars }} نجمة لتفتح الشهادة. باقي لك <strong id="kd-left">{{ cert_stars }}</strong> نجمة.</p>
+    <p class="kd-tiers">🥉 30 نجمة: بطل الحكايات · 🥈 100 نجمة: نجم القرآن · 🥇 250 نجمة: فارس القرآن. كلما زادت نجومك تغيّر لقبك في الشهادة!</p>
     <form id="kd-cert-form" class="kd-cert-form" hidden>
       <label for="kd-name">اكتب اسمك كما تحب أن يظهر في الشهادة</label>
       <div class="kd-cert-row">
@@ -53,11 +53,11 @@
       <div class="cert-inner">
         <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
         <p class="cert-org">مؤسسة العجمي لتحفيظ القرآن الكريم</p>
-        <p class="cert-title">شهادة بطل الحكايات</p>
-        <p class="cert-course">ركن الأطفال: مسابقة قصص القرآن</p>
+        <p class="cert-title" id="kd-c-title">شهادة بطل الحكايات</p>
+        <p class="cert-course">ركن الأطفال: حكايات القرآن ومسابقاته</p>
         <p class="cert-line">تشهد مؤسسة العجمي بأن <span id="kd-c-who">البطل</span></p>
         <p class="cert-name" id="kd-c-name"></p>
-        <p class="cert-line"><span id="kd-c-did">قرأ</span> حكايات من القرآن الكريم، <span id="kd-c-got">وجمع</span> <strong id="kd-c-stars"></strong> نجمة في مسابقة ركن الأطفال. بارك الله فيك 🌟</p>
+        <p class="cert-line"><span id="kd-c-did">قرأ</span> حكايات من القرآن الكريم، <span id="kd-c-got">وجمع</span> <strong id="kd-c-stars"></strong> نجمة في مسابقات ركن الأطفال. بارك الله فيك 🌟</p>
         <div class="cert-foot"><span id="kd-c-date"></span><span dir="ltr">alagme.com/kids/</span></div>
       </div>
     </div>
@@ -73,7 +73,8 @@
       <li><strong>اقرأ الحكاية مع طفلك</strong> من زر «اقرأ الحكاية». كل حكاية مكتوبة بأسلوب بسيط في مقال على الموقع، ويمكن أن تُحكى قبل النوم.</li>
       <li><strong>اسأله قبل الأسئلة</strong>: ماذا أعجبك في الحكاية؟ ماذا كنت ستفعل مكان صاحبها؟</li>
       <li><strong>اتركه يجيب وحده</strong> عن الأسئلة الثلاثة. بعد كل إجابة يظهر الجواب الصحيح وسببه، فيتعلم حتى من الخطأ.</li>
-      <li><strong>شجّعه على جمع النجوم</strong>: يمكنه إعادة أسئلة أي حكاية، وتُحسب له أعلى نتيجة. وعند {{ cert_stars }} نجمة يطبع شهادته.</li>
+      <li><strong>شجّعه على جمع النجوم</strong>: يمكنه إعادة أسئلة أي حكاية، وتُحسب له أعلى نتيجة. وعند {{ cert_stars }} نجمة يطبع شهادته، ويتغير لقبه في الشهادة عند 100 و250 نجمة.</li>
+      <li><strong>اجعلها عادة يومية</strong>: حكاية قبل النوم، وذكر من <a href="{% url 'kids_adhkar' %}">أذكاري</a> يعلّم عليه كل يوم، ولعبة من <a href="{% url 'kids_games' %}">الألعاب</a> في الإجازة.</li>
     </ol>
     <p>كل سؤال فيه سؤال عن معنى أو خُلق من الحكاية، مثل الصبر والصدق والعفو والثقة بالله، لأن الهدف أن يعيش الطفل مع القرآن، لا أن يحفظ معلومات فقط.</p>
 

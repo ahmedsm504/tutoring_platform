@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}كورسات قرآن مجانية أونلاين بشهادة: تجويد ومخارج ونور البيان وحفظ جزء عم | العجمي{% endblock %}
+{% block meta_description %}5 كورسات مجانية بشهادة إتمام: التجويد في 30 يوم، مخارج الحروف، نور البيان للمبتدئين، حفظ جزء عم، والوقف والابتداء. درس قصير كل يوم بأمثلة صوتية وأسئلة.{% endblock %}
+{% block meta_keywords %}كورسات قرآن مجانية, دورات قرآن مجانية بشهادة, كورس تجويد مجاني, كورس مخارج الحروف, نور البيان اونلاين, حفظ جزء عم للأطفال, دورة الوقف والابتداء{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'courses_index' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"كورسات العجمي المجانية","itemListElement":[{"@type":"ListItem","position":1,"url":"{{ SITE_URL }}{% url 'tajweed_course' %}","name":"كورس التجويد المجاني في 30 يوم"}{% for c in courses %},{"@type":"ListItem","position":{{ forloop.counter|add:1 }},"url":"{{ SITE_URL }}{{ c.prefix }}","name":"{{ c.meta.title }}"}{% endfor %}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head crs-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">الكورسات المجانية</li></ol>
+  <h1>كورسات قرآن مجانية بشهادة إتمام</h1>
+  <p>اختار الكورس اللي يناسب مستواك: درس قصير كل يوم بأمثلة تسمعها بصوت الشيخ الحصري، وأسئلة بعد كل درس، واختبار نهائي وشهادة باسمك. مجانًا ومن غير تسجيل.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:980px;">
+  <h2>من فين تبدأ؟</h2>
+  <ul class="crs-path">
+    <li><strong>لسه مش بتعرف تقرا من المصحف؟</strong> ابدأ بـ «نور البيان للمبتدئين».</li>
+    <li><strong>بتقرا بس عايز نطقك يبقى صح؟</strong> «مخارج الحروف وصفاتها» وبعده «التجويد في 30 يوم».</li>
+    <li><strong>عايز تحفظ؟</strong> «حفظ جزء عم في 30 يوم»، وينفع للكبار والأطفال مع أهاليهم.</li>
+    <li><strong>خلّصت التجويد؟</strong> كمّل بـ «الوقف والابتداء».</li>
+  </ul>
+  <div class="crs-cards">
+    {% for c in courses %}{% if c.slug == 'noor-al-bayan' or c.slug == 'makharij' %}
+    <a class="crs-card" href="{{ c.prefix }}"><span class="crs-card-emoji" aria-hidden="true">{{ c.meta.emoji }}</span><strong>{{ c.meta.title }}</strong><small>{{ c.meta.card }}</small><em>{{ c.total }} درس · {{ c.meta.level_ar }}</em></a>
+    {% endif %}{% endfor %}
+    <a class="crs-card" href="{% url 'tajweed_course' %}"><span class="crs-card-emoji" aria-hidden="true">🎓</span><strong>كورس التجويد المجاني في 30 يوم</strong><small>أحكام التجويد كلها برواية حفص: النون والميم والمدود والقلقلة والتفخيم واللامات والإدغام.</small><em>30 درس · بعد ما تتقن القراءة</em></a>
+    {% for c in courses %}{% if c.slug != 'noor-al-bayan' and c.slug != 'makharij' %}
+    <a class="crs-card" href="{{ c.prefix }}"><span class="crs-card-emoji" aria-hidden="true">{{ c.meta.emoji }}</span><strong>{{ c.meta.title }}</strong><small>{{ c.meta.card }}</small><em>{{ c.total }} درس · {{ c.meta.level_ar }}</em></a>
+    {% endif %}{% endfor %}
+  </div>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>الكورسات بتعلّمك القواعد، والمعلمة بتصحح نطقك.</strong> حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=courses-index">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}

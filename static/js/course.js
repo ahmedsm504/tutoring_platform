@@ -4,8 +4,10 @@
 (function () {
   'use strict';
   var EN = document.documentElement.lang === 'en';
-  var KEY = EN ? 'tajweed-course-en-v1' : 'tajweed-course-v1';
-  var BASE = EN ? '/en/tajweed-course/' : '/tajweed-course/';
+  // الكورسات التانية (/courses/<slug>/) بتبعت مفتاحها ومسارها في data-course-key / data-course-base
+  var CR = document.querySelector('[data-course-key]');
+  var KEY = CR ? CR.dataset.courseKey : (EN ? 'tajweed-course-en-v1' : 'tajweed-course-v1');
+  var BASE = CR ? CR.dataset.courseBase : (EN ? '/en/tajweed-course/' : '/tajweed-course/');
   var DIG = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return EN ? String(n) : String(n).replace(/\d/g, function (d) { return DIG[d]; }); }
   var T = EN ? {
@@ -116,11 +118,11 @@
       var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//alagme.com//tajweed-course//' + (EN ? 'EN' : 'AR'), 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
         'UID:tajweed-' + now.getTime() + '@alagme.com', 'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z',
         'DTSTART:' + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + 'T200000', 'DURATION:PT15M',
-        'RRULE:FREQ=DAILY;COUNT=30', 'SUMMARY:' + T.ics, 'DESCRIPTION:' + url, 'URL:' + url,
-        'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + T.ics, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+        'RRULE:FREQ=DAILY;COUNT=' + (total2 || 30), 'SUMMARY:' + (CR && CR.dataset.ics || T.ics), 'DESCRIPTION:' + url, 'URL:' + url,
+        'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + (CR && CR.dataset.ics || T.ics), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
-      a.download = 'tajweed-course.ics'; document.body.appendChild(a); a.click();
+      a.download = (CR ? 'alagme-course' : 'tajweed-course') + '.ics'; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
       ics.textContent = T.icsDone;
       track('course_reminder', {});

@@ -132,4 +132,108 @@ def certificate(request, code, lang='ar'):
     cert = get_object_or_404(CourseCertificate, code=(code or '').upper()[:12])
     if cert.lang != lang:
         return redirect(cert, permanent=True)
-    return render(request, _tpl('certificate', lang), {'cert': cert})
+    other = None
+    if cert.course != 'tajweed':
+        other = next((c for c in engine.all_courses() if c.meta['key'] == cert.course), None)
+    return render(request, _tpl('certificate', lang), {'cert': cert, 'oc': other})
+
+
+# ---------------- الكورسات التانية (/courses/<slug>/) -- courses/engine.py ----------------
+from . import engine  # noqa: E402
+
+
+def _course(slug):
+    try:
+        return engine.course(slug)
+    except KeyError:
+        raise Http404
+
+
+def courses_index(request):
+    return render(request, 'courses/index.html', {'courses': engine.all_courses()})
+
+
+def c_landing(request, slug):
+    c = _course(slug)
+    return render(request, 'courses/c_landing.html', {
+        'c': c, 'm': c.meta, 'weeks': c.weeks, 'total': c.total,
+        'final_count': len(c.final_questions()), 'pass_mark': engine.PASS_MARK,
+        'others': [o for o in engine.all_courses() if o.slug != slug]})
+
+
+def c_lesson(request, slug, n):
+    c = _course(slug)
+    les = c.lesson(n)
+    if not les:
+        raise Http404
+    quiz = [{'q': q['q'], 'options': q['options'], 'answer': q['answer'], 'why': q['why']} for q in les['quiz']]
+    return render(request, 'courses/c_lesson.html', {
+        'c': c, 'm': c.meta, 'les': les, 'total': c.total, 'quiz': quiz, 'final_count': len(c.final_questions()),
+        'prev': c.lesson(n - 1) if n > 1 else None, 'next': c.lesson(n + 1)})
+
+
+def _c_key(slug):
+    return f'course_passed_{slug}'
+
+
+def _c_final_ctx(c, **extra):
+    ctx = {'c': c, 'm': c.meta, 'questions': c.final_questions(), 'pass_mark': engine.PASS_MARK}
+    ctx.update(extra)
+    return ctx
+
+
+@require_http_methods(['GET', 'POST'])
+def c_final(request, slug):
+    c = _course(slug)
+    key = _c_key(slug)
+    if request.method == 'GET':
+        passed = request.session.get(key)
+        if passed is not None and request.GET.get('cert'):
+            return render(request, 'courses/c_final.html', _c_final_ctx(c, result={'pct': passed, 'passed': True}))
+        return render(request, 'courses/c_final.html', _c_final_ctx(c))
+    answers = {q['id']: request.POST.get('q_' + q['id'], '') for q in c.final_questions()}
+    pct, review, right, total = c.grade(answers)
+    passed = pct >= engine.PASS_MARK
+    if passed:
+        request.session[key] = pct
+    return render(request, 'courses/c_final.html', _c_final_ctx(
+        c, result={'pct': pct, 'right': right, 'total': total, 'passed': passed, 'review': review}))
+
+
+@require_POST
+def c_issue(request, slug):
+    c = _course(slug)
+    key = _c_key(slug)
+    pct = request.session.get(key)
+    if pct is None:
+        return redirect('c_final', slug=slug)
+    p = request.POST
+    if p.get('website'):
+        return redirect('c_landing', slug=slug)
+    form = {'name': (p.get('name') or '').strip()[:60], 'phone': (p.get('phone') or '').strip()[:25],
+            'country': (p.get('country') or '').strip()[:60], 'email': (p.get('email') or '').strip()[:120],
+            'gender': 'f' if p.get('gender') == 'f' else 'm', 'contact_ok': bool(p.get('contact_ok'))}
+    errors = {}
+    if len(form['name']) < 3:
+        errors['name'] = ERRORS['ar']['name']
+    if len(re.sub(r'\D', '', form['phone'])) < 7:
+        errors['phone'] = ERRORS['ar']['phone']
+    if form['email']:
+        try:
+            validate_email(form['email'])
+        except ValidationError:
+            errors['email'] = ERRORS['ar']['email']
+    if errors:
+        return render(request, 'courses/c_final.html',
+                      _c_final_ctx(c, result={'pct': pct, 'passed': True}, form=form, errors=errors))
+    cert = (CourseCertificate.objects.filter(course=c.meta['key'], lang='ar', phone=form['phone'], name=form['name']).first()
+            or CourseCertificate.objects.create(course=c.meta['key'], lang='ar', score=pct, **form))
+    request.session.pop(key, None)
+    try:
+        from accounts.notifications import send_admin_notification
+        send_admin_notification(f'🎓 حد خلّص {c.meta["title"]}',
+                                f'{cert.name} ({cert.phone}) نجح بنسبة {pct}%' + (' ووافق نكلمه' if cert.contact_ok else ''),
+                                'https://alagme.com/admin/courses/coursecertificate/')
+    except Exception:
+        log.exception('تنبيه شهادة الكورس فشل')
+    return redirect(cert)

@@ -29,6 +29,16 @@
   var dataEl = document.getElementById('kd-data'), root = document.getElementById('kids');
   if (!dataEl || !root) return;
   var DATA = JSON.parse(dataEl.textContent);
+  // الألعاب (static/js/kids_games.js) بتسجل نجومها هنا عشان تتجمع مع نجوم الحكايات
+  window.kdAward = function (id, n) {
+    var d = load();
+    if (d[id] == null || n > d[id]) d[id] = n;
+    save(d);
+    var t = paint();
+    track('kids_game', { game: id, score: n, total_stars: t });
+    return t;
+  };
+  window.kdStars = function (id) { var v = load()[id]; return v == null ? null : +v; };
   var CERT = +root.dataset.cert || 30, MAX = +root.dataset.max || 60;
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -41,15 +51,21 @@
   function starsText(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '⭐' : '☆'; return s; }
   function total(d) { var t = 0; Object.keys(d).forEach(function (k) { t += Math.max(0, Math.min(3, +d[k] || 0)); }); return t; }
 
+  // لقب الطفل حسب نجومه (بيظهر جنب العداد وفي الشهادة)
+  var RANKS = EN ? [[250, '🥇', 'Quran Knight'], [100, '🥈', 'Quran Star'], [30, '🥉', 'Story Hero']]
+                 : [[250, '🥇', 'فارس القرآن'], [100, '🥈', 'نجم القرآن'], [30, '🥉', 'بطل الحكايات']];
+  function rank(t) { for (var i = 0; i < RANKS.length; i++) if (t >= RANKS[i][0]) return { icon: RANKS[i][1], name: RANKS[i][2] }; return null; }
+
   function paint() {
     var d = load(), t = total(d);
     document.querySelectorAll('[data-stars-for]').forEach(function (e) {
       var n = d[e.dataset.starsFor];
-      e.textContent = n == null ? '☆☆☆' : starsText(n);
+      e.textContent = n == null ? (e.classList.contains('kd-chip-stars') ? '' : '☆☆☆') : starsText(n);
       e.setAttribute('aria-label', n == null ? T.notYet : T.storyStars(n));
       var card = e.closest('.kd-card'); if (card) card.classList.toggle('done', n === 3);
     });
     if ($('kd-stars')) $('kd-stars').textContent = t;
+    if ($('kd-rank')) $('kd-rank').textContent = rank(t) ? rank(t).icon + ' ' + rank(t).name : '';
     if ($('kd-bar')) $('kd-bar').style.width = Math.min(100, Math.round(t / MAX * 100)) + '%';
     if ($('kd-left')) $('kd-left').textContent = Math.max(0, CERT - t);
     var sh = $('kd-share');  // شارك النجوم على واتساب (أول ما الطفل يجمع نجمة)
@@ -136,6 +152,8 @@
       if ($('kd-c-did')) $('kd-c-did').textContent = girl ? 'قرأت' : 'قرأ';
       if ($('kd-c-got')) $('kd-c-got').textContent = girl ? 'وجمعت' : 'وجمع';
       $('kd-c-name').textContent = name;
+      var r = rank(t);
+      if ($('kd-c-title') && r && !EN) $('kd-c-title').textContent = 'شهادة ' + r.name;
       $('kd-c-stars').textContent = t;
       var date = new Date();
       try { $('kd-c-date').textContent = date.toLocaleDateString(T.locale, { year: 'numeric', month: 'long', day: 'numeric' }); }

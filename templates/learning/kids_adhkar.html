@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}أذكار الأطفال اليومية: الصباح والنوم والطعام والخروج، بجدول يومي ونجوم | العجمي{% endblock %}
+{% block meta_description %}أذكار الطفل المسلم اليومية مكتوبة بخط واضح مع مصدر كل ذكر: الاستيقاظ والصباح، الطعام، الخروج من البيت، الركوب، المسجد، المطر، الغضب، والنوم. وجدول يعلّم عليه طفلك كل يوم.{% endblock %}
+{% block meta_keywords %}أذكار الأطفال, أذكار الطفل المسلم اليومية, أذكار الصباح للأطفال, أذكار النوم للأطفال, دعاء الطعام للأطفال, جدول أذكار للأطفال{% endblock %}
+{% block og_title %}أذكار الأطفال اليومية: جدول ونجوم 🤲{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_adhkar' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"أذكار الأطفال","item":"{{ SITE_URL }}{% url 'kids_adhkar' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">أذكاري</li></ol>
+  <h1>أذكاري اليومية 🤲</h1>
+  <p>ذكر الله يحفظك ويفرّح قلبك. كلما قلت ذكرًا اليوم، علّم عليه ✓. الجدول يبدأ من جديد كل يوم، وأيامك المتتالية تُحسب لك.</p>
+  {% include 'learning/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'learning/kids/_nav.html' with current='adhkar' %}
+  <div class="kd-today" id="kd-adhkar" data-total="{{ adhkar_count }}" aria-live="polite">
+    <p><strong>اليوم:</strong> قلت <strong id="kd-ad-today">0</strong> من {{ adhkar_count }} ذكرًا · <strong>أيامك المتتالية:</strong> <span id="kd-ad-streak">0</span> 🔥</p>
+    <div class="kd-track kd-track-dark" aria-hidden="true"><span id="kd-ad-bar"></span></div>
+  </div>
+  {% for group, rows in adhkar %}
+  <h2 class="kd-sec">{{ group }}</h2>
+  <ul class="kd-adhkar">
+    {% for d in rows %}
+    <li class="kd-dhikr">
+      <label class="kd-check"><input type="checkbox" data-dhikr="{{ d.id }}"> <span>{{ d.title }}</span></label>
+      {% if d.quran %}<p class="kd-dhikr-text qv" lang="ar">{{ d.quran }} <small>{{ d.ref }}</small></p>{% else %}<p class="kd-dhikr-text">«{{ d.text }}»</p>{% endif %}
+      <p class="kd-dhikr-src">{{ d.src }}{% if d.tip %} · {{ d.tip }}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+
+  <h2 class="kd-sec">✏️ اختبر نفسك في الأذكار</h2>
+  {% include 'learning/kids/_cards.html' with items=sets %}
+
+  <div class="article kd-parents">
+    <h2>لولي الأمر: كيف يحفظ طفلك الأذكار؟</h2>
+    <ol>
+      <li><strong>ذكر واحد كل أسبوع</strong>: ابدأ بأذكار الطعام والنوم، لأنها تتكرر كل يوم.</li>
+      <li><strong>قلها بصوت مسموع أمامه</strong> في موقفها: عند الأكل، وعند الخروج، وعند ركوب السيارة.</li>
+      <li><strong>الجدول هنا للتشجيع</strong>: يعلّم الطفل على ما قاله، ويرى أيامه المتتالية تزيد. كل البيانات على جهازكم فقط.</li>
+    </ol>
+    <p>الأذكار هنا من القرآن الكريم ومن صحيحي البخاري ومسلم، وما كان من غيرهما كتبنا من رواه ومن صحّحه.</p>
+  </div>
+</div></section>
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script>{% endblock %}

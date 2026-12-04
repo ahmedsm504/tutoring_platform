@@ -405,7 +405,43 @@ def kids_corner(request):
     stories = ks.stories()
     return render(request, 'learning/kids_corner.html', {
         'stories': stories, 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE,
+        'anbiya': [s for s in stories if s['section'] == 'anbiya'], 'qasas': [s for s in stories if s['section'] != 'anbiya'],
+        'story_count': len(stories), 'surah_count': len(ks.surah_sets()),
         'quiz_data': {s['id']: s['quiz'] for s in stories}})
+
+
+def _kids_ctx(sets, **extra):
+    """السياق المشترك لصفحات ركن الأطفال الفرعية: النجوم كلها في مخزن واحد والشهادة في /kids/"""
+    from . import kids_stories as ks
+    return dict(extra, sets=sets, max_stars=ks.max_stars(), cert_stars=ks.STARS_FOR_CERTIFICATE,
+                quiz_data={s['id']: s['quiz'] for s in sets})
+
+
+def kids_surah_quiz(request):
+    """مسابقة سور القرآن للأطفال: 3 أسئلة على كل مقال «سورة … للأطفال»"""
+    from . import kids_stories as ks
+    return render(request, 'learning/kids_surah_quiz.html', _kids_ctx(ks.surah_sets()))
+
+
+def kids_adab(request):
+    """آداب الطفل المسلم: كل أدب بدليله و3 أسئلة بالنجوم"""
+    from . import kids_activities as ka
+    return render(request, 'learning/kids_adab.html', _kids_ctx(ka.adab()))
+
+
+def kids_adhkar(request):
+    """أذكار الطفل اليومية: قائمة تعلّم عليها كل يوم (على جهاز الطفل) + أسئلة بالنجوم"""
+    from . import kids_activities as ka
+    return render(request, 'learning/kids_adhkar.html', _kids_ctx(ka.adhkar_quiz(), adhkar=ka.adhkar(),
+                                                                   adhkar_count=ka.adhkar_count()))
+
+
+def kids_games(request):
+    """ألعاب ركن الأطفال: رتّب الآيات، وخمّن النبي"""
+    from . import kids_activities as ka
+    return render(request, 'learning/kids_games.html', _kids_ctx(
+        [], games={'order': ka.order_game(), 'guess': ka.prophet_game()},
+        order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS)))
 
 
 def journey(request, lang='ar'):

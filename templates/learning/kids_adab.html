@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}آداب الطفل المسلم من القرآن والسنة: {{ sets|length }} أدبًا بأسئلة ونجوم | العجمي{% endblock %}
+{% block meta_description %}آداب الطفل المسلم بأسلوب بسيط: الطعام، السلام، بر الوالدين، الاستئذان، المسجد، الكلام الطيب، النوم، الرحمة بالحيوان، الجار والطريق. كل أدب بدليله و3 أسئلة بالنجوم.{% endblock %}
+{% block meta_keywords %}آداب الطفل المسلم, آداب إسلامية للأطفال, آداب الطعام للأطفال, آداب السلام للأطفال, آداب المسجد للأطفال, أسئلة عن الآداب الإسلامية للأطفال{% endblock %}
+{% block og_title %}آداب الطفل المسلم بالنجوم 🌷{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_adab' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"آداب الطفل المسلم","item":"{{ SITE_URL }}{% url 'kids_adab' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">آدابي</li></ol>
+  <h1>آداب الطفل المسلم 🌷</h1>
+  <p>المسلم الصغير مؤدب في كل مكان: على المائدة، ومع والديه، وفي المسجد، وفي الطريق. اقرأ كل أدب ودليله، ثم أجب عن 3 أسئلة واكسب النجوم.</p>
+  {% include 'learning/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'learning/kids/_nav.html' with current='adab' %}
+  {% include 'learning/kids/_cards.html' with items=sets %}
+  <div class="article kd-parents">
+    <h2>لولي الأمر: الأدب يُتعلّم بالقدوة</h2>
+    <p>الطفل يتعلم الأدب مما يراه أكثر مما يسمعه. اختر أدبًا واحدًا كل أسبوع، واقرأه معه، ثم طبّقوه معًا في البيت: سمّوا الله معًا قبل الأكل، وسلّموا عند دخول البيت، واستأذنوا قبل دخول الغرف. وامدحه كلما رأيته يطبق الأدب.</p>
+    <p>كل الأدلة هنا من القرآن الكريم أو من صحيحي البخاري ومسلم.</p>
+  </div>
+  <aside class="related-learn"><h2 style="font-size:1.2rem;">اقرأ أيضًا</h2><ul>
+    <li><a href="/blog/mushaf-etiquette-for-kids/">آداب المصحف للأطفال</a></li>
+    <li><a href="/blog/kids-asking-permission-from-quran/">الاستئذان للأطفال من القرآن</a></li>
+    <li><a href="/blog/kids-helping-others-from-quran/">مساعدة الآخرين للأطفال من القرآن</a></li>
+  </ul></aside>
+</div></section>
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>{% endblock %}

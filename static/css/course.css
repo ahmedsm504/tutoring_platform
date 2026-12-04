@@ -95,3 +95,13 @@
   #cert{position:fixed;inset:0;box-shadow:none;border-radius:0}
 }
 @media (max-width:560px){.crs-hero-cta .btn{width:100%}.crs-ex figcaption{flex-direction:column}}
+
+/* ---------- صفحة الكورسات (/courses/) ---------- */
+.crs-path { padding-inline-start: 1.2em; line-height: 1.9; }
+.crs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+.crs-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line, #e3e8f0); border-radius: 18px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 6px 18px rgba(16, 42, 92, .06); transition: transform .15s, box-shadow .15s; }
+.crs-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(16, 42, 92, .12); }
+.crs-card-emoji { font-size: 2rem; }
+.crs-card strong { font-size: 1.1rem; color: var(--green-deep, #12306b); }
+.crs-card small { color: #4b5565; line-height: 1.7; font-size: .93rem; }
+.crs-card em { margin-top: auto; font-style: normal; font-weight: 700; color: var(--gold, #c9952b); font-size: .88rem; }

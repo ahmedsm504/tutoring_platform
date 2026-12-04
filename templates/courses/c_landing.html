@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ m.seo_title }} | العجمي{% endblock %}
+{% block meta_description %}{{ m.meta_description }}{% endblock %}
+{% block meta_keywords %}{{ m.keywords }}{% endblock %}
+{% block og_title %}{{ m.h1 }}{% endblock %}
+{% block og_description %}{{ m.meta_description }}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{{ c.prefix }}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الكورسات المجانية","item":"{{ SITE_URL }}{% url 'courses_index' %}"},{"@type":"ListItem","position":3,"name":"{{ m.title }}","item":"{{ SITE_URL }}{{ c.prefix }}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"{{ m.title }}","description":"{{ m.meta_description }}","provider":{"@type":"Organization","name":"مؤسسة العجمي","sameAs":"{{ SITE_URL }}/"},"inLanguage":"ar","isAccessibleForFree":true,"educationalLevel":"{{ m.level }}","teaches":"{{ m.teaches }}","offers":[{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}],"hasCourseInstance":[{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"{{ m.workload }}"}]}</script>
+{% if m.faq %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for q, a in m.faq %}{"@type":"Question","name":"{{ q }}","acceptedAnswer":{"@type":"Answer","text":"{{ a }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>{% endif %}
+{% endblock %}
+{% block content %}
+<header class="page-head crs-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'courses_index' %}">الكورسات المجانية</a></li><li aria-current="page">{{ m.short }}</li></ol>
+  <h1>{{ m.h1 }}</h1>
+  <p>{{ m.intro }}</p>
+  <ul class="crs-facts"><li>📚 {{ total }} درس</li>{% for f in m.facts %}<li>{{ f }}</li>{% endfor %}<li>🎓 شهادة إتمام</li></ul>
+  <p class="crs-hero-cta"><a class="btn btn-gold" id="crs-start" href="{{ c.prefix }}day-1/">ابدأ اليوم الأول</a> <a class="btn btn-light" href="#syllabus">شوف الدروس</a></p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:980px;" id="crs-landing" data-total="{{ total }}" data-course-key="course-{{ c.slug }}-v1" data-course-base="{{ c.prefix }}" data-ics="{{ m.ics }}">
+  <div class="crs-progress-card" id="crs-progress" hidden>
+    <div><strong id="crs-progress-text"></strong><div class="crs-track"><span id="crs-progress-bar"></span></div></div>
+    <a class="btn btn-primary" id="crs-continue" href="{{ c.prefix }}day-1/">كمّل</a>
+  </div>
+  <div class="crs-reminder">
+    <p><strong>📅 ذكّرني كل يوم:</strong> نضيف لك تذكير يومي في تقويم موبايلك لمدة {{ total }} يوم.</p>
+    <button type="button" class="btn" id="crs-ics">أضف التذكير للتقويم</button>
+  </div>
+
+  <h2 id="syllabus" style="margin-top:34px;">الدروس يوم بيوم</h2>
+  {% for w in weeks %}
+  <section class="crs-week" aria-label="{{ w.title }}">
+    <h3>{{ w.title }}</h3>
+    <ol class="crs-list">
+      {% for les in w.lessons %}<li data-day="{{ les.n }}"><a href="{{ les.url }}"><span class="crs-n">{{ les.n }}</span><span><strong>{{ les.title }}</strong><small>{{ les.goal }}</small></span>{% if les.kind == 'review' %}<em class="crs-tag">مراجعة</em>{% elif les.kind == 'final' %}<em class="crs-tag gold">اختبار وشهادة</em>{% endif %}</a></li>{% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <div class="article" style="margin-top:36px;">
+    <h2>إزاي الكورس ماشي؟</h2>
+    <ol>{% for h in m.how %}<li>{{ h|safe }}</li>{% endfor %}
+      <li><strong>في آخر يوم</strong> ادخل الاختبار النهائي ({{ final_count }} سؤال). لو جبت {{ pass_mark }}% أو أكتر، تاخد شهادة إتمام باسمك برقم تحقق خاص، تطبعها أو تحفظها PDF.</li>
+    </ol>
+    <p>تقدمك بيتحفظ على جهازك، فتقدر تكمّل من آخر درس وقفت عنده في أي وقت، ومن غير تسجيل.</p>
+    <h2>الكورس ده مناسب لمين؟</h2>
+    <ul>{% for a in m.audience %}<li>{{ a|safe }}</li>{% endfor %}</ul>
+    {% if m.faq %}<h2>أسئلة بتتكرر</h2>{% for q, a in m.faq %}<h3>{{ q }}</h3><p>{{ a }}</p>{% endfor %}{% endif %}
+  </div>
+
+  <aside class="related-learn" aria-labelledby="crs-rel"><h2 id="crs-rel" style="font-size:1.2rem;">كورسات مجانية تانية</h2>
+    <ul><li><a href="{% url 'tajweed_course' %}">🎓 كورس التجويد المجاني في 30 يوم</a></li>
+      {% for o in others %}<li><a href="{{ o.prefix }}">{{ o.meta.emoji }} {{ o.meta.title }}</a></li>{% endfor %}
+      {% for url, label in m.related %}<li><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>{{ m.cta }}</strong> حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={{ m.program|urlencode }}&amp;ref=course-{{ c.slug }}">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}

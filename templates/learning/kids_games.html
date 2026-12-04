@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}ألعاب قرآنية للأطفال: رتّب الآيات وخمّن النبي، بالنجوم ومجانًا | العجمي{% endblock %}
+{% block meta_description %}ألعاب قرآنية تعليمية للأطفال أونلاين: رتّب آيات {{ order_count }} سورة قصيرة بالترتيب الصحيح، وخمّن النبي من 3 تلميحات في {{ guess_count }} قصة. كل لعبة بنجوم تُجمع للشهادة.{% endblock %}
+{% block meta_keywords %}ألعاب قرآنية للأطفال, ألعاب إسلامية للأطفال, لعبة ترتيب الآيات, خمن النبي, مسابقة الأنبياء للأطفال, ألعاب تعليمية دينية{% endblock %}
+{% block og_title %}ألعاب قرآنية للأطفال 🎮{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_games' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"ألعاب قرآنية","item":"{{ SITE_URL }}{% url 'kids_games' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">ألعاب</li></ol>
+  <h1>ألعاب القرآن 🎮</h1>
+  <p>العب وتعلّم: رتّب آيات السور التي تحفظها، وخمّن النبي من التلميحات. كل لعبة تعطيك حتى 3 نجوم.</p>
+  {% include 'learning/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'learning/kids/_nav.html' with current='games' %}
+
+  <h2 class="kd-sec" id="order">🧩 رتّب الآيات</h2>
+  <p>اختر سورة، ثم اضغط على الآيات بالترتيب الصحيح من أول السورة لآخرها. بلا أخطاء = 3 نجوم ⭐⭐⭐</p>
+  <div class="kd-pick" role="group" aria-label="اختر سورة">
+    {% for g in games.order %}<button type="button" class="kd-chip" data-order="{{ g.s }}">{{ g.name }} <span class="kd-chip-stars" data-stars-for="order-{{ g.s }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-order" hidden>
+    <p class="kd-game-head"><strong id="kd-order-title"></strong> · <span id="kd-order-progress"></span></p>
+    <ol class="kd-order-done" id="kd-order-done"></ol>
+    <div class="kd-order-pool" id="kd-order-pool"></div>
+    <p class="kd-game-msg" id="kd-order-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="guess">🔍 خمّن النبي</h2>
+  <p>نعطيك تلميحًا عن نبي من الأنبياء. إذا عرفته من أول تلميح تأخذ 3 نجوم، ومن الثاني نجمتين، ومن الثالث نجمة.</p>
+  <div class="kd-pick" role="group" aria-label="اختر بطاقة">
+    {% for g in games.guess %}<button type="button" class="kd-chip" data-guess="{{ forloop.counter0 }}">❓ {{ forloop.counter }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-guess" hidden>
+    <ol class="kd-clues" id="kd-clues"></ol>
+    <div class="kd-opts" id="kd-guess-opts"></div>
+    <p class="kd-game-msg" id="kd-guess-msg" role="status"></p>
+  </div>
+
+  <div class="article kd-parents">
+    <h2>لولي الأمر</h2>
+    <p>لعبة «رتّب الآيات» تراجع حفظ السور القصيرة بطريقة ممتعة، فاجعل طفلك يقرأ السورة من المصحف أولًا ثم يلعب. ولعبة «خمّن النبي» كل تلميحاتها من القرآن الكريم، فإذا لم يعرف الإجابة اقرأ معه قصة هذا النبي من <a href="{% url 'kids_corner' %}#anbiya">قصص الأنبياء</a>.</p>
+  </div>
+</div></section>
+{{ games|json_script:"kd-games" }}
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script>{% endblock %}
