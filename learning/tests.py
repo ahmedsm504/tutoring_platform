@@ -313,7 +313,8 @@ class KidsCornerTests(TestCase):
         stories = ks.stories()
         self.assertEqual(len(stories), 30)
         self.assertEqual(len({s['id'] for s in stories}), 30)
-        self.assertEqual(ks.max_stars(), 90)
+        self.assertEqual(sum(len(s['quiz']) for s in stories), 90)
+        self.assertGreater(ks.max_stars(), 400)  # + مسابقة السور والآداب والأذكار والألعاب
         self.assertLessEqual(ks.STARS_FOR_CERTIFICATE, ks.max_stars())
         for s in stories:
             self.assertEqual(len(s['quiz']), 3, s['id'])
@@ -363,6 +364,68 @@ class KidsCornerTests(TestCase):
 
         from blog.cta import tools_for
         self.assertEqual(tools_for(SimpleNamespace(title='قصة', slug='x'), 'kids')[0][0], '/kids/')
+
+
+class KidsActivitiesTests(TestCase):
+    """أقسام ركن الأطفال الجديدة: مسابقة السور، الآداب، الأذكار، الألعاب"""
+
+    def test_data_valid(self):
+        import glob
+        import os
+        import re
+
+        from django.conf import settings
+
+        from courses.tajweed import norm
+        from . import kids_activities as ka, kids_stories as ks
+        arts = {os.path.basename(f).split('_', 1)[1][:-4]
+                for f in glob.glob(os.path.join(settings.BASE_DIR, 'content_seed', 'articles', '*.txt'))}
+        verses = [' ' + ' '.join(norm(w) for w in t.split()) + ' ' for n in range(1, 115) for _, t in quran.verses(n)]
+        sets = ks.surah_sets() + ka.adab() + ka.adhkar_quiz()
+        ids = [s['id'] for s in sets] + [s['id'] for s in ks.stories()]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertGreaterEqual(len(ks.surah_sets()), 70)
+        for s in ks.surah_sets():
+            self.assertIn(s['article'], arts)
+        for s in sets:
+            self.assertEqual(len(s['quiz']), 3, s['id'])
+            for q in s['quiz']:
+                self.assertEqual(len(set(q['options'])), 3, (s['id'], q['q']))
+                # أي نص بين ﴿ ﴾ لازم يكون من المصحف فعلًا
+                for frag in re.findall('﴿([^﴾]*)﴾', q['q'] + q['why'] + ''.join(q['options']) + s.get('text', '')):
+                    n = ' ' + ' '.join(norm(w) for w in frag.split()) + ' '
+                    self.assertTrue(any(n in v for v in verses), (s['id'], frag))
+        for g in ka.prophet_game():
+            self.assertEqual(len(g['clues']), 3)
+            self.assertEqual(g['options'][g['answer']], g['name'])
+            self.assertEqual(len(set(g['options'])), 4)
+        self.assertEqual(ks.max_stars(), sum(len(s['quiz']) for s in ks.stories()) + 3 * len(sets) + ka.game_max())
+
+    def test_pages(self):
+        from . import kids_stories as ks
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for u in ('/kids/surahs/', '/kids/adab/', '/kids/adhkar/', '/kids/games/'):
+            r = self.client.get(u)
+            self.assertEqual(r.status_code, 200, u)
+            self.assertNotIn('X-Robots-Tag', r)
+            self.assertContains(r, f'rel="canonical" href="https://alagme.com{u}"')
+            self.assertContains(r, f'data-max="{ks.max_stars()}"')
+            self.assertContains(r, 'class="kd-nav"')
+            self.assertIn(f'https://alagme.com{u}</loc>', sitemap)
+            self.assertContains(self.client.get('/kids/'), f'href="{u}"')
+        self.assertContains(self.client.get('/kids/surahs/'), 'class="kd-card"', count=len(ks.surah_sets()))
+        r = self.client.get('/kids/adhkar/')
+        self.assertContains(r, 'data-dhikr="kursi"')
+        self.assertContains(r, dict(quran.verses(2))[255] + '﴾')  # آية الكرسي كاملة من المصحف نفسه
+        self.assertContains(r, 'js/kids_games')
+        r = self.client.get('/kids/games/')
+        self.assertContains(r, 'id="kd-games"')
+        self.assertContains(r, 'data-order="112"')
+        self.assertContains(r, 'data-guess="0"')
+
+    def test_quiz_box_on_surah_articles(self):
+        r = self.client.get('/blog/surat-luqman-for-kids/')
+        self.assertContains(r, 'data-quiz="s-luqman"')
 
 
 class EnglishKidsCornerTests(TestCase):
@@ -450,7 +513,8 @@ class JourneyTests(TestCase):
         cfg = json.loads(r.content.decode().split('id="jr-data" type="application/json">')[1].split('</script>')[0])
         self.assertEqual(cfg['urls']['course'], '/tajweed-course/')
         self.assertEqual(len(cfg['names']), 114)
-        self.assertEqual(cfg['kids_max'], 90)
+        from . import kids_stories
+        self.assertEqual(cfg['kids_max'], kids_stories.max_stars())
         r = self.client.get('/en/journey/')
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, 'data-card="contest"')

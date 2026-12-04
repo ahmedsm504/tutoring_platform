@@ -290,3 +290,86 @@ class EnglishCoursePagesTests(TestCase):
             self.assertContains(r, '/en/tajweed-course/')
             self.assertContains(r, '/en/quran/memorization-test/')
         self.assertContains(self.client.get('/llms.txt'), '/en/tajweed-course/')
+
+
+class OtherCoursesTests(TestCase):
+    """الكورسات التانية (/courses/<slug>/): المحتوى سليم، الصفحات شغالة، والشهادة بتطلع للكورس الصح"""
+
+    def _articles(self):
+        return {os.path.basename(f).split('_', 1)[1][:-4]
+                for f in glob.glob(os.path.join(settings.BASE_DIR, 'content_seed', 'articles', '*.txt'))}
+
+    def test_content_valid(self):
+        from . import engine
+        articles = self._articles()
+        self.assertEqual(set(engine.CATALOG), {'noor-al-bayan', 'makharij', 'juz-amma', 'waqf-ibtida'})
+        keys = dict(CourseCertificate.COURSES)
+        for c in engine.all_courses():
+            self.assertIn(c.meta['key'], keys, c.slug)
+            self.assertLessEqual(len(c.meta['meta_description']), 160, c.slug)
+            self.assertEqual([l['n'] for l in c.lessons], list(range(1, c.total + 1)), c.slug)
+            self.assertEqual(c.lessons[-1]['kind'], 'final', c.slug)
+            covered = [n for _, a, b in [(w['title'], w['lessons'][0]['n'], w['lessons'][-1]['n']) for w in c.weeks]
+                       for n in range(a, b + 1)]
+            self.assertEqual(covered, list(range(1, c.total + 1)), c.slug)
+            for les in c.lessons:
+                expected = {'lesson': 3, 'review': 5, 'final': 0}[les['kind']]
+                self.assertEqual(len(les['quiz']), expected, (c.slug, les['n']))
+                self.assertNotIn('{{', les['body'] + ''.join(q['q'] + ''.join(q['options']) for q in les['quiz']))
+                for slug, _ in les.get('more', []):
+                    self.assertIn(slug, articles, (c.slug, les['n']))
+                for q in les['quiz']:
+                    self.assertEqual(len(set(q['options'])), len(q['options']), (c.slug, les['n'], q['q']))
+            self.assertGreaterEqual(len(c.final_questions()), 10, c.slug)
+
+    def test_pages_render(self):
+        from . import engine
+        r = self.client.get('/courses/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('X-Robots-Tag', r)
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for c in engine.all_courses():
+            self.assertContains(r, c.prefix)
+            land = self.client.get(c.prefix)
+            self.assertEqual(land.status_code, 200, c.slug)
+            self.assertNotIn('X-Robots-Tag', land)
+            self.assertContains(land, '"@type":"Course"')
+            self.assertContains(land, f'rel="canonical" href="https://alagme.com{c.prefix}"')
+            self.assertIn(f'https://alagme.com{c.prefix}</loc>', sitemap)
+            self.assertNotIn(f'{c.prefix}day-', sitemap)
+            for n in (1, c.total):
+                les = self.client.get(f'{c.prefix}day-{n}/')
+                self.assertEqual(les.status_code, 200, (c.slug, n))
+                self.assertContains(les, 'content="noindex, follow"')
+            self.assertEqual(self.client.get(f'{c.prefix}day-{c.total + 1}/').status_code, 404)
+            fin = self.client.get(f'{c.prefix}final-test/')
+            self.assertContains(fin, 'type="radio"', count=len(c.final_questions()) * 3)
+        self.assertEqual(self.client.get('/courses/nope/').status_code, 404)
+
+    def test_juz_amma_shows_whole_ayat_with_audio(self):
+        r = self.client.get('/courses/juz-amma/day-1/')
+        self.assertContains(r, 'Husary_128kbps/114001.mp3')
+        self.assertContains(r, 'Husary_128kbps/113005.mp3')
+        self.assertContains(r, '﴿')  # أسئلة «إيه الآية اللي بعد» بنص المصحف
+
+    @mock.patch('accounts.notifications.send_admin_notification')
+    def test_pass_fail_and_certificate(self, notify):
+        from . import engine
+        c = engine.course('noor-al-bayan')
+        qs = c.final_questions()
+        right = {'q_' + q['id']: str(c.lessons[q['day'] - 1]['quiz'][engine.FINAL_Q]['answer']) for q in qs}
+        wrong = {k: str((int(v) + 1) % 3) for k, v in right.items()}
+        r = self.client.post(f'{c.prefix}final-test/', wrong)
+        self.assertContains(r, 'محتاج 70%')
+        self.assertRedirects(self.client.post(f'{c.prefix}certificate/', {'name': 'أحمد', 'phone': '0100000000'}),
+                             f'{c.prefix}final-test/')
+        r = self.client.post(f'{c.prefix}final-test/', right)
+        self.assertContains(r, 'مبروك')
+        r = self.client.post(f'{c.prefix}certificate/', {'name': 'سارة محمد', 'phone': '+20 100 000 0000', 'gender': 'f'})
+        cert = CourseCertificate.objects.get()
+        self.assertEqual((cert.course, cert.score), ('noor', 100))
+        self.assertRedirects(r, cert.get_absolute_url())
+        page = self.client.get(cert.get_absolute_url())
+        self.assertContains(page, 'سارة محمد')
+        self.assertContains(page, c.meta['cert_body'])
+        notify.assert_called_once()

@@ -732,6 +732,11 @@ def _shuffle(qid, options):
     return [options[i] for i in order], order.index(0)
 
 
+# حكايات الأنبياء (الباقي قصص تانية من القرآن والسيرة) - للتقسيم في صفحة /kids/
+ANBIYA = {'adam', 'nuh', 'hud', 'salih', 'ibrahim', 'ismail', 'yusuf', 'ayyub', 'yunus', 'musa', 'sulaiman', 'maryam',
+          'dawud', 'shuaib', 'zakariya', 'dhabh'}
+
+
 @lru_cache(maxsize=2)
 def stories(lang='ar'):
     """الحكايات جاهزة للعرض: رابط المقال على قسم الحكاية، والاختيارات متلخبطة بشكل ثابت"""
@@ -745,14 +750,36 @@ def stories(lang='ar'):
         for i, (q, options, why) in enumerate(s['quiz']):
             shown, answer = _shuffle(f'kids-{lang}-{s["id"]}-{i}' if lang == 'en' else f'kids-{s["id"]}-{i}', options)
             quiz.append({'q': q, 'options': shown, 'answer': answer, 'why': why})
-        out.append(dict(s, url=url, quiz=quiz))
+        out.append(dict(s, url=url, quiz=quiz, section='anbiya' if s['id'] in ANBIYA else 'qasas'))
+    return out
+
+
+@lru_cache(maxsize=1)
+def surah_sets():
+    """مسابقة سور القرآن للأطفال (/kids/surahs/): 3 أسئلة على كل مقال «سورة … للأطفال» (learning/kids_surah_quiz.py)"""
+    from .kids_surah_quiz import SURAHS
+    out = []
+    for slug, title, emoji, qs in SURAHS:
+        sid = f's-{slug}'
+        quiz = []
+        for i, (q, options, why) in enumerate(qs):
+            shown, answer = _shuffle(f'kids-{sid}-{i}', options)
+            quiz.append({'q': q, 'options': shown, 'answer': answer, 'why': why})
+        out.append(dict(id=sid, article=f'surat-{slug}-for-kids', heading='', title=title, emoji=emoji,
+                        teaser='', url=f'/blog/surat-{slug}-for-kids/', quiz=quiz))
     return out
 
 
 def for_article(slug, lang='ar'):
-    """الحكايات اللي في مقال معين (لصندوق «اجمع النجوم» في آخر المقال)"""
-    return [s for s in stories(lang) if s['article'] == slug]
+    """الحكايات (أو أسئلة السورة) اللي في مقال معين، لصندوق «اجمع النجوم» في آخر المقال"""
+    pool = stories(lang) + (surah_sets() if lang == 'ar' else [])
+    return [s for s in pool if s['article'] == slug]
 
 
 def max_stars(lang='ar'):
-    return sum(len(s['quiz']) for s in (STORIES_EN if lang == 'en' else STORIES))
+    """أقصى عدد نجوم في ركن الأطفال كله: الحكايات، ومسابقة السور، والآداب، والأذكار، والألعاب"""
+    if lang == 'en':
+        return sum(len(s['quiz']) for s in STORIES_EN)
+    from . import kids_activities as ka
+    return (sum(len(s['quiz']) for s in STORIES) + 3 * len(surah_sets()) + 3 * len(ka.ADAB) + 3 * len(ka.ADHKAR_QUIZ)
+            + ka.game_max())

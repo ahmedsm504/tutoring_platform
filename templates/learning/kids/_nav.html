@@ -1,0 +1,9 @@
+{# أقسام ركن الأطفال: نفس الشريط في كل صفحات /kids/ (current = اسم الصفحة الحالية) #}
+<nav class="kd-nav" aria-label="أقسام ركن الأطفال">
+  <a href="{% url 'kids_corner' %}"{% if current == 'stories' %} aria-current="page"{% endif %}>📖 الحكايات</a>
+  <a href="{% url 'kids_surah_quiz' %}"{% if current == 'surahs' %} aria-current="page"{% endif %}>🌟 مسابقة السور</a>
+  <a href="{% url 'kids_adhkar' %}"{% if current == 'adhkar' %} aria-current="page"{% endif %}>🤲 أذكاري</a>
+  <a href="{% url 'kids_adab' %}"{% if current == 'adab' %} aria-current="page"{% endif %}>🌷 آدابي</a>
+  <a href="{% url 'kids_games' %}"{% if current == 'games' %} aria-current="page"{% endif %}>🎮 ألعاب</a>
+  <a href="{% url 'kids_corner' %}#certificate">🏅 شهادتي</a>
+</nav>

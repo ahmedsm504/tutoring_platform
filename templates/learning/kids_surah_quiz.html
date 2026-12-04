@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}أسئلة عن سور القرآن للأطفال مع الإجابات: مسابقة {{ sets|length }} سورة بالنجوم | العجمي{% endblock %}
+{% block meta_description %}مسابقة سور القرآن للأطفال: {{ sets|length }} سورة، وبعد شرح كل سورة 3 أسئلة اختيار من متعدد مع الإجابة وسببها. كل إجابة بنجمة، واجمع النجوم واطبع شهادة باسم طفلك. مجانًا.{% endblock %}
+{% block meta_keywords %}أسئلة عن سور القرآن للأطفال, مسابقة سور القرآن للأطفال, أسئلة دينية للأطفال مع الإجابات, مسابقة قرآنية للأطفال, شرح سور القرآن للأطفال{% endblock %}
+{% block og_title %}مسابقة سور القرآن للأطفال ⭐{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_surah_quiz' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"مسابقة سور القرآن","item":"{{ SITE_URL }}{% url 'kids_surah_quiz' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">مسابقة السور</li></ol>
+  <h1>مسابقة سور القرآن للأطفال 🌟</h1>
+  <p>اقرأ شرح السورة مع أبيك أو أمك، ثم أجب عن 3 أسئلة. {{ sets|length }} سورة تنتظرك، وكل إجابة صحيحة بنجمة تُضاف إلى نجومك في ركن الأطفال.</p>
+  {% include 'learning/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'learning/kids/_nav.html' with current='surahs' %}
+  {% include 'learning/kids/_cards.html' with items=sets read_label='شرح السورة' %}
+  <div class="article kd-parents">
+    <h2>لولي الأمر: كيف تستخدم مسابقة السور؟</h2>
+    <ol>
+      <li><strong>ابدأ بالسور التي يحفظها طفلك</strong>، فالأسئلة تثبّت المعنى مع الحفظ.</li>
+      <li><strong>اقرأ شرح السورة</strong> من زر «شرح السورة»: مكتوب بكلام بسيط ومعه أنشطة وقصة.</li>
+      <li><strong>اجعلها مسابقة عائلية</strong>: كل واحد يجيب عن سورة، ومن يجمع نجومًا أكثر يختار حكاية الليلة.</li>
+    </ol>
+    <p>كل الأسئلة مأخوذة من آيات السورة نفسها، وبعد كل إجابة يظهر سببها بالآية، فيتعلم الطفل حتى من الخطأ.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك هذه السور مع معلمة؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=kids-surahs">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>{% endblock %}

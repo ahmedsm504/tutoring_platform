@@ -1,0 +1,17 @@
+{# كروت أسئلة بالنجوم (حكاية أو سورة أو أدب): نفس السكريبت static/js/kids.js #}
+<ul class="kd-grid">
+  {% for s in items %}
+  <li class="kd-card" id="story-{{ s.id }}" data-story="{{ s.id }}">
+    <span class="kd-emoji" aria-hidden="true">{{ s.emoji }}</span>
+    <h3 class="kd-title">{{ s.title }}</h3>
+    {% if s.teaser %}<p class="kd-teaser">{{ s.teaser }}</p>{% endif %}
+    {% if s.text %}<p class="kd-teaser">{{ s.text }}</p>{% endif %}
+    <p class="kd-stars" data-stars-for="{{ s.id }}" aria-label="لم تجب بعد">☆☆☆</p>
+    <div class="kd-actions">
+      {% if s.url %}<a class="btn" href="{{ s.url }}">📖 {{ read_label|default:'اقرأ الحكاية' }}</a>{% endif %}
+      <button type="button" class="btn btn-primary" data-quiz="{{ s.id }}" aria-expanded="false">✏️ أجب واكسب النجوم</button>
+    </div>
+    <div class="kd-quiz" data-quiz-box="{{ s.id }}" hidden></div>
+  </li>
+  {% endfor %}
+</ul>

@@ -52,9 +52,14 @@ class StaticViewSitemap(Sitemap):
         ('juz_amma_challenge', 0.7, 'monthly'),
         ('quran_tasmee', 0.8, 'monthly'),
         ('tajweed_course', 0.9, 'weekly'),
+        ('courses_index', 0.9, 'weekly'),
         ('ramadan_competition', 0.8, 'weekly'),
         ('quran_kids', 0.8, 'weekly'),
         ('kids_corner', 0.8, 'weekly'),
+        ('kids_surah_quiz', 0.8, 'weekly'),
+        ('kids_adab', 0.7, 'monthly'),
+        ('kids_adhkar', 0.8, 'monthly'),
+        ('kids_games', 0.7, 'monthly'),
         ('free_tools', 0.8, 'weekly'),
         ('en_free_tools', 0.7, 'weekly'),
         ('en_kids_corner', 0.7, 'weekly'),
@@ -126,6 +131,20 @@ class CountrySitemap(Sitemap):
 
     def location(self, item):
         return reverse(item[0], args=[item[1]])
+
+
+class CoursesSitemap(Sitemap):
+    """صفحات الكورسات المجانية (/courses/<slug>/). الدروس نفسها مش هنا: صفحة الكورس هي اللي بتتفهرس"""
+    protocol = 'https'
+    priority = 0.9
+    changefreq = 'weekly'
+
+    def items(self):
+        from courses.engine import CATALOG
+        return list(CATALOG)
+
+    def location(self, slug):
+        return reverse('c_landing', args=[slug])
 
 
 class BlogPostSitemap(Sitemap):

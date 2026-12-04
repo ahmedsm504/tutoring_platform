@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}شهادة إتمام كورس التجويد: {{ cert.name }} | العجمي{% endblock %}
-{% block meta_description %}شهادة إتمام كورس التجويد المجاني في 30 يوم من مؤسسة العجمي، رقم {{ cert.code }}.{% endblock %}
+{% block title %}شهادة إتمام {% if oc %}{{ oc.meta.title }}{% else %}كورس التجويد{% endif %}: {{ cert.name }} | العجمي{% endblock %}
+{% block meta_description %}شهادة إتمام {% if oc %}{{ oc.meta.title }}{% else %}كورس التجويد المجاني في 30 يوم{% endif %} من مؤسسة العجمي، رقم {{ cert.code }}.{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{{ cert.get_absolute_url }}{% endblock %}
 {% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
@@ -12,10 +12,10 @@
       <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
       <p class="cert-org">مؤسسة العجمي لتحفيظ القرآن الكريم</p>
       <h1 class="cert-title">شهادة إتمام</h1>
-      <p class="cert-course">كورس التجويد المجاني في 30 يوم</p>
+      <p class="cert-course">{% if oc %}{{ oc.meta.title }}{% else %}كورس التجويد المجاني في 30 يوم{% endif %}</p>
       <p class="cert-line">تشهد مؤسسة العجمي بأن {% if cert.gender == 'f' %}الطالبة{% else %}الطالب{% endif %}</p>
       <p class="cert-name">{{ cert.name }}</p>
-      <p class="cert-line">{% if cert.gender == 'f' %}أتمّت{% else %}أتمّ{% endif %} دراسة ثلاثين درسًا في أحكام التجويد برواية حفص عن عاصم،
+      <p class="cert-line">{% if cert.gender == 'f' %}أتمّت{% else %}أتمّ{% endif %} {% if oc %}{{ oc.meta.cert_body }}{% else %}دراسة ثلاثين درسًا في أحكام التجويد برواية حفص عن عاصم{% endif %}،
         {% if cert.gender == 'f' %}واجتازت{% else %}واجتاز{% endif %} الاختبار النهائي بنسبة {{ cert.score }}%.</p>
       <div class="cert-foot"><span>التاريخ: {{ cert.created_at|date:"j F Y" }}</span><span>رقم الشهادة: <b dir="ltr">{{ cert.code }}</b></span></div>
       <p class="cert-verify" dir="ltr">alagme.com/tajweed-course/certificate/{{ cert.code }}/</p>
@@ -24,10 +24,10 @@
 
   <div class="cert-actions">
     <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ اطبع أو احفظ PDF</button>
-    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'الحمد لله، خلّصت كورس التجويد المجاني في 30 يوم من مؤسسة العجمي 🎓 شهادتي: '|urlencode }}{{ SITE_URL|urlencode }}{{ cert.get_absolute_url|urlencode }}{{ ' وابدأ الكورس مجانًا من هنا: '|urlencode }}{{ SITE_URL|urlencode }}%2Ftajweed-course%2F">شارك على واتساب</a>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={% if oc %}{{ oc.meta.share|urlencode }}{% else %}{{ 'الحمد لله، خلّصت كورس التجويد المجاني في 30 يوم من مؤسسة العجمي 🎓 شهادتي: '|urlencode }}{% endif %}{{ SITE_URL|urlencode }}{{ cert.get_absolute_url|urlencode }}{{ ' وابدأ الكورس مجانًا من هنا: '|urlencode }}{{ SITE_URL|urlencode }}{% if oc %}{{ oc.prefix|urlencode }}{% else %}%2Ftajweed-course%2F{% endif %}">شارك على واتساب</a>
   </div>
   <p class="cert-note">دي شهادة إتمام لكورس تعليمي مجاني، وليست إجازة في القراءة.</p>
 
-  <div class="inline-cta" style="margin-top:24px;"><p><strong>خطوتك الجاية:</strong> اقرأ على معلمة متقنة تسمع لك وتصحح تلاوتك وتكمّل معاك لحد الإتقان. حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={{ 'تعليم التجويد'|urlencode }}&amp;ref=course-certificate">احجز حلقة تجريبية مجانية</a></div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>خطوتك الجاية:</strong> اقرأ على معلمة متقنة تسمع لك وتصحح تلاوتك وتكمّل معاك لحد الإتقان. حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={% if oc %}{{ oc.meta.program|urlencode }}{% else %}{{ 'تعليم التجويد'|urlencode }}{% endif %}&amp;ref=course-certificate">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}
