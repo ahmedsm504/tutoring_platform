@@ -259,9 +259,9 @@ def adhkar():
             d = dict(d)
             if 'q' in d:
                 s, a, start = d['q']
-                d['quran'] = f'﴿﴾'
+                d['quran'] = f'﴿{_quran_text(s, a, start)}﴾'
                 if 'q2' in d:
-                    d['quran'] += f' ﴿﴾'
+                    d['quran'] += f' ﴿{_quran_text(*d["q2"])}﴾'
                 d['ref'] = f'[{quran.surah_name(s)}: {a}{"-" + str(d["q2"][1]) if "q2" in d else ""}]'
             rows.append(d)
         out.append((group, rows))
