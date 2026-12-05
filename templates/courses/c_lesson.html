@@ -1,11 +1,15 @@
 {% extends 'base.html' %}
 {% load static content_tags %}
-{% block title %}اليوم {{ les.n }}: {{ les.title }} | {{ m.title }}{% endblock %}
-{% block meta_description %}{{ les.goal }}{% endblock %}
-{% block robots %}noindex, follow{% endblock %}
+{% block title %}{% if les.seo %}{{ les.seo.title }}{% else %}اليوم {{ les.n }}: {{ les.title }} | {{ m.title }}{% endif %}{% endblock %}
+{% block meta_description %}{% if les.seo %}{{ les.seo.description|truncatechars:160 }}{% else %}{{ les.goal }}{% endif %}{% endblock %}
+{% block robots %}{% if les.seo %}index, follow, max-image-preview:large, max-snippet:-1{% else %}noindex, follow{% endif %}{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{{ les.url }}{% endblock %}
 {% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block extra_ldjson %}{% if les.seo %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الكورسات","item":"{{ SITE_URL }}{% url 'courses_index' %}"},{"@type":"ListItem","position":3,"name":"{{ m.short|escapejs }}","item":"{{ SITE_URL }}{{ c.prefix }}"},{"@type":"ListItem","position":4,"name":"{{ les.title|escapejs }}","item":"{{ SITE_URL }}{{ les.url }}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"{{ les.seo.title|escapejs }}","description":"{{ les.seo.description|escapejs }}","url":"{{ SITE_URL }}{{ les.url }}","inLanguage":"ar","learningResourceType":"Lesson","educationalLevel":"{{ m.level }}","isAccessibleForFree":true,"isPartOf":{"@type":"Course","name":"{{ m.title|escapejs }}","url":"{{ SITE_URL }}{{ c.prefix }}"},"provider":{"@type":"Organization","name":"مؤسسة العجمي","url":"{{ SITE_URL }}/"}}</script>
+{% endif %}{% endblock %}
 {% block content %}
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'courses_index' %}">الكورسات</a></li><li><a href="{{ c.prefix }}">{{ m.short }}</a></li><li aria-current="page">اليوم {{ les.n }}</li></ol>

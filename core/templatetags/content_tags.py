@@ -172,6 +172,7 @@ def translation_of(slug):
 
 _TITLE_CUTS = re.compile(r'\s*(?:[:،,؛;|]|\s[-–—]\s)\s*')
 SERP_MAX = 62
+_COMPILATION = re.compile(r'^[^:]{8,70}:\s+(.{8,}?)(?:(?<!More),?\s+and More|\s+وغيرها|\s+والمزيد)$')
 
 
 def serp_title(title, limit=SERP_MAX):
@@ -179,6 +180,11 @@ def serp_title(title, limit=SERP_MAX):
     هنا بنقصه إحنا عند آخر فاصلة/نقطتين قبل الحد، فيظهر جملة كاملة وكلمة البحث في أوله.
     عنوان المقال (H1) نفسه بيفضل كامل جوه الصفحة."""
     title = (title or '').strip()
+    # مقالات التجميع: «تصنيف عام: موضوع 1، موضوع 2 وغيرها». القص عند النقطتين كان بيسيب التصنيف العام بس،
+    # فصفحات كتير بتطلع في جوجل بنفس العنوان. هنا الموضوع الحقيقي هو اللي يتصدر.
+    m = _COMPILATION.match(title)
+    if m:
+        title = m.group(1).strip()
     if len(title) <= limit:
         return title
     best = None

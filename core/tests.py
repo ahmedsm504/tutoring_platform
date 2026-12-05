@@ -1836,6 +1836,22 @@ class SerpTitleTests(TestCase):
         quoted = 'تفسير آية «ما أصاب من مصيبة إلا بإذن الله ومن يؤمن بالله يهد قلبه» للأطفال والكبار'
         self.assertEqual(serp_title(quoted), quoted)
 
+    def test_compilation_titles_lead_with_the_topic(self):
+        # «تصنيف عام: موضوع وغيرها» كان بيتقص للتصنيف بس، فصفحات كتير بنفس العنوان في جوجل
+        from core.templatetags.content_tags import serp_title
+        self.assertEqual(serp_title('Practical Guides to Learning the Quran: How the Quran Was Compiled and More'),
+                         'How the Quran Was Compiled')
+        self.assertEqual(serp_title('الصحابة والتابعون مع القرآن: جعفر بن أبي طالب وسورة مريم وغيرها'),
+                         'جعفر بن أبي طالب وسورة مريم')
+        self.assertEqual(serp_title('Surah At-Takathur for Kids: Wanting More and More'), 'Surah At-Takathur for Kids: Wanting More and More')
+
+    def test_no_duplicate_serp_titles(self):
+        from blog.models import Post
+        from core.templatetags.content_tags import serp_title
+        titles = [serp_title(p.title) for p in Post.objects.all()]
+        dups = {t for t in titles if titles.count(t) > 1}
+        self.assertFalse(dups)
+
 
 class SeoOpportunitiesTests(TestCase):
     def test_staff_page(self):
