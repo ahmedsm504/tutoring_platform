@@ -60,6 +60,8 @@ class StaticViewSitemap(Sitemap):
         ('kids_adab', 0.7, 'monthly'),
         ('kids_adhkar', 0.8, 'monthly'),
         ('kids_games', 0.7, 'monthly'),
+        ('kids_questions', 0.9, 'weekly'),
+        ('kids_questions_print', 0.7, 'monthly'),
         ('free_tools', 0.8, 'weekly'),
         ('en_free_tools', 0.7, 'weekly'),
         ('en_kids_corner', 0.7, 'weekly'),
@@ -150,6 +152,20 @@ class CoursesSitemap(Sitemap):
         for slug in [*CATALOG, *CATALOG_EN]:
             out += [les['url'] for les in course(slug).lessons if les.get('seo')]
         return out
+
+    def location(self, url):
+        return url
+
+
+class KidsExtrasSitemap(Sitemap):
+    """صفحات الأطفال والمعلمين اللي بتتولد من بيانات: مواضيع بنك الأسئلة الدينية (وأوراق العمل)"""
+    protocol = 'https'
+    priority = 0.8
+    changefreq = 'monthly'
+
+    def items(self):
+        from learning import qbank
+        return [f'/kids/questions/{t["slug"]}/' for t in qbank.TOPICS]
 
     def location(self, url):
         return url

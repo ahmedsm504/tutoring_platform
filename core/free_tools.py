@@ -29,6 +29,11 @@ TOOLS = {
         dict(key='kids', url='kids_corner', emoji='⭐', title='ركن الأطفال', group='kids', badge='جديد',
              desc='30 حكاية من القرآن، ومسابقة 71 سورة، وأذكار وآداب وألعاب، وكل إجابة بنجمة، وفي الآخر شهادة باسم طفلك.',
              promo='⭐ جديد في ركن الأطفال: مسابقة 71 سورة، وأذكار يومية، وألعاب قرآنية بالنجوم'),
+        dict(key='qbank', url='kids_questions', emoji='❓', title='أسئلة دينية للأطفال مع الإجابات', group='kids', badge='جديد',
+             desc='أكثر من 200 سؤال في العقيدة والأنبياء والسيرة والعبادات والقرآن، بالدليل والنجوم، ومسابقات رمضان والحج والهجرة.',
+             promo='❓ جديد: أكثر من 200 سؤال ديني للأطفال مع الإجابات، ومولّد مسابقات جاهزة للطباعة'),
+        dict(key='qbank_print', url='kids_questions_print', emoji='🖨️', title='مسابقة دينية للأطفال للطباعة', group='kids', badge='جديد',
+             desc='اختر المواضيع والسن وعدد الأسئلة، وتطلع ورقة مسابقة مرتبة ومعها ورقة الإجابات. لكل حلقة ومدرسة وبيت.'),
         dict(key='kids_games', url='kids_games', emoji='🎮', title='ألعاب قرآنية للأطفال', group='kids', badge='جديد',
              desc='رتّب آيات السور القصيرة، وخمّن النبي من التلميحات. كل لعبة بنجوم تُجمع للشهادة.'),
         dict(key='kids_adhkar', url='kids_adhkar', emoji='🤲', title='أذكار الطفل اليومية', group='kids', badge='جديد',
@@ -99,7 +104,7 @@ TOOLS = {
 # الترتيب في قائمة الهيدر وقسم الرئيسية (الأهم والأجدد الأول)
 FEATURED = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest'],
             'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran']}
-NAV = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
+NAV = {'ar': ['course', 'courses', 'tasmee', 'kids', 'qbank', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
        'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
 QNA_ASIDE = ['course', 'tasmee', 'kids', 'quiz']
 

@@ -399,7 +399,9 @@ class KidsActivitiesTests(TestCase):
             self.assertEqual(len(g['clues']), 3)
             self.assertEqual(g['options'][g['answer']], g['name'])
             self.assertEqual(len(set(g['options'])), 4)
-        self.assertEqual(ks.max_stars(), sum(len(s['quiz']) for s in ks.stories()) + 3 * len(sets) + ka.game_max())
+        from . import qbank
+        self.assertEqual(ks.max_stars(), sum(len(s['quiz']) for s in ks.stories()) + 3 * len(sets) + ka.game_max()
+                         + qbank.max_stars())
 
     def test_pages(self):
         from . import kids_stories as ks
@@ -581,3 +583,55 @@ class JourneyTests(TestCase):
         from django.urls import reverse
         self.client.get(reverse('contest_magic', args=[p.token]))  # رابط المتسابق بيسجّل دخوله (الكوكي)
         self.assertContains(self.client.get('/journey/'), 'مسجّل باسم <strong>مريم</strong>')
+
+
+class QuestionBankTests(TestCase):
+    """بنك الأسئلة الدينية للأطفال: المحتوى سليم (الآيات بنص المصحف ومن السورة المذكورة)، والصفحات والطباعة شغالة"""
+
+    def test_content(self):
+        import re
+        from courses.tajweed import norm
+        from . import qbank, quran
+        names = {x['name']: x['id'] for x in quran.index()}
+        self.assertGreaterEqual(qbank.total(), 200)
+        slugs = [t['slug'] for t in qbank.TOPICS]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        for t in qbank.topics():
+            self.assertLessEqual(len(t['description']), 160, t['slug'])
+            self.assertGreaterEqual(t['count'], 15, t['slug'])
+            qs = [q['q'] for q in t['questions']]
+            self.assertEqual(len(qs), len(set(qs)), t['slug'])
+            for q in t['questions']:
+                self.assertIn(q['age'], qbank.AGES)
+                self.assertEqual(len(set(q['options'])), 3, q['q'])
+                self.assertEqual(q['options'][q['answer']], q['right'])
+                self.assertTrue(q['why'])
+                # كل آية مذكور بعدها (السورة: رقم) لازم تكون في الآية دي بنص المصحف
+                for m in re.finditer(r'﴿([^﴾]+)﴾\s*\(([^:)]+):\s*(\d+)', q['why']):
+                    s = names[m.group(2).strip()]
+                    self.assertIn(m.group(1), dict(quran.verses(s))[int(m.group(3))], (t['slug'], q['q']))
+                for frag in re.findall('﴿([^﴾]*)﴾', q['why']):
+                    n = ' '.join(norm(w) for w in frag.split())
+                    self.assertTrue(any(n in ' '.join(norm(w) for w in v.split()) for s in range(1, 115)
+                                        for _, v in quran.verses(s)), frag)
+        self.assertEqual(len(qbank.bank()), qbank.total())
+
+    def test_pages(self):
+        from . import qbank, kids_stories as ks
+        r = self.client.get('/kids/questions/')
+        self.assertContains(r, 'أسئلة دينية للأطفال مع الإجابات')
+        self.assertContains(r, f'data-max="{ks.max_stars()}"')
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn('https://alagme.com/kids/questions/</loc>', sitemap)
+        for t in qbank.topics():
+            self.assertContains(r, t['url'])
+            page = self.client.get(t['url'])
+            self.assertContains(page, '"@type":"Quiz"')
+            self.assertContains(page, 'class="qb-q"', count=t['count'])
+            self.assertContains(page, f'href="https://alagme.com{t["url"]}"')
+            self.assertIn(f'https://alagme.com{t["url"]}</loc>', sitemap)
+        self.assertEqual(self.client.get('/kids/questions/nope/').status_code, 404)
+        p = self.client.get('/kids/questions/printable/')
+        self.assertContains(p, 'id="pg-bank"')
+        self.assertContains(p, 'css/print-sheet')
+        self.assertContains(self.client.get('/kids/'), '/kids/questions/')

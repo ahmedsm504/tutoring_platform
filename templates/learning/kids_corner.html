@@ -23,6 +23,7 @@
 <section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
   {% include 'learning/kids/_nav.html' with current='stories' %}
   <ul class="kd-hub">
+    <li><a href="{% url 'kids_questions' %}"><span aria-hidden="true">❓</span><strong>أسئلة دينية مع الإجابات</strong><small>العقيدة والأنبياء والسيرة والعبادات، ومسابقات للطباعة</small></a></li>
     <li><a href="{% url 'kids_surah_quiz' %}"><span aria-hidden="true">🌟</span><strong>مسابقة سور القرآن</strong><small>{{ surah_count }} سورة، وكل سورة 3 أسئلة</small></a></li>
     <li><a href="{% url 'kids_adhkar' %}"><span aria-hidden="true">🤲</span><strong>أذكاري اليومية</strong><small>علّم على كل ذكر قلته اليوم</small></a></li>
     <li><a href="{% url 'kids_adab' %}"><span aria-hidden="true">🌷</span><strong>آداب الطفل المسلم</strong><small>الطعام والسلام والوالدين والمسجد…</small></a></li>

@@ -505,6 +505,33 @@ def kids_games(request, lang='ar'):
         order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS)))
 
 
+def kids_questions(request):
+    """بنك الأسئلة الدينية للأطفال: المواضيع ومسابقات المواسم ومولّد المسابقات المطبوعة"""
+    from . import kids_stories as ks, qbank
+    all_topics = qbank.topics()
+    return render(request, 'learning/kids_questions.html', {
+        'all_topics': all_topics, 'topics': [t for t in all_topics if not t.get('season')], 'seasons': [t for t in all_topics if t.get('season')],
+        'total': qbank.total(), 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+
+
+def kids_questions_topic(request, slug):
+    """صفحة موضوع: الأسئلة بإجاباتها ودليلها (ظاهرة لولي الأمر وللبحث) والطفل يجاوب ويكسب نجوم كل 3 أسئلة"""
+    from . import kids_stories as ks, qbank
+    if slug not in qbank.BY_SLUG:
+        raise Http404
+    t = qbank.topic(slug)
+    others = [o for o in qbank.topics() if o['slug'] != slug]
+    return render(request, 'learning/kids_questions_topic.html', {
+        't': t, 'others': others, 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+
+
+def kids_questions_print(request):
+    """مولّد مسابقات مطبوعة: يختار المعلم/ولي الأمر المواضيع والسن والعدد، والورقة بتتعمل في المتصفح وتتطبع"""
+    from . import qbank
+    return render(request, 'learning/kids_questions_print.html', {
+        'topics': qbank.topics(), 'bank': qbank.bank(), 'total': qbank.total()})
+
+
 def journey(request, lang='ar'):
     """«رحلتي»: تقدّم الزائر في كل الأدوات المجانية في صفحة واحدة. التقدم نفسه محفوظ على جهازه (static/js/journey.js
     بيقراه)، ومسابقة رمضان بس من السيرفر (كوكي المتسابق). صفحة شخصية: noindex."""
