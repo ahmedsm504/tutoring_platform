@@ -41,4 +41,6 @@ urlpatterns = [
     path('quran/hifz-plan/', vp.hifz, name='hifz_planner'),
     path('quran/hifz-plan/<slug:slug>/', vp.hifz, name='hifz_preset'),
     path('quran/<int:n>/', views.quran_surah, name='quran_surah'),
+    path('quran/<int:n>/hifz/', views.quran_surah_hifz, name='quran_surah_hifz'),
+    path('quran/hifz-surahs/', views.surah_hifz_index, name='surah_hifz_index'),
 ]

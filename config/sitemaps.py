@@ -329,17 +329,25 @@ class QuranSitemap(Sitemap):
     changefreq = 'monthly'
 
     def items(self):
-        return ['index', 'tracker'] + list(range(1, 115))
+        from learning.surah_hifz_intro import INTRO
+        # + صفحات «طريقة حفظ سورة X» (السور اللي من غير يوم في كورس حفظ؛ الباقي بيتحوّل لأيام الكورسات)
+        return ['index', 'tracker', 'hifz-index'] + list(range(1, 115)) + [f'hifz-{n}' for n in sorted(INTRO)]
 
     def location(self, obj):
         if obj == 'tracker':
             return reverse('quran_tracker')
+        if obj == 'hifz-index':
+            return reverse('surah_hifz_index')
+        if isinstance(obj, str) and obj.startswith('hifz-'):
+            return reverse('quran_surah_hifz', args=[int(obj[5:])])
         return reverse('quran_index') if obj == 'index' else reverse('quran_surah', args=[obj])
 
     def priority(self, obj):
-        if obj == 'index':
+        if obj in ('index', 'hifz-index'):
             return 0.85
         if obj == 'tracker':
+            return 0.7
+        if isinstance(obj, str):
             return 0.7
         return 0.75 if obj in (1, 2, 18, 36, 55, 56, 67, 112, 113, 114) else 0.6
 
