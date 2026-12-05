@@ -472,6 +472,10 @@ def journey(request, lang='ar'):
     from . import kids_stories, weekly_quiz as wq
     cfg = {'urls': urls, 'names': names, 'kids_max': kids_stories.max_stars(lang), 'kids_cert': kids_stories.STARS_FOR_CERTIFICATE,
            'week': wq.week_number(timezone.localdate())}
+    if not en:
+        from courses.engine import all_courses
+        cfg['courses'] = [{'key': f'course-{c.slug}-v1', 'title': c.meta['short'], 'total': c.total, 'url': c.prefix}
+                          for c in all_courses()]
     return render(request, 'en/journey.html' if en else 'learning/journey.html', {'cfg': cfg, 'contest': contest})
 
 

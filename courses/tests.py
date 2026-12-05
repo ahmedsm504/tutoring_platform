@@ -373,3 +373,41 @@ class OtherCoursesTests(TestCase):
         self.assertContains(page, 'سارة محمد')
         self.assertContains(page, c.meta['cert_body'])
         notify.assert_called_once()
+
+
+class PolishTests(TestCase):
+    """روابط الحجز بباقات حقيقية، وروابط الكورسات الجديدة في المقالات، ورحلتي"""
+
+    def test_booking_links_use_real_programs(self):
+        from core.site_content import PROGRAMS
+        from . import engine
+        slugs = {p['slug'] for p in PROGRAMS}
+        for c in engine.all_courses():
+            self.assertIn(c.meta['booking'], slugs, c.slug)
+            for u in (c.prefix, f'{c.prefix}day-1/'):
+                self.assertContains(self.client.get(u), f'?program={c.meta["booking"]}&amp;ref=course-{c.slug}')
+        self.assertContains(self.client.get('/tajweed-course/'), '?program=ghiras&amp;ref=course-landing')
+        # اسم برنامج نص عادي بيتحط في الملاحظات بدل ما يضيع
+        r = self.client.get('/contact/?program=' + 'سورة الملك')
+        self.assertContains(r, 'مهتم بـسورة الملك')
+
+    def test_article_tools_point_to_new_courses(self):
+        from blog.cta import tools_for
+        n = SimpleNamespace
+        self.assertEqual(tools_for(n(title='علامات الوقف في المصحف', slug='waqf-signs'), 'tajweed')[0][0], '/courses/waqf-ibtida/')
+        self.assertEqual(tools_for(n(title='مخارج الحروف', slug='makharij'), 'tajweed')[0][0], '/courses/makharij/')
+        self.assertEqual(tools_for(n(title='حفظ جزء عم للأطفال', slug='juz-amma-kids'), 'kids')[0][0], '/courses/juz-amma/')
+        kids = [u for u, _ in tools_for(n(title='سورة الملك للأطفال', slug='surat-al-mulk-for-kids'), 'kids')]
+        self.assertEqual(kids[0], '/kids/surahs/')
+        for key in ('kids', 'hifz', 'tajweed', 'general', 'reading'):
+            urls = [u for u, _ in tools_for(n(title='عنوان', slug='x'), key)]
+            self.assertEqual(len(urls), len(set(urls)))
+            self.assertLessEqual(len(urls), 3)
+
+    def test_journey_lists_courses(self):
+        import json
+        from . import engine
+        r = self.client.get('/journey/')
+        self.assertContains(r, 'data-card="courses"')
+        cfg = json.loads(r.content.decode().split('id="jr-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual([c['key'] for c in cfg['courses']], [f'course-{c.slug}-v1' for c in engine.all_courses()])

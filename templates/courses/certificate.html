@@ -28,6 +28,6 @@
   </div>
   <p class="cert-note">دي شهادة إتمام لكورس تعليمي مجاني، وليست إجازة في القراءة.</p>
 
-  <div class="inline-cta" style="margin-top:24px;"><p><strong>خطوتك الجاية:</strong> اقرأ على معلمة متقنة تسمع لك وتصحح تلاوتك وتكمّل معاك لحد الإتقان. حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={% if oc %}{{ oc.meta.program|urlencode }}{% else %}{{ 'تعليم التجويد'|urlencode }}{% endif %}&amp;ref=course-certificate">احجز حلقة تجريبية مجانية</a></div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>خطوتك الجاية:</strong> اقرأ على معلمة متقنة تسمع لك وتصحح تلاوتك وتكمّل معاك لحد الإتقان. حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={% if oc %}{{ oc.meta.booking }}{% else %}ghiras{% endif %}&amp;ref=course-certificate">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}

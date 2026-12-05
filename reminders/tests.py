@@ -24,9 +24,10 @@ class Sent:
 
 
 def at(hour_cairo, day=0):
-    """لحظة UTC بتساوي الساعة دي بتوقيت القاهرة (UTC+2)"""
-    base = timezone.now().astimezone(dt_tz.utc).replace(minute=5, second=0, microsecond=0)
-    return base.replace(hour=(hour_cairo - 2) % 24) + timedelta(days=day)
+    """لحظة UTC بتساوي الساعة دي بتوقيت القاهرة (UTC+2) في يوم القاهرة النهارده + day.
+    (لازم نبدأ من تاريخ القاهرة مش تاريخ UTC، وإلا الاختبارات بتفشل لو اشتغلت بين 10 و12 بالليل UTC)"""
+    d = timezone.localdate() + timedelta(days=day)
+    return datetime(d.year, d.month, d.day, hour_cairo, 5, tzinfo=dt_tz(timedelta(hours=2))).astimezone(dt_tz.utc)
 
 
 class ReminderApiTests(TestCase):

@@ -56,7 +56,7 @@
     {% if next %}<a href="{{ next.url }}" rel="next" id="crs-next">اليوم {{ next.n }} ←</a>{% else %}<span></span>{% endif %}
   </nav>
 
-  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز حد يسمع لك الأمثلة ويصحح نطقك؟</strong> معلماتنا بيدرّسوا التجويد في حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={{ 'تعليم التجويد'|urlencode }}&amp;ref=course-day-{{ les.n }}">احجز حلقة تجريبية مجانية</a></div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز حد يسمع لك الأمثلة ويصحح نطقك؟</strong> معلماتنا بيدرّسوا التجويد في حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=ghiras&amp;ref=course-day-{{ les.n }}">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}

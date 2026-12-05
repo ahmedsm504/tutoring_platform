@@ -54,7 +54,7 @@ _KW = [
     ('teens', r'مراهق|المراهقين|teen|teenager'),
     ('kids', r'طفل|أطفال|الأطفال|للأطفال|ابني|ابنك|الصغار|kids?\b|child|children|toddler'),
     ('reading', r'نور البيان|القاعدة النورانية|الحروف الهجائية|noor al-?bayan|qaida|arabic letters|learn to read'),
-    ('tajweed', r'تجويد|مخارج|إدغام|إخفاء|إظهار|إقلاب|قلقلة|المدود|أحكام المد|الغنة|تفخيم|ترقيق|التلاوة|النطق|لحن|tajweed|tajwid|makharij|pronunciation|recitation|recite|sun and moon|qalqal|ghunnah|madd|idgham|ikhfa|izhar|iqlab|noon sakin|meem sakin|الشمسية|القمرية|النون الساكنة|الميم الساكنة'),
+    ('tajweed', r'الوقف والابتداء|علامات الوقف|السكت|waqf|تجويد|مخارج|إدغام|إخفاء|إظهار|إقلاب|قلقلة|المدود|أحكام المد|الغنة|تفخيم|ترقيق|التلاوة|النطق|لحن|tajweed|tajwid|makharij|pronunciation|recitation|recite|sun and moon|qalqal|ghunnah|madd|idgham|ikhfa|izhar|iqlab|noon sakin|meem sakin|الشمسية|القمرية|النون الساكنة|الميم الساكنة'),
     ('hifz', r'حفظ|الحفظ|مراجعة|المراجعة|تثبيت|نسيان|ختم|memori[sz]|hifz|revision|forget'),
 ]
 _CATEGORY = {'kids': 'kids', 'tajweed': 'tajweed', 'hifz': 'hifz'}
@@ -80,15 +80,37 @@ def tools_for(post, key):
     tools = []
     if re.search(r'رمضان|ramadan', title, re.I) or (ramadan_season and key == 'general'):
         tools.append(('/ramadan/', 'خطة رمضان مع القرآن 🌙'))
+    # الكورسات المجانية الجديدة (/courses/) على حسب موضوع المقال بالظبط
+    if re.search(r'الوقف|الابتداء|السكت|waqf', title, re.I):
+        tools.append(('/courses/waqf-ibtida/', 'كورس الوقف والابتداء المجاني 🎓'))
+    elif re.search(r'مخارج|صفات الحروف|makharij', title, re.I):
+        tools.append(('/courses/makharij/', 'كورس مخارج الحروف المجاني 🎓'))
+    elif re.search(r'نور البيان|النوراني|الحروف الهجائية|noor|qaida|nourania', title, re.I):
+        tools.append(('/courses/noor-al-bayan/', 'كورس نور البيان المجاني من الصفر 🎓'))
+    elif re.search(r'جزء عم|جزء عمّ|juz-?(30|amma)', title, re.I):
+        tools.append(('/courses/juz-amma/', 'كورس حفظ جزء عم في 30 يوم 🎓'))
     if key in ('kids', 'teens'):
-        tools += [('/kids/', 'ركن الأطفال: حكايات ونجوم ⭐'), ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم'),
-                  ('/quran/certificate/', 'شهادة حفظ باسم طفلك 🏅')]
+        if re.search(r'surat-.*-for-kids', post.slug or ''):
+            tools.append(('/kids/surahs/', 'مسابقة سور القرآن للأطفال 🌟'))
+        if re.search(r'دعاء|أذكار|اذكار|adhkar|dua', title, re.I):
+            tools.append(('/kids/adhkar/', 'أذكار الطفل اليومية 🤲'))
+        if re.search(r'آداب|أدب|أخلاق|adab|manners|etiquette', title, re.I):
+            tools.append(('/kids/adab/', 'آداب الطفل المسلم بالنجوم 🌷'))
+        tools += [('/kids/', 'ركن الأطفال: حكايات ونجوم ⭐'), ('/kids/games/', 'ألعاب قرآنية للأطفال 🎮'),
+                  ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم')]
     elif key == 'hifz':
-        tools += [('/quran/tasmee/', 'سمّع حفظك بصوتك 🎙️'), ('/quran/hifz-tracker/', 'متابعة الحفظ والمراجعة'), ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم')]
+        tools += [('/quran/tasmee/', 'سمّع حفظك بصوتك 🎙️'), ('/courses/juz-amma/', 'كورس حفظ جزء عم في 30 يوم 🎓'),
+                  ('/quran/hifz-tracker/', 'متابعة الحفظ والمراجعة')]
     elif key in ('tajweed', 'reading'):
-        tools += [('/tajweed-course/', 'كورس تجويد مجاني بشهادة 🎓'), ('/level-test/', 'اختبار تحديد المستوى'), ('/quran/', 'المصحف مع الاستماع لكل آية')]
+        tools += [('/tajweed-course/', 'كورس تجويد مجاني بشهادة 🎓'), ('/courses/', 'كل الكورسات المجانية'),
+                  ('/quran/', 'المصحف مع الاستماع لكل آية')]
     else:
-        tools.append(('/quran/khatma/', 'حاسبة ختم القرآن'))
+        tools += [('/courses/', 'كورسات قرآن مجانية بشهادة 🎓'), ('/quran/khatma/', 'حاسبة ختم القرآن')]
+    seen, out = set(), []
+    for t in tools:
+        if t[0] not in seen:
+            seen.add(t[0]); out.append(t)
+    tools = out
     return tools[:3]
 
 

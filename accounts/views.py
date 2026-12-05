@@ -223,6 +223,9 @@ def contact_view(request):
         prog = next((p for p in PROGRAMS if p['slug'] == slug), None)
         if prog:
             initial['notes'] = f"مهتم بـ{prog['kind']} {prog['name']}"
+        elif slug.strip():
+            # روابط قديمة بتبعت اسم البرنامج نص عادي (مثلًا «تعليم التجويد»): نحطه في الملاحظات بدل ما يضيع
+            initial['notes'] = f"مهتم بـ{slug.strip()[:60]}"
         note = (request.GET.get('note') or '').strip()[:300]
         if note:
             initial['notes'] = (initial.get('notes', '') + '\n' + note).strip()

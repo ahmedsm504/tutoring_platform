@@ -87,9 +87,9 @@ TOOLS = {
 }
 
 # الترتيب في قائمة الهيدر وقسم الرئيسية (الأهم والأجدد الأول)
-FEATURED = {'ar': ['course', 'tasmee', 'kids', 'quiz', 'contest', 'quran'],
+FEATURED = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest'],
             'en': ['course', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan']}
-NAV = {'ar': ['course', 'tasmee', 'kids', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
+NAV = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
        'en': ['course', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
 QNA_ASIDE = ['course', 'tasmee', 'kids', 'quiz']
 

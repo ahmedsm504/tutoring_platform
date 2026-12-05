@@ -428,6 +428,15 @@ class KidsActivitiesTests(TestCase):
         self.assertContains(r, 'data-quiz="s-luqman"')
 
 
+class WeeklySurahBankTests(TestCase):
+    def test_surah_quiz_joins_from_week_3(self):
+        from . import kids_stories, weekly_quiz as wq
+        surah_ids = {s['id'] for s in kids_stories.surah_sets()}
+        self.assertFalse(surah_ids & {q['group'] for q in wq._kids_bank('ar', wq.SURAH_QUIZ_FROM - 1)})
+        self.assertTrue(surah_ids & {q['group'] for q in wq._kids_bank('ar', wq.SURAH_QUIZ_FROM)})
+        self.assertFalse(surah_ids & {q['group'] for q in wq._kids_bank('en', 10)})
+
+
 class EnglishKidsCornerTests(TestCase):
     def test_english_data_and_page(self):
         from . import kids_stories as ks
