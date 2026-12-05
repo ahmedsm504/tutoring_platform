@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ m.seo_title }} | Al-Agmi{% endblock %}
+{% block meta_description %}{{ m.meta_description }}{% endblock %}
+{% block meta_keywords %}{{ m.keywords }}{% endblock %}
+{% block og_title %}{{ m.h1 }}{% endblock %}
+{% block og_description %}{{ m.meta_description }}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{{ c.prefix }}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"{{ m.title|escapejs }}","item":"{{ SITE_URL }}{{ c.prefix }}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"{{ m.title|escapejs }}","description":"{{ m.meta_description|escapejs }}","provider":{"@type":"Organization","name":"Al-Agmi Quran Academy","sameAs":"{{ SITE_URL }}/en/"},"inLanguage":"en","isAccessibleForFree":true,"educationalLevel":"{{ m.level }}","teaches":"{{ m.teaches|escapejs }}","offers":[{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}],"hasCourseInstance":[{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"{{ m.workload }}"}]}</script>
+{% if m.faq %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for q, a in m.faq %}{"@type":"Question","name":"{{ q|escapejs }}","acceptedAnswer":{"@type":"Answer","text":"{{ a|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>{% endif %}
+{% endblock %}
+{% block content %}
+<header class="page-head crs-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_free_tools' %}">Free tools</a></li><li aria-current="page">{{ m.short }}</li></ol>
+  <h1>{{ m.h1 }}</h1>
+  <p>{{ m.intro }}</p>
+  <ul class="crs-facts"><li>📚 {{ total }} lessons</li>{% for f in m.facts %}<li>{{ f }}</li>{% endfor %}<li>🎓 Certificate of completion</li></ul>
+  <p class="crs-hero-cta"><a class="btn btn-gold" id="crs-start" href="{{ c.prefix }}day-1/">Start day 1</a> <a class="btn btn-light" href="#syllabus">See the lessons</a></p>
+</div></header>
+
+<section class="section"><div class="container" style="max-width:980px;" id="crs-landing" data-total="{{ total }}" data-course-key="course-{{ c.slug }}-v1" data-course-base="{{ c.prefix }}" data-ics="{{ m.ics }}">
+  <div class="crs-progress-card" id="crs-progress" hidden>
+    <div><strong id="crs-progress-text"></strong><div class="crs-track"><span id="crs-progress-bar"></span></div></div>
+    <a class="btn btn-primary" id="crs-continue" href="{{ c.prefix }}day-1/">Continue</a>
+  </div>
+  <div class="crs-reminder">
+    <p><strong>📅 Remind me every day:</strong> add a daily reminder to your phone’s calendar for {{ total }} days.</p>
+    <button type="button" class="btn" id="crs-ics">Add the reminder to my calendar</button>
+  </div>
+
+  <h2 id="syllabus" style="margin-top:34px;">The lessons day by day</h2>
+  {% for w in weeks %}
+  <section class="crs-week" aria-label="{{ w.title }}">
+    <h3>{{ w.title }}</h3>
+    <ol class="crs-list">
+      {% for les in w.lessons %}<li data-day="{{ les.n }}"><a href="{{ les.url }}"><span class="crs-n">{{ les.n }}</span><span><strong>{{ les.title }}</strong><small>{{ les.goal }}</small></span>{% if les.kind == 'review' %}<em class="crs-tag">Review</em>{% elif les.kind == 'final' %}<em class="crs-tag gold">Test and certificate</em>{% endif %}</a></li>{% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <div class="article" style="margin-top:36px;">
+    <h2>How the course works</h2>
+    <ol>{% for h in m.how %}<li>{{ h|safe }}</li>{% endfor %}
+      <li><strong>On the last day</strong> take the final test ({{ final_count }} questions). Score {{ pass_mark }}% or more and you get a certificate of completion in your name with its own verification number, which you can print or save as a PDF.</li>
+    </ol>
+    <p>Your progress is saved on your device, so you can continue from your last lesson at any time, with no sign-up.</p>
+    <h2>Who is this course for?</h2>
+    <ul>{% for a in m.audience %}<li>{{ a|safe }}</li>{% endfor %}</ul>
+    {% if m.faq %}<h2>Frequently asked questions</h2>{% for q, a in m.faq %}<h3>{{ q }}</h3><p>{{ a }}</p>{% endfor %}{% endif %}
+  </div>
+
+  <aside class="related-learn" aria-labelledby="crs-rel"><h2 id="crs-rel" style="font-size:1.2rem;">More free courses</h2>
+    <ul><li><a href="{% url 'en_tajweed_course' %}">🎓 Free Tajweed course in 30 days</a></li>
+      {% for o in others %}<li><a href="{{ o.prefix }}">{{ o.meta.emoji }} {{ o.meta.title }}</a></li>{% endfor %}
+      {% for url, label in m.related %}<li><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul></aside>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>{{ m.cta }}</strong> One-to-one online classes in your time zone, and your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program={{ m.booking }}&amp;ref=course-{{ c.slug }}">Book a free trial class</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/course.js' %}" defer></script>{% endblock %}

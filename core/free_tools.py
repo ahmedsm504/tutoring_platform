@@ -62,6 +62,10 @@ TOOLS = {
         dict(key='course', url='en_tajweed_course', emoji='🎓', title='Free Tajweed course with certificate', group='learn', badge='New',
              desc='30 short lessons on the rules of Tajweed with audio examples and quizzes, then a final test and a certificate.',
              promo='🎓 New: a free 30-day Tajweed course with a certificate in your name. Start lesson 1'),
+        dict(key='alphabet', url='en_c_landing', args=('arabic-alphabet',), emoji='🔤', title='Arabic alphabet for Quran: free course',
+             group='learn', badge='New',
+             desc='Learn to read the Quran from zero: the 28 letters with English sound guides, vowels and mushaf signs, with audio and a certificate.',
+             promo='🔤 New: learn to read the Quran from zero with our free Arabic alphabet course'),
         dict(key='tasmee', url='en_quran_tasmee', emoji='🎙️', title='Memorization test by voice', group='hifz', badge='New',
              desc='Recite from memory in Arabic: the hidden verses appear word by word and the words you miss are marked.',
              promo='🎙️ New: test your Quran memorization by voice and see the words you missed. Try it free'),
@@ -94,9 +98,9 @@ TOOLS = {
 
 # الترتيب في قائمة الهيدر وقسم الرئيسية (الأهم والأجدد الأول)
 FEATURED = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest'],
-            'en': ['course', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan']}
+            'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran']}
 NAV = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
-       'en': ['course', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
+       'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
 QNA_ASIDE = ['course', 'tasmee', 'kids', 'quiz']
 
 # الصفحات اللي مفيهاش شريط «جديد»: لوحات التحكم والبوابات وتسجيل الدخول
@@ -106,7 +110,7 @@ _NO_PROMO = ('/admin', '/dashboard', '/teacher', '/student', '/supervisor', '/le
 
 @lru_cache(maxsize=4)
 def _all(lang):
-    return tuple(dict(t, href=reverse(t['url'])) for t in TOOLS[lang])
+    return tuple(dict(t, href=reverse(t['url'], args=t.get('args', ()))) for t in TOOLS[lang])
 
 
 def tools(lang='ar', keys=None, today=None):

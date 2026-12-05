@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Tajweed Course Certificate: {{ cert.name }} | Al-Agmi{% endblock %}
-{% block meta_description %}Certificate of completion of the free 30-day Tajweed course from Al-Agmi Quran Academy, number {{ cert.code }}.{% endblock %}
+{% block title %}{% if oc %}{{ oc.meta.short }}{% else %}Tajweed Course{% endif %} Certificate: {{ cert.name }} | Al-Agmi{% endblock %}
+{% block meta_description %}Certificate of completion of the free {% if oc %}{{ oc.meta.title }}{% else %}30-day Tajweed course{% endif %} from Al-Agmi Quran Academy, number {{ cert.code }}.{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{{ cert.get_absolute_url }}{% endblock %}
 {% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
@@ -12,22 +12,22 @@
       <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
       <p class="cert-org">Al-Agmi Quran Academy</p>
       <h1 class="cert-title">Certificate of Completion</h1>
-      <p class="cert-course">Free Tajweed Course in 30 Days</p>
+      <p class="cert-course">{% if oc %}{{ oc.meta.title }}{% else %}Free Tajweed Course in 30 Days{% endif %}</p>
       <p class="cert-line">Al-Agmi Quran Academy certifies that</p>
       <p class="cert-name">{{ cert.name }}</p>
-      <p class="cert-line">has completed thirty lessons on the rules of Tajweed in the recitation of Hafs ʿan ʿAsim,
+      <p class="cert-line">has completed {% if oc %}{{ oc.meta.cert_body }}{% else %}thirty lessons on the rules of Tajweed in the recitation of Hafs ʿan ʿAsim{% endif %},
         and passed the final test with a score of {{ cert.score }}%.</p>
       <div class="cert-foot"><span>Date: {{ cert.created_at|date:"j F Y" }}</span><span>Certificate no.: <b>{{ cert.code }}</b></span></div>
-      <p class="cert-verify">alagme.com/en/tajweed-course/certificate/{{ cert.code }}/</p>
+      <p class="cert-verify">alagme.com{{ cert.get_absolute_url }}</p>
     </div>
   </div>
 
   <div class="cert-actions">
     <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print or save as PDF</button>
-    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={{ 'Alhamdulillah, I finished the free 30-day Tajweed course from Al-Agmi Quran Academy 🎓 My certificate: '|urlencode }}{{ SITE_URL|urlencode }}{{ cert.get_absolute_url|urlencode }}{{ ' Start the course for free here: '|urlencode }}{{ SITE_URL|urlencode }}%2Fen%2Ftajweed-course%2F">Share on WhatsApp</a>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text={% if oc %}{{ oc.meta.share|urlencode }}{% else %}{{ 'Alhamdulillah, I finished the free 30-day Tajweed course from Al-Agmi Quran Academy 🎓 My certificate: '|urlencode }}{% endif %}{{ SITE_URL|urlencode }}{{ cert.get_absolute_url|urlencode }}{{ ' Start the course for free here: '|urlencode }}{{ SITE_URL|urlencode }}{% if oc %}{{ oc.prefix|urlencode }}{% else %}%2Fen%2Ftajweed-course%2F{% endif %}">Share on WhatsApp</a>
   </div>
   <p class="cert-note">This is a certificate of completion for a free educational course. It is not an ijazah in Quran recitation.</p>
 
-  <div class="inline-cta" style="margin-top:24px;"><p><strong>Your next step:</strong> recite to a qualified teacher who listens to you, corrects your recitation and stays with you until you master it. One-to-one online classes in your time zone, and your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program=ghiras&amp;ref=course-certificate-en">Book a free trial class</a></div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Your next step:</strong> recite to a qualified teacher who listens to you, corrects your recitation and stays with you until you master it. One-to-one online classes in your time zone, and your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program={% if oc %}{{ oc.meta.booking }}{% else %}ghiras{% endif %}&amp;ref=course-certificate-en">Book a free trial class</a></div>
 </div></section>
 {% endblock %}

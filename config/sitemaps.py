@@ -143,10 +143,11 @@ class CoursesSitemap(Sitemap):
     changefreq = 'weekly'
 
     def items(self):
-        from courses.engine import CATALOG, course
+        from courses.engine import CATALOG, CATALOG_EN, course
         out = [reverse('c_landing', args=[slug]) for slug in CATALOG]
+        out += [reverse('en_c_landing', args=[slug]) for slug in CATALOG_EN]
         # دروس ليها عنوان سيو (زي أيام حفظ جزء عم) بتتفهرس هي كمان
-        for slug in CATALOG:
+        for slug in [*CATALOG, *CATALOG_EN]:
             out += [les['url'] for les in course(slug).lessons if les.get('seo')]
         return out
 
