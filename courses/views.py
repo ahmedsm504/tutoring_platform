@@ -149,8 +149,18 @@ def _course(slug):
         raise Http404
 
 
+COURSE_GROUPS = [
+    ('reading', '📖 القراءة والتجويد', ['noor-al-bayan', 'makharij', 'TAJWEED', 'waqf-ibtida']),
+    ('hifz', '🧠 حفظ الأجزاء', ['juz-amma', 'juz-tabarak', 'juz-qad-sami']),
+    ('kids', '🧒 كورسات الأطفال', ['salah-for-kids', 'arkan-for-kids', 'seerah-for-kids']),
+]
+
+
 def courses_index(request):
-    return render(request, 'courses/index.html', {'courses': engine.all_courses()})
+    by_slug = {c.slug: c for c in engine.all_courses()}
+    groups = [{'key': k, 'title': t, 'items': [by_slug.get(s, s) for s in slugs if s == 'TAJWEED' or s in by_slug]}
+              for k, t, slugs in COURSE_GROUPS]
+    return render(request, 'courses/index.html', {'courses': engine.all_courses(), 'groups': groups})
 
 
 def c_landing(request, slug):

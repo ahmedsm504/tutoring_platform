@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}كورسات قرآن مجانية أونلاين بشهادة: تجويد ومخارج ونور البيان وحفظ جزء عم | العجمي{% endblock %}
-{% block meta_description %}5 كورسات مجانية بشهادة إتمام: التجويد في 30 يوم، مخارج الحروف، نور البيان للمبتدئين، حفظ جزء عم، والوقف والابتداء. درس قصير كل يوم بأمثلة صوتية وأسئلة.{% endblock %}
-{% block meta_keywords %}كورسات قرآن مجانية, دورات قرآن مجانية بشهادة, كورس تجويد مجاني, كورس مخارج الحروف, نور البيان اونلاين, حفظ جزء عم للأطفال, دورة الوقف والابتداء{% endblock %}
+{% block title %}كورسات قرآن مجانية أونلاين بشهادة: تجويد وحفظ وكورسات أطفال | العجمي{% endblock %}
+{% block meta_description %}{{ courses|length|add:1 }} كورسات مجانية بشهادة: التجويد ونور البيان ومخارج الحروف والوقف، وحفظ أجزاء عم وتبارك وقد سمع، والصلاة والسيرة والأركان للأطفال.{% endblock %}
+{% block meta_keywords %}كورسات قرآن مجانية, كورسات دينية للأطفال مجانا, حفظ جزء تبارك, تعليم الصلاة للأطفال, دورات قرآن مجانية بشهادة, كورس تجويد مجاني, كورس مخارج الحروف, نور البيان اونلاين, حفظ جزء عم للأطفال, دورة الوقف والابتداء{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'courses_index' %}{% endblock %}
 {% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">{% endblock %}
 {% block extra_ldjson %}
@@ -19,18 +19,21 @@
   <ul class="crs-path">
     <li><strong>لسه مش بتعرف تقرا من المصحف؟</strong> ابدأ بـ «نور البيان للمبتدئين».</li>
     <li><strong>بتقرا بس عايز نطقك يبقى صح؟</strong> «مخارج الحروف وصفاتها» وبعده «التجويد في 30 يوم».</li>
-    <li><strong>عايز تحفظ؟</strong> «حفظ جزء عم في 30 يوم»، وينفع للكبار والأطفال مع أهاليهم.</li>
+    <li><strong>عايز تحفظ؟</strong> «حفظ جزء عم في 30 يوم»، وبعده جزء تبارك ثم جزء قد سمع.</li>
     <li><strong>خلّصت التجويد؟</strong> كمّل بـ «الوقف والابتداء».</li>
+    <li><strong>بتعلّم ابنك دينه؟</strong> «تعليم الصلاة للأطفال» و«أركان الإسلام والإيمان» و«السيرة النبوية للأطفال».</li>
   </ul>
+  {% for g in groups %}
+  <h2 id="{{ g.key }}">{{ g.title }}</h2>
   <div class="crs-cards">
-    {% for c in courses %}{% if c.slug == 'noor-al-bayan' or c.slug == 'makharij' %}
-    <a class="crs-card" href="{{ c.prefix }}"><span class="crs-card-emoji" aria-hidden="true">{{ c.meta.emoji }}</span><strong>{{ c.meta.title }}</strong><small>{{ c.meta.card }}</small><em>{{ c.total }} درس · {{ c.meta.level_ar }}</em></a>
-    {% endif %}{% endfor %}
+    {% for c in g.items %}{% if c == 'TAJWEED' %}
     <a class="crs-card" href="{% url 'tajweed_course' %}"><span class="crs-card-emoji" aria-hidden="true">🎓</span><strong>كورس التجويد المجاني في 30 يوم</strong><small>أحكام التجويد كلها برواية حفص: النون والميم والمدود والقلقلة والتفخيم واللامات والإدغام.</small><em>30 درس · بعد ما تتقن القراءة</em></a>
-    {% for c in courses %}{% if c.slug != 'noor-al-bayan' and c.slug != 'makharij' %}
+    {% else %}
     <a class="crs-card" href="{{ c.prefix }}"><span class="crs-card-emoji" aria-hidden="true">{{ c.meta.emoji }}</span><strong>{{ c.meta.title }}</strong><small>{{ c.meta.card }}</small><em>{{ c.total }} درس · {{ c.meta.level_ar }}</em></a>
     {% endif %}{% endfor %}
   </div>
+  {% endfor %}
+  <p style="margin-top:18px;">وعايز تحفظ سورة معينة؟ شوف <a href="{% url 'surah_hifz_index' %}">طريقة حفظ كل سورة</a>: خطة بالأيام ومتشابهات لكل سور القرآن.</p>
   <div class="inline-cta" style="margin-top:28px;"><p><strong>الكورسات بتعلّمك القواعد، والمعلمة بتصحح نطقك.</strong> حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=courses-index">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}

@@ -19,6 +19,9 @@ CATALOG = {
     'waqf-ibtida': 'waqf',
     'juz-tabarak': 'juz_tabarak',
     'juz-qad-sami': 'juz_qadsami',
+    'salah-for-kids': 'salah_kids',
+    'seerah-for-kids': 'seerah_kids',
+    'arkan-for-kids': 'arkan_kids',
 }
 _BARE = re.compile(r'\{\{t:(\d+):(\d+)\}\}')
 
