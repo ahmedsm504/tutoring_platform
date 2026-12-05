@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quran Games for Kids: Order the Verses and Guess the Prophet | Al-Agmi{% endblock %}
+{% block meta_description %}Free Islamic games for kids: put the verses of {{ order_count }} short surahs in the right order, and guess the prophet from 3 Quran clues in {{ guess_count }} rounds. Stars for every game.{% endblock %}
+{% block meta_keywords %}Quran games for kids, Islamic games for kids, guess the prophet game, Quran memorization game, Islamic learning games online{% endblock %}
+{% block og_title %}Quran games for kids 🎮{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_kids_games' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Kids corner","item":"{{ SITE_URL }}{% url 'en_kids_corner' %}"},{"@type":"ListItem","position":3,"name":"Quran games","item":"{{ SITE_URL }}{% url 'en_kids_games' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_kids_corner' %}">Kids corner</a></li><li aria-current="page">Games</li></ol>
+  <h1>Quran games 🎮</h1>
+  <p>Play and learn: put the verses of the surahs you know in order, and guess the prophet from the clues. Every game gives you up to 3 stars.</p>
+  {% include 'en/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'en/kids/_nav.html' with current='games' %}
+
+  <h2 class="kd-sec" id="order">🧩 Order the verses</h2>
+  <p>Choose a surah, then tap its verses (in Arabic) in the right order from the first to the last. No mistakes = 3 stars ⭐⭐⭐</p>
+  <div class="kd-pick" role="group" aria-label="Choose a surah">
+    {% for g in games.order %}<button type="button" class="kd-chip" data-order="{{ g.s }}">{{ g.name }} <span class="kd-chip-stars" data-stars-for="order-{{ g.s }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-order" hidden>
+    <p class="kd-game-head"><strong id="kd-order-title"></strong> · <span id="kd-order-progress"></span></p>
+    <ol class="kd-order-done" id="kd-order-done" dir="rtl"></ol>
+    <div class="kd-order-pool" id="kd-order-pool" dir="rtl"></div>
+    <p class="kd-game-msg" id="kd-order-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="guess">🔍 Guess the prophet</h2>
+  <p>We give you a clue about one of the prophets. Guess from the first clue for 3 stars, the second for 2, and the third for 1.</p>
+  <div class="kd-pick" role="group" aria-label="Choose a card">
+    {% for g in games.guess %}<button type="button" class="kd-chip" data-guess="{{ forloop.counter0 }}">❓ {{ forloop.counter }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-guess" hidden>
+    <ol class="kd-clues" id="kd-clues"></ol>
+    <div class="kd-opts" id="kd-guess-opts"></div>
+    <p class="kd-game-msg" id="kd-guess-msg" role="status"></p>
+  </div>
+
+  <div class="article kd-parents">
+    <h2>For parents</h2>
+    <p>“Order the verses” is a fun way to revise the short surahs, so let your child read the surah from the mushaf first, then play. All the clues in “Guess the prophet” come from the Holy Quran; if your child does not know the answer, read that prophet’s story together.</p>
+  </div>
+</div></section>
+{{ games|json_script:"kd-games" }}
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script>{% endblock %}

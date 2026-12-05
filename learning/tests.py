@@ -437,12 +437,50 @@ class WeeklySurahBankTests(TestCase):
         self.assertFalse(surah_ids & {q['group'] for q in wq._kids_bank('en', 10)})
 
 
+class EnglishKidsActivitiesTests(TestCase):
+    """النسخة الإنجليزي من الآداب والأذكار والألعاب"""
+
+    def test_translations_complete(self):
+        from . import kids_activities as ka, kids_activities_en as en
+        self.assertEqual([a['id'] for a in en.ADAB], [a['id'] for a in ka.ADAB])
+        self.assertEqual([a['id'] for a in en.ADHKAR_QUIZ], [a['id'] for a in ka.ADHKAR_QUIZ])
+        self.assertEqual(set(en.ADHKAR), {d['id'] for _, items in ka.ADHKAR for d in items})
+        self.assertEqual(len(en.ADHKAR_GROUPS), len(ka.ADHKAR))
+        self.assertEqual(set(en.PROPHETS), {pid for pid, _, _ in ka.PROPHETS})
+        for s in ka.adab('en') + ka.adhkar_quiz('en'):
+            self.assertEqual(len(s['quiz']), 3)
+            for q in s['quiz']:
+                self.assertEqual(len(set(q['options'])), 3, q['q'])
+        for ar, g in zip(ka.prophet_game('ar'), ka.prophet_game('en')):
+            self.assertEqual(g['options'][g['answer']], g['name'])
+            self.assertEqual((ar['id'], ar['answer']), (g['id'], g['answer']))
+
+    def test_pages(self):
+        from . import kids_stories as ks
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for name in ('adab', 'adhkar', 'games'):
+            u = f'/en/kids/{name}/'
+            r = self.client.get(u)
+            self.assertEqual(r.status_code, 200, u)
+            self.assertContains(r, '<html lang="en"')
+            self.assertContains(r, f'data-max="{ks.max_stars("en")}"')
+            self.assertContains(r, f'hreflang="ar" href="https://alagme.com/kids/{name}/"')
+            self.assertContains(self.client.get(f'/kids/{name}/'), f'hreflang="en" href="https://alagme.com{u}"')
+            self.assertIn(f'https://alagme.com{u}</loc>', sitemap)
+            self.assertContains(self.client.get('/en/kids/'), f'href="{u}"')
+        r = self.client.get('/en/kids/adhkar/')
+        self.assertContains(r, 'In Your name, O Allah, I die and I live.')
+        self.assertContains(r, '(Az-Zukhruf 43:13-14)')
+        self.assertContains(self.client.get('/en/kids/games/'), 'Musa (Moses)')
+
+
 class EnglishKidsCornerTests(TestCase):
     def test_english_data_and_page(self):
         from . import kids_stories as ks
         stories = ks.stories('en')
         self.assertEqual(len(stories), 20)
-        self.assertEqual(ks.max_stars('en'), 60)
+        self.assertEqual(sum(len(s['quiz']) for s in ks.STORIES_EN), 60)
+        self.assertGreater(ks.max_stars('en'), 150)  # + الآداب والأذكار والألعاب
         for s in stories:
             self.assertTrue(s['article'].endswith('-for-kids-english'))
             self.assertEqual(self.client.get(s['url']).status_code, 200, s['url'])

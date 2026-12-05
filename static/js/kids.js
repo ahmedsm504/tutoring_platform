@@ -153,7 +153,7 @@
       if ($('kd-c-got')) $('kd-c-got').textContent = girl ? 'وجمعت' : 'وجمع';
       $('kd-c-name').textContent = name;
       var r = rank(t);
-      if ($('kd-c-title') && r && !EN) $('kd-c-title').textContent = 'شهادة ' + r.name;
+      if ($('kd-c-title') && r) $('kd-c-title').textContent = EN ? r.name : 'شهادة ' + r.name;
       $('kd-c-stars').textContent = t;
       var date = new Date();
       try { $('kd-c-date').textContent = date.toLocaleDateString(T.locale, { year: 'numeric', month: 'long', day: 'numeric' }); }
