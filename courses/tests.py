@@ -336,11 +336,17 @@ class OtherCoursesTests(TestCase):
             self.assertContains(land, '"@type":"Course"')
             self.assertContains(land, f'rel="canonical" href="https://alagme.com{c.prefix}"')
             self.assertIn(f'https://alagme.com{c.prefix}</loc>', sitemap)
-            self.assertNotIn(f'{c.prefix}day-', sitemap)
+            for les in c.lessons:
+                # دروس ليها seo (أيام حفظ جزء عم) بتتفهرس، والباقي noindex وبرة السايت ماب
+                self.assertEqual(f'https://alagme.com{les["url"]}</loc>' in sitemap, bool(les.get('seo')), les['url'])
             for n in (1, c.total):
                 les = self.client.get(f'{c.prefix}day-{n}/')
                 self.assertEqual(les.status_code, 200, (c.slug, n))
-                self.assertContains(les, 'content="noindex, follow"')
+                if c.lesson(n).get('seo'):
+                    self.assertContains(les, 'content="index, follow')
+                    self.assertContains(les, f'<title>{c.lesson(n)["seo"]["title"]}')
+                else:
+                    self.assertContains(les, 'content="noindex, follow"')
             self.assertEqual(self.client.get(f'{c.prefix}day-{c.total + 1}/').status_code, 404)
             fin = self.client.get(f'{c.prefix}final-test/')
             self.assertContains(fin, 'type="radio"', count=len(c.final_questions()) * 3)
