@@ -59,6 +59,10 @@ def llms_txt(request):
 - [Quran Memorization Planner (English)]({site}/en/quran/memorization-planner/): hifz calculator with a monthly schedule by surah and juz
 - [Free Tajweed Course (English)]({site}/en/tajweed-course/): 30 short daily Tajweed lessons (Hafs), with audio examples, quizzes, a final test and a certificate
 - [Quran Memorization Test by Voice (English)]({site}/en/quran/memorization-test/): recite from memory in Arabic; hidden verses appear word by word and missed words are marked
+- [Kids Corner (English)]({site}/en/kids/): surahs explained for kids with a 3-question quiz each, stars and a certificate
+- [Daily Duas for Kids (English)]({site}/en/kids/adhkar/): daily adhkar in Arabic with English meanings and sources, plus a daily tick list
+- [Islamic Manners for Kids (English)]({site}/en/kids/adab/): 12 Islamic manners with Quran and Sahih hadith evidence and quizzes
+- [Quran Games for Kids (English)]({site}/en/kids/games/): order the verses of short surahs and guess the prophet from Quran clues
 
 ## تواصل
 - واتساب: https://wa.me/{getattr(settings, 'WHATSAPP_PUBLIC_NUMBER', '')}

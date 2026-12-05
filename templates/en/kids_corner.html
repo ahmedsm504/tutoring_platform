@@ -15,17 +15,25 @@
 <header class="page-head kd-hero"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li aria-current="page">Kids corner</li></ol>
   <h1>Kids corner: the Quran quiz with stars ⭐</h1>
-  <p>Read a surah explained for kids with your mum or dad, then answer 3 questions. Every right answer earns a star. Collect {{ cert_stars }} stars and print a certificate with your name!</p>
-  <div class="kd-score" aria-live="polite"><span>⭐ Your stars: <strong id="kd-stars">0</strong> of {{ max_stars }}</span><div class="kd-track" aria-hidden="true"><span id="kd-bar"></span></div></div>
+  <p>Read a surah explained for kids with your mum or dad, then answer 3 questions. Every right answer earns a star. Stars come from the surah quizzes, the adhkar, the manners and the games. Collect {{ cert_stars }} stars and print a certificate with your name!</p>
+  {% include 'en/kids/_score.html' %}
   <p style="margin:10px 0 0;"><a id="kd-share" class="btn btn-ghost" target="_blank" rel="noopener" hidden>📲 Share the stars on WhatsApp</a></p>
 </div></header>
 
 <section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'en/kids/_nav.html' with current='stories' %}
+  <ul class="kd-hub">
+    <li><a href="{% url 'en_kids_adhkar' %}"><span aria-hidden="true">🤲</span><strong>My daily adhkar</strong><small>Tick every dua you said today</small></a></li>
+    <li><a href="{% url 'en_kids_adab' %}"><span aria-hidden="true">🌷</span><strong>Islamic manners</strong><small>Food, salam, parents, the masjid…</small></a></li>
+    <li><a href="{% url 'en_kids_games' %}"><span aria-hidden="true">🎮</span><strong>Quran games</strong><small>Order the verses, guess the prophet</small></a></li>
+    <li><a href="{% url 'en_weekly_quiz' %}"><span aria-hidden="true">🎁</span><strong>Friday family quiz</strong><small>7 new questions every week</small></a></li>
+  </ul>
+  <h2 class="kd-sec">📖 Surahs explained for kids</h2>
   <ul class="kd-grid">
     {% for s in stories %}
     <li class="kd-card" id="story-{{ s.id }}" data-story="{{ s.id }}">
       <span class="kd-emoji" aria-hidden="true">{{ s.emoji }}</span>
-      <h2 class="kd-title">{{ s.title }}</h2>
+      <h3 class="kd-title">{{ s.title }}</h3>
       <p class="kd-teaser">{{ s.teaser }}</p>
       <p class="kd-stars" data-stars-for="{{ s.id }}" aria-label="Not answered yet">☆☆☆</p>
       <div class="kd-actions">
@@ -52,7 +60,7 @@
       <div class="cert-inner">
         <img class="cert-logo" src="{% static 'images/logo.png' %}" alt="" width="84" height="84">
         <p class="cert-org">Al-Agmi Quran Academy</p>
-        <p class="cert-title">Quran Star</p>
+        <p class="cert-title" id="kd-c-title">Quran Star</p>
         <p class="cert-course">Kids corner: the Quran quiz</p>
         <p class="cert-line">This certificate is proudly presented to</p>
         <p class="cert-name" id="kd-c-name"></p>

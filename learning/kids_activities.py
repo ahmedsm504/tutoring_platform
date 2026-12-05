@@ -231,13 +231,19 @@ def _sets(items):
     return out
 
 
-@lru_cache(maxsize=1)
-def adab():
+@lru_cache(maxsize=2)
+def adab(lang='ar'):
+    if lang == 'en':
+        from .kids_activities_en import ADAB as ADAB_EN
+        return _sets(ADAB_EN)
     return _sets(ADAB)
 
 
-@lru_cache(maxsize=1)
-def adhkar_quiz():
+@lru_cache(maxsize=2)
+def adhkar_quiz(lang='ar'):
+    if lang == 'en':
+        from .kids_activities_en import ADHKAR_QUIZ as Q_EN
+        return _sets(Q_EN)
     return _sets(ADHKAR_QUIZ)
 
 
@@ -250,10 +256,20 @@ def _quran_text(s, a, start=''):
     return ' '.join(toks)
 
 
-@lru_cache(maxsize=1)
-def adhkar():
+def _surah(s, lang):
+    if lang == 'en':
+        from core.en_content import SURAH_EN
+        return SURAH_EN[s - 1][0]
+    return quran.surah_name(s)
+
+
+@lru_cache(maxsize=2)
+def adhkar(lang='ar'):
+    """[(المجموعة، [الأذكار])]. في الإنجليزي: النص العربي زي ما هو + العنوان والمعنى والمصدر بالإنجليزي"""
+    if lang == 'en':
+        from .kids_activities_en import ADHKAR as EN, ADHKAR_GROUPS
     out = []
-    for group, items in ADHKAR:
+    for gi, (group, items) in enumerate(ADHKAR):
         rows = []
         for d in items:
             d = dict(d)
@@ -262,9 +278,12 @@ def adhkar():
                 d['quran'] = f'﴿{_quran_text(s, a, start)}﴾'
                 if 'q2' in d:
                     d['quran'] += f' ﴿{_quran_text(*d["q2"])}﴾'
-                d['ref'] = f'[{quran.surah_name(s)}: {a}{"-" + str(d["q2"][1]) if "q2" in d else ""}]'
+                ayat = f'{a}{"-" + str(d["q2"][1]) if "q2" in d else ""}'
+                d['ref'] = f'({_surah(s, lang)} {s}:{ayat})' if lang == 'en' else f'[{quran.surah_name(s)}: {ayat}]'
+            if lang == 'en':
+                d['title'], d['meaning'], d['src'], d['tip'] = EN[d['id']]
             rows.append(d)
-        out.append((group, rows))
+        out.append((ADHKAR_GROUPS[gi] if lang == 'en' else group, rows))
     return out
 
 
@@ -272,19 +291,25 @@ def adhkar_count():
     return sum(len(items) for _, items in ADHKAR)
 
 
-@lru_cache(maxsize=1)
-def order_game():
-    return [{'s': s, 'name': quran.surah_name(s), 'ayat': [t for _, t in quran.verses(s)]} for s in ORDER_SURAHS]
+@lru_cache(maxsize=2)
+def order_game(lang='ar'):
+    return [{'s': s, 'name': _surah(s, lang), 'ayat': [t for _, t in quran.verses(s)]} for s in ORDER_SURAHS]
 
 
-@lru_cache(maxsize=1)
-def prophet_game():
+@lru_cache(maxsize=2)
+def prophet_game(lang='ar'):
     names = [n for _, n, _ in PROPHETS]
+    by_name = {n: pid for pid, n, _ in PROPHETS}
+    if lang == 'en':
+        from .kids_activities_en import PROPHETS as EN
     out = []
     for i, (pid, name, clues) in enumerate(PROPHETS):
         others = [n for n in names if n != name]
         rnd = random.Random(f'guess-{pid}')
         options, answer = _shuffle(f'guess-opts-{pid}', [name] + rnd.sample(others, 3))
+        if lang == 'en':
+            name, clues = EN[pid]
+            options = [EN[by_name[o]][0] for o in options]
         out.append({'id': f'guess-{pid}', 'clues': clues, 'options': options, 'answer': answer, 'name': name})
     return out
 

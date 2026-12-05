@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Islamic Manners for Kids from the Quran and Sunnah: {{ sets|length }} Adab with Quizzes | Al-Agmi{% endblock %}
+{% block meta_description %}Islamic manners for children in simple English: table manners, salam, parents, asking permission, the masjid, good words, bedtime, animals, neighbours. Each with its evidence and a 3-question quiz.{% endblock %}
+{% block meta_keywords %}Islamic manners for kids, adab for kids, Muslim kids manners, Islamic etiquette for children, Islamic quiz for kids{% endblock %}
+{% block og_title %}Islamic manners for kids, with stars 🌷{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_kids_adab' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Kids corner","item":"{{ SITE_URL }}{% url 'en_kids_corner' %}"},{"@type":"ListItem","position":3,"name":"Islamic manners","item":"{{ SITE_URL }}{% url 'en_kids_adab' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_kids_corner' %}">Kids corner</a></li><li aria-current="page">My manners</li></ol>
+  <h1>Islamic manners for kids 🌷</h1>
+  <p>A little Muslim has good manners everywhere: at the table, with parents, in the masjid and on the road. Read each manner and its evidence, then answer 3 questions to earn stars.</p>
+  {% include 'en/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'en/kids/_nav.html' with current='adab' %}
+  {% include 'en/kids/_cards.html' with items=sets %}
+  <div class="article kd-parents">
+    <h2>For parents: manners are learned by example</h2>
+    <p>Children learn manners from what they see more than what they hear. Pick one manner a week, read it together, then practise it at home: say Bismillah together before meals, give salam when you come in, knock before entering rooms. Praise your child every time you see them doing it.</p>
+    <p>All the evidence here is from the Holy Quran or from Sahih Al-Bukhari and Sahih Muslim.</p>
+  </div>
+</div></section>
+{{ quiz_data|json_script:"kd-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>{% endblock %}

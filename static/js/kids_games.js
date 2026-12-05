@@ -3,6 +3,24 @@
    جدول الأذكار محفوظ على جهاز الطفل بس (localStorage) ومفيش حاجة بتتبعت للسيرفر. */
 (function () {
   'use strict';
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? {
+    surah: function (n) { return 'Surah ' + n; }, progress: function (a, b) { return a + ' of ' + b + ' in order'; },
+    done: function (n, st, m, t) { return 'Well done! You ordered ' + n + ' ' + st + (m ? ' (mistakes: ' + m + ')' : ' with no mistakes 🎉') + ' · Your stars: ' + t; },
+    notThis: 'Not this one. Think: which verse comes after the last one you placed?',
+    clue: function (i) { return 'Clue ' + i + ': '; },
+    right: function (n, st, t) { return 'Correct! It is ' + n + ' ' + st + ' · Your stars: ' + t; },
+    again: 'Try again, here is a new clue 👇',
+    answer: function (n) { return 'The answer: ' + n + '. Read his story, then try again!'; }
+  } : {
+    surah: function (n) { return 'سورة ' + n; }, progress: function (a, b) { return 'رتّبت ' + a + ' من ' + b; },
+    done: function (n, st, m, t) { return 'أحسنت! رتّبت سورة ' + n + ' ' + st + (m ? ' (أخطاء: ' + m + ')' : ' بلا أخطاء 🎉') + ' · مجموع نجومك: ' + t; },
+    notThis: 'ليست هذه. فكّر: ما الآية التي بعد آخر آية رتّبتها؟',
+    clue: function (i) { return 'تلميح ' + i + ': '; },
+    right: function (n, st, t) { return (n.indexOf('ﷺ') >= 0 ? 'صحيح! إنه نبينا ' + n : 'صحيح! إنه ' + n + ' عليه السلام') + ' ' + st + ' · مجموع نجومك: ' + t; },
+    again: 'حاول مرة أخرى، وإليك تلميحًا جديدًا 👇',
+    answer: function (n) { return 'الإجابة: ' + n + '. اقرأ قصته في قصص الأنبياء، ثم حاول مرة أخرى!'; }
+  };
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function award(id, n) { return window.kdAward ? window.kdAward(id, n) : 0; }
@@ -61,7 +79,7 @@
     if (!g) return;
     cur = { g: g, next: 0, mistakes: 0 };
     box.hidden = false;
-    $('kd-order-title').textContent = 'سورة ' + g.name;
+    $('kd-order-title').textContent = T.surah(g.name);
     $('kd-order-done').innerHTML = ''; $('kd-order-msg').textContent = '';
     var pool = $('kd-order-pool'); pool.innerHTML = '';
     var idx = g.ayat.map(function (_, i) { return i; }), sh = shuffle(idx);
@@ -75,12 +93,12 @@
           progress();
           if (cur.next === g.ayat.length) {
             var n = cur.mistakes === 0 ? 3 : cur.mistakes <= 2 ? 2 : 1, t = award('order-' + g.s, n);
-            $('kd-order-msg').textContent = 'أحسنت! رتّبت سورة ' + g.name + ' ' + stars(n) + (cur.mistakes ? ' (أخطاء: ' + cur.mistakes + ')' : ' بلا أخطاء 🎉') + ' · مجموع نجومك: ' + t;
+            $('kd-order-msg').textContent = T.done(EN ? T.surah(g.name) : g.name, stars(n), cur.mistakes, t);
           }
         } else {
           cur.mistakes++;
           b.classList.add('bad'); setTimeout(function () { b.classList.remove('bad'); }, 600);
-          $('kd-order-msg').textContent = 'ليست هذه. فكّر: ما الآية التي بعد آخر آية رتّبتها؟';
+          $('kd-order-msg').textContent = T.notThis;
         }
       });
       pool.appendChild(b);
@@ -88,7 +106,7 @@
     progress();
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function progress() { $('kd-order-progress').textContent = 'رتّبت ' + cur.next + ' من ' + cur.g.ayat.length; }
+  function progress() { $('kd-order-progress').textContent = T.progress(cur.next, cur.g.ayat.length); }
   document.querySelectorAll('[data-order]').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('[data-order]').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -105,7 +123,7 @@
     msg.textContent = '';
     var showClues = function () {
       clues.innerHTML = '';
-      for (var i = 0; i < shown; i++) clues.appendChild(el('li', '', 'تلميح ' + (i + 1) + ': ' + g.clues[i]));
+      for (var i = 0; i < shown; i++) clues.appendChild(el('li', '', T.clue(i + 1) + g.clues[i]));
     };
     showClues();
     opts.innerHTML = '';
@@ -116,17 +134,16 @@
         if (j === g.answer) {
           over = true; b.classList.add('ok');
           var n = 4 - shown, t = award(g.id, n);
-          msg.textContent = 'صحيح! إنه ' + g.name + ' عليه السلام ' + stars(n) + ' · مجموع نجومك: ' + t;
-          if (g.name.indexOf('ﷺ') >= 0) msg.textContent = 'صحيح! إنه نبينا محمد ﷺ ' + stars(n) + ' · مجموع نجومك: ' + t;
+          msg.textContent = T.right(g.name, stars(n), t);
           shown = g.clues.length; showClues();
           opts.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
         } else {
           b.classList.add('bad'); b.disabled = true;
-          if (shown < g.clues.length) { shown++; showClues(); msg.textContent = 'حاول مرة أخرى، وإليك تلميحًا جديدًا 👇'; }
+          if (shown < g.clues.length) { shown++; showClues(); msg.textContent = T.again; }
           else {
             over = true;
             opts.querySelectorAll('button').forEach(function (x, i) { x.disabled = true; if (i === g.answer) x.classList.add('ok'); });
-            msg.textContent = 'الإجابة: ' + g.name + '. اقرأ قصته في قصص الأنبياء، ثم حاول مرة أخرى!';
+            msg.textContent = T.answer(g.name);
           }
         }
       });
