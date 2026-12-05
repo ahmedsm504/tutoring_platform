@@ -49,6 +49,22 @@
     if (done >= 30) card('course', T.courseDone, T.courseFinal, U.course + 'final-test/', 100);
     else card('course', T.course(done, 30), T.courseNext(next), U.course + 'day-' + next + '/', done / 30 * 100);
   }
+  // الكورسات التانية (/courses/<slug>/): آخر كورس اتفتح يظهر في الكارت، والباقي في السطر
+  if (C.courses) {
+    var act = [];
+    C.courses.forEach(function (c) {
+      var d = get(c.key);
+      if (d && (d.last || (d.done && Object.keys(d.done).length))) act.push({ c: c, d: d, n: Object.keys(d.done || {}).length });
+    });
+    if (act.length) {
+      var ts = function (x) { var m = x.d.started || 0; for (var k in (x.d.done || {})) m = Math.max(m, +x.d.done[k] || 0); return m; };
+      act.sort(function (a, b) { return ts(b) - ts(a); });
+      var a0 = act[0], nx = 1; while (a0.d.done && a0.d.done[nx] && nx < a0.c.total) nx++;
+      var txt = act.map(function (x) { return x.c.title + ': ' + x.n + ' من ' + x.c.total; }).join(' · ');
+      if (a0.n >= a0.c.total) card('courses', txt, 'ادخل اختبار ' + a0.c.title, a0.c.url + 'final-test/', 100);
+      else card('courses', txt, 'كمّل ' + a0.c.title + ': الدرس ' + nx, a0.c.url + 'day-' + nx + '/', a0.n / a0.c.total * 100);
+    }
+  }
   // التسميع
   var tm = get('tasmee-v1');
   if (tm && tm.hist && tm.hist.length) {

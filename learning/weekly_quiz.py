@@ -1,7 +1,7 @@
 """مسابقة الجمعة العائلية (/quiz/ و /en/quiz/): 7 أسئلة جديدة كل جمعة، هي هي لكل الناس طول الأسبوع.
 
 الأسئلة من بنوك موجودة ومراجَعة: آيات من جزء الأسبوع (contest/questions.py: «في أنهي سورة» و«كمّل الآية»)،
-وأسئلة دروس كورس التجويد، وأسئلة ركن الأطفال. أول أسبوع جزء عمّ، وبعده 29، 28... عشان العيلة تبدأ باللي حافظاه.
+وأسئلة دروس كورس التجويد، وأسئلة ركن الأطفال (ومن الأسبوع 3 مسابقة سور القرآن للأطفال كمان). أول أسبوع جزء عمّ، وبعده 29، 28... عشان العيلة تبدأ باللي حافظاه.
 مفيش تسجيل: النتايج ولوحة العيلة على جهاز الزائر بس."""
 import random
 from datetime import date, timedelta
@@ -39,10 +39,15 @@ def _course_bank(lang):
     return out
 
 
-def _kids_bank(lang):
+SURAH_QUIZ_FROM = 3  # من الأسبوع ده أسئلة «مسابقة سور القرآن للأطفال» بتدخل البنك (الأسابيع اللي فاتت متتغيرش)
+
+
+def _kids_bank(lang, n=1):
     from . import kids_stories
-    return [dict(q, link=s['url'], link_title=s['title'], group=s['id'])
-            for s in kids_stories.stories(lang) for q in s['quiz']]
+    sets = kids_stories.stories(lang)
+    if lang == 'ar' and n >= SURAH_QUIZ_FROM:
+        sets = sets + kids_stories.surah_sets()
+    return [dict(q, link=s['url'], link_title=s['title'], group=s['id']) for s in sets for q in s['quiz']]
 
 
 def _pick(rnd, bank, k):
@@ -68,7 +73,7 @@ def questions(n, lang='ar'):
     """أسئلة الأسبوع n بالترتيب (نفس الأسئلة لكل الزوار)"""
     rnd = random.Random(f'weekly-{lang}-{n}')
     pools = {'tajweed': _pick(rnd, _course_bank(lang), ORDER[lang].count('tajweed')),
-             'kids': _pick(rnd, _kids_bank(lang), ORDER[lang].count('kids'))}
+             'kids': _pick(rnd, _kids_bank(lang, n), ORDER[lang].count('kids'))}
     if 'quran' in ORDER[lang]:
         from contest.questions import day_questions
         from django.urls import reverse
