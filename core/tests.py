@@ -2554,6 +2554,8 @@ class FrenchPagesTests(TestCase):
             self.assertContains(r, f'hreflang="en" href="https://alagme.com{en}"')
             self.assertIn(f'https://alagme.com{fr}</loc>', sitemap)
             self.assertNotContains(r, 'promo-bar')
+            self.assertNotIn('X-Robots-Tag', r)
+            self.assertContains(r, 'content="index, follow')
             for other in (ar, en):
                 self.assertContains(self.client.get(other), f'hreflang="fr" href="https://alagme.com{fr}"')
         self.assertContains(self.client.get('/fr/programmes/'), 'Cours / mois')
