@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}أوراق عمل إسلامية للأطفال للطباعة PDF: سور جزء عمّ والحروف وجداول الصلاة | العجمي{% endblock %}
-{% block meta_description %}مكتبة أوراق عمل للأطفال جاهزة للطباعة مجانًا: ورقة لكل سورة من جزء عمّ بالإجابات، وتتبّع الحروف، وجدول الصلاة والأذكار ومتابعة الحفظ.{% endblock %}
+{% block title %}أوراق عمل إسلامية للأطفال للطباعة PDF: سور جزء عمّ وتبارك وقد سمع والحروف | العجمي{% endblock %}
+{% block meta_description %}أوراق عمل للأطفال جاهزة للطباعة مجانًا: ورقة لكل سورة من جزء عمّ وتبارك وقد سمع بالإجابات، والحروف بالحركات، وجداول الصلاة والأذكار والحفظ.{% endblock %}
 {% block meta_keywords %}أوراق عمل إسلامية للأطفال, أوراق عمل سور جزء عم, ورقة عمل سورة للأطفال pdf, تتبع الحروف العربية للأطفال, جدول الصلاة للأطفال للطباعة, أوراق عمل قرآن للأطفال{% endblock %}
 {% block og_title %}أوراق عمل إسلامية للأطفال للطباعة 🖨️{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'kids_worksheets' %}{% endblock %}
@@ -14,7 +14,7 @@
 <header class="page-head kd-hero"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">أوراق عمل</li></ol>
   <h1>🖨️ أوراق عمل إسلامية للأطفال للطباعة</h1>
-  <p>اختر الورقة واضغط «اطبع» أو احفظها PDF من نفس الزر. ورقة لكل سورة من جزء عمّ والفاتحة ومعها الإجابات، وأوراق للحروف وجداول للصلاة والأذكار والحفظ. كلها مجانية.</p>
+  <p>اختر الورقة واضغط «اطبع» أو احفظها PDF من نفس الزر. ورقة لكل سورة من جزء عمّ وتبارك وقد سمع والفاتحة ومعها الإجابات، وأوراق للحروف وجداول للصلاة والأذكار والحفظ. كلها مجانية.</p>
 </div></header>
 <section class="section"><div class="container">
   <h2 class="kd-sec">أوراق عامة</h2>
@@ -23,9 +23,10 @@
   </ul>
   <h2 class="kd-sec" id="surahs">ورقة عمل لكل سورة</h2>
   <p>في كل ورقة: نص السورة بالرسم العثماني، و«أكمل الكلمة الناقصة» من بنك كلمات، وأسئلة عن السورة، وورقة الإجابات.</p>
+  {% for title, items in groups %}<h3>{{ title }} <small style="color:var(--ink-soft);font-weight:500">({{ items|length }} سورة)</small></h3>
   <ul class="ws-surahs">
-    {% for s in surahs %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}
-  </ul>
+    {% for s in items %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}
+  </ul>{% endfor %}
   <div class="qb-print-cta">
     <div><h2>تحتاج أسئلة أكثر؟</h2><p>اصنع مسابقة دينية مطبوعة باختيارك من أكثر من 200 سؤال، أو اطبع شهادات تقدير لكل طلاب الحلقة بالأسماء.</p></div>
     <div class="pg-actions" style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-gold" href="{% url 'kids_questions_print' %}">مولّد المسابقات</a><a class="btn" href="{% url 'quran_certificate' %}?mode=batch">شهادات الحلقة</a></div>

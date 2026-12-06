@@ -296,10 +296,16 @@
 
     <script>
       (function(){
-        var b = document.querySelector('.menu-btn'), n = document.getElementById('site-nav');
+        /* منيو الموبايل: بياخد طول الشاشة المتاح ويتسكرل جواه، والصفحة وراه بتقف، وبيتقفل لما تدوس برّه أو على رابط */
+        var b = document.querySelector('.menu-btn'), n = document.getElementById('site-nav'), h = document.querySelector('.site-header'), root = document.documentElement;
         if(!b || !n) return;
-        b.addEventListener('click', function(){ var o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
-        document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && n.classList.contains('open')){ n.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); b.focus(); } });
+        function fit(){ if(!h) return; var top = Math.max(0, h.getBoundingClientRect().bottom); n.style.setProperty('--nav-max', (window.innerHeight - top) + 'px'); }
+        function set(o){ n.classList.toggle('open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); root.classList.toggle('nav-locked', o); if(o){ fit(); n.scrollTop = 0; } }
+        b.addEventListener('click', function(e){ e.stopPropagation(); set(!n.classList.contains('open')); });
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && n.classList.contains('open')){ set(false); b.focus(); } });
+        document.addEventListener('click', function(e){ if(n.classList.contains('open') && !(h && h.contains(e.target))) set(false); });
+        n.addEventListener('click', function(e){ var a = e.target.closest('a'); if(a && n.classList.contains('open')) set(false); });
+        window.addEventListener('resize', function(){ if(n.classList.contains('open')){ if(window.innerWidth > 1180) set(false); else fit(); } });
       })();
       (function(){
         var d = document.querySelector('.nav-drop'); if(!d) return;
