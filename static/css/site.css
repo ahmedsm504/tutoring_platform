@@ -360,7 +360,7 @@ p { margin: 0 0 1em; }
 @media (max-width: 1000px) { .with-aside { grid-template-columns: 1fr; } }
 .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; list-style: none; padding: 0; margin: 0; }
 .post-card { display: flex; flex-direction: column; height: 100%; }
-.post-card a.cover { display: block; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: var(--green-tint); }
+.post-card a.cover { display: block; aspect-ratio: 1200 / 630; border-radius: var(--radius); overflow: hidden; background: var(--green-tint); }
 .post-card a.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
 .post-card:hover a.cover img { transform: scale(1.03); }
 .post-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .86rem; color: var(--muted); margin: 14px 0 6px; }
@@ -370,7 +370,7 @@ p { margin: 0 0 1em; }
 .post-card h3 a:hover { color: var(--green); }
 .post-card p { color: var(--muted); font-size: .96rem; margin: 0; }
 .featured { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; margin-bottom: 56px; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
-.featured a.cover { aspect-ratio: 16 / 10; border-radius: var(--radius-lg); }
+.featured a.cover { aspect-ratio: 1200 / 630; border-radius: var(--radius-lg); }
 .featured h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); margin: 6px 0 10px; }
 .featured h2 a { color: var(--ink); text-decoration: none; }
 @media (max-width: 800px) { .featured { grid-template-columns: 1fr; } }
@@ -394,12 +394,14 @@ p { margin: 0 0 1em; }
 .article-head .post-meta { color: #d6e0ff; margin: 0 0 12px; }
 .article-head .post-meta a { color: #ffefc7; }
 .article-cover { max-width: 980px; margin: -40px auto 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
-.article-cover img { width: 100%; max-height: 520px; object-fit: cover; }
+/* كل أغلفة المقالات 1200×630: بتظهر كاملة بنسبتها من غير قص ولا مط، على الموبايل والكمبيوتر */
+.article-cover img { width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; }
+@media (max-width: 760px) { .article-cover { margin-top: -16px; border-radius: var(--radius); } }
 .article-body { font-size: 1.12rem; line-height: 2.05; color: #1c2b5e; }
 .article-body p { margin: 0 0 1.25em; }
 .article-body h2, .article-body h3 { margin-top: 1.6em; }
 .article-body blockquote { border-right: 3px solid var(--gold); margin: 1.5em 0; padding: 4px 20px 4px 0; color: var(--green-deep); font-weight: 500; }
-.article-body img { border-radius: var(--radius); margin: 1em auto; height: auto; }
+.article-body img { border-radius: var(--radius); margin: 1em auto; height: auto; max-width: 100%; }
 .share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 22px 0; border-block: 1px solid var(--line); margin: 36px 0; }
 .share strong { margin-left: 6px; }
 .share a, .share button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); text-decoration: none; font-family: inherit; font-size: .9rem; cursor: pointer; }
@@ -493,6 +495,8 @@ html[dir="ltr"] .qv { direction: rtl; unicode-bidi: isolate; }
 .stat-link .stat-label::after { content: " ←"; opacity: .7; }
 @media (max-width: 640px) {
   .stats-band { grid-template-columns: 1fr 1fr; gap: 2px; }
+  /* عدد فردي من الإحصائيات: الأخير ياخد السطر كله بدل خانة فاضية */
+  .stats-band > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .stat + .stat::before { display: none; }
   .stat, .stat-link { padding: 12px; gap: 10px; }
   .stat:has(.stat-link) { padding: 0; }
