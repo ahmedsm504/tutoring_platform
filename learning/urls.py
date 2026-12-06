@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import views
 from . import views_planner as vp
@@ -44,6 +45,9 @@ urlpatterns = [
     path('quran/certificate/', views.certificate, name='quran_certificate'),
     path('ramadan/', views.ramadan, name='ramadan'),
     path('quran/khatma/', vp.khatma, name='khatma_planner'),
+    # روابط قديمة جوه بعض المقالات العربي (اسم صفحة الإنجليزي من غير /en/) -> حاسبة الختمة العربي
+    path('quran/khatam-planner/', RedirectView.as_view(url='/quran/khatma/', permanent=True)),
+    path('quran/khatam-planner/<slug:slug>/', RedirectView.as_view(url='/quran/khatma/%(slug)s/', permanent=True)),
     path('quran/khatma/<slug:slug>/', vp.khatma, name='khatma_preset'),
     path('quran/hifz-plan/', vp.hifz, name='hifz_planner'),
     path('quran/hifz-plan/<slug:slug>/', vp.hifz, name='hifz_preset'),

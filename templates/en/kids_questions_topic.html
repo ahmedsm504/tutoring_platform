@@ -39,6 +39,7 @@
     {% endfor %}
   </ol>
   <div class="kd-result" id="qb-done" role="status" hidden></div>
+  {% include 'includes/share_bar.html' with title=t.seo_title label='Challenge your friends:' en=True %}
   <h2 class="kd-sec">More topics</h2>
   <ul class="qb-topics qb-topics-sm">{% for o in others %}<li><a href="{{ o.url }}"><span class="qb-emoji" aria-hidden="true">{{ o.emoji }}</span><strong>{{ o.title }}</strong><small>{{ o.count }} questions</small></a></li>{% endfor %}</ul>
   <aside class="related-learn surah-links"><h2 style="font-size:1.15rem;">Keep learning</h2><ul>

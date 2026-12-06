@@ -1,0 +1,21 @@
+{# شريط مشاركة للصفحة الحالية: title = نص الرسالة، label = العنوان الصغير، en = إنجليزي. كل مشاركة على واتساب = زيارات جديدة ببلاش #}
+<div class="share no-print" data-share-bar>
+  <strong>{% if en %}{{ label|default:'Share:' }}{% else %}{{ label|default:'شارك الصفحة:' }}{% endif %}</strong>
+  <a href="https://wa.me/?text={{ title|urlencode }}%20{{ canonical_url|urlencode }}" target="_blank" rel="noopener" data-share-net="whatsapp">{% if en %}WhatsApp{% else %}واتساب{% endif %}</a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|urlencode }}" target="_blank" rel="noopener" data-share-net="facebook">{% if en %}Facebook{% else %}فيسبوك{% endif %}</a>
+  <a href="https://t.me/share/url?url={{ canonical_url|urlencode }}&amp;text={{ title|urlencode }}" target="_blank" rel="noopener" data-share-net="telegram">{% if en %}Telegram{% else %}تليجرام{% endif %}</a>
+  <button type="button" data-share-copy="{{ canonical_url }}" data-done="{% if en %}Copied ✓{% else %}اتنسخ ✓{% endif %}">{% if en %}Copy link{% else %}نسخ الرابط{% endif %}</button>
+</div>
+<script>
+(function(){
+  if (window.__shareBar) return; window.__shareBar = 1;
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-share-copy]');
+    if (b) { var u = b.getAttribute('data-share-copy'), t = b.textContent;
+      var ok = function(){ b.textContent = b.getAttribute('data-done'); setTimeout(function(){ b.textContent = t; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function(){}); if (window.gtag) gtag('event', 'share', {method: 'copy', item_id: location.pathname}); return; }
+    var a = e.target.closest('[data-share-net]');
+    if (a && window.gtag) gtag('event', 'share', {method: a.getAttribute('data-share-net'), item_id: location.pathname});
+  });
+})();
+</script>

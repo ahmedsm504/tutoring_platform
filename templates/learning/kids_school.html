@@ -49,6 +49,7 @@
     {% for c in cats %}<li><a href="{{ c.url }}" data-cat="{{ c.key }}"><span class="ic" aria-hidden="true">{{ c.icon }}</span><strong>{{ c.title }}</strong><small class="sc-p">0%</small><span class="sc-bar"><i></i></span></a></li>{% endfor %}
     {% for s in cfg.streaks %}<li><a href="{% if s.store == 'daily' %}{% url 'kids_games' %}#daily{% else %}{% url 'kids_adhkar' %}{% endif %}" data-streak="{{ s.key }}"><span class="ic" aria-hidden="true">{{ s.icon }}</span><strong>{{ s.title }}</strong><small class="sc-p"></small></a></li>{% endfor %}
   </ul>
+  {% include 'includes/share_bar.html' with title='مدرسة العجمي للأطفال: نجوم ومستويات وأوسمة لتعلّم القرآن باللعب 🎒' label='شارك مع أهالي أصحاب طفلك:' %}
   <div class="article kd-parents">
     <h2>لولي الأمر</h2>
     <p>التقدم كله محفوظ على هذا الجهاز فقط، ولا نرسل أي بيانات عن طفلك. اجعل المستوى الجديد مناسبة صغيرة للاحتفال، واطبع له <a href="{% url 'kids_corner' %}#certificate">شهادة النجوم</a> باسمه.</p>

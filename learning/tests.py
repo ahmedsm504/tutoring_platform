@@ -769,3 +769,21 @@ class EnglishQuestionBankTests(TestCase):
                 self.assertContains(self.client.get(f'/kids/questions/{t["slug"]}/'), f'hreflang="en" href="https://alagme.com{t["url"]}"')
         self.assertContains(self.client.get('/en/kids/questions/printable/'), 'id="pg-bank"')
         self.assertEqual(self.client.get('/en/kids/questions/nope/').status_code, 404)
+
+
+class ShareAndLinksTests(TestCase):
+    """شريط المشاركة على أدوات الموقع، وتحويل روابط حاسبة الختمة القديمة"""
+
+    def test_share_bars(self):
+        for page in ('/kids/questions/', '/kids/questions/seerah/', '/en/kids/questions/seerah/', '/kids/worksheets/',
+                     '/kids/worksheets/surat-al-fil/', '/kids/school/', '/kids/games/', '/en/kids/games/',
+                     '/quran/halaqa-schedule/', '/quran/36/hifz/', '/courses/juz-amma/', '/en/courses/arabic-alphabet/'):
+            r = self.client.get(page)
+            self.assertContains(r, 'data-share-bar', msg_prefix=page)
+            self.assertContains(r, 'https://wa.me/?text=', msg_prefix=page)
+
+    def test_old_khatam_links_redirect(self):
+        r = self.client.get('/quran/khatam-planner/')
+        self.assertRedirects(r, '/quran/khatma/', status_code=301)
+        r = self.client.get('/quran/khatam-planner/ramadan/')
+        self.assertEqual((r.status_code, r['Location']), (301, '/quran/khatma/ramadan/'))

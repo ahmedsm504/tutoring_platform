@@ -33,6 +33,16 @@
   function stars(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '⭐' : '☆'; return s; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function track(n, p) { if (window.gtag) window.gtag('event', n, p || {}); }
+  // بعد ما اللعبة تخلص: زرار «تحدّى صاحبك» على واتساب برابط اللعبة نفسها
+  function challenge(msgEl, hash, text) {
+    var a = document.createElement('a');
+    a.className = 'btn btn-gold'; a.style.cssText = 'display:inline-flex;margin-top:8px';
+    a.href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + location.origin + location.pathname + hash);
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = EN ? '📲 Challenge a friend' : '📲 تحدّى صاحبك على واتساب';
+    a.addEventListener('click', function () { track('share', { method: 'whatsapp_challenge', item_id: location.pathname + hash }); });
+    msgEl.appendChild(document.createElement('br')); msgEl.appendChild(a);
+  }
   function open(box, chips, btn) {
     chips.forEach(function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
     box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -71,6 +81,7 @@
             var d = load(); if (d[day] == null || right > d[day]) d[day] = right; save(d);
             paintStreak();
             $('kd-daily-msg').textContent = T.dailyDone(right, items.length);
+            challenge($('kd-daily-msg'), '#daily', EN ? 'I got ' + right + '/5 in today\'s Islamic challenge. Your turn!' : 'جبت ' + right + ' من 5 في تحدي اليوم. دورك!');
             track('kids_daily', { score: right, streak: streak(d) });
           }
         });
@@ -106,6 +117,7 @@
               var t = n ? award(g.id, n) : 0;
               opts.innerHTML = '';
               $('kd-complete-msg').textContent = T.completeDone(right, g.qs.length, stars(n), t, n === 3);
+              challenge($('kd-complete-msg'), '#complete', EN ? 'I completed the verses of Surah ' + g.name + ': ' + right + '/' + g.qs.length + '. Can you?' : 'كمّلت آيات سورة ' + g.name + ': ' + right + ' من ' + g.qs.length + '. تقدر تعملها؟');
               track('kids_game_complete', { surah: g.s, score: right });
             }, ok ? 700 : 1500);
           });
@@ -144,6 +156,7 @@
             if (done === g.pairs.length) {
               var n = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1, t = award(g.id, n);
               $('kd-match-msg').textContent = T.matchDone(stars(n), mistakes, t);
+              challenge($('kd-match-msg'), '#match', 'وصّلت كلمات سورة ' + g.name + ' بمعانيها ' + stars(n) + '. جرّب انت!');
               track('kids_game_match', { set: g.id, mistakes: mistakes });
             }
           } else {
@@ -181,6 +194,7 @@
             if (found === g.pairs.length) {
               var extra = moves - g.pairs.length, n = extra <= 4 ? 3 : extra <= 9 ? 2 : 1, t = award(g.id, n);
               $('kd-memory-msg').textContent = T.memoryDone(moves, stars(n), t);
+              challenge($('kd-memory-msg'), '#memory', EN ? 'I matched all the cards in ' + moves + ' moves. Can you do better?' : 'لاقيت كل البطاقات في ' + moves + ' محاولة. تقدر أقل؟');
               track('kids_game_memory', { board: g.id, moves: moves });
             }
           } else {
