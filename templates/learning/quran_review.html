@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}جدول مراجعة القرآن اليومي: راجع إيه النهارده؟ | العجمي{% endblock %}
+{% block meta_description %}أداة مجانية بتقولك تراجع أنهي سور وصفحات النهارده على قد وقتك، بالتكرار المتباعد: اللي حافظه كويس يتأجل، واللي بتنساه يرجعلك أسرع.{% endblock %}
+{% block meta_keywords %}جدول مراجعة القرآن, مراجعة الحفظ, ورد المراجعة اليومي, كيف أراجع القرآن, تثبيت حفظ القرآن{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_review' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/adhkar.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"راجع إيه النهارده؟","item":"{{ SITE_URL }}{% url 'quran_review' %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.rv-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.rv-set select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink)}
+.rv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.rv-stats li{padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:center;font-size:.9rem}
+.rv-stats b{display:block;font-size:1.5rem;color:var(--green)}
+.rv-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.rv-item{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.rv-item.done{opacity:.6;border-color:var(--green)}
+.rv-item h3{margin:0;font-size:1.1rem}
+.rv-item .m{color:var(--muted);font-size:.88rem;margin:4px 0 10px}
+.rv-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:.9rem}
+.rv-rate{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rv-rate button{padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.rv-rate button:hover{border-color:var(--gold)}
+.rv-empty{padding:18px;border-radius:16px;background:var(--surface);border:1px dashed var(--line)}
+.rv-empty .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rv-done{display:none;padding:20px;border-radius:16px;text-align:center;background:linear-gradient(135deg,#e7f6ee,#fff7e0);border:1px solid var(--line);margin:0 0 16px}
+.rv-done.show{display:block}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">راجع إيه النهارده؟</li></ol>
+  <h1>راجع إيه النهارده؟ ورد مراجعة القرآن اليومي</h1>
+  <p>قولنا حافظ إيه وقد إيه وقتك، والأداة بتطلعلك ورد كل يوم. بعد كل مراجعة قول راجعتها إزاي: اللي حافظه كويس يتأجل، واللي بتنساه يرجعلك بسرعة.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:860px;">
+  <div class="rv-set">
+    <label for="rv-budget"><strong>بتراجع قد إيه في اليوم؟</strong></label>
+    <select id="rv-budget"><option value="1">صفحة واحدة</option><option value="2">صفحتين</option><option value="3">3 صفحات</option><option value="5" selected>5 صفحات</option><option value="10">10 صفحات (نص جزء)</option><option value="20">جزء كامل</option></select>
+    <a href="{% url 'quran_tracker' %}" style="margin-inline-start:auto;">✏️ عدّل السور اللي حافظها</a>
+  </div>
+  <ul class="rv-stats" aria-live="polite">
+    <li><b data-s="units">0</b>مقطع محفوظ</li>
+    <li><b data-s="due">0</b>مستحق مراجعة</li>
+    <li><b data-s="strong">0</b>ثابت عندك</li>
+    <li><b data-s="streak">0</b>يوم ورا بعض</li>
+  </ul>
+  <div class="rv-empty" data-empty hidden>
+    <strong>لسه معلّمتش أي سورة إنك حافظها.</strong>
+    <p style="margin:6px 0 0;">اختار بسرعة، أو علّم السور واحدة واحدة من <a href="{% url 'quran_tracker' %}">متابعة الحفظ</a>:</p>
+    <div class="btns">
+      <button class="btn" type="button" data-quick="78-114">حافظ جزء عمّ</button>
+      <button class="btn" type="button" data-quick="67-77">حافظ جزء تبارك</button>
+      <button class="btn" type="button" data-quick="1-1">حافظ الفاتحة</button>
+      <button class="btn" type="button" data-quick="18-18">حافظ سورة الكهف</button>
+      <button class="btn" type="button" data-quick="36-36">حافظ سورة يس</button>
+    </div>
+  </div>
+  <div class="rv-done" data-done><strong style="font-size:1.15rem;">🎉 خلصت ورد مراجعة النهارده</strong><p style="margin:6px 0 0;">تعالى بكرة يطلعلك الورد الجديد. ولو عندك وقت زيادة تقدر <button class="btn" type="button" data-more style="margin-top:8px;">تزوّد مقطع كمان</button></p></div>
+  <h2 style="font-size:1.2rem;" data-title>ورد النهارده</h2>
+  <ol class="rv-list" data-list></ol>
+  <p class="m" style="color:var(--muted);font-size:.85rem;margin-top:14px;">كل حاجة محفوظة على جهازك بس، من غير تسجيل. وهي نفس السور اللي بتعلّمها في <a href="{% url 'quran_tracker' %}">متابعة الحفظ</a>.</p>
+  <div class="article" style="margin-top:34px;">
+    <h2>إزاي الأداة بتختار تراجع إيه؟</h2>
+    <ul>
+      <li>السور الطويلة بتتقسم مقاطع كل واحد حوالي 3 صفحات من مصحف المدينة، والقصيرة كل سورة مقطع.</li>
+      <li>بعد ما تراجع، اختار: <strong>«حافظها كويس»</strong> فالمقطع يتأجل لمدة أطول (يومين، ثم 4، ثم أسبوع، ثم أسبوعين، ثم شهر)، أو <strong>«فيها أخطاء»</strong> فيرجع بعد نفس المدة، أو <strong>«نسيت كتير»</strong> فيرجعلك بكرة.</li>
+      <li>كل يوم بيطلعلك المقاطع اللي فات ميعادها أكتر، لحد ما توصل لعدد الصفحات اللي اخترته.</li>
+    </ul>
+    <p>عايز تفهم الطريقة أكتر؟ اقرأ <a href="/blog/quran-revision-system/">كيف تراجع حفظك ولا تنساه</a>، وجرّب <a href="{% url 'quran_tasmee' %}">التسميع بالصوت</a> وانت بتراجع.</p>
+  </div>
+  {% include 'includes/share_bar.html' with title='راجع إيه النهارده؟ أداة مجانية لورد مراجعة القرآن اليومي' %}
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز معلمة تسمّعلك مراجعتك وتصحح أخطاءك؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=quran-review">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{{ units|json_script:"rv-units" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/review.js' %}" defer></script>{% endblock %}

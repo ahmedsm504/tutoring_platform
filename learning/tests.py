@@ -859,6 +859,75 @@ class AyahPagesTests(TestCase):
         from config.sitemaps import AyahSitemap
         sm = AyahSitemap()
         items = sm.items()
-        self.assertEqual(len(items), 6237)
+        self.assertEqual(len(items), 6237 + 4)   # + صفحات الأذكار الأربعة
         self.assertEqual(sm.priority('/quran/2/255/'), 0.8)
         self.assertEqual(sm.priority('/quran/2/1/'), 0.5)
+        self.assertEqual(sm.priority('/adhkar/morning/'), 0.9)
+
+
+class AdhkarTests(TestCase):
+    """الأذكار اليومية للكبار + السبحة"""
+
+    def test_pages(self):
+        from learning import adhkar
+        self.assertContains(self.client.get('/adhkar/'), 'أذكار الصباح')
+        for slug in adhkar.SLUG_ORDER:
+            r = self.client.get(f'/adhkar/{slug}/')
+            self.assertEqual(r.status_code, 200)
+            html = r.content.decode()
+            import re
+            desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+            self.assertLessEqual(len(desc), 160)
+            self.assertIn('index, follow', html)
+            self.assertIn('data-adhkar=', html)
+        self.assertContains(self.client.get('/adhkar/tasbeeh/'), 'data-tasbeeh')
+        self.assertEqual(self.client.get('/adhkar/nope/').status_code, 404)
+
+    def test_every_item_has_source_and_count(self):
+        from learning import adhkar
+        for kind in ('sabah', 'masaa', 'salah', 'nawm'):
+            items = adhkar.items(kind)
+            self.assertEqual(len({d['id'] for d in items}), len(items), kind)
+            for d in items:
+                self.assertTrue(d['src'].strip(), d['id'])
+                self.assertGreaterEqual(d['count'], 1)
+                self.assertTrue(d.get('text') or d.get('quran'), d['id'])
+
+    def test_morning_evening_variants(self):
+        from learning import adhkar
+        m = {d['id']: d for d in adhkar.items('sabah')}
+        e = {d['id']: d for d in adhkar.items('masaa')}
+        self.assertTrue(m['mulk']['text'].startswith('أصبحنا'))
+        self.assertTrue(e['mulk']['text'].startswith('أمسينا'))
+        self.assertIn('kalimat', e)
+        self.assertNotIn('kalimat', m)
+        self.assertIn('adada', m)
+        self.assertNotIn('adada', e)
+
+    def test_quran_from_mushaf(self):
+        from learning import adhkar, quran
+        kursi = next(d for d in adhkar.items('nawm') if d['id'] == 'kursi')
+        self.assertEqual(kursi['quran'][0]['verses'], quran.verses(2, 255, 255))
+        self.assertIn('/quran/2/255/', self.client.get('/adhkar/sleep/').content.decode())
+
+
+class QuranReviewTests(TestCase):
+    """«راجع إيه النهارده؟»"""
+
+    def test_units_cover_quran(self):
+        from learning import ayah, quran
+        units = ayah.review_units()
+        self.assertEqual(len({u['id'] for u in units}), len(units))
+        for m in quran.index():
+            us = [u for u in units if u['s'] == m['id']]
+            self.assertEqual((us[0]['from'], us[-1]['to']), (1, m['count']))
+            for a, b in zip(us, us[1:]):
+                self.assertEqual(b['from'], a['to'] + 1)
+        self.assertAlmostEqual(sum(ayah.surah_pages()), 604, delta=1)
+        self.assertEqual(len([u for u in units if u['s'] == 2]), 16)
+
+    def test_page(self):
+        r = self.client.get('/quran/review/')
+        self.assertContains(r, 'rv-units')
+        self.assertContains(r, 'js/review')
+        self.assertContains(self.client.get('/quran/hifz-tracker/'), '/quran/review/')

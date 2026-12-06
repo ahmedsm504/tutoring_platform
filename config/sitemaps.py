@@ -59,6 +59,9 @@ class StaticViewSitemap(Sitemap):
         ('kids_surah_quiz', 0.8, 'weekly'),
         ('kids_adab', 0.7, 'monthly'),
         ('kids_adhkar', 0.8, 'monthly'),
+        ('adhkar_index', 0.9, 'monthly'),
+        ('adhkar_tasbeeh', 0.8, 'monthly'),
+        ('quran_review', 0.8, 'monthly'),
         ('kids_games', 0.7, 'monthly'),
         ('kids_questions', 0.9, 'weekly'),
         ('kids_school', 0.6, 'monthly'),
@@ -387,13 +390,16 @@ class AyahSitemap(Sitemap):
 
     def items(self):
         from learning.ayah import all_urls
-        return ['/quran/search/'] + all_urls()
+        from learning.adhkar import SLUG_ORDER
+        return ['/quran/search/'] + [f'/adhkar/{s}/' for s in SLUG_ORDER] + all_urls()
 
     def location(self, obj):
         return obj
 
     def priority(self, obj):
         from learning.ayah import NAMES
+        if obj.startswith('/adhkar/'):
+            return 0.9
         if obj == '/quran/search/' or tuple(int(x) for x in obj.strip('/').split('/')[1:]) in NAMES:
             return 0.8
         return 0.5

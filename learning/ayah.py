@@ -182,5 +182,39 @@ def search(q, limit=100):
     return total, res
 
 
+@lru_cache(maxsize=1)
+def surah_pages():
+    """حجم كل سورة بالصفحات (تقريبي): عدد حروفها ÷ متوسط حروف الصفحة في مصحف المدينة (604 صفحة)"""
+    raw = _search_raw()['spelled']
+    sizes = [sum(len(x.replace(' ', '')) for x in v) for v in raw]
+    per_page = sum(sizes) / mushaf.TOTAL_PAGES
+    return [round(n / per_page, 1) or 0.1 for n in sizes]
+
+
+@lru_cache(maxsize=1)
+def review_units(chunk=3):
+    """وحدات المراجعة: السورة القصيرة (4 صفحات أو أقل) وحدة واحدة، والطويلة بتتقسم كل 3 صفحات من المصحف.
+    كل وحدة: id ('2:3' مثلًا)، s، from، to، pages (تقريبي)، label"""
+    sizes = surah_pages()
+    out = []
+    for m in quran.index():
+        s, count = m['id'], m['count']
+        if sizes[s - 1] <= 4:
+            out.append({'id': f'{s}', 's': s, 'from': 1, 'to': count, 'pages': sizes[s - 1], 'label': ''})
+            continue
+        p1, p2 = page_of(s, 1), page_of(s, count)
+        starts = [1] + [a for (ss, a) in mushaf.PAGE_START[p1:p2] if ss == s and a > 1]
+        pages_list = list(range(p1, p2 + 1))
+        k = 0
+        for i in range(0, len(starts), chunk):
+            a = starts[i]
+            b = starts[i + chunk] - 1 if i + chunk < len(starts) else count
+            ps = pages_list[i:i + chunk]
+            k += 1
+            out.append({'id': f'{s}:{k}', 's': s, 'from': a, 'to': b, 'pages': float(len(ps)),
+                        'label': f'الآيات {a}–{b} (صفحة {ps[0]}' + (f'–{ps[-1]})' if len(ps) > 1 else ')')})
+    return out
+
+
 def all_urls():
     return [url(m['id'], a) for m in quran.index() for a in range(1, m['count'] + 1)]

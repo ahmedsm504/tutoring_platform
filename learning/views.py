@@ -336,6 +336,14 @@ def quran_tracker(request):
     return render(request, 'learning/quran_tracker.html', {'surahs': quran.index()})
 
 
+def quran_review(request):
+    """«راجع إيه النهارده؟»: ورد مراجعة يومي بالتكرار المتباعد من السور المعلّمة في متابعة الحفظ (على جهاز الزائر)"""
+    from . import ayah
+    names = {m['id']: m['name'] for m in quran.index()}
+    units = [dict(u, name=names[u['s']]) for u in ayah.review_units()]
+    return render(request, 'learning/quran_review.html', {'units': units, 'surahs': quran.index()})
+
+
 def quran_surah(request, n):
     if not 1 <= n <= 114:
         raise Http404
@@ -397,6 +405,26 @@ def quran_search(request):
     if q:
         resp['X-Robots-Tag'] = 'noindex, follow'
     return resp
+
+
+def adhkar_index(request):
+    """الأذكار اليومية للكبار: الصباح والمساء وبعد الصلاة والنوم + السبحة (learning/adhkar.py)"""
+    from . import adhkar
+    return render(request, 'learning/adhkar_index.html', {'pages': adhkar.all_pages()})
+
+
+def adhkar_page(request, slug):
+    from . import adhkar
+    p = adhkar.page(slug)
+    if not p:
+        raise Http404
+    others = [x for x in adhkar.all_pages() if x['slug'] != slug]
+    return render(request, 'learning/adhkar_page.html', {'p': p, 'others': others})
+
+
+def adhkar_tasbeeh(request):
+    from . import adhkar
+    return render(request, 'learning/adhkar_tasbeeh.html', {'tasbeeh': adhkar.TASBEEH, 'pages': adhkar.all_pages()})
 
 
 def _surah_links(n, exclude=()):

@@ -80,6 +80,18 @@ def tools_for(post, key):
     tools = []
     if re.search(r'رمضان|ramadan', title, re.I) or (ramadan_season and key == 'general'):
         tools.append(('/ramadan/', 'خطة رمضان مع القرآن 🌙'))
+    # الأذكار والتفسير: روابط للصفحات الجديدة لو المقال عنهم (لغير مقالات الأطفال)
+    if key not in ('kids', 'teens'):
+        if re.search(r'أذكار الصباح|اذكار الصباح|أذكار المساء|اذكار المساء|morning-adhkar|evening-adhkar', title, re.I):
+            tools.append(('/adhkar/morning/', 'أذكار الصباح والمساء بالعدّاد 📿'))
+        elif re.search(r'أذكار النوم|اذكار النوم|sleep', title, re.I) and re.search(r'ذكر|أذكار|اذكار|دعاء|adhkar|dua', title, re.I):
+            tools.append(('/adhkar/sleep/', 'أذكار النوم بالعدّاد 🌙'))
+        elif re.search(r'بعد الصلاة|after-prayer', title, re.I):
+            tools.append(('/adhkar/after-prayer/', 'الأذكار بعد الصلاة بالعدّاد 🕌'))
+        elif re.search(r'أذكار|اذكار|التسبيح|الاستغفار|سبحة|adhkar|tasbeeh|istighfar', title, re.I):
+            tools.append(('/adhkar/', 'الأذكار اليومية بالعدّاد والسبحة 📿'))
+        if re.search(r'تفسير|معنى آية|معنى اية|tafsir', title, re.I):
+            tools.append(('/quran/search/', 'ابحث عن آية بكلمة واقرأ تفسيرها 🔎'))
     # الكورسات المجانية الجديدة (/courses/) على حسب موضوع المقال بالظبط
     if re.search(r'الوقف|الابتداء|السكت|waqf', title, re.I):
         tools.append(('/courses/waqf-ibtida/', 'كورس الوقف والابتداء المجاني 🎓'))

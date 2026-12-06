@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}الأذكار اليومية مكتوبة بالعداد: الصباح والمساء والنوم | العجمي{% endblock %}
+{% block meta_description %}أذكار الصباح والمساء والنوم وبعد الصلاة مكتوبة كاملة من القرآن والسنة الصحيحة، بعدّاد لكل ذكر ومصدره وفضله، مع سبحة إلكترونية مجانية.{% endblock %}
+{% block meta_keywords %}الأذكار اليومية, أذكار الصباح والمساء, أذكار النوم, الأذكار بعد الصلاة, سبحة إلكترونية, حصن المسلم{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'adhkar_index' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/adhkar.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الأذكار اليومية","item":"{{ SITE_URL }}{% url 'adhkar_index' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">الأذكار اليومية</li></ol>
+  <h1>الأذكار اليومية مكتوبة بالعدّاد</h1>
+  <p>أذكار الصباح والمساء والنوم وبعد الصلاة من القرآن والسنة الصحيحة. كل ذكر معاه عدده ومصدره وفضله، واضغط عليه يعدّ لوحده.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <ul class="dk-cards">
+    {% for o in pages %}<li><a href="{% url 'adhkar_page' o.slug %}"><span class="e">{{ o.emoji }}</span><strong>{{ o.name }}</strong><small>{{ o.n }} ذكر بالعدّاد والمصدر. {{ o.when }}</small></a></li>{% endfor %}
+    <li><a href="{% url 'adhkar_tasbeeh' %}"><span class="e">📿</span><strong>السبحة الإلكترونية</strong><small>عدّاد تسبيح على الموبايل: اختار الذكر والهدف (33 أو 100) وعدّ بالضغط.</small></a></li>
+    <li><a href="{% url 'kids_adhkar' %}"><span class="e">🧒</span><strong>أذكار الطفل اليومية</strong><small>أذكار مبسطة للأطفال مع أسئلة ونجوم.</small></a></li>
+  </ul>
+  <h2 style="font-size:1.25rem;margin-top:28px;">ليه الصفحة دي مختلفة؟</h2>
+  <ul>
+    <li><strong>الآيات من المصحف نفسه</strong> بالرسم العثماني، ومع كل آية لينك لتفسيرها الميسر.</li>
+    <li><strong>كل حديث مكتوب مصدره</strong>، واللي مش في البخاري ومسلم مكتوب معاه مين صحّحه أو حسّنه. والأذكار اللي في سندها ضعف مشهور سبناها.</li>
+    <li><strong>عدّاد لكل ذكر</strong> بيفتكر وصلت لفين لحد آخر اليوم، وتقدر تكبّر الخط.</li>
+  </ul>
+  {% include 'includes/share_bar.html' with title='الأذكار اليومية مكتوبة بالعداد: الصباح والمساء والنوم وبعد الصلاة' %}
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز تحفظ القرآن وتتعلم التجويد مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=adhkar">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
