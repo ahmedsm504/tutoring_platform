@@ -859,7 +859,7 @@ class AyahPagesTests(TestCase):
         from config.sitemaps import AyahSitemap
         sm = AyahSitemap()
         items = sm.items()
-        self.assertEqual(len(items), 6237 + 4)   # + صفحات الأذكار الأربعة
+        self.assertEqual(len(items), 6237 + 4 + 42)   # + صفحات الأذكار الأربعة + الأربعين النووية
         self.assertEqual(sm.priority('/quran/2/255/'), 0.8)
         self.assertEqual(sm.priority('/quran/2/1/'), 0.5)
         self.assertEqual(sm.priority('/adhkar/morning/'), 0.9)
@@ -956,3 +956,33 @@ class AsmaAllahTests(TestCase):
         self.assertContains(r, '/quran/51/58/')
         self.assertContains(r, 'an-data')
         self.assertContains(r, 'index, follow')
+
+
+class NawawiTests(TestCase):
+    """الأربعون النووية للأطفال"""
+
+    def test_data(self):
+        from learning import nawawi
+        hs = nawawi.hadiths()
+        self.assertEqual(len(hs), 42)
+        for h in hs:
+            self.assertTrue(h['text'].startswith('عَنْ'), h['n'])
+            self.assertTrue(h['src'] and h['explain'] and len(h['lessons']) == 2, h['n'])
+            self.assertIn(h['right'], h['opts'])
+            self.assertEqual(len(set(h['opts'])), 3, h['n'])
+            # التخريج بيتشال من المتن (بيتكتب منفصل)
+            self.assertNotIn('حَدِيثٌ حَسَنٌ', h['text'], h['n'])
+        self.assertIn('إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ', hs[0]['text'])
+        self.assertIn('وَفِي رِوَايَةٍ لِمُسْلِمٍ', hs[4]['text'])
+        self.assertIn('وَفِي رِوَايَةِ غَيْرِ التِّرْمِذِيِّ', hs[18]['text'])
+
+    def test_pages(self):
+        r = self.client.get('/kids/nawawi/')
+        self.assertContains(r, '/kids/nawawi/42/')
+        r = self.client.get('/kids/nawawi/16/')
+        self.assertContains(r, 'لا تغضب')
+        self.assertContains(r, 'رواه البخاري')
+        import re
+        desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
+        self.assertLessEqual(len(desc), 160)
+        self.assertEqual(self.client.get('/kids/nawawi/43/').status_code, 404)

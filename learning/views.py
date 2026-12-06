@@ -417,6 +417,26 @@ def asma_allah(request):
     return render(request, 'learning/asma_allah.html', {'names': names, 'game': game, 'asma_ayah': asma_ayah})
 
 
+def kids_nawawi(request):
+    """الأربعون النووية بشرح مبسط للأطفال والأسرة (learning/nawawi.py)"""
+    from . import nawawi
+    return render(request, 'learning/kids_nawawi.html', {'hadiths': nawawi.hadiths(), 'note': nawawi.NOTE})
+
+
+def kids_nawawi_hadith(request, n):
+    from . import nawawi
+    h = nawawi.get(n)
+    if not h:
+        raise Http404
+    hs = nawawi.hadiths()
+    desc = f'شرح حديث «{h["title"]}» للأطفال بأسلوب مبسط: الحديث رقم {n} من الأربعين النووية بنصه وتخريجه، ودروس نتعلمها وسؤال.'
+    if len(desc) > 158:
+        desc = f'شرح حديث «{h["title"]}» للأطفال: الحديث {n} من الأربعين النووية بنصه وتخريجه ودروسه.'
+    return render(request, 'learning/kids_nawawi_hadith.html', {
+        'h': h, 'desc': desc[:160], 'note': nawawi.NOTE,
+        'prev': hs[n - 2] if n > 1 else None, 'next': hs[n] if n < len(hs) else None})
+
+
 def adhkar_index(request):
     """الأذكار اليومية للكبار: الصباح والمساء وبعد الصلاة والنوم + السبحة (learning/adhkar.py)"""
     from . import adhkar

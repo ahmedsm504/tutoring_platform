@@ -128,6 +128,8 @@ def tools_for(post, key):
             tools.append(('/kids/worksheets/', 'أوراق عمل للأطفال للطباعة 🖨️'))
         if re.search(r'دعاء|أذكار|اذكار|adhkar|dua', title, re.I):
             tools.append(('/kids/adhkar/', 'أذكار الطفل اليومية 🤲'))
+        if re.search(r'النووية|حديث|أحاديث|احاديث|hadith', title, re.I):
+            tools.append(('/kids/nawawi/', 'الأربعون النووية للأطفال بشرح مبسط 📜'))
         if re.search(r'آداب|أدب|أخلاق|adab|manners|etiquette', title, re.I):
             tools.append(('/kids/adab/', 'آداب الطفل المسلم بالنجوم 🌷'))
         tools += [('/kids/', 'ركن الأطفال: حكايات ونجوم ⭐'), ('/kids/games/', 'ألعاب قرآنية للأطفال 🎮'),
