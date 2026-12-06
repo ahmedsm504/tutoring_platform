@@ -554,6 +554,14 @@ def kids_worksheet(request, slug):
     return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near})
 
 
+def halaqa_schedule(request):
+    """مولّد جدول الحلقة للمعلم: المقرر ومقدار الحفظ وأيام الحلقة، ويطلع جدول حصص بالتاريخ (حفظ جديد + مراجعة)
+    وخانات للطلاب، جاهز للطباعة. الحساب كله في المتصفح من عدد آيات كل سورة."""
+    idx = quran.index()
+    return render(request, 'learning/halaqa_schedule.html', {
+        'surahs': [{'n': s['id'], 'name': s['name'], 'count': s['count']} for s in idx]})
+
+
 def journey(request, lang='ar'):
     """«رحلتي»: تقدّم الزائر في كل الأدوات المجانية في صفحة واحدة. التقدم نفسه محفوظ على جهازه (static/js/journey.js
     بيقراه)، ومسابقة رمضان بس من السيرفر (كوكي المتسابق). صفحة شخصية: noindex."""

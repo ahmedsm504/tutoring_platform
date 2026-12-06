@@ -32,6 +32,7 @@ urlpatterns = [
     path('kids/questions/', views.kids_questions, name='kids_questions'),
     path('kids/questions/printable/', views.kids_questions_print, name='kids_questions_print'),
     path('kids/questions/<slug:slug>/', views.kids_questions_topic, name='kids_questions_topic'),
+    path('quran/halaqa-schedule/', views.halaqa_schedule, name='halaqa_schedule'),
     path('kids/worksheets/', views.kids_worksheets, name='kids_worksheets'),
     path('kids/worksheets/<slug:slug>/', views.kids_worksheet, name='kids_worksheet'),
     path('quiz/', views.weekly_quiz, name='weekly_quiz'),

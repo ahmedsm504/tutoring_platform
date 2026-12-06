@@ -9,7 +9,8 @@ from functools import lru_cache
 from django.urls import reverse
 
 GROUPS = {
-    'ar': [('learn', 'تعلّم التجويد والقراءة'), ('hifz', 'الحفظ والمراجعة'), ('kids', 'للأطفال'), ('ramadan', 'رمضان والختمة')],
+    'ar': [('learn', 'تعلّم التجويد والقراءة'), ('hifz', 'الحفظ والمراجعة'), ('kids', 'للأطفال'), ('teach', 'للمعلم والحلقة'),
+           ('ramadan', 'رمضان والختمة')],
     'en': [('learn', 'Learn to recite'), ('hifz', 'Memorize and revise'), ('kids', 'For kids'), ('ramadan', 'Ramadan and khatam')],
 }
 
@@ -32,7 +33,7 @@ TOOLS = {
         dict(key='qbank', url='kids_questions', emoji='❓', title='أسئلة دينية للأطفال مع الإجابات', group='kids', badge='جديد',
              desc='أكثر من 200 سؤال في العقيدة والأنبياء والسيرة والعبادات والقرآن، بالدليل والنجوم، ومسابقات رمضان والحج والهجرة.',
              promo='❓ جديد: أكثر من 200 سؤال ديني للأطفال مع الإجابات، ومولّد مسابقات جاهزة للطباعة'),
-        dict(key='qbank_print', url='kids_questions_print', emoji='🖨️', title='مسابقة دينية للأطفال للطباعة', group='kids', badge='جديد',
+        dict(key='qbank_print', url='kids_questions_print', emoji='📝', title='مسابقة دينية للأطفال للطباعة', group='teach', badge='جديد',
              desc='اختر المواضيع والسن وعدد الأسئلة، وتطلع ورقة مسابقة مرتبة ومعها ورقة الإجابات. لكل حلقة ومدرسة وبيت.'),
         dict(key='kids_games', url='kids_games', emoji='🎮', title='ألعاب قرآنية للأطفال', group='kids', badge='جديد',
              desc='رتّب آيات السور القصيرة، وخمّن النبي من التلميحات. كل لعبة بنجوم تُجمع للشهادة.'),
@@ -58,6 +59,13 @@ TOOLS = {
              desc='شرح مبسط لكل سورة بكلام يفهمه الطفل، مع معاني الكلمات والدروس.'),
         dict(key='certificate', url='quran_certificate', emoji='🏅', title='شهادة حفظ باسم طفلك', group='kids',
              desc='اطبع لطفلك شهادة باسمه لما يحفظ سورة أو جزء، تشجيعًا له.'),
+        dict(key='halaqa', url='halaqa_schedule', emoji='🗓️', title='جدول الحلقة للمعلم', group='teach', badge='جديد',
+             desc='اختر المقرر ومقدار الحفظ وأيام الحلقة، ويطلع جدول حصص بالتاريخ فيه الحفظ الجديد والمراجعة وخانات للطلاب.',
+             promo='🗓️ جديد للمعلمين: جدول حلقة تحفيظ جاهز للطباعة بالتاريخ والمراجعة'),
+        dict(key='worksheets', url='kids_worksheets', emoji='🖨️', title='أوراق عمل للأطفال للطباعة', group='teach', badge='جديد',
+             desc='ورقة عمل لكل سورة من جزء عمّ بالإجابات، وتتبّع الحروف، وجداول الصلاة والأذكار والحفظ.'),
+        dict(key='cert_batch', url='quran_certificate', emoji='🏅', title='شهادات تقدير لطلاب الحلقة بالأسماء', group='teach',
+             badge='جديد', desc='الصق أسماء الطلاب، واختر الإنجاز، واطبع شهادة لكل طالب مرة واحدة.'),
         dict(key='khatma', url='khatma_planner', emoji='📅', title='حاسبة ختم القرآن', group='ramadan',
              desc='جدول ختمة يوم بيوم بالصفحات والسور، لرمضان أو لشهر أو أسبوع أو سنة.'),
         dict(key='ramadan', url='ramadan', emoji='🌙', title='رمضان مع القرآن', group='ramadan',

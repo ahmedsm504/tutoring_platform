@@ -63,6 +63,7 @@ class StaticViewSitemap(Sitemap):
         ('kids_questions', 0.9, 'weekly'),
         ('kids_questions_print', 0.7, 'monthly'),
         ('kids_worksheets', 0.8, 'monthly'),
+        ('halaqa_schedule', 0.7, 'monthly'),
         ('free_tools', 0.8, 'weekly'),
         ('en_free_tools', 0.7, 'weekly'),
         ('en_kids_corner', 0.7, 'weekly'),
