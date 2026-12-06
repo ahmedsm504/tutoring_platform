@@ -549,7 +549,10 @@ def kids_worksheets(request):
     """مكتبة أوراق العمل للطباعة: أوراق عامة + ورقة لكل سورة من جزء عمّ والفاتحة"""
     from . import worksheets as ws
     gen, sur = ws.all_sheets()
-    return render(request, 'learning/worksheets.html', {'general': gen, 'surahs': sur})
+    groups = [('الفاتحة وجزء عمّ', [x for x in sur if x['n'] == 1 or x['n'] >= 78]),
+              ('جزء تبارك', [x for x in sur if 67 <= x['n'] <= 77]),
+              ('جزء قد سمع', [x for x in sur if 58 <= x['n'] <= 66])]
+    return render(request, 'learning/worksheets.html', {'general': gen, 'surahs': sur, 'groups': groups})
 
 
 def kids_worksheet(request, slug):

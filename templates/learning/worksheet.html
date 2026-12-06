@@ -123,11 +123,21 @@
 
 {% elif w.kind == 'juz' %}
   <div class="sheet">
-    <div class="sheet-head"><h2>متابعة حفظ جزء عمّ 🌙</h2><p>37 سورة</p></div>
+    <div class="sheet-head"><h2>متابعة حفظ {{ w.juz_name }} {{ w.emoji }}</h2><p>{{ w.surahs|length }} سورة</p></div>
     <div class="sheet-fields"><span>الاسم:</span><span>بدأت في:</span></div>
     <table><thead><tr><th>#</th><th>السورة</th><th>آياتها</th><th>حفظت</th><th>راجعت</th><th>سمّعت</th><th>التاريخ</th></tr></thead>
     <tbody>{% for n, name, c in w.surahs %}<tr><td>{{ forloop.counter }}</td><th>{{ name }}</th><td>{{ c }}</td><td><span class="ws-box"></span></td><td><span class="ws-box"></span></td><td><span class="ws-box"></span></td><td style="min-width:90px"></td></tr>{% endfor %}</tbody></table>
-    <p class="sheet-foot">alagme.com/courses/juz-amma/</p>
+    <p class="sheet-foot">alagme.com{{ w.juz_url }}</p>
+  </div>
+
+{% elif w.kind == 'harakat' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>أقرأ الحروف بالحركات 🔡</h2><p>فتحة · كسرة · ضمة · سكون</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>التاريخ:</span></div>
+    <table class="ws-forms"><thead><tr><th>الحرف</th><th>فتحة</th><th>كسرة</th><th>ضمة</th><th>سكون</th><th>قرأته</th></tr></thead>
+    <tbody>{% for l in w.letters %}<tr><td class="nm">{{ l.name }}</td><td>{{ l.fatha }}</td><td>{{ l.kasra }}</td><td>{{ l.damma }}</td><td>{{ l.sukun|default:'—' }}</td><td class="ws-star">☆</td></tr>{% endfor %}</tbody></table>
+    <p style="margin-top:8px">الفتحة صوتها «ـَ» قصير، والكسرة «ـِ»، والضمة «ـُ». والسكون: الحرف بلا حركة، يُقرأ موصولًا بما قبله مثل «أَبْ».</p>
+    <p class="sheet-foot">alagme.com/courses/noor-al-bayan/</p>
   </div>
 
 {% elif w.kind == 'ramadan' %}
