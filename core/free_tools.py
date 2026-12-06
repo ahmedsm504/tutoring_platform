@@ -79,7 +79,10 @@ TOOLS = {
              group='learn', badge='New',
              desc='Learn to read the Quran from zero: the 28 letters with English sound guides, vowels and mushaf signs, with audio and a certificate.',
              promo='🔤 New: learn to read the Quran from zero with our free Arabic alphabet course'),
-        dict(key='tasmee', url='en_quran_tasmee', emoji='🎙️', title='Memorization test by voice', group='hifz', badge='New',
+dict(key='qbank', url='en_kids_questions', emoji='❓', title='Islamic quiz for kids, with answers', group='kids', badge='New',
+             desc='Easy questions about faith, prophets, Seerah, prayer, Quran and manners, each with its proof, plus printable quizzes.',
+             promo='❓ New: Islamic quiz questions for kids with answers, and a printable quiz maker'),
+                dict(key='tasmee', url='en_quran_tasmee', emoji='🎙️', title='Memorization test by voice', group='hifz', badge='New',
              desc='Recite from memory in Arabic: the hidden verses appear word by word and the words you miss are marked.',
              promo='🎙️ New: test your Quran memorization by voice and see the words you missed. Try it free'),
         dict(key='kids', url='en_kids_corner', emoji='⭐', title='Kids corner: Quran quiz', group='kids', badge='New',
@@ -113,7 +116,7 @@ TOOLS = {
 FEATURED = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest'],
             'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran']}
 NAV = {'ar': ['course', 'courses', 'tasmee', 'kids', 'qbank', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
-       'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
+       'en': ['course', 'alphabet', 'tasmee', 'kids', 'qbank', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
 QNA_ASIDE = ['course', 'tasmee', 'kids', 'qbank', 'quiz']
 
 # الصفحات اللي مفيهاش شريط «جديد»: لوحات التحكم والبوابات وتسجيل الدخول

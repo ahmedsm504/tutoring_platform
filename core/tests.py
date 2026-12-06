@@ -2484,7 +2484,7 @@ class FreeToolsShowcaseTests(TestCase):
         self.assertEqual(seen, {'course', 'courses', 'tasmee', 'kids', 'quiz', 'qbank', 'halaqa'})
         for i in range(6):
             self.assertNotEqual(ft.promo_for('/tajweed-course/day-3/', 'ar', day + timedelta(days=i))['key'], 'course')
-            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'alphabet', 'tasmee', 'kids', 'quiz'})
+            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'alphabet', 'tasmee', 'kids', 'quiz', 'qbank'})
         for path in ('/dashboard/', '/teacher-portal/x/', '/contact/', '/jobs/quran-teacher/'):
             self.assertIsNone(ft.promo_for(path, 'ar', day))
 

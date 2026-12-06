@@ -671,37 +671,58 @@ TOPICS = [
 ]
 
 BY_SLUG = {t['slug']: t for t in TOPICS}
+AGES_EN = {'s': 'Ages 5–8', 'b': 'Ages 9–12'}
+
+
+def _src(lang):
+    if lang == 'en':
+        from .qbank_en import TOPICS as EN
+        return EN
+    return TOPICS
+
+
+def by_slug(lang='ar'):
+    return {t['slug']: t for t in _src(lang)}
 
 
 @lru_cache(maxsize=None)
-def topic(slug):
-    """الموضوع جاهز للعرض: كل سؤال باختيارات متلخبطة ثابتة (نفس الترتيب كل مرة) ومقسّم لجولات"""
+def topic(slug, lang='ar'):
+    """الموضوع جاهز للعرض: كل سؤال باختيارات متلخبطة ثابتة (نفس الترتيب كل مرة) ومقسّم لجولات.
+    lang='en' = بنك الأسئلة الإنجليزي (/en/kids/questions/)، بـ ids مختلفة عشان نجومه في مخزن الإنجليزي"""
     from courses import tajweed
-    t = BY_SLUG[slug]
+    t = by_slug(lang)[slug]
+    pre, ages = ('qben', AGES_EN) if lang == 'en' else ('qb', AGES)
     qs = []
     for i, (age, q, right, w1, w2, why) in enumerate(t['questions']):
-        qid = f'qb-{slug}-{i}'
+        qid = f'{pre}-{slug}-{i}'
         shown, answer = tajweed._shuffle(qid, [right, w1, w2])
-        qs.append({'id': qid, 'n': i + 1, 'age': age, 'age_label': AGES[age], 'q': q, 'options': shown, 'answer': answer,
-                   'right': right, 'why': why, 'round': f'qb-{slug}-r{i // ROUND}'})
-    return dict(t, questions=qs, url=f'/kids/questions/{slug}/', count=len(qs),
+        qs.append({'id': qid, 'n': i + 1, 'age': age, 'age_label': ages[age], 'q': q, 'options': shown, 'answer': answer,
+                   'right': right, 'why': why, 'round': f'{pre}-{slug}-r{i // ROUND}'})
+    url = f'/en/kids/questions/{slug}/' if lang == 'en' else f'/kids/questions/{slug}/'
+    return dict(t, questions=qs, url=url, count=len(qs),
                 small=sum(1 for q in qs if q['age'] == 's'), big=sum(1 for q in qs if q['age'] == 'b'))
 
 
-def topics():
-    return [topic(t['slug']) for t in TOPICS]
+def topics(lang='ar'):
+    return [topic(t['slug'], lang) for t in _src(lang)]
 
 
-def total():
-    return sum(len(t['questions']) for t in TOPICS)
+def total(lang='ar'):
+    return sum(len(t['questions']) for t in _src(lang))
 
 
-def max_stars():
+def max_stars(lang='ar'):
     # نجمة لكل سؤال (الجولة 3 أسئلة = 3 نجوم)
-    return total()
+    return total(lang)
 
 
-def bank():
+def bank(lang='ar'):
     """البنك كله لمولّد المسابقات المطبوعة (JSON صغير: موضوع، سن، سؤال، الصح، الغلط، الدليل)"""
     return [{'t': t['slug'], 'a': age, 'q': q, 'r': right, 'w': [w1, w2], 'y': why}
-            for t in TOPICS for age, q, right, w1, w2, why in t['questions']]
+            for t in _src(lang) for age, q, right, w1, w2, why in t['questions']]
+
+
+def counterpart(slug, lang):
+    """رابط نفس الموضوع باللغة التانية (لـ hreflang)، لو موجود"""
+    other = 'ar' if lang == 'en' else 'en'
+    return topic(slug, other)['url'] if slug in by_slug(other) else ''

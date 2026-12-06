@@ -517,32 +517,40 @@ def kids_games(request, lang='ar'):
         [], lang, games=games, order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS), **extra))
 
 
-def kids_questions(request):
-    """بنك الأسئلة الدينية للأطفال: المواضيع ومسابقات المواسم ومولّد المسابقات المطبوعة"""
+def kids_questions(request, lang='ar'):
+    """بنك الأسئلة الدينية للأطفال: المواضيع ومسابقات المواسم ومولّد المسابقات المطبوعة (عربي وإنجليزي)"""
     from . import kids_stories as ks, qbank
-    all_topics = qbank.topics()
-    return render(request, 'learning/kids_questions.html', {
+    all_topics = qbank.topics(lang)
+    tpl = 'en/kids_questions.html' if lang == 'en' else 'learning/kids_questions.html'
+    return render(request, tpl, {
         'all_topics': all_topics, 'topics': [t for t in all_topics if not t.get('season')], 'seasons': [t for t in all_topics if t.get('season')],
-        'total': qbank.total(), 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+        'total': qbank.total(lang), 'max_stars': ks.max_stars(lang), 'cert_stars': ks.STARS_FOR_CERTIFICATE,
+        'ALT_URL': '/kids/questions/' if lang == 'en' else '/en/kids/questions/'})
 
 
-def kids_questions_topic(request, slug):
+def kids_questions_topic(request, slug, lang='ar'):
     """صفحة موضوع: الأسئلة بإجاباتها ودليلها (ظاهرة لولي الأمر وللبحث) والطفل يجاوب ويكسب نجوم كل 3 أسئلة"""
     from . import kids_stories as ks, qbank
-    if slug not in qbank.BY_SLUG:
+    if slug not in qbank.by_slug(lang):
         raise Http404
-    t = qbank.topic(slug)
-    others = [o for o in qbank.topics() if o['slug'] != slug]
+    t = qbank.topic(slug, lang)
+    others = [o for o in qbank.topics(lang) if o['slug'] != slug]
     from .links import TOPIC_LINKS
-    return render(request, 'learning/kids_questions_topic.html', {
-        't': t, 'others': others, 'topic_links': TOPIC_LINKS.get(slug, []), 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+    ctx = {'t': t, 'others': others, 'topic_links': TOPIC_LINKS.get(slug, []) if lang == 'ar' else [],
+           'max_stars': ks.max_stars(lang), 'cert_stars': ks.STARS_FOR_CERTIFICATE}
+    alt = qbank.counterpart(slug, lang)
+    if alt:
+        ctx['ALT_URL'] = alt
+    tpl = 'en/kids_questions_topic.html' if lang == 'en' else 'learning/kids_questions_topic.html'
+    return render(request, tpl, ctx)
 
 
-def kids_questions_print(request):
+def kids_questions_print(request, lang='ar'):
     """مولّد مسابقات مطبوعة: يختار المعلم/ولي الأمر المواضيع والسن والعدد، والورقة بتتعمل في المتصفح وتتطبع"""
     from . import qbank
-    return render(request, 'learning/kids_questions_print.html', {
-        'topics': qbank.topics(), 'bank': qbank.bank(), 'total': qbank.total()})
+    tpl = 'en/kids_questions_print.html' if lang == 'en' else 'learning/kids_questions_print.html'
+    return render(request, tpl, {'topics': qbank.topics(lang), 'bank': qbank.bank(lang), 'total': qbank.total(lang),
+                                 'ALT_URL': '/kids/questions/printable/' if lang == 'en' else '/en/kids/questions/printable/'})
 
 
 def kids_worksheets(request):

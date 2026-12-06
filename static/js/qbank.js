@@ -5,6 +5,7 @@
   'use strict';
   var list = document.querySelector('.qb-list');
   if (!list) return;
+  var EN = document.documentElement.lang === 'en';
   var qs = [].slice.call(list.querySelectorAll('.qb-q'));
   var rounds = {};
   qs.forEach(function (li) {
@@ -18,8 +19,10 @@
     if (!all.length || answered.length !== all.length) return;
     var right = answered.filter(function (li) { return li.classList.contains('qb-right'); }).length;
     var box = document.getElementById('qb-done');
-    box.textContent = right === all.length ? 'ما شاء الله! أجبت كل الأسئلة إجابة صحيحة 🎉' :
-      'أحسنت! أجبت ' + right + ' من ' + all.length + ' إجابة صحيحة. اقرأ الأدلة وحاول مرة أخرى غدًا 🌟';
+    box.textContent = EN ? (right === all.length ? 'MashaAllah! You got every question right 🎉' :
+      'Well done! You got ' + right + ' of ' + all.length + ' right. Read the proofs and try again tomorrow 🌟') :
+      (right === all.length ? 'ما شاء الله! أجبت كل الأسئلة إجابة صحيحة 🎉' :
+      'أحسنت! أجبت ' + right + ' من ' + all.length + ' إجابة صحيحة. اقرأ الأدلة وحاول مرة أخرى غدًا 🌟');
     box.hidden = false;
   }
   qs.forEach(function (li) {
@@ -55,7 +58,7 @@
   if (showAll) showAll.addEventListener('click', function () {
     var on = showAll.getAttribute('aria-pressed') !== 'true';
     showAll.setAttribute('aria-pressed', on ? 'true' : 'false');
-    showAll.textContent = on ? '🙈 أخفِ الإجابات' : '👁️ أظهر كل الإجابات';
+    showAll.textContent = EN ? (on ? '🙈 Hide answers' : '👁️ Show all answers') : (on ? '🙈 أخفِ الإجابات' : '👁️ أظهر كل الإجابات');
     qs.forEach(function (li) { li.querySelector('details').open = on; });
   });
 })();
