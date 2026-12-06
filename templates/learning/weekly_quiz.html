@@ -53,6 +53,7 @@
     </ol>
     <p>الأسئلة بتيجي من حكايات <a href="{% url 'kids_corner' %}">ركن الأطفال</a>، ومن دروس <a href="{% url 'tajweed_course' %}">كورس التجويد المجاني</a>، ومن آيات جزء مختلف كل أسبوع، بنبدأ بجزء عمّ.</p>
   </div>
+  <p style="margin-top:20px;">مستنيين الجمعة الجاية؟ جرّبوا <a href="{% url 'kids_games' %}#daily">تحدي اليوم</a> (5 أسئلة كل يوم)، أو اختاروا موضوع من <a href="{% url 'kids_questions' %}">بنك الأسئلة الدينية للأطفال</a>، أو اطبعوا <a href="{% url 'kids_questions_print' %}">مسابقة جاهزة</a> للعيلة.</p>
   <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز ولادك يحفظوا القرآن ويفهموه مع معلمة؟</strong> حلقات فردية أونلاين للأطفال والكبار، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=weekly-quiz">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {{ quiz_data|json_script:"wq-data" }}

@@ -364,7 +364,13 @@ def quran_surah(request, n):
         'kids_article': quran.kids_articles().get(n),
         'surah_questions': _surah_questions(meta['name']),
         'hifz_url': _hifz_url(n),
+        'surah_links': _surah_links(n, exclude=('mushaf', 'hifz', 'kids')),
     }))
+
+
+def _surah_links(n, exclude=()):
+    from .links import surah_links
+    return surah_links(n, exclude=exclude)
 
 
 def _hifz_url(n):
@@ -404,6 +410,7 @@ def quran_surah_hifz(request, n):
     return render(request, 'learning/surah_hifz.html', {
         'f': f, 'intro': INTRO[n], 'plans': plans, 'similar': sh.similar(n), 'repeats': sh.repeats(n),
         'faq': faq, 'related': related[:6], 'kids_article': quran.kids_articles().get(n),
+        'surah_links': _surah_links(n, exclude=('mushaf', 'hifz', 'kids')),
         'prev': n - 1 if n > 1 and (n - 1) in INTRO else None, 'next': n + 1 if (n + 1) in INTRO else None,
         'prev_name': quran.surah_name(n - 1) if n > 1 else '', 'next_name': quran.surah_name(n + 1) if n < 114 else '',
     })
@@ -526,8 +533,9 @@ def kids_questions_topic(request, slug):
         raise Http404
     t = qbank.topic(slug)
     others = [o for o in qbank.topics() if o['slug'] != slug]
+    from .links import TOPIC_LINKS
     return render(request, 'learning/kids_questions_topic.html', {
-        't': t, 'others': others, 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+        't': t, 'others': others, 'topic_links': TOPIC_LINKS.get(slug, []), 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
 
 
 def kids_questions_print(request):
@@ -556,7 +564,9 @@ def kids_worksheet(request, slug):
     sheet = ws.surah_sheet(n)
     idx = ws.SURAH_SHEETS.index(n)
     near = [ws.surah_sheet(m) for m in ws.SURAH_SHEETS[max(0, idx - 3):idx + 4] if m != n]
-    return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near})
+    from .links import surah_links
+    return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near,
+                                                       'surah_links': surah_links(n, exclude=('sheet',))})
 
 
 def halaqa_schedule(request):

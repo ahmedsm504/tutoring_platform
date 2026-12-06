@@ -229,6 +229,11 @@ def blog_detail(request, slug):
     # حكايات الأطفال: صندوق «أجب واكسب النجوم» في آخر المقال (نفس أسئلة ركن الأطفال /kids/)
     from learning import kids_stories
     _kl = 'en' if is_latin(post.title) else 'ar'
+    # كل اللي عندنا عن السورة (ورقة عمل، طريقة حفظها، أسئلتها، ألعابها) تحت المقالات اللي عن سورة
+    if _kl == 'ar' and context.get('quran_surah'):
+        from learning.links import surah_links
+        context['surah_links'] = surah_links(context['quran_surah'][0],
+                                             exclude=('mushaf', 'kids') if post.slug.endswith('-for-kids') else ('mushaf',))
     context['kids_stories'] = kids_stories.for_article(post.slug, _kl)
     if context['kids_stories']:
         context.update(kids_quiz={s['id']: s['quiz'] for s in context['kids_stories']},

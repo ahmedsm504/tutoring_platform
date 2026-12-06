@@ -48,8 +48,15 @@ def llms_txt(request):
 - [مسابقة سور القرآن للأطفال]({site}/kids/surahs/): 3 أسئلة مع الإجابات على شرح كل سورة للأطفال (71 مجموعة)
 - [أذكار الأطفال اليومية]({site}/kids/adhkar/): أذكار الصباح والطعام والخروج والنوم بمصادرها وجدول يومي للطفل
 - [آداب الطفل المسلم]({site}/kids/adab/): آداب الطعام والسلام والوالدين والمسجد وغيرها بأدلتها وأسئلة
-- [ألعاب قرآنية للأطفال]({site}/kids/games/): لعبة ترتيب آيات السور القصيرة ولعبة خمّن النبي من التلميحات
-- [كورسات قرآن مجانية]({site}/courses/): نور البيان للمبتدئين، مخارج الحروف وصفاتها، حفظ جزء عم في 30 يوم، الوقف والابتداء، مع اختبار وشهادة
+- [ألعاب قرآنية للأطفال]({site}/kids/games/): أكمل الآية، رتّب الآيات، صِل الكلمة بمعناها، بطاقات الذاكرة، خمّن النبي، وتحدي يومي من 5 أسئلة
+- [أسئلة دينية للأطفال مع الإجابات]({site}/kids/questions/): أكثر من 200 سؤال بالدليل في العقيدة والأنبياء والسيرة والعبادات والقرآن والصحابة والآداب، ومسابقات رمضان والحج والهجرة
+- [مولّد المسابقات الدينية المطبوعة]({site}/kids/questions/printable/): ورقة مسابقة للأطفال حسب الموضوع والسن والعدد مع ورقة الإجابات
+- [أوراق عمل للأطفال للطباعة]({site}/kids/worksheets/): ورقة عمل لكل سورة من جزء عمّ والفاتحة بالإجابات، وتتبّع الحروف، وجداول الصلاة والأذكار والحفظ
+- [مدرسة العجمي للأطفال]({site}/kids/school/): مستويات وأوسمة حسب نجوم الطفل في ركن الأطفال
+- [طريقة حفظ كل سورة]({site}/quran/hifz-surahs/): خطة حفظ بالأيام ومتشابهات كل سورة محسوبة من نص المصحف
+- [جدول الحلقة للمعلم]({site}/quran/halaqa-schedule/): جدول حصص بالتاريخ للحفظ الجديد والمراجعة لحلقات التحفيظ
+- [شهادات حفظ للأطفال وللحلقة]({site}/quran/certificate/): شهادة تقدير باسم الطفل، أو شهادات لكل طلاب الحلقة بالأسماء
+- [كورسات قرآن مجانية]({site}/courses/): نور البيان، مخارج الحروف، حفظ جزء عم وتبارك وقد سمع في 30 يوم، الوقف والابتداء، وكورسات أطفال في الصلاة والسيرة وأركان الإسلام، مع اختبار وشهادة
 - [تسميع القرآن بالصوت]({site}/quran/tasmee/): أداة مجانية تخفي الآيات وتظهرها كلمة كلمة أثناء التسميع من الحفظ وتعلّم الكلمات المنسية
 - [القرآن الكريم مكتوب واستماع]({site}/quran/): نص المصحف بالرسم العثماني لكل السور مع استماع آية بآية بصوت الحصري والمنشاوي وغيرهم
 - [وظائف مؤسسة العجمي]({site}/jobs/): وظائف معلمات قرآن وتجويد ومشرفات حلقات أونلاين من البيت، مع نموذج تقديم إلكتروني
@@ -63,6 +70,8 @@ def llms_txt(request):
 - [Daily Duas for Kids (English)]({site}/en/kids/adhkar/): daily adhkar in Arabic with English meanings and sources, plus a daily tick list
 - [Islamic Manners for Kids (English)]({site}/en/kids/adab/): 12 Islamic manners with Quran and Sahih hadith evidence and quizzes
 - [Quran Games for Kids (English)]({site}/en/kids/games/): order the verses of short surahs and guess the prophet from Quran clues
+- [Arabic Alphabet for Quran (English)]({site}/en/courses/arabic-alphabet/): free 20-lesson course to read the Quran from zero, with English sound guides, audio and a certificate
+- [Cours de Coran en ligne (Français)]({site}/fr/): version française: programmes, tarifs et réservation d'un cours d'essai gratuit
 
 ## تواصل
 - واتساب: https://wa.me/{getattr(settings, 'WHATSAPP_PUBLIC_NUMBER', '')}

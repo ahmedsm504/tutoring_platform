@@ -170,12 +170,18 @@ def courses_index(request):
     return render(request, 'courses/index.html', {'courses': engine.all_courses(), 'groups': groups})
 
 
+def _links_mod():
+    from learning import links
+    return links
+
+
 def c_landing(request, slug, lang='ar'):
     c = _course(slug, lang)
     return render(request, _ctpl('landing', lang), {
         'c': c, 'm': c.meta, 'weeks': c.weeks, 'total': c.total,
         'final_count': len(c.final_questions()), 'pass_mark': engine.PASS_MARK,
-        'others': [o for o in engine.all_courses(lang) if o.slug != slug]})
+        'others': [o for o in engine.all_courses(lang) if o.slug != slug],
+        'course_links': _links_mod().COURSE_LINKS.get(slug, []) if lang == 'ar' else []})
 
 
 def c_lesson(request, slug, n, lang='ar'):
@@ -184,8 +190,13 @@ def c_lesson(request, slug, n, lang='ar'):
     if not les:
         raise Http404
     quiz = [{'q': q['q'], 'options': q['options'], 'answer': q['answer'], 'why': q['why']} for q in les['quiz']]
+    surah_links = []
+    if lang == 'ar':
+        for sn in (les.get('surahs') or [])[:3]:
+            surah_links += _links_mod().surah_links(sn, exclude=('hifz',))
     return render(request, _ctpl('lesson', lang), {
         'c': c, 'm': c.meta, 'les': les, 'total': c.total, 'quiz': quiz, 'final_count': len(c.final_questions()),
+        'surah_links': surah_links,
         'prev': c.lesson(n - 1) if n > 1 else None, 'next': c.lesson(n + 1)})
 
 

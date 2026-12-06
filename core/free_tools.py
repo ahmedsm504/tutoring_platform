@@ -114,7 +114,7 @@ FEATURED = {'ar': ['course', 'courses', 'tasmee', 'kids', 'quiz', 'contest'],
             'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran']}
 NAV = {'ar': ['course', 'courses', 'tasmee', 'kids', 'qbank', 'quiz', 'contest', 'quran', 'hifz_plan', 'tracker', 'juz_amma', 'khatma', 'kids_surahs'],
        'en': ['course', 'alphabet', 'tasmee', 'kids', 'quiz', 'quran', 'hifz_plan', 'khatma', 'juz_amma', 'kids_surahs', 'ramadan']}
-QNA_ASIDE = ['course', 'tasmee', 'kids', 'quiz']
+QNA_ASIDE = ['course', 'tasmee', 'kids', 'qbank', 'quiz']
 
 # الصفحات اللي مفيهاش شريط «جديد»: لوحات التحكم والبوابات وتسجيل الدخول
 _NO_PROMO = ('/admin', '/dashboard', '/teacher', '/student', '/supervisor', '/learning/admin', '/login', '/register',

@@ -43,6 +43,7 @@
   </ol>
   <div class="kd-result" id="qb-done" role="status" hidden></div>
 
+  {% if topic_links %}{% include 'includes/surah_links.html' with links=topic_links heading='تعلّم الموضوع ده أكتر' %}{% endif %}
   <h2 class="kd-sec">مواضيع أخرى</h2>
   <ul class="qb-topics qb-topics-sm">
     {% for o in others %}<li><a href="{{ o.url }}"><span class="qb-emoji" aria-hidden="true">{{ o.emoji }}</span><strong>{{ o.title }}</strong><small>{{ o.count }} سؤالًا</small></a></li>{% endfor %}
