@@ -500,9 +500,14 @@ def kids_adhkar(request, lang='ar'):
 def kids_games(request, lang='ar'):
     """ألعاب ركن الأطفال: رتّب الآيات، وخمّن النبي"""
     from . import kids_activities as ka
+    games = {'order': ka.order_game(lang), 'guess': ka.prophet_game(lang)}
+    extra = {}
+    if lang == 'ar':
+        from . import kids_games2 as g2
+        games.update(complete=g2.complete_game(), match=g2.match_game(), memory=g2.memory_game())
+        extra = {'daily': g2.daily(timezone.localdate())}
     return render(request, _kids_tpl('games', lang), _kids_ctx(
-        [], lang, games={'order': ka.order_game(lang), 'guess': ka.prophet_game(lang)},
-        order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS)))
+        [], lang, games=games, order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS), **extra))
 
 
 def kids_questions(request):
@@ -560,6 +565,15 @@ def halaqa_schedule(request):
     idx = quran.index()
     return render(request, 'learning/halaqa_schedule.html', {
         'surahs': [{'n': s['id'], 'name': s['name'], 'count': s['count']} for s in idx]})
+
+
+def kids_school(request):
+    """«مدرسة العجمي للأطفال»: مستوى الطفل حسب نجومه، والأوسمة (كل قسم في ركن الأطفال وسام)، وسلاسل الأيام.
+    كل التقدم على جهاز الطفل (localStorage)، والصفحة بتحسبه في المتصفح من إعدادات الأقسام دي."""
+    from . import kids_games2 as g2, kids_stories as ks
+    cfg = g2.school_config()
+    return render(request, 'learning/kids_school.html', {'cfg': cfg, 'levels': cfg['levels'], 'cats': cfg['cats'],
+                                                         'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
 
 
 def journey(request, lang='ar'):

@@ -2481,10 +2481,10 @@ class FreeToolsShowcaseTests(TestCase):
         from core import free_tools as ft
         day = date(2026, 12, 1)
         seen = {ft.promo_for('/blog/', 'ar', day + timedelta(days=i))['key'] for i in range(10)}
-        self.assertEqual(seen, {'course', 'courses', 'tasmee', 'kids', 'quiz'})
+        self.assertEqual(seen, {'course', 'courses', 'tasmee', 'kids', 'quiz', 'qbank', 'halaqa'})
         for i in range(6):
             self.assertNotEqual(ft.promo_for('/tajweed-course/day-3/', 'ar', day + timedelta(days=i))['key'], 'course')
-            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'tasmee', 'kids', 'quiz'})
+            self.assertIn(ft.promo_for('/en/blog/x/', 'en', day + timedelta(days=i))['key'], {'course', 'alphabet', 'tasmee', 'kids', 'quiz'})
         for path in ('/dashboard/', '/teacher-portal/x/', '/contact/', '/jobs/quran-teacher/'):
             self.assertIsNone(ft.promo_for(path, 'ar', day))
 
@@ -2538,3 +2538,32 @@ class WeeklyContent20261204Tests(TestCase):
             self.assertEqual(r.status_code, 200, slug)
         self.assertContains(self.client.get('/blog/izhar-yasin-nun-hafs/'), '/blog/daf-surat-ar-rum-hafs/')
         self.assertContains(self.client.get('/blog/tafsir-ayah-khatam-an-nabiyyin/'), '/blog/nabi-and-rasul-difference/')
+
+
+class FrenchPagesTests(TestCase):
+    """النسخة الفرنساوي (/fr/): الصفحات شغالة LTR، hreflang بين اللغات التلاتة، السايت ماب، والحجز بيتعلّم [FR site]"""
+
+    def test_pages_and_hreflang(self):
+        pairs = {'/fr/': ('/', '/en/'), '/fr/programmes/': ('/pricing/', '/en/pricing/'),
+                 '/fr/contact/': ('/contact/', '/en/contact/'), '/fr/a-propos/': ('/about/', '/en/about/')}
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for fr, (ar, en) in pairs.items():
+            r = self.client.get(fr)
+            self.assertContains(r, '<html lang="fr" dir="ltr">')
+            self.assertContains(r, f'hreflang="ar" href="https://alagme.com{ar}"')
+            self.assertContains(r, f'hreflang="en" href="https://alagme.com{en}"')
+            self.assertIn(f'https://alagme.com{fr}</loc>', sitemap)
+            self.assertNotContains(r, 'promo-bar')
+            for other in (ar, en):
+                self.assertContains(self.client.get(other), f'hreflang="fr" href="https://alagme.com{fr}"')
+        self.assertContains(self.client.get('/fr/programmes/'), 'Cours / mois')
+
+    @mock.patch('accounts.booking_alerts.notify_new')
+    def test_booking(self, notify):
+        from accounts.models import TrialBooking
+        r = self.client.post('/fr/contact/', {'name': '', 'phone': ''})
+        self.assertContains(r, 'Ce champ est obligatoire.')
+        r = self.client.post('/fr/contact/', {'name': 'Amina', 'phone': '+33 6 12 34 56 78', 'country': 'France',
+                                              'gender': 'female', 'notes': '8 ans'})
+        self.assertRedirects(r, '/fr/contact/merci/')
+        self.assertTrue(TrialBooking.objects.get().notes.startswith('[FR site]'))

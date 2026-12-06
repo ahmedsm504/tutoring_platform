@@ -27,16 +27,25 @@ def lang(request):
     (زي المقالات الإنجليزي) وده بيغلب على القيم هنا."""
     from django.urls import NoReverseMatch, reverse
     from core.en_content import PAIRS
+    from core.fr_content import FR_ALT, FR_PAIRS
     path = request.path or '/'
     is_en = path == '/en' or path.startswith('/en/')
-    alt = ''
+    is_fr = path == '/fr' or path.startswith('/fr/')
+    alt = fr_url = ar_url = en_url = ''
     m = getattr(request, 'resolver_match', None)
-    if m and m.url_name in PAIRS and not m.namespace:
+    name = m.url_name if m and not m.namespace else None
+    if is_fr:
+        if name in FR_ALT:
+            ar_url, en_url = (reverse(x) for x in FR_ALT[name])
+        return {'LANG': 'fr', 'LTR': True, 'ALT_URL': ar_url, 'AR_URL': ar_url, 'EN_URL': en_url, 'FR_URL': path}
+    if name in PAIRS:
         try:
-            alt = reverse(PAIRS[m.url_name])
+            alt = reverse(PAIRS[name])
         except NoReverseMatch:
             alt = ''
-    return {'LANG': 'en' if is_en else 'ar', 'ALT_URL': alt}
+    if name in FR_PAIRS:
+        fr_url = reverse(FR_PAIRS[name])
+    return {'LANG': 'en' if is_en else 'ar', 'LTR': is_en, 'ALT_URL': alt, 'FR_URL': fr_url}
 
 
 # شريط رمضان: بيظهر لوحده من أول شعبان لحد العيد ويختفي بعدها (مش محتاج حد يشغله أو يقفله).
@@ -53,7 +62,7 @@ def season(request):
     from django.utils import timezone
     today = timezone.localdate()
     path = request.path or '/'
-    if not (date(*BANNER_FROM) <= today <= date(*BANNER_UNTIL)) or path.startswith(_NO_BANNER):
+    if not (date(*BANNER_FROM) <= today <= date(*BANNER_UNTIL)) or path.startswith(_NO_BANNER) or path.startswith('/fr'):
         return {}
     en = path == '/en' or path.startswith('/en/')
     days = (date(*RAMADAN_START) - today).days
@@ -72,7 +81,10 @@ def free_tools(request):
     from django.urls import reverse
     from core import free_tools as ft
     path = request.path or '/'
-    lang = 'en' if path == '/en' or path.startswith('/en/') else 'ar'
+    lang = 'en' if path == '/en' or path.startswith('/en/') or path.startswith('/fr/') else 'ar'
+    if path == '/fr' or path.startswith('/fr/'):
+        return {'NAV_TOOLS': ft.tools('en', ft.NAV['en']), 'PROMO_BAR': None, 'FEATURED_TOOLS': ft.tools('en', ft.FEATURED['en']),
+                'ASIDE_TOOLS': [], 'TOOLS_COUNT': len(ft.tools('en')), 'FREE_TOOLS_URL': reverse('en_free_tools')}
     return {'NAV_TOOLS': ft.tools(lang, ft.NAV[lang]), 'PROMO_BAR': ft.promo_for(path, lang),
             'FEATURED_TOOLS': ft.tools(lang, ft.FEATURED[lang]), 'ASIDE_TOOLS': ft.tools(lang, ft.QNA_ASIDE),
             'TOOLS_COUNT': len(ft.tools(lang)),

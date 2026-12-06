@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Cours de Coran en ligne pour enfants et adultes | Cours d’essai gratuit | Al-Agmi{% endblock %}
+{% block meta_description %}Apprenez le Coran en ligne avec des enseignants certifiés : mémorisation, Tajwid et lecture de l’arabe en cours individuels, selon votre fuseau horaire. Premier cours gratuit.{% endblock %}
+{% block meta_keywords %}cours de Coran en ligne, apprendre le Coran en ligne, professeur de Coran en ligne, cours de Coran pour enfants, mémorisation du Coran, cours de Tajwid en ligne, apprendre à lire l'arabe, Nour Al-Bayan{% endblock %}
+{% block og_title %}Cours de Coran en ligne avec des enseignants certifiés - Al-Agmi{% endblock %}
+{% block og_description %}Cours individuels de Coran en ligne pour enfants et adultes : mémorisation, Tajwid et lecture de l’arabe, depuis n’importe quel pays. Premier cours gratuit.{% endblock %}
+{% block twitter_title %}Cours de Coran en ligne - Al-Agmi{% endblock %}
+{% block twitter_description %}Cours individuels de Coran en ligne avec des enseignants certifiés. Premier cours gratuit.{% endblock %}
+{% block og_image_alt %}Al-Agmi Quran Academy - cours de Coran en ligne{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}/fr/{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{{ faq_ldjson|safe }}</script>
+{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-inner">
+    <div>
+      <h1 id="hero-title">Cours de Coran en ligne avec un enseignant certifié, pour votre enfant ou pour vous</h1>
+      <p class="hero-lead">Des cours individuels avec Tajwid et transmission orale correcte, programmés selon votre fuseau horaire, avec un rapport de progression écrit chaque mois. Votre premier cours est gratuit.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="{% url 'fr_contact' %}">Réserver un cours d’essai gratuit</a>
+        <a class="btn btn-light" href="{% url 'fr_pricing' %}">Voir les programmes</a>
+      </div>
+      <ul class="hero-facts">
+        <li><svg aria-hidden="true"><use href="#i-user"/></svg>100 % individuel</li>
+        <li><svg aria-hidden="true"><use href="#i-star"/></svg>Enseignants avec ijâza</li>
+        <li><svg aria-hidden="true"><use href="#i-globe"/></svg>Depuis n’importe quel pays</li>
+      </ul>
+    </div>
+    <figure class="mushaf" style="margin:0;">
+      <div class="mushaf-frame">
+        <svg class="mushaf-border" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0.4" y="0.4" width="99.2" height="99.2" rx="1" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+        <span class="corner tr" aria-hidden="true"></span><span class="corner tl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span>
+        <div class="cartouche">
+          <p class="verse" lang="ar" dir="rtl">يَا يَحْيَىٰ خُذِ الْكِتَابَ بِقُوَّةٍ</p>
+          <span class="verse-ref">« Ô Yahya, tiens fermement le Livre » · Sourate Maryam 19:12</span>
+        </div>
+        <button class="video-facade" type="button" id="hero-video" aria-label="Lire la vidéo de présentation d’Al-Agmi">
+          <img src="https://i.ytimg.com/vi/yUpz_m5kWBE/hqdefault.jpg" alt="Vidéo de présentation d’Al-Agmi Quran Academy" width="480" height="360" fetchpriority="high">
+          <span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+        </button>
+        <figcaption class="mushaf-caption">Découvrez un cours avec nos enseignants (vidéo en arabe)</figcaption>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="steps-title">
+  <div class="container">
+    <div class="section-head"><h2 id="steps-title">Commencer en 3 étapes</h2><p>Aucun engagement avant d’avoir essayé vous-même.</p></div>
+    <ol class="steps">{% for title, text in steps %}<li><span class="step-num" aria-hidden="true">{{ forloop.counter }}</span><h3>{{ title }}</h3><p>{{ text }}</p></li>{% endfor %}</ol>
+  </div>
+</section>
+
+<section class="section band" aria-labelledby="programs-title">
+  <div class="container">
+    <div class="section-head"><h2 id="programs-title">Des programmes pour chaque âge et chaque niveau</h2>
+      <p>Chaque programme est un cours individuel en ligne, et vous choisissez le nombre et la durée des cours.</p></div>
+    <ul class="programs">
+      {% for p in programs %}<li><span class="prog-kind">{{ p.kind }}</span><div><h3><a href="{% url 'fr_pricing' %}#{{ p.slug }}">{{ p.name }}</a></h3><p class="prog-aud">{{ p.audience }}</p></div></li>{% endfor %}
+    </ul>
+    <div class="section-foot">
+      <a class="btn btn-primary" href="{% url 'fr_pricing' %}">Détails des programmes et tarifs</a>
+      <a class="btn btn-ghost" href="{% url 'fr_contact' %}">Vous hésitez ? Demandez-nous</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="features-title">
+  <div class="container">
+    <div class="section-head"><h2 id="features-title">Pourquoi les familles nous choisissent</h2></div>
+    <ul class="features">{% for title, text in features %}<li><h3>{{ title }}</h3><p>{{ text }}</p></li>{% endfor %}</ul>
+  </div>
+</section>
+
+<section class="container" aria-labelledby="offer-title">
+  <div class="offer">
+    <div class="offer-badge">Gratuit<small>1er cours</small></div>
+    <div><h2 id="offer-title">Essayez avant de vous abonner</h2>
+      <p>Le premier cours est un essai entièrement gratuit : nous évaluons le niveau de l’élève et proposons le programme adapté.</p></div>
+    <a class="btn btn-gold" href="{% url 'fr_contact' %}">Réserver mon cours</a>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="learn-title">
+  <div class="container">
+    <div class="section-head"><h2 id="learn-title">Apprendre gratuitement avant de commencer</h2>
+      <p>Nos ressources gratuites sont en anglais pour l’instant, et la récitation du Coran se fait toujours en arabe.</p></div>
+    <div class="learn-links">
+      <a href="{% url 'en_c_landing' 'arabic-alphabet' %}" hreflang="en"><strong>🔤 L’alphabet arabe pour le Coran</strong><span>Cours gratuit en 20 leçons avec audio et certificat (en anglais)</span></a>
+      <a href="{% url 'en_quran_index' %}" hreflang="en"><strong>📖 Lire et écouter le Coran</strong><span>Les 114 sourates verset par verset, avec répétition pour mémoriser</span></a>
+      <a href="{% url 'en_tajweed_course' %}" hreflang="en"><strong>🎓 Cours de Tajwid gratuit</strong><span>30 leçons courtes avec audio, quiz et certificat (en anglais)</span></a>
+      <a href="{% url 'en_kids_corner' %}" hreflang="en"><strong>⭐ Espace enfants</strong><span>Sourates expliquées aux enfants, quiz et étoiles (en anglais)</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section band" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-head center"><h2 id="faq-title">Questions fréquentes</h2></div>
+    <div class="faq">{% for q, a in faq %}<details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section cta" aria-labelledby="cta-title">
+  <div class="container">
+    <h2 id="cta-title">Prêt à commencer votre parcours avec le Coran ?</h2>
+    <p>Réservez le cours d’essai gratuit et nous vous recontactons sous 24 heures pour fixer l’horaire.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'fr_contact' %}">Réserver un cours d’essai gratuit</a>
+      <a class="btn btn-ghost" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+  (function(){
+    var v = document.getElementById('hero-video');
+    if(v) v.addEventListener('click', function(){
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/yUpz_m5kWBE?autoplay=1&rel=0';
+      f.title = 'Vidéo de présentation - Al-Agmi Quran Academy';
+      f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+      f.allowFullscreen = true;
+      v.replaceChildren(f);
+    }, {once: true});
+  })();
+</script>
+{% endblock %}

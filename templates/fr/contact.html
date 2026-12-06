@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block adsense %}{% endblock %}
+{% block title %}Réserver un cours de Coran d’essai gratuit | Contact Al-Agmi{% endblock %}
+{% block meta_description %}Réservez votre cours de Coran d’essai gratuit en ligne avec Al-Agmi. Remplissez un court formulaire ou écrivez-nous sur WhatsApp, nous répondons sous 24 heures.{% endblock %}
+{% block meta_keywords %}cours de Coran d'essai gratuit, réserver un cours de Coran en ligne, professeur de Coran contact, cours de Coran WhatsApp{% endblock %}
+{% block og_title %}Réserver un cours de Coran d’essai gratuit - Al-Agmi{% endblock %}
+{% block og_description %}Cours d’essai gratuit en ligne avec un enseignant de Coran certifié. Depuis n’importe quel pays.{% endblock %}
+{% block twitter_title %}Cours de Coran gratuit - Al-Agmi{% endblock %}
+{% block twitter_description %}Cours d’essai gratuit en ligne avec un enseignant certifié.{% endblock %}
+{% block og_image_alt %}Al-Agmi Quran Academy - contact{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ContactPage","name":"Contact Al-Agmi Quran Academy","inLanguage":"fr","url":"{{ canonical_url }}",
+ "mainEntity":{"@id":"{{ SITE_URL }}/#organization"},
+ "breadcrumb":{"@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"Accueil","item":"{{ SITE_URL }}/fr/"},
+  {"@type":"ListItem","position":2,"name":"Contact","item":"{{ canonical_url }}"}]}}
+</script>
+{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="container">
+    <ol class="crumbs"><li><a href="{% url 'fr_home' %}">Accueil</a></li><li aria-current="page">Contact</li></ol>
+    <h1>Réservez votre cours d’essai gratuit</h1>
+    <p>Remplissez vos coordonnées et un superviseur vous contactera sous 24 heures pour fixer un horaire adapté à votre fuseau horaire.</p>
+  </div>
+</header>
+<section class="section">
+  <div class="container form-layout">
+    <div class="form-card">
+      <h2 style="font-size:1.4rem;">Détails de la réservation</h2>
+      {% if form.non_field_errors or form.errors %}<div class="notice notice-error" role="alert">Veuillez vérifier les champs indiqués ci-dessous.</div>{% endif %}
+      <form method="post" novalidate data-booking data-start-url="{% url 'booking_start' %}" data-lang="en">
+        {% csrf_token %}
+        <input type="hidden" name="trk_first" value=""><input type="hidden" name="trk_prev" value="">
+        <input type="hidden" name="ref" value="{{ request.GET.ref|default:'fr-site' }}"><input type="hidden" name="program" value="{{ request.GET.program|default:'' }}">
+        <input type="hidden" name="booking_token" value="{{ request.POST.booking_token|default:'' }}">
+        <div class="hp-field" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div data-step="1">
+          <p class="step-label" hidden>Étape 1 sur 2 : votre nom et votre numéro WhatsApp</p>
+          {% with f=form.name %}<div class="field"><label for="{{ f.id_for_label }}">Nom<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="name" placeholder="Nom de l’élève ou du parent">
+          {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          {% with f=form.phone %}<div class="field"><label for="{{ f.id_for_label }}">Numéro de téléphone ou WhatsApp<span class="req" aria-hidden="true">*</span></label>
+            <input type="tel" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="tel" placeholder="+33 6 00 00 00 00">
+            {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          <button type="button" class="btn btn-primary btn-block" data-next hidden>Suivant</button>
+        </div>
+        <div data-step="2">
+          <p class="step-label" hidden>Étape 2 sur 2 : quelques détails pour choisir le bon enseignant</p>
+          <div class="field-row">
+          {% with f=form.country %}<div class="field"><label for="{{ f.id_for_label }}">Pays<span class="req" aria-hidden="true">*</span></label>
+            <input type="text" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="country-name" placeholder="ex. France, Belgique, Canada">
+            {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          {% with f=form.gender %}<div class="field"><label for="{{ f.id_for_label }}">Élève<span class="req" aria-hidden="true">*</span></label>
+            <select name="{{ f.html_name }}" id="{{ f.id_for_label }}" required>
+              <option value="">Choisir</option>
+              {% for value, label in f.field.choices %}{% if value %}<option value="{{ value }}" {% if f.value == value %}selected{% endif %}>{% if value == 'male' %}Garçon / homme{% elif value == 'female' %}Fille / femme{% else %}{{ label }}{% endif %}</option>{% endif %}{% endfor %}
+            </select>
+            {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          </div>
+          {% with f=form.email %}<div class="field"><label for="{{ f.id_for_label }}">E-mail (facultatif)</label>
+            <input type="email" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" autocomplete="email">
+            {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          {% with f=form.notes %}<div class="field"><label for="{{ f.id_for_label }}">Âge, niveau, langue et horaires préférés de l’élève (facultatif)</label>
+          <textarea name="{{ f.html_name }}" id="{{ f.id_for_label }}" rows="4" placeholder="ex. 8 ans, connaît les lettres arabes, parle français, disponible après 17 h (heure de Paris)">{{ f.value|default_if_none:'' }}</textarea>
+          {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          <button type="submit" class="btn btn-primary btn-block">Réserver mon cours gratuit</button>
+          <button type="button" class="btn btn-ghost btn-block" data-back hidden style="margin-top:8px;">Retour</button>
+        </div>
+        <p style="color:var(--muted); font-size:.9rem; margin:12px 0 0; text-align:center;">Vos coordonnées servent uniquement à vous contacter au sujet de votre réservation.</p>
+      </form>
+    </div>
+    <aside aria-labelledby="other-ways">
+      <h2 id="other-ways" style="font-size:1.4rem;">Ou contactez-nous directement</h2>
+      <ul class="side-list">
+        <li><svg aria-hidden="true"><use href="#i-chat"/></svg><div><strong>WhatsApp</strong><a href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">Envoyez-nous un message</a></div></li>
+        <li><svg aria-hidden="true"><use href="#i-phone"/></svg><div><strong>Téléphone</strong><a href="tel:+201044568181" dir="ltr">+20 104 456 8181</a></div></li>
+        <li><svg aria-hidden="true"><use href="#i-clock"/></svg><div><strong>Horaires de réponse</strong><span>Du samedi au jeudi, de 9 h à minuit (heure du Caire)</span></div></li>
+        <li><svg aria-hidden="true"><use href="#i-globe"/></svg><div><strong>Depuis n’importe quel pays</strong><span>Tous les cours sont en ligne, selon votre fuseau horaire.</span></div></li>
+      </ul>
+      <h3 style="margin-top:28px;">Et ensuite ?</h3>
+      <ol class="checklist" style="list-style:none;">
+        <li>Un superviseur vous contacte sous 24 heures.</li>
+        <li>Nous fixons l’horaire de votre cours d’essai gratuit.</li>
+        <li>Après le cours, nous vous recommandons un programme ; la décision vous appartient.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+<script src="{% static 'js/booking.js' %}" defer></script>
+{% endblock %}

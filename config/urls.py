@@ -85,6 +85,7 @@ urlpatterns = [
     path('accounts/contact/', RedirectView.as_view(pattern_name='contact', permanent=True)),
 
     path('en/', include('core.urls_en')),
+    path('fr/', include('core.urls_fr')),
     path('', include('core.urls')),
     path('', include('chat.urls')),
     path('', include('learning.urls')),

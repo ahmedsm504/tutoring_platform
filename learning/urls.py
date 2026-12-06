@@ -29,6 +29,7 @@ urlpatterns = [
     path('kids/adab/', views.kids_adab, name='kids_adab'),
     path('kids/adhkar/', views.kids_adhkar, name='kids_adhkar'),
     path('kids/games/', views.kids_games, name='kids_games'),
+    path('kids/school/', views.kids_school, name='kids_school'),
     path('kids/questions/', views.kids_questions, name='kids_questions'),
     path('kids/questions/printable/', views.kids_questions_print, name='kids_questions_print'),
     path('kids/questions/<slug:slug>/', views.kids_questions_topic, name='kids_questions_topic'),

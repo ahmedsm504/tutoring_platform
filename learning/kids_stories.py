@@ -781,6 +781,6 @@ def max_stars(lang='ar'):
     from . import kids_activities as ka
     if lang == 'en':
         return (sum(len(s['quiz']) for s in STORIES_EN) + 3 * len(ka.ADAB) + 3 * len(ka.ADHKAR_QUIZ) + ka.game_max())
-    from . import qbank
+    from . import kids_games2, qbank
     return (sum(len(s['quiz']) for s in STORIES) + 3 * len(surah_sets()) + 3 * len(ka.ADAB) + 3 * len(ka.ADHKAR_QUIZ)
-            + ka.game_max() + qbank.max_stars())
+            + ka.game_max() + qbank.max_stars() + kids_games2.max_stars())

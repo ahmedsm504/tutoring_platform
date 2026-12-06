@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Programmes et tarifs des cours de Coran en ligne | Al-Agmi{% endblock %}
+{% block meta_description %}Programmes de Coran en ligne pour enfants et adultes : mémorisation, correction de la récitation, lecture de l’arabe avec Nour Al-Bayan et les Quarante Hadiths. Premier cours gratuit.{% endblock %}
+{% block meta_keywords %}cours de Coran en ligne tarifs, programme de mémorisation du Coran, cours de Coran pour enfants, cours de Coran pour adultes, correction de la récitation, apprendre à lire l'arabe{% endblock %}
+{% block og_title %}Programmes de Coran en ligne pour enfants et adultes - Al-Agmi{% endblock %}
+{% block og_description %}Mémorisation, correction de la récitation et cours spécialisés en individuel. Choisissez votre programme et réservez un cours d’essai gratuit.{% endblock %}
+{% block twitter_title %}Programmes de Coran en ligne - Al-Agmi{% endblock %}
+{% block twitter_description %}Programmes pour enfants et adultes. Premier cours gratuit.{% endblock %}
+{% block og_image_alt %}Al-Agmi Quran Academy - programmes{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+ {"@type":"ListItem","position":1,"name":"Accueil","item":"{{ SITE_URL }}/fr/"},
+ {"@type":"ListItem","position":2,"name":"Programmes","item":"{{ SITE_URL }}{% url 'fr_pricing' %}"}]}
+</script>
+<script type="application/ld+json">{{ courses_ldjson|safe }}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="container">
+    <ol class="crumbs"><li><a href="{% url 'fr_home' %}">Accueil</a></li><li aria-current="page">Programmes</li></ol>
+    <h1>Programmes et cours de Coran en ligne</h1>
+    <p>Chaque programme est individuel, avec un enseignant certifié. Choisissez le nombre de cours par mois et leur durée (40 ou 60 minutes). Paiement mensuel, et le premier cours est un essai gratuit.</p>
+    {% include 'includes/currency_picker.html' with fr=True %}
+    <ul class="plans-jump" aria-label="Aller à un programme">{% for p in programs %}<li><a href="#{{ p.slug }}">{{ p.name }}</a></li>{% endfor %}</ul>
+  </div>
+</header>
+<div class="section">
+  <div class="container">
+    {% for p in programs %}
+    <article class="plan" id="{{ p.slug }}" aria-labelledby="{{ p.slug }}-title">
+      <div>
+        <div class="plan-head"><span class="prog-kind">{{ p.kind }}</span><h2 id="{{ p.slug }}-title">{{ p.name }}</h2></div>
+        <p class="plan-aud">{{ p.audience }}</p>
+        <p class="plan-sum">{{ p.summary }}</p>
+        <div class="plan-cols">{% for title, items in p.sections %}<div><h3>{{ title }}</h3><ul class="checklist">{% for it in items %}<li>{{ it }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+      </div>
+      <aside class="plan-side" aria-label="Horaires {{ p.name }}">
+        {% if p.kind == 'Cours' %}
+        <table><caption>Durée du cours</caption><thead><tr><th scope="col">Type</th><th scope="col">Durée</th></tr></thead>
+          <tbody>{% for count, dur in p.schedule %}<tr><td>{{ count }}</td><td>{{ dur }}</td></tr>{% endfor %}</tbody></table>
+        <p class="plan-note">Les frais dépendent du nombre de cours ; demandez-nous sur WhatsApp.</p>
+        {% else %}{% include 'includes/price_table.html' with fr=True %}{% endif %}
+        {% if p.tip %}<p class="plan-tip">{{ p.tip }}</p>{% endif %}
+        <a class="btn btn-primary btn-block" href="{% url 'fr_contact' %}?program={{ p.slug }}&amp;ref=pricing-fr">Réserver un cours d’essai gratuit</a>
+        <p class="plan-note">Nous fixons les horaires selon votre fuseau horaire.</p>
+      </aside>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+<section class="section band cta" aria-labelledby="pcta">
+  <div class="container">
+    <h2 id="pcta">Vous ne savez pas quel programme choisir ?</h2>
+    <p>Lors du cours d’essai, nous évaluons le niveau de l’élève et vous recommandons le bon programme.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'fr_contact' %}">Réserver un cours d’essai gratuit</a>
+      <a class="btn btn-ghost" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">Demandez-nous sur WhatsApp</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
