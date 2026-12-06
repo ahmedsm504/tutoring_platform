@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Printable Islamic Quiz for Kids: Free Quiz Maker with Answer Key | Al-Agmi{% endblock %}
+{% block meta_description %}Make a printable Islamic quiz for kids in a minute: choose topics, age and number of questions, and get a neat quiz sheet with an answer key. Free.{% endblock %}
+{% block meta_keywords %}printable Islamic quiz for kids, Islamic quiz with answers pdf, Islamic worksheet for kids, Ramadan quiz printable, Islamic school quiz{% endblock %}
+{% block og_title %}Printable Islamic quiz maker for kids 🖨️{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_kids_questions_print' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">
+<link rel="stylesheet" href="{% static 'css/print-sheet.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Printable Islamic quiz maker for kids","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"{{ SITE_URL }}{% url 'en_kids_questions_print' %}"}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_kids_questions' %}">Islamic quiz</a></li><li aria-current="page">Printable quiz</li></ol>
+  <h1>🖨️ Printable Islamic quiz for kids</h1>
+  <p>Choose the topics, the age and the number of questions to get a neat quiz sheet with an answer key and proofs. Print it or save it as PDF, and press “New version” for different questions from {{ total }}.</p>
+</div></header>
+<section class="section"><div class="container">
+  <form class="pg-form no-print" id="pg-form" onsubmit="return false">
+    <fieldset><legend>Topics</legend>
+      <div class="pg-row">{% for t in topics %}<label><input type="checkbox" name="t" value="{{ t.slug }}" data-name="{{ t.short }}"{% if not t.season %} checked{% endif %}> {{ t.emoji }} {{ t.short }} <small>({{ t.count }})</small></label>{% endfor %}</div>
+    </fieldset>
+    <fieldset><legend>Age</legend>
+      <div class="pg-row"><label><input type="radio" name="a" value="" checked> All ages</label><label><input type="radio" name="a" value="s"> Ages 5–8</label><label><input type="radio" name="a" value="b"> Ages 9–12</label></div>
+    </fieldset>
+    <fieldset><legend>Number of questions</legend>
+      <div class="pg-row"><label><input type="radio" name="n" value="10" checked> 10</label><label><input type="radio" name="n" value="15"> 15</label><label><input type="radio" name="n" value="20"> 20</label><label><input type="radio" name="n" value="30"> 30</label></div>
+    </fieldset>
+    <fieldset><legend>Sheet style</legend>
+      <div class="pg-row"><label><input type="radio" name="f" value="mc" checked> Multiple choice</label><label><input type="radio" name="f" value="open"> Question and a line</label><label><input type="checkbox" name="k" value="1" checked> Answer key with proofs</label></div>
+    </fieldset>
+    <label for="pg-title"><strong>Quiz title</strong> (optional)</label>
+    <input type="text" id="pg-title" name="title" maxlength="80" placeholder="e.g. Sunday school quiz, or Family Ramadan quiz">
+    <div class="pg-actions">
+      <button type="button" class="btn btn-primary" id="pg-new">🔀 New version</button>
+      <button type="button" class="btn btn-gold" id="pg-print">🖨️ Print / save as PDF</button>
+      <button type="button" class="btn" id="pg-share">🔗 Copy link to this version</button>
+    </div>
+    <p class="qb-hint" id="pg-msg" role="status"></p>
+  </form>
+  <div id="pg-out" aria-live="polite"></div>
+</div></section>
+{{ bank|json_script:"pg-bank" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/qbank-print.js' %}" defer></script>{% endblock %}

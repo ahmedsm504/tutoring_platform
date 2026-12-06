@@ -729,3 +729,40 @@ class CrossLinkTests(TestCase):
         }
         for page, needle in cases.items():
             self.assertContains(self.client.get(page), needle, msg_prefix=page)
+
+
+class EnglishQuestionBankTests(TestCase):
+    """بنك الأسئلة الإنجليزي (/en/kids/questions/): المحتوى سليم، والصفحات و hreflang مع العربي، ونجومه في مخزن الإنجليزي"""
+
+    def test_content(self):
+        from . import qbank, kids_stories as ks
+        self.assertGreaterEqual(qbank.total('en'), 150)
+        ids = set()
+        for t in qbank.topics('en'):
+            self.assertLessEqual(len(t['description']), 160, t['slug'])
+            self.assertTrue(t['url'].startswith('/en/kids/questions/'))
+            for q in t['questions']:
+                self.assertTrue(q['id'].startswith('qben-'))
+                ids.add(q['id'])
+                self.assertEqual(len(set(q['options'])), 3, q['q'])
+                self.assertEqual(q['options'][q['answer']], q['right'])
+                self.assertNotRegex(q['q'] + q['right'] + q['why'], '[؀-ۿ]{3,}')  # English page, no Arabic text
+        self.assertEqual(len(ids), qbank.total('en'))
+        self.assertGreaterEqual(ks.max_stars('en'), qbank.max_stars('en'))
+
+    def test_pages(self):
+        from . import qbank
+        r = self.client.get('/en/kids/questions/')
+        self.assertContains(r, '<html lang="en" dir="ltr">')
+        self.assertContains(r, 'hreflang="ar" href="https://alagme.com/kids/questions/"')
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for t in qbank.topics('en'):
+            page = self.client.get(t['url'])
+            self.assertContains(page, '"@type":"Quiz"')
+            self.assertContains(page, 'class="qb-q"', count=t['count'])
+            self.assertIn(f'https://alagme.com{t["url"]}</loc>', sitemap)
+            if t['slug'] in qbank.by_slug('ar'):
+                self.assertContains(page, f'hreflang="ar" href="https://alagme.com/kids/questions/{t["slug"]}/"')
+                self.assertContains(self.client.get(f'/kids/questions/{t["slug"]}/'), f'hreflang="en" href="https://alagme.com{t["url"]}"')
+        self.assertContains(self.client.get('/en/kids/questions/printable/'), 'id="pg-bank"')
+        self.assertEqual(self.client.get('/en/kids/questions/nope/').status_code, 404)

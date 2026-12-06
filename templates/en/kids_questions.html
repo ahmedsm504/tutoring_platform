@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Islamic Quiz Questions for Kids with Answers: {{ total }} Easy Questions | Al-Agmi{% endblock %}
+{% block meta_description %}{{ total }} Islamic quiz questions for kids with answers and proofs: faith, prophets, seerah, salah, Quran, sahaba, manners and duas, plus Ramadan and Hajj quizzes.{% endblock %}
+{% block meta_keywords %}Islamic quiz for kids, Islamic quiz questions with answers, Islamic questions for kids, Quran quiz for kids, Ramadan quiz for kids, Islamic trivia for kids{% endblock %}
+{% block og_title %}Islamic quiz questions for kids with answers ❓{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_kids_questions' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Kids corner","item":"{{ SITE_URL }}{% url 'en_kids_corner' %}"},{"@type":"ListItem","position":3,"name":"Islamic quiz for kids","item":"{{ SITE_URL }}{% url 'en_kids_questions' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Islamic quiz questions for kids with answers","itemListElement":[{% for t in all_topics %}{"@type":"ListItem","position":{{ forloop.counter }},"name":"{{ t.seo_title|escapejs }}","url":"{{ SITE_URL }}{{ t.url }}"}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_kids_corner' %}">Kids corner</a></li><li aria-current="page">Islamic quiz</li></ol>
+  <h1>Islamic quiz questions for kids, with answers ❓</h1>
+  <p>{{ total }} easy questions about faith, the prophets, the Seerah, prayer, the Quran, the Companions, manners and daily duas, each answer with its proof from the Quran or authentic hadith. Answer and collect stars, or print a ready-made quiz for class or home.</p>
+  {% include 'en/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'en/kids/_nav.html' with current='questions' %}
+  <h2 class="kd-sec">Choose a topic</h2>
+  <ul class="qb-topics">
+    {% for t in topics %}<li><a href="{{ t.url }}"><span class="qb-emoji" aria-hidden="true">{{ t.emoji }}</span><strong>{{ t.title }}</strong><small>{{ t.count }} questions · {{ t.small }} for ages 5–8, {{ t.big }} for ages 9–12</small></a></li>{% endfor %}
+  </ul>
+  <h2 class="kd-sec" id="seasons">Seasonal quizzes</h2>
+  <p>Ready-made quizzes for family nights in Ramadan, the first ten days of Dhul-Hijjah and the Islamic New Year.</p>
+  <ul class="qb-topics">
+    {% for t in seasons %}<li data-season="{{ t.season }}"><a href="{{ t.url }}"><span class="qb-emoji" aria-hidden="true">{{ t.emoji }}</span><strong>{{ t.title }}</strong><small>{{ t.count }} questions</small><em class="qb-now" hidden>🔔 In season now</em></a></li>{% endfor %}
+  </ul>
+  <div class="qb-print-cta">
+    <div><h2>🖨️ Print a ready-made quiz in a minute</h2>
+      <p>Choose the topics, the age and the number of questions, and get a neat quiz sheet with a separate answer key. Every click gives a new version.</p></div>
+    <a class="btn btn-gold" href="{% url 'en_kids_questions_print' %}">Open the quiz maker</a>
+  </div>
+  <div class="article kd-parents">
+    <h2>For parents and teachers</h2>
+    <ol>
+      <li><strong>Choose the topic</strong> your child is learning now; every question shows the age it suits (5–8 or 9–12).</li>
+      <li><strong>Let your child answer</strong>: every 3 questions are a round, and every right answer is a star added to their stars in the kids corner.</li>
+      <li><strong>Read the proof together</strong> after each answer: the goal is to learn why the answer is right.</li>
+      <li><strong>For Islamic school or madrasah</strong>: use the printable quiz maker and run a team competition.</li>
+    </ol>
+    <h2>Where do the questions come from?</h2>
+    <p>Every answer comes with its proof: the meaning of a Quran verse with its reference, a hadith from Sahih Al-Bukhari or Sahih Muslim, or a hadith from the Sunan with its collector and grading. When something comes from the books of Seerah, we say so clearly.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>Want your child to learn the Quran with a caring teacher?</strong> One-to-one online classes on your time zone. The first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?program=nourania&amp;ref=en-kids-questions">Book a free trial class</a></div>
+</div></section>
+<script id="kd-data" type="application/json">{}</script>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>
+<script>(function(){try{var m=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(new Date());var near={9:[8,9],12:[11,12],1:[12,1]};document.querySelectorAll('[data-season]').forEach(function(li){var s=+li.dataset.season;if((near[s]||[]).indexOf(m)>-1){li.classList.add('qb-season-now');li.querySelector('.qb-now').hidden=false;li.parentNode.prepend(li);}});}catch(e){}})();</script>{% endblock %}
