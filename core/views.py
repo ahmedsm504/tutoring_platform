@@ -245,7 +245,20 @@ def site_index(request):
         questions_count += len(items)
         links = [(q, f"{hub_url(c, i // PER_PAGE + 1)}#q-{q.id}") for i, q in enumerate(items)]
         qna_groups.append((c, hub_url(c), links))
+    # الكورسات والأدوات والصفحات المتولدة (عشان كلها تبقى على بعد خطوة من الفوتر)
+    from courses.engine import all_courses
+    from learning import qbank, quran, worksheets
+    from learning.surah_hifz_intro import INTRO
+    idx = quran.index()
+    learn = {
+        'courses': [(c.prefix, f"{c.meta['emoji']} {c.meta['title']}") for c in all_courses() + all_courses('en')],
+        'hifz': [(f'/quran/{n}/hifz/', f'طريقة حفظ سورة {idx[n - 1]["name"]}') for n in sorted(INTRO)],
+        'qbank': [(t['url'], f"{t['emoji']} {t['seo_title']}") for t in qbank.topics()],
+        'sheets': [(g['url'], f"{g['emoji']} {g['title']}") for g in worksheets.all_sheets()[0]]
+                  + [(s['url'], f"ورقة عمل سورة {s['name']}") for s in worksheets.all_sheets()[1]],
+    }
     return render(request, 'core/site_index.html', {
+        'learn': learn,
         'blog_groups': blog_groups, 'qna_groups': qna_groups,
         'posts_count': len(posts), 'questions_count': questions_count,
     })

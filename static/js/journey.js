@@ -77,6 +77,18 @@
     var st = 0; Object.keys(kids).forEach(function (k) { st += Math.max(0, Math.min(3, +kids[k] || 0)); });
     card('kids', T.kids(st, C.kids_max) + (st >= C.kids_cert ? T.kidsCert : ''), T.kidsBtn, U.kids + (st >= C.kids_cert ? '#certificate' : ''), st / C.kids_max * 100);
   }
+  // تحدي اليوم ومدرسة العجمي (عربي)
+  if (!EN) {
+    var dl = get('kids-daily-v1');
+    if (dl && Object.keys(dl).length) {
+      var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+      var dd = new Date(), streak = 0;
+      if (dl[iso(dd)] == null) dd.setDate(dd.getDate() - 1);
+      while (dl[iso(dd)] != null) { streak++; dd.setDate(dd.getDate() - 1); }
+      card('daily', 'سلسلتك: ' + streak + ' ' + (streak >= 3 && streak <= 10 ? 'أيام' : 'يوم') + ' 🔥 · مجموع أيامك: ' + Object.keys(dl).length,
+           'حل تحدي النهارده', '/kids/games/#daily', Math.min(100, streak / 7 * 100));
+    }
+  }
   // مسابقة الجمعة
   var wq = get(EN ? 'weekly-quiz-en-v1' : 'weekly-quiz-v1'), wk = wq && wq[String(C.week)];
   if (wk && Object.keys(wk).length) {

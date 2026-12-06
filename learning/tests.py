@@ -699,3 +699,33 @@ class KidsExpansionTests(TestCase):
         r = self.client.get('/free-tools/')
         self.assertContains(r, '/quran/halaqa-schedule/')
         self.assertContains(r, '/kids/worksheets/')
+
+
+class CrossLinkTests(TestCase):
+    """كل صفحة عن سورة بتوصّل للباقي (المصحف، الحفظ، ورقة العمل، الأسئلة، الألعاب)، والكورسات ⇄ بنك الأسئلة"""
+
+    def test_surah_links_resolve(self):
+        from .links import COURSE_LINKS, TOPIC_LINKS, surah_links
+        for n in range(1, 115):
+            for url, title, emoji in surah_links(n):
+                path = url.split('#')[0]
+                r = self.client.get(path)
+                self.assertIn(r.status_code, (200, 301), (n, url))
+        for group in list(TOPIC_LINKS.values()) + list(COURSE_LINKS.values()):
+            for url, title, emoji in group:
+                self.assertEqual(self.client.get(url.split('#')[0]).status_code, 200, url)
+
+    def test_pages_show_links(self):
+        cases = {
+            '/quran/105/': '/kids/worksheets/surat-al-fil/',
+            '/kids/worksheets/surat-al-fil/': '/courses/juz-amma/day-',
+            '/quran/36/hifz/': '/quran/36/',
+            '/kids/questions/seerah/': '/courses/seerah-for-kids/',
+            '/courses/salah-for-kids/': '/kids/questions/worship/',
+            '/courses/juz-amma/day-1/': '/kids/worksheets/surat-an-nas/',
+            '/site-index/': '/kids/worksheets/surat-al-fil/',
+            '/journey/': 'data-card="daily"',
+            '/llms.txt': '/kids/questions/',
+        }
+        for page, needle in cases.items():
+            self.assertContains(self.client.get(page), needle, msg_prefix=page)

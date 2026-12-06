@@ -214,6 +214,7 @@
         <a class="btn btn-primary" href="{% url 'quran_surah' quran_surah.0 %}">سورة {{ quran_surah.1 }} مكتوبة بصوت الشيوخ</a>{% if post.slug|slice:'-9:' == '-for-kids' %} <a class="btn" href="{% url 'quran_kids' %}">🧒 شرح باقي السور للأطفال</a>{% endif %}{% endif %}
       </aside>
       {% endif %}
+      {% if surah_links %}{% include 'includes/surah_links.html' with links=surah_links heading='كل ما يخص السورة في موقعنا' %}{% endif %}
       {% if quran_surahs %}
       <aside class="inline-cta" style="margin-top:28px;" aria-label="اقرأ واستمع للسور">
         <p><strong>اقرأ السور كاملة واستمع لها آية آية</strong> بصوت الحصري والمنشاوي وعبد الباسط وكبار القراء، مع تكرار الآيات للحفظ.</p>

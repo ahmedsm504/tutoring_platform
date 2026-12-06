@@ -144,9 +144,7 @@
   <h2 class="kd-sec no-print">أوراق سور أخرى</h2>
   <ul class="ws-surahs no-print">{% for s in near %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}</ul>
   {% endif %}
-  {% if w.kind == 'surah' %}
-  <p class="no-print" style="margin-top:18px">استمع للسورة آية آية في <a href="{% url 'quran_surah' w.n %}">صفحة سورة {{ w.name }}</a>{% if w.kids_article %}، واقرأ <a href="{{ w.kids_article }}">شرح سورة {{ w.name }} للأطفال</a>{% endif %}.</p>
-  {% endif %}
+  {% if w.kind == 'surah' %}<div class="no-print">{% include 'includes/surah_links.html' with links=surah_links heading='كمّل مع سورة '|add:w.name %}</div>{% endif %}
   <div class="inline-cta no-print" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك مع معلمة تشجعه؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=worksheet">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}

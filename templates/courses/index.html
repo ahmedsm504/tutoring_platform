@@ -33,6 +33,7 @@
     {% endif %}{% endfor %}
   </div>
   {% endfor %}
+  <p style="margin-top:18px;">للأطفال كمان: <a href="{% url 'kids_questions' %}">أسئلة دينية مع الإجابات</a>، و<a href="{% url 'kids_worksheets' %}">أوراق عمل للطباعة</a>، و<a href="{% url 'kids_games' %}">ألعاب قرآنية</a>. وللمعلم: <a href="{% url 'halaqa_schedule' %}">جدول الحلقة</a> و<a href="{% url 'quran_certificate' %}?mode=batch">شهادات الطلاب بالأسماء</a>.</p>
   <p style="margin-top:18px;">وعايز تحفظ سورة معينة؟ شوف <a href="{% url 'surah_hifz_index' %}">طريقة حفظ كل سورة</a>: خطة بالأيام ومتشابهات لكل سور القرآن.</p>
   <div class="inline-cta" style="margin-top:28px;"><p><strong>الكورسات بتعلّمك القواعد، والمعلمة بتصحح نطقك.</strong> حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?ref=courses-index">احجز حلقة تجريبية مجانية</a></div>
 </div></section>

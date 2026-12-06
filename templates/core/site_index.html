@@ -13,7 +13,7 @@
 <section class="section"><div class="container"><div class="prose site-index" style="max-width:980px; overflow-wrap:anywhere; overflow-x:clip;"><style>.site-index ul{padding-inline-start:1.2em}.site-index li{min-width:0;max-width:100%}</style>
   <nav aria-label="أقسام الفهرس">
     <p><strong>المقالات:</strong>
-    {% for cat, items in blog_groups %}<a href="#blog-{{ cat.slug }}">{{ cat.name }} ({{ items|length }})</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <a href="#learn">الكورسات والأدوات</a> · {% for cat, items in blog_groups %}<a href="#blog-{{ cat.slug }}">{{ cat.name }} ({{ items|length }})</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     {% if qna_groups %}<p><strong>الأسئلة والأجوبة:</strong>
     {% for cat, hub, items in qna_groups %}<a href="#q-{{ cat.slug }}">{{ cat.name }} ({{ items|length }})</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   </nav>
@@ -31,6 +31,17 @@
     <li lang="en" dir="ltr"><a href="/blog/30-juz-of-the-quran-guide-english/">The 30 Juz of the Quran: A Complete Guide</a></li>
     <li lang="en" dir="ltr"><a href="/blog/quran-verses-explained-english-index/">Quran Verses Explained in English: An Index by Surah</a></li>
   </ul>
+
+  <h2 id="learn">الكورسات والأدوات المجانية</h2>
+  <p><a href="{% url 'courses_index' %}">كل الكورسات</a> · <a href="{% url 'free_tools' %}">كل الأدوات المجانية</a> · <a href="{% url 'kids_corner' %}">ركن الأطفال</a> · <a href="{% url 'kids_questions_print' %}">مولّد المسابقات المطبوعة</a> · <a href="{% url 'halaqa_schedule' %}">جدول الحلقة للمعلم</a> · <a href="{% url 'quran_certificate' %}">شهادات الحفظ والحلقة</a> · <a href="{% url 'kids_school' %}">مدرسة العجمي للأطفال</a> · <a href="{% url 'fr_home' %}" lang="fr">Version française</a></p>
+  <h3>الكورسات المجانية بشهادة</h3>
+  <ul>{% for u, t in learn.courses %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul>
+  <h3>أسئلة دينية للأطفال مع الإجابات</h3>
+  <ul>{% for u, t in learn.qbank %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul>
+  <h3>أوراق عمل للطباعة</h3>
+  <ul>{% for u, t in learn.sheets %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul>
+  <h3><a href="{% url 'surah_hifz_index' %}">طريقة حفظ السور</a></h3>
+  <ul>{% for u, t in learn.hifz %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul>
 
   <h2>المقالات</h2>
   {% for cat, items in blog_groups %}

@@ -114,6 +114,7 @@
     {% for url, t in related %}<li><a href="{{ url }}">{{ t }}</a></li>{% endfor %}
   </ul></aside>
 
+  {% include 'includes/surah_links.html' with links=surah_links heading='تعلّم السورة بطرق تانية' %}
   <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز حد يسمّع لك سورة {{ f.name }} ويصحّح لك أول بأول؟</strong> حلقات حفظ فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=hifz-surah-{{ f.n }}">احجز حلقة تجريبية مجانية</a></div>
 
   <nav class="sh-nav" aria-label="سور أخرى">

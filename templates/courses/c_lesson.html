@@ -51,6 +51,7 @@
   <div class="crs-done"><button type="button" class="btn btn-primary" id="crs-done">✓ خلّصت درس اليوم</button><span id="crs-done-msg" role="status"></span></div>
   {% endif %}
 
+  {% if surah_links %}{% include 'includes/surah_links.html' with links=surah_links heading='كمّل مع سور النهارده' %}{% endif %}
   {% if les.more %}<aside class="related-learn" aria-labelledby="crs-more-title"><h2 id="crs-more-title" style="font-size:1.1rem;">للتوسع في الدرس</h2><ul>{% for slug, label in les.more %}<li><a href="/blog/{{ slug }}/">{{ label }}</a></li>{% endfor %}</ul></aside>{% endif %}
 
   <nav class="crs-nav" aria-label="التنقل بين الدروس">

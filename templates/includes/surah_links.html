@@ -1,0 +1,3 @@
+{# روابط كل حاجة عن السورة (learning/links.py): links = [(رابط، عنوان، إيموجي)] #}
+{% if links %}<aside class="related-learn surah-links" aria-label="{{ heading|default:'كل ما يخص السورة' }}"><h2 style="font-size:1.15rem;">{{ heading|default:'كل ما يخص السورة' }}</h2>
+  <ul>{% for url, title, emoji in links %}<li><a href="{{ url }}"><span aria-hidden="true">{{ emoji }}</span> {{ title }}</a></li>{% endfor %}</ul></aside>{% endif %}

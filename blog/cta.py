@@ -104,8 +104,14 @@ def tools_for(post, key):
             tools.append(('/courses/seerah-for-kids/', 'كورس السيرة النبوية للأطفال 🎓'))
         elif re.search(r'أركان|اركان|arkan|pillars', title, re.I):
             tools.append(('/courses/arkan-for-kids/', 'كورس أركان الإسلام للأطفال 🎓'))
+        if re.search(r'قصة (سيدنا|النبي)|قصص الأنبياء|نبي الله|prophet-', title, re.I):
+            tools.append(('/kids/questions/prophets/', 'أسئلة عن الأنبياء للأطفال مع الإجابات ❓'))
+        elif re.search(r'الصحابة|صحابي|sahaba|companions', title, re.I):
+            tools.append(('/kids/questions/sahaba/', 'أسئلة عن الصحابة للأطفال ❓'))
         if re.search(r'أسئلة|اسئلة|مسابقة|questions|quiz', title, re.I):
             tools.append(('/kids/questions/', 'أسئلة دينية للأطفال مع الإجابات ❓'))
+        if re.search(r'ورقة عمل|أوراق عمل|worksheet|جزء عم|جزء عمّ', title, re.I):
+            tools.append(('/kids/worksheets/', 'أوراق عمل للأطفال للطباعة 🖨️'))
         if re.search(r'دعاء|أذكار|اذكار|adhkar|dua', title, re.I):
             tools.append(('/kids/adhkar/', 'أذكار الطفل اليومية 🤲'))
         if re.search(r'آداب|أدب|أخلاق|adab|manners|etiquette', title, re.I):
