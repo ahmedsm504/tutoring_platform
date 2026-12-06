@@ -78,3 +78,54 @@
 .kd-game-msg{font-weight:700;margin:10px 0 0;min-height:1.4em}
 .kd-clues{margin:0 0 10px;padding-inline-start:1.4em;font-weight:600;line-height:1.8}
 .kd-dhikr-meaning{margin:2px 0 4px;font-weight:600}
+/* بنك الأسئلة الدينية (/kids/questions/) */
+.qb-topics{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.qb-topics a{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px;border-radius:var(--radius-lg);background:var(--surface);border:1.5px solid var(--line);text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.qb-topics a:hover{border-color:var(--green)}
+.qb-topics strong{font-size:1.1rem}
+.qb-topics small{color:var(--ink-soft)}
+.qb-topics-sm{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.qb-emoji{font-size:2rem;line-height:1.1}
+.qb-season-now a{border-color:var(--gold);background:linear-gradient(180deg,#fffaf0,var(--surface))}
+.qb-now{font-style:normal;font-weight:700;color:#9a6b00;font-size:.9rem}
+.qb-print-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:30px 0 10px;padding:clamp(16px,3vw,24px);border-radius:var(--radius-lg);background:var(--green-tint)}
+.qb-print-cta h2{margin:0 0 6px;font-size:1.3rem}
+.qb-print-cta p{margin:0;max-width:560px}
+.qb-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.qb-tools .kd-chip{text-decoration:none}
+.qb-tools [aria-pressed="true"]{border-color:var(--green);background:var(--green-tint)}
+.qb-hint{color:var(--ink-soft);margin:0 0 16px}
+.qb-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.qb-q{border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;background:var(--surface);box-shadow:var(--shadow)}
+.qb-q[hidden]{display:none}
+.qb-q.qb-right{border-color:#1f9254}
+.qb-meta{display:flex;gap:8px;align-items:center;margin:0 0 6px}
+.qb-num{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:99px;background:var(--green-tint);font-weight:800}
+.qb-age{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--gold-soft)}
+.qb-age-b{background:#e8eefc}
+.qb-title{font-size:1.1rem;margin:0 0 10px;line-height:1.7}
+.qb-ans{margin-top:10px}
+.qb-ans summary{cursor:pointer;font-weight:700;color:var(--green-deep,#12306b);min-height:32px}
+.qb-ans p{margin:6px 0 0}
+.qb-tools a.kd-chip{display:inline-flex;align-items:center}
+/* أوراق العمل (/kids/worksheets/) */
+.ws-surahs{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ws-surahs a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);text-decoration:none;color:var(--ink);text-align:center}
+.ws-surahs a:hover{border-color:var(--green)}
+.ws-surahs small{color:var(--ink-soft)}
+/* الألعاب الجديدة: أكمل الآية، صِل الكلمة، بطاقات الذاكرة */
+.kd-ayah{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(1.35rem,4vw,1.7rem);line-height:2.3;background:#fffdf7;border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.kd-opts-quran .kd-opt{font-family:'Amiri Quran','Amiri',serif;font-size:1.35rem;text-align:center}
+.kd-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.kd-match>div{display:grid;gap:8px;align-content:start}
+.kd-word{font-family:'Amiri Quran','Amiri',serif;font-size:1.2rem;text-align:center}
+.kd-opt.sel{border-color:var(--gold);background:var(--gold-soft)}
+.kd-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kd-card-m{font:inherit;font-weight:700;min-height:84px;border-radius:12px;border:1.5px solid var(--green);background:linear-gradient(135deg,var(--green-tint),#fff);cursor:pointer;padding:6px;color:var(--ink);font-size:.95rem;line-height:1.4}
+.kd-card-m span{visibility:hidden}
+.kd-card-m::before{content:'❓';font-size:1.6rem;display:block}
+.kd-card-m.up::before{content:none}
+.kd-card-m.up span{visibility:visible}
+.kd-card-m.up{background:#fff;border-color:var(--gold)}
+.kd-card-m.ok{background:#e7f6ec;border-color:#1f9254}
+@media (max-width:420px){.kd-card-m{min-height:74px;font-size:.85rem}.kd-match{grid-template-columns:1fr 1fr}}

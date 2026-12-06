@@ -302,9 +302,11 @@ class OtherCoursesTests(TestCase):
     def test_content_valid(self):
         from . import engine
         articles = self._articles()
-        self.assertEqual(set(engine.CATALOG), {'noor-al-bayan', 'makharij', 'juz-amma', 'waqf-ibtida'})
+        self.assertEqual(set(engine.CATALOG), {'noor-al-bayan', 'makharij', 'juz-amma', 'waqf-ibtida', 'juz-tabarak', 'juz-qad-sami',
+                                               'salah-for-kids', 'seerah-for-kids', 'arkan-for-kids'})
+        self.assertEqual(set(engine.CATALOG_EN), {'arabic-alphabet'})
         keys = dict(CourseCertificate.COURSES)
-        for c in engine.all_courses():
+        for c in engine.all_courses() + engine.all_courses('en'):
             self.assertIn(c.meta['key'], keys, c.slug)
             self.assertLessEqual(len(c.meta['meta_description']), 160, c.slug)
             self.assertEqual([l['n'] for l in c.lessons], list(range(1, c.total + 1)), c.slug)
@@ -328,8 +330,9 @@ class OtherCoursesTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertNotIn('X-Robots-Tag', r)
         sitemap = self.client.get('/sitemap.xml').content.decode()
-        for c in engine.all_courses():
-            self.assertContains(r, c.prefix)
+        for c in engine.all_courses() + engine.all_courses('en'):
+            if c.lang == 'ar':
+                self.assertContains(r, c.prefix)
             land = self.client.get(c.prefix)
             self.assertEqual(land.status_code, 200, c.slug)
             self.assertNotIn('X-Robots-Tag', land)
@@ -351,6 +354,9 @@ class OtherCoursesTests(TestCase):
             fin = self.client.get(f'{c.prefix}final-test/')
             self.assertContains(fin, 'type="radio"', count=len(c.final_questions()) * 3)
         self.assertEqual(self.client.get('/courses/nope/').status_code, 404)
+        # كل كورس بلغته بس
+        self.assertEqual(self.client.get('/courses/arabic-alphabet/').status_code, 404)
+        self.assertEqual(self.client.get('/en/courses/juz-amma/').status_code, 404)
 
     def test_juz_amma_shows_whole_ayat_with_audio(self):
         r = self.client.get('/courses/juz-amma/day-1/')
@@ -388,7 +394,7 @@ class PolishTests(TestCase):
         from core.site_content import PROGRAMS
         from . import engine
         slugs = {p['slug'] for p in PROGRAMS}
-        for c in engine.all_courses():
+        for c in engine.all_courses() + engine.all_courses('en'):
             self.assertIn(c.meta['booking'], slugs, c.slug)
             for u in (c.prefix, f'{c.prefix}day-1/'):
                 self.assertContains(self.client.get(u), f'?program={c.meta["booking"]}&amp;ref=course-{c.slug}')
@@ -417,3 +423,77 @@ class PolishTests(TestCase):
         self.assertContains(r, 'data-card="courses"')
         cfg = json.loads(r.content.decode().split('id="jr-data" type="application/json">')[1].split('</script>')[0])
         self.assertEqual([c['key'] for c in cfg['courses']], [f'course-{c.slug}-v1' for c in engine.all_courses()])
+
+
+class NewCoursesTests(TestCase):
+    """كورسات حفظ تبارك وقد سمع، كورسات الأطفال، وكورس الحروف بالإنجليزي، وصفحات «طريقة حفظ سورة»"""
+
+    def test_hifz_courses_auto_questions_are_unambiguous(self):
+        from learning import quran
+        from . import engine
+        for slug in ('juz-tabarak', 'juz-qad-sami'):
+            c = engine.course(slug)
+            self.assertEqual(c.total, 30, slug)
+            for les in c.lessons:
+                for q in les['quiz']:
+                    self.assertNotIn('{{', q['q'])
+                    self.assertIn(q['options'][q['answer']], q['options'])
+        # كل سورة من تبارك لقد سمع ليها يوم في كورس
+        from learning.surah_hifz import course_day
+        for n in range(58, 115):
+            self.assertIsNotNone(course_day(n), n)
+
+    def test_surah_hifz_pages(self):
+        r = self.client.get('/quran/36/hifz/')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'يس')
+        self.assertContains(r, '"@type":"FAQPage"')
+        # سورة من جزء عم بتحول على يومها في الكورس
+        r = self.client.get('/quran/112/hifz/')
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r['Location'].startswith('/courses/juz-amma/day-'))
+        r = self.client.get('/quran/67/hifz/')
+        self.assertTrue(r['Location'].startswith('/courses/juz-tabarak/day-'))
+        self.assertEqual(self.client.get('/quran/hifz-surahs/').status_code, 200)
+        self.assertEqual(self.client.get('/quran/200/hifz/').status_code, 404)
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn('https://alagme.com/quran/36/hifz/</loc>', sitemap)
+        self.assertNotIn('https://alagme.com/quran/112/hifz/</loc>', sitemap)
+
+    def test_similar_verses(self):
+        from learning.surah_hifz import similar
+        # «فبأي ءالاء ربكما تكذبان» متكررة في الرحمن
+        hits = similar(55)
+        self.assertTrue(hits)
+        for h in hits:
+            self.assertNotEqual((h['other']['s'], h['other']['a']), (55, h['a']))
+
+    def test_courses_index_groups(self):
+        r = self.client.get('/courses/')
+        for anchor in ('id="reading"', 'id="hifz"', 'id="kids"'):
+            self.assertContains(r, anchor)
+        self.assertContains(r, '/courses/salah-for-kids/')
+
+    @mock.patch('accounts.notifications.send_admin_notification')
+    def test_english_alphabet_course(self, notify):
+        from . import engine
+        c = engine.course('arabic-alphabet')
+        self.assertEqual((c.lang, c.prefix, c.total), ('en', '/en/courses/arabic-alphabet/', 20))
+        land = self.client.get(c.prefix)
+        self.assertContains(land, 'lang="en"')
+        self.assertContains(land, 'Arabic Alphabet for Quran')
+        les = self.client.get(f'{c.prefix}day-1/')
+        self.assertContains(les, 'dir="ltr"')
+        self.assertContains(les, 'Husary_128kbps/112001.mp3')
+        qs = c.final_questions()
+        right = {'q_' + q['id']: str(c.lessons[q['day'] - 1]['quiz'][engine.FINAL_Q]['answer']) for q in qs}
+        self.client.post(f'{c.prefix}final-test/', right)
+        r = self.client.post(f'{c.prefix}certificate/', {'name': 'Sara Ali', 'phone': '+44 7000 000000', 'gender': 'f'})
+        cert = CourseCertificate.objects.get()
+        self.assertEqual((cert.course, cert.lang, cert.score), ('alphabet', 'en', 100))
+        page = self.client.get(r['Location'])
+        self.assertContains(page, 'Sara Ali')
+        self.assertContains(page, c.meta['cert_body'])
+        # روابط: أدوات الإنجليزي وصفحة كورس التجويد
+        self.assertContains(self.client.get('/en/tajweed-course/'), '/en/courses/arabic-alphabet/')
+        self.assertIn('https://alagme.com/en/courses/arabic-alphabet/</loc>', self.client.get('/sitemap.xml').content.decode())

@@ -1,0 +1,46 @@
+{% load static %}    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="{% url 'fr_home' %}">
+            <img src="{% static 'images/logo.jpeg' %}" alt="" width="46" height="46" loading="lazy">
+            <span class="brand-name">Al-Agmi Quran Academy<small>Cours de Coran en ligne</small></span>
+          </a>
+          <p>Cours individuels en ligne de mémorisation du Coran, de récitation et de Tajwid, pour tous les âges et dans tous les pays.</p>
+        </div>
+        <div>
+          <h2>Programmes</h2>
+          <ul>
+            <li><a href="{% url 'fr_pricing' %}#nourania">Débuts Nourania (enfants)</a></li>
+            <li><a href="{% url 'fr_pricing' %}#himma">Haute Ambition (10–15 ans)</a></li>
+            <li><a href="{% url 'fr_pricing' %}#sufaraa">Ambassadeurs du Coran (adultes)</a></li>
+            <li><a href="{% url 'fr_pricing' %}#ghiras">Correction de la récitation</a></li>
+            <li><a href="{% url 'fr_pricing' %}#nour-albayan">Nour Al-Bayan : apprendre à lire</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Ressources gratuites</h2>
+          <ul>
+            <li><a href="{% url 'fr_about' %}">À propos</a></li>
+            <li><a href="{% url 'en_quran_index' %}" hreflang="en">Lire et écouter le Coran (en anglais)</a></li>
+            <li><a href="{% url 'en_c_landing' 'arabic-alphabet' %}" hreflang="en">Alphabet arabe pour le Coran (cours en anglais)</a></li>
+            <li><a href="{% url 'en_tajweed_course' %}" hreflang="en">Cours de Tajwid gratuit (en anglais)</a></li>
+            <li><a href="{% url 'en_privacy' %}" hreflang="en">Politique de confidentialité</a></li>
+            <li><a href="{% url 'home' %}" hreflang="ar" lang="ar">الموقع بالعربي</a></li>
+            <li><a href="{% url 'en_home' %}" hreflang="en" lang="en">English website</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="tel:+201044568181" dir="ltr">+20 104 456 8181</a></li>
+            <li><a href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">WhatsApp</a></li>
+            <li>Du samedi au jeudi, de 9 h à minuit (heure du Caire)</li>
+            <li>Basés en Égypte · Cours en ligne dans le monde entier</li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© {% now "Y" %} Al-Agmi Quran Academy</span>
+        <a href="{% url 'fr_contact' %}">Réservez votre cours d’essai gratuit</a>
+      </div>
+    </footer>

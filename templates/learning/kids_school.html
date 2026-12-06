@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}مدرسة العجمي للأطفال: مستويات وأوسمة ونجوم لتعلّم القرآن باللعب | العجمي{% endblock %}
+{% block meta_description %}مدرسة العجمي للأطفال: اجمع النجوم من الحكايات والألعاب والأسئلة، وارتقِ من «برعم» إلى «نجم مدرسة العجمي»، واكسب أوسمة لكل قسم. مجانًا.{% endblock %}
+{% block meta_keywords %}تعليم القرآن للأطفال باللعب, ألعاب إسلامية للأطفال بالنجوم, تحفيز الأطفال على حفظ القرآن, أوسمة للأطفال, مستويات تعليم الأطفال{% endblock %}
+{% block og_title %}مدرسة العجمي للأطفال 🎒{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_school' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">
+<style>
+.sc-level{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--gold-soft);border-radius:var(--radius-lg);padding:clamp(16px,3vw,24px);margin-bottom:22px}
+.sc-level .ic{font-size:3.4rem;line-height:1}
+.sc-level h2{margin:0;font-size:1.5rem}
+.sc-level p{margin:4px 0 0}
+.sc-level .kd-track{background:#fff;max-width:420px;height:12px}
+.sc-levels{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px}
+.sc-levels li{padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem;opacity:.55}
+.sc-levels li.on{opacity:1;border-color:var(--gold)}
+.sc-badges{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.sc-badges a,.sc-badges div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;height:100%;padding:14px 10px;border-radius:var(--radius-lg);border:1.5px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink);box-sizing:border-box}
+.sc-badges .ic{font-size:2.2rem;filter:grayscale(1);opacity:.45}
+.sc-badges .got{border-color:var(--gold);background:linear-gradient(180deg,#fffaf0,var(--surface))}
+.sc-badges .got .ic{filter:none;opacity:1}
+.sc-badges small{color:var(--ink-soft)}
+.sc-bar{width:100%;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.sc-bar i{display:block;height:100%;background:var(--gold);width:0}
+</style>{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"مدرسة العجمي للأطفال","item":"{{ SITE_URL }}{% url 'kids_school' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">مدرسة العجمي</li></ol>
+  <h1>🎒 مدرسة العجمي للأطفال</h1>
+  <p>كل نجمة تجمعها من الحكايات والألعاب والأسئلة ترفع مستواك، وكل قسم تكمله يعطيك وسامًا. هل تصل إلى «نجم مدرسة العجمي»؟</p>
+  {% include 'learning/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'learning/kids/_nav.html' with current='school' %}
+  <div class="sc-level" aria-live="polite">
+    <span class="ic" id="sc-icon">🌱</span>
+    <div style="flex:1 1 220px"><h2 id="sc-name">برعم</h2><p id="sc-next"></p>
+      <div class="kd-track" aria-hidden="true"><span id="sc-bar"></span></div></div>
+  </div>
+  <h2 class="kd-sec">المستويات</h2>
+  <ol class="sc-levels" id="sc-levels">{% for l in levels %}<li data-min="{{ l.min }}">{{ l.icon }} {{ l.name }} <small>({{ l.min }}+)</small></li>{% endfor %}</ol>
+  <h2 class="kd-sec">أوسمتي <span id="sc-count" style="font-size:.9em;color:var(--ink-soft)"></span></h2>
+  <p>تحصل على وسام القسم إذا جمعت 80% من نجومه. اضغط على الوسام لتذهب إلى القسم.</p>
+  <ul class="sc-badges" id="sc-badges">
+    {% for c in cats %}<li><a href="{{ c.url }}" data-cat="{{ c.key }}"><span class="ic" aria-hidden="true">{{ c.icon }}</span><strong>{{ c.title }}</strong><small class="sc-p">0%</small><span class="sc-bar"><i></i></span></a></li>{% endfor %}
+    {% for s in cfg.streaks %}<li><a href="{% if s.store == 'daily' %}{% url 'kids_games' %}#daily{% else %}{% url 'kids_adhkar' %}{% endif %}" data-streak="{{ s.key }}"><span class="ic" aria-hidden="true">{{ s.icon }}</span><strong>{{ s.title }}</strong><small class="sc-p"></small></a></li>{% endfor %}
+  </ul>
+  <div class="article kd-parents">
+    <h2>لولي الأمر</h2>
+    <p>التقدم كله محفوظ على هذا الجهاز فقط، ولا نرسل أي بيانات عن طفلك. اجعل المستوى الجديد مناسبة صغيرة للاحتفال، واطبع له <a href="{% url 'kids_corner' %}#certificate">شهادة النجوم</a> باسمه.</p>
+  </div>
+</div></section>
+<script id="kd-data" type="application/json">{}</script>
+{{ cfg|json_script:"sc-cfg" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var cfg=JSON.parse(document.getElementById('sc-cfg').textContent);
+  function get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
+  var st=get('kids-stars-v1'),total=0;Object.keys(st).forEach(function(k){total+=Math.max(0,Math.min(3,+st[k]||0))});
+  var L=cfg.levels,cur=L[0],nxt=null;L.forEach(function(l,i){if(total>=l.min){cur=l;nxt=L[i+1]||null}});
+  document.getElementById('sc-icon').textContent=cur.icon;document.getElementById('sc-name').textContent='مستواك: '+cur.name;
+  document.getElementById('sc-next').textContent=nxt?('نجومك '+total+' · باقي '+(nxt.min-total)+' نجمة على «'+nxt.name+'» '+nxt.icon):('نجومك '+total+' · وصلت لأعلى مستوى! ما شاء الله 👑');
+  document.getElementById('sc-bar').style.width=(nxt?Math.round((total-cur.min)/(nxt.min-cur.min)*100):100)+'%';
+  document.querySelectorAll('#sc-levels li').forEach(function(li){li.classList.toggle('on',total>=+li.dataset.min)});
+  var got=0,all=0;
+  cfg.cats.forEach(function(c){var a=document.querySelector('[data-cat="'+c.key+'"]');if(!a)return;all++;
+    var s=0;c.ids.forEach(function(id){s+=Math.max(0,Math.min(3,+st[id]||0))});var p=c.ids.length?Math.round(s/(3*c.ids.length)*100):0;
+    a.querySelector('.sc-p').textContent=p+'% · '+s+' من '+(3*c.ids.length)+' نجمة';a.querySelector('.sc-bar i').style.width=p+'%';
+    if(p>=80){a.classList.add('got');got++}});
+  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function streak(days){var n=0,d=new Date();if(!days[iso(d)])d.setDate(d.getDate()-1);while(days[iso(d)]){n++;d.setDate(d.getDate()-1)}return n}
+  function best(days){var ks=Object.keys(days).filter(function(k){return days[k]}).sort(),b=0,c=0,prev=null;ks.forEach(function(k){var d=new Date(k+'T12:00:00');c=prev&&(d-prev)<=90000000?c+1:1;b=Math.max(b,c);prev=d});return b}
+  var daily=get('kids-daily-v1'),dd={};Object.keys(daily).forEach(function(k){dd[k]=1});
+  var ad=get('kids-adhkar-v1').days||{},ad2={};Object.keys(ad).forEach(function(k){if(ad[k])ad2[k]=1});
+  cfg.streaks.forEach(function(s){var a=document.querySelector('[data-streak="'+s.key+'"]');if(!a)return;all++;
+    var days=s.store==='daily'?dd:ad2,v=s.total?Object.keys(days).length:Math.max(best(days),streak(days));
+    a.querySelector('.sc-p').textContent=Math.min(v,s.days)+' من '+s.days;if(v>=s.days){a.classList.add('got');got++}});
+  document.getElementById('sc-count').textContent='('+got+' من '+all+')';
+});
+</script>{% endblock %}

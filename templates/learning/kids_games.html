@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}ألعاب قرآنية للأطفال: رتّب الآيات وخمّن النبي، بالنجوم ومجانًا | العجمي{% endblock %}
-{% block meta_description %}ألعاب قرآنية تعليمية للأطفال أونلاين: رتّب آيات {{ order_count }} سورة قصيرة بالترتيب الصحيح، وخمّن النبي من 3 تلميحات في {{ guess_count }} قصة. كل لعبة بنجوم تُجمع للشهادة.{% endblock %}
+{% block title %}ألعاب قرآنية للأطفال: أكمل الآية، رتّب الآيات، بطاقات الذاكرة وتحدي اليوم مجانًا | العجمي{% endblock %}
+{% block meta_description %}ألعاب قرآنية تعليمية للأطفال أونلاين: أكمل الآية، رتّب الآيات، صِل الكلمة بمعناها، بطاقات الذاكرة، خمّن النبي، وتحدي يومي. كلها بالنجوم ومجانًا.{% endblock %}
 {% block meta_keywords %}ألعاب قرآنية للأطفال, ألعاب إسلامية للأطفال, لعبة ترتيب الآيات, خمن النبي, مسابقة الأنبياء للأطفال, ألعاب تعليمية دينية{% endblock %}
 {% block og_title %}ألعاب قرآنية للأطفال 🎮{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'kids_games' %}{% endblock %}
@@ -14,11 +14,31 @@
 <header class="page-head kd-hero"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">ألعاب</li></ol>
   <h1>ألعاب القرآن 🎮</h1>
-  <p>العب وتعلّم: رتّب آيات السور التي تحفظها، وخمّن النبي من التلميحات. كل لعبة تعطيك حتى 3 نجوم.</p>
+  <p>العب وتعلّم: أكمل الآيات، ورتّبها، وصِل الكلمات بمعانيها، واقلب بطاقات الذاكرة، وخمّن النبي. كل لعبة تعطيك حتى 3 نجوم، وتحدي اليوم ينتظرك كل يوم.</p>
   {% include 'learning/kids/_score.html' %}
 </div></header>
 <section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
   {% include 'learning/kids/_nav.html' with current='games' %}
+  <ul class="kd-hub" style="margin-bottom:8px">
+    <li><a href="#daily"><span aria-hidden="true">🔥</span><strong>تحدي اليوم</strong><small>5 أسئلة جديدة كل يوم</small></a></li>
+    <li><a href="#order"><span aria-hidden="true">🧩</span><strong>رتّب الآيات</strong><small>{{ order_count }} سورة</small></a></li>
+    <li><a href="#complete"><span aria-hidden="true">✍️</span><strong>أكمل الآية</strong><small>{{ games.complete|length }} سورة</small></a></li>
+    <li><a href="#match"><span aria-hidden="true">🔗</span><strong>صِل الكلمة بمعناها</strong><small>{{ games.match|length }} سورة</small></a></li>
+    <li><a href="#memory"><span aria-hidden="true">🃏</span><strong>بطاقات الذاكرة</strong><small>{{ games.memory|length }} لوحات</small></a></li>
+    <li><a href="#guess"><span aria-hidden="true">🔍</span><strong>خمّن النبي</strong><small>{{ guess_count }} قصة</small></a></li>
+  </ul>
+
+  <h2 class="kd-sec" id="daily">🔥 تحدي اليوم</h2>
+  <p>5 أسئلة جديدة كل يوم، نفس الأسئلة لكل الأطفال. أجب كل يوم وابنِ سلسلة أيامك 🔥 (7 أيام متتالية = وسام!)</p>
+  <div class="kd-game" id="kd-daily" data-day="{{ daily.day }}">
+    <p class="kd-game-head"><strong id="kd-daily-streak"></strong></p>
+    <ol class="qb-list" id="kd-daily-list">
+      {% for q in daily.qs %}<li class="qb-q" data-answer="{{ q.answer }}"><p class="qb-title">{{ q.q }}</p>
+        <div class="kd-opts">{% for o in q.options %}<button type="button" class="kd-opt" data-i="{{ forloop.counter0 }}">{{ o }}</button>{% endfor %}</div>
+        <p class="kd-why" hidden>{{ q.why }}</p></li>{% endfor %}
+    </ol>
+    <p class="kd-game-msg" id="kd-daily-msg" role="status"></p>
+  </div>
 
   <h2 class="kd-sec" id="order">🧩 رتّب الآيات</h2>
   <p>اختر سورة، ثم اضغط على الآيات بالترتيب الصحيح من أول السورة لآخرها. بلا أخطاء = 3 نجوم ⭐⭐⭐</p>
@@ -30,6 +50,40 @@
     <ol class="kd-order-done" id="kd-order-done"></ol>
     <div class="kd-order-pool" id="kd-order-pool"></div>
     <p class="kd-game-msg" id="kd-order-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="complete">✍️ أكمل الآية</h2>
+  <p>اختر سورة، ثم اختر الكلمة التي تكمل الآية. كل الإجابات صحيحة = 3 نجوم ⭐⭐⭐</p>
+  <div class="kd-pick" role="group" aria-label="اختر سورة">
+    {% for g in games.complete %}<button type="button" class="kd-chip" data-complete="{{ forloop.counter0 }}">{{ g.name }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-complete" hidden>
+    <p class="kd-game-head"><strong id="kd-complete-title"></strong> · <span id="kd-complete-progress"></span></p>
+    <p class="kd-ayah" id="kd-complete-stem"></p>
+    <div class="kd-opts kd-opts-quran" id="kd-complete-opts"></div>
+    <p class="kd-game-msg" id="kd-complete-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="match">🔗 صِل الكلمة بمعناها</h2>
+  <p>اضغط على كلمة من القرآن، ثم على معناها. بلا أخطاء = 3 نجوم.</p>
+  <div class="kd-pick" role="group" aria-label="اختر سورة">
+    {% for g in games.match %}<button type="button" class="kd-chip" data-match="{{ forloop.counter0 }}">سورة {{ g.name }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-match" hidden>
+    <p class="kd-game-head"><strong id="kd-match-title"></strong></p>
+    <div class="kd-match"><div id="kd-match-words"></div><div id="kd-match-means"></div></div>
+    <p class="kd-game-msg" id="kd-match-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="memory">🃏 بطاقات الذاكرة</h2>
+  <p>اقلب بطاقتين في كل مرة، ولاقِ كل بطاقة بزوجها. كلما قلّت محاولاتك زادت نجومك.</p>
+  <div class="kd-pick" role="group" aria-label="اختر لوحة">
+    {% for g in games.memory %}<button type="button" class="kd-chip" data-memory="{{ forloop.counter0 }}">{{ g.title }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-memory" hidden>
+    <p class="kd-game-head"><strong id="kd-memory-title"></strong> · <span id="kd-memory-moves"></span></p>
+    <div class="kd-cards" id="kd-memory-grid"></div>
+    <p class="kd-game-msg" id="kd-memory-msg" role="status"></p>
   </div>
 
   <h2 class="kd-sec" id="guess">🔍 خمّن النبي</h2>
@@ -45,10 +99,10 @@
 
   <div class="article kd-parents">
     <h2>لولي الأمر</h2>
-    <p>لعبة «رتّب الآيات» تراجع حفظ السور القصيرة بطريقة ممتعة، فاجعل طفلك يقرأ السورة من المصحف أولًا ثم يلعب. ولعبة «خمّن النبي» كل تلميحاتها من القرآن الكريم، فإذا لم يعرف الإجابة اقرأ معه قصة هذا النبي من <a href="{% url 'kids_corner' %}#anbiya">قصص الأنبياء</a>.</p>
+    <p>لعبة «رتّب الآيات» تراجع حفظ السور القصيرة بطريقة ممتعة، فاجعل طفلك يقرأ السورة من المصحف أولًا ثم يلعب. و«أكمل الآية» تثبّت أواخر الآيات، و«صِل الكلمة بمعناها» تعلّمه معاني الكلمات من كتب التفسير الميسّرة، و«تحدي اليوم» عادة يومية صغيرة. ولعبة «خمّن النبي» كل تلميحاتها من القرآن الكريم، فإذا لم يعرف الإجابة اقرأ معه قصة هذا النبي من <a href="{% url 'kids_corner' %}#anbiya">قصص الأنبياء</a>.</p>
   </div>
 </div></section>
 {{ games|json_script:"kd-games" }}
 {{ quiz_data|json_script:"kd-data" }}
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script><script src="{% static 'js/kids_games2.js' %}" defer></script>{% endblock %}

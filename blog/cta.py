@@ -92,6 +92,20 @@ def tools_for(post, key):
     if key in ('kids', 'teens'):
         if re.search(r'surat-.*-for-kids', post.slug or ''):
             tools.append(('/kids/surahs/', 'مسابقة سور القرآن للأطفال 🌟'))
+        if re.search(r'الهجرة|عاشوراء|hijra|ashura', title, re.I):
+            tools.append(('/kids/questions/hijra-ashura/', 'أسئلة عن الهجرة وعاشوراء للأطفال ❓'))
+        elif re.search(r'الحج|الأضحى|العيد|hajj|eid', title, re.I):
+            tools.append(('/kids/questions/hajj-eid/', 'أسئلة عن الحج والعيد للأطفال ❓'))
+        elif re.search(r'رمضان|الصيام|ramadan', title, re.I):
+            tools.append(('/kids/questions/ramadan/', 'مسابقة رمضان للأطفال ❓'))
+        if re.search(r'الصلاة|الوضوء|salah|prayer', title, re.I):
+            tools.append(('/courses/salah-for-kids/', 'كورس تعليم الصلاة للأطفال 🎓'))
+        elif re.search(r'السيرة|المولد|seerah|prophet-muhammad', title, re.I):
+            tools.append(('/courses/seerah-for-kids/', 'كورس السيرة النبوية للأطفال 🎓'))
+        elif re.search(r'أركان|اركان|arkan|pillars', title, re.I):
+            tools.append(('/courses/arkan-for-kids/', 'كورس أركان الإسلام للأطفال 🎓'))
+        if re.search(r'أسئلة|اسئلة|مسابقة|questions|quiz', title, re.I):
+            tools.append(('/kids/questions/', 'أسئلة دينية للأطفال مع الإجابات ❓'))
         if re.search(r'دعاء|أذكار|اذكار|adhkar|dua', title, re.I):
             tools.append(('/kids/adhkar/', 'أذكار الطفل اليومية 🤲'))
         if re.search(r'آداب|أدب|أخلاق|adab|manners|etiquette', title, re.I):
@@ -99,6 +113,10 @@ def tools_for(post, key):
         tools += [('/kids/', 'ركن الأطفال: حكايات ونجوم ⭐'), ('/kids/games/', 'ألعاب قرآنية للأطفال 🎮'),
                   ('/quran/juz-amma-challenge/', 'تحدي جزء عمّ في 30 يوم')]
     elif key == 'hifz':
+        if re.search(r'تبارك|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|tabarak|mulk', title, re.I):
+            tools.append(('/courses/juz-tabarak/', 'كورس حفظ جزء تبارك في 30 يوم 🎓'))
+        elif re.search(r'المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|قد سمع|mujadila', title, re.I):
+            tools.append(('/courses/juz-qad-sami/', 'كورس حفظ جزء قد سمع في 30 يوم 🎓'))
         tools += [('/quran/tasmee/', 'سمّع حفظك بصوتك 🎙️'), ('/courses/juz-amma/', 'كورس حفظ جزء عم في 30 يوم 🎓'),
                   ('/quran/hifz-tracker/', 'متابعة الحفظ والمراجعة')]
     elif key in ('tajweed', 'reading'):
@@ -125,6 +143,10 @@ def tools_for_en(post, key):
         tools += [('/en/kids/', 'Kids corner: Quran quiz with stars ⭐'), ('/en/quran/juz-amma-challenge/', 'Juz Amma 30-day challenge'),
                   ('/en/quran/certificate/', 'A memorization certificate for your child 🏅')]
     elif key == 'hifz':
+        if re.search(r'تبارك|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|tabarak|mulk', title, re.I):
+            tools.append(('/courses/juz-tabarak/', 'كورس حفظ جزء تبارك في 30 يوم 🎓'))
+        elif re.search(r'المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|قد سمع|mujadila', title, re.I):
+            tools.append(('/courses/juz-qad-sami/', 'كورس حفظ جزء قد سمع في 30 يوم 🎓'))
         tools += [('/en/quran/memorization-test/', 'Test your memorization by voice 🎙️'), ('/en/quran/memorization-planner/', 'Quran memorization planner')]
     elif key in ('tajweed', 'reading'):
         tools += [('/en/tajweed-course/', 'Free Tajweed course with a certificate 🎓'), ('/en/quran/', 'Read and listen to the Quran verse by verse')]

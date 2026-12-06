@@ -777,9 +777,10 @@ def for_article(slug, lang='ar'):
 
 
 def max_stars(lang='ar'):
-    """أقصى عدد نجوم في ركن الأطفال كله: الحكايات، ومسابقة السور، والآداب، والأذكار، والألعاب"""
+    """أقصى عدد نجوم في ركن الأطفال كله: الحكايات، ومسابقة السور، والآداب، والأذكار، والألعاب، وبنك الأسئلة (بالعربي)"""
     from . import kids_activities as ka
     if lang == 'en':
         return (sum(len(s['quiz']) for s in STORIES_EN) + 3 * len(ka.ADAB) + 3 * len(ka.ADHKAR_QUIZ) + ka.game_max())
+    from . import kids_games2, qbank
     return (sum(len(s['quiz']) for s in STORIES) + 3 * len(surah_sets()) + 3 * len(ka.ADAB) + 3 * len(ka.ADHKAR_QUIZ)
-            + ka.game_max())
+            + ka.game_max() + qbank.max_stars() + kids_games2.max_stars())

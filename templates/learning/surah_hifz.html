@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static content_tags %}
+{% block title %}طريقة حفظ سورة {{ f.name }}: خطة بالأيام ومتشابهات السورة | العجمي{% endblock %}
+{% block meta_description %}كيف تحفظ سورة {{ f.name }} ({{ f.count }} آية، {{ f.pages }} صفحة)؟ خطة حفظ مقسمة بالآيات على {{ plans.1.total_days }} يومًا مع المراجعة، ومتشابهات السورة مع غيرها، وتسميع كل مقطع بصوتك.{% endblock %}
+{% block meta_keywords %}طريقة حفظ سورة {{ f.name }}, حفظ سورة {{ f.name }}, خطة حفظ سورة {{ f.name }}, متشابهات سورة {{ f.name }}, كم يوم لحفظ سورة {{ f.name }}, حفظ سورة {{ f.name }} بسهولة{% endblock %}
+{% block og_title %}طريقة حفظ سورة {{ f.name }}: خطة بالأيام ومتشابهات{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_surah_hifz' f.n %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"طريقة حفظ سور القرآن","item":"{{ SITE_URL }}{% url 'surah_hifz_index' %}"},{"@type":"ListItem","position":3,"name":"طريقة حفظ سورة {{ f.name }}","item":"{{ SITE_URL }}{% url 'quran_surah_hifz' f.n %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for q, a in faq %}{"@type":"Question","name":"{{ q|escapejs }}","acceptedAnswer":{"@type":"Answer","text":"{{ a|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.sh-facts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:0;list-style:none}
+.sh-facts li{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-size:.9rem}
+.sh-paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.sh-pace{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.sh-pace strong{display:block;font-size:1.5rem;color:var(--green)}
+.sh-pace.rec{border-color:var(--gold);background:var(--gold-soft)}
+.sh-plan details{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--surface)}
+.sh-plan summary{cursor:pointer;padding:12px 14px;font-weight:800;min-height:44px}
+.sh-plan table{width:100%;border-collapse:collapse;font-size:.95rem}
+.sh-plan th,.sh-plan td{padding:8px 10px;border-top:1px solid var(--line);text-align:start}
+.sh-plan tr.review td{background:#f4f8f5}
+.sh-plan tr.final td{background:var(--gold-soft);font-weight:700}
+.sh-plan .wrap{max-height:520px;overflow:auto}
+.sh-sim{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.sh-sim li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);min-width:0}
+.sh-ayah{font-family:var(--font-quran,inherit);font-size:1.2rem;line-height:2.1;margin:4px 0;overflow-wrap:anywhere}
+.sh-ayah mark{background:#ffe9a8;border-radius:4px;padding:0 2px;color:inherit}
+.sh-ref{font-size:.85rem;color:var(--muted);font-weight:700}
+.sh-steps li{margin-bottom:8px}
+.sh-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px}
+.sh-nav a{padding:10px 16px;border-radius:12px;border:1px solid var(--line);text-decoration:none;font-weight:700;color:var(--ink);background:var(--surface)}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'surah_hifz_index' %}">طريقة حفظ السور</a></li><li aria-current="page">سورة {{ f.name }}</li></ol>
+  <h1>طريقة حفظ سورة {{ f.name }}</h1>
+  <p>{{ intro }}</p>
+  <ul class="sh-facts"><li>{{ f.count }} آية</li><li>{{ f.type_ar }}</li><li>حوالي {{ f.pages }} صفحة</li><li>الصفحات {{ f.page_from }}{% if f.page_to != f.page_from %}–{{ f.page_to }}{% endif %}</li><li>الجزء {{ f.juz|join:' و' }}</li></ul>
+</div></header>
+
+<section class="section"><div class="container article">
+  <h2>في كم يوم تحفظ سورة {{ f.name }}؟</h2>
+  <p>على حسب وقتك اليومي. الأرقام دي محسوبة من عدد كلمات السورة، ومعاها يوم مراجعة بعد كل {{ 5 }} أيام حفظ، ويوم في الآخر تسمّع فيه السورة كاملة:</p>
+  <div class="sh-paces">
+    {% for p in plans %}<div class="sh-pace{% if p.key == 'medium' %} rec{% endif %}"><span>{{ p.label }}</span><strong>{{ p.total_days }} يوم</strong><small>حوالي {{ p.weeks }} أسبوع{% if p.key == 'medium' %} · المقترح{% endif %}</small></div>{% endfor %}
+  </div>
+
+  <h2>خطوات الحفظ اليومية</h2>
+  <ol class="sh-steps">
+    <li><strong>اسمع مقطع اليوم</strong> بصوت الحصري 3 مرات وانت بتبص في المصحف. زرار «اسمع» في الجدول بيفتح الآيات على صفحة السورة.</li>
+    <li><strong>احفظ آية آية</strong>: اقرأ الآية من المصحف 5 مرات، وبعدين من غير مصحف 5 مرات، وبعدين اربطها باللي قبلها.{% if f.longest_words > 30 %} والآيات الطويلة (أطولها الآية {{ f.longest }}، {{ f.longest_words }} كلمة) قسّمها جمل.{% endif %}</li>
+    <li><strong>سمّع المقطع كله</strong> من حفظك بصوتك: زرار «سمّع» بيفتح أداة التسميع على نفس الآيات، والكلمة اللي تنساها بتتعلّم.</li>
+    <li><strong>راجع اللي قبله</strong>: قبل الجديد كل يوم، اقرأ مقطع امبارح والي قبله من حفظك.</li>
+    <li><strong>صلِّ بالمقطع</strong> في السنن والنوافل، دي أقوى طريقة تثبيت.</li>
+  </ol>
+
+  <h2 id="plan">خطة حفظ سورة {{ f.name }} بالأيام</h2>
+  <p>الجدول مقسّم عند نهاية الآيات، فمفيش آية بتتقطع. اختار السرعة اللي تناسبك:</p>
+  <div class="sh-plan">
+    {% for p in plans %}
+    <details{% if p.key == 'medium' %} open{% endif %}>
+      <summary>{{ p.label }}: {{ p.total_days }} يوم</summary>
+      <div class="wrap"><table>
+        <thead><tr><th>اليوم</th><th>المطلوب</th><th>الآيات</th><th></th></tr></thead>
+        <tbody>
+        {% for r in p.rows %}
+        <tr class="{{ r.kind }}"><td>{{ r.day }}</td>
+          <td>{% if r.kind == 'new' %}حفظ جديد{% elif r.kind == 'review' %}مراجعة{% else %}تسميع السورة كاملة{% endif %}</td>
+          <td>{% if r.from == r.to %}{{ r.from }}{% else %}{{ r.from }}–{{ r.to }}{% endif %}</td>
+          <td><a href="{% url 'quran_surah' f.n %}#a{{ r.from }}">اسمع</a> · <a href="{% url 'quran_tasmee' %}?s={{ f.n }}&amp;from={{ r.from }}&amp;to={{ r.to }}">سمّع</a></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
+    {% endfor %}
+  </div>
+  <p>عايز تتابع حفظك يوم بيوم؟ استخدم <a href="{% url 'quran_tracker' %}">متابعة الحفظ والمراجعة</a>، أو اعمل خطة للقرآن كله من <a href="{% url 'hifz_planner' %}">خطة حفظ القرآن</a>.</p>
+
+  {% if similar %}
+  <h2 id="mutashabihat">متشابهات سورة {{ f.name }}</h2>
+  <p>آيات في السورة بتشبه آيات تانية في كلمات كتير متتالية. الكلمات <mark>المعلّمة</mark> هي اللي بتختلف، وهي اللي الحافظ بيتلخبط فيها، فاقراهم مع بعض قبل ما تحفظ.</p>
+  <ul class="sh-sim">
+    {% for s in similar %}
+    <li>
+      <p class="sh-ref">سورة {{ f.name }}، الآية {{ s.a }}</p>
+      <p class="sh-ayah" lang="ar">﴿{% for w, diff in s.words %}{% if diff %}<mark>{{ w }}</mark>{% else %}{{ w }}{% endif %}{% if not forloop.last %} {% endif %}{% endfor %}﴾</p>
+      <p class="sh-ref">تشبه: {% if s.other.same %}الآية {{ s.other.a }} من نفس السورة{% else %}سورة {{ s.other.name }}، الآية {{ s.other.a }}{% endif %}</p>
+      <p class="sh-ayah" lang="ar">﴿{% for w, diff in s.other.words %}{% if diff %}<mark>{{ w }}</mark>{% else %}{{ w }}{% endif %}{% if not forloop.last %} {% endif %}{% endfor %}﴾</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if repeats %}
+  <h2 id="repeats">آيات تتكرر في سورة {{ f.name }}</h2>
+  <p>الآيات دي بتتكرر بنصها في السورة. احفظها مرة واحدة، والمهم تحفظ <strong>الآية اللي قبل كل تكرار</strong> عشان متنطّش مقطع.</p>
+  <ul>
+    {% for text, ayat in repeats %}<li><span class="sh-ayah" lang="ar">﴿{{ text }}﴾</span><br><span class="sh-ref">تتكرر {{ ayat|length }} مرات: الآيات {{ ayat|join:'، ' }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <h2>أسئلة شائعة عن حفظ سورة {{ f.name }}</h2>
+  {% for q, a in faq %}<h3>{{ q }}</h3><p>{{ a }}</p>{% endfor %}
+
+  <aside class="related-learn"><h2 style="font-size:1.2rem;">يساعدك في حفظ سورة {{ f.name }}</h2><ul>
+    <li><a href="{% url 'quran_surah' f.n %}">سورة {{ f.name }} مكتوبة واستماع آية بآية</a></li>
+    <li><a href="{% url 'quran_tasmee' %}?s={{ f.n }}">سمّع سورة {{ f.name }} من حفظك بصوتك</a></li>
+    {% if kids_article %}<li><a href="{{ kids_article.0 }}">{{ kids_article.1 }}</a></li>{% endif %}
+    {% for url, t in related %}<li><a href="{{ url }}">{{ t }}</a></li>{% endfor %}
+  </ul></aside>
+
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز حد يسمّع لك سورة {{ f.name }} ويصحّح لك أول بأول؟</strong> حلقات حفظ فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=hifz-surah-{{ f.n }}">احجز حلقة تجريبية مجانية</a></div>
+
+  <nav class="sh-nav" aria-label="سور أخرى">
+    {% if prev %}<a href="{% url 'quran_surah_hifz' prev %}">→ طريقة حفظ سورة {{ prev_name }}</a>{% else %}<span></span>{% endif %}
+    {% if next %}<a href="{% url 'quran_surah_hifz' next %}">طريقة حفظ سورة {{ next_name }} ←</a>{% endif %}
+  </nav>
+</div></section>
+{% endblock %}

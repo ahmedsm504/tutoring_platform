@@ -1,0 +1,23 @@
+{% load static %}    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{% url 'fr_home' %}" aria-label="Al-Agmi Quran Academy - accueil">
+          <img class="brand-wordmark" src="{% static 'images/logo-wordmark.png' %}" alt="Al-Agmi Quran Academy" width="202" height="48">
+          <img class="brand-mark" src="{% static 'images/logo-mark.png' %}" alt="" width="40" height="40">
+          <span class="brand-name brand-name-mobile">Al-Agmi</span>
+        </a>
+        {% with u=request.resolver_match.url_name %}
+        <nav class="nav" id="site-nav" aria-label="Menu principal">
+          <a href="{% url 'fr_home' %}" {% if u == 'fr_home' %}aria-current="page"{% endif %}>Accueil</a>
+          <a href="{% url 'fr_pricing' %}" {% if u == 'fr_pricing' %}aria-current="page"{% endif %}>Programmes</a>
+          <a href="{% url 'fr_about' %}" {% if u == 'fr_about' %}aria-current="page"{% endif %}>À propos</a>
+          <a href="{% url 'fr_contact' %}" {% if u == 'fr_contact' %}aria-current="page"{% endif %}>Contact</a>
+          <a href="{{ EN_URL|default:'/en/' }}" hreflang="en" lang="en">English</a>
+        </nav>
+        {% endwith %}
+        <div class="header-actions">
+          <a class="lang-switch" href="{{ AR_URL|default:'/' }}" hreflang="ar" lang="ar"><svg aria-hidden="true"><use href="#i-globe"/></svg>العربية</a>
+          <a class="btn btn-primary" href="{% url 'fr_contact' %}">Essai gratuit</a>
+        </div>
+        <button class="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </header>

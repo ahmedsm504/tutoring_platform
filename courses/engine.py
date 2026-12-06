@@ -17,6 +17,15 @@ CATALOG = {
     'makharij': 'makharij',
     'juz-amma': 'juz_amma',
     'waqf-ibtida': 'waqf',
+    'juz-tabarak': 'juz_tabarak',
+    'juz-qad-sami': 'juz_qadsami',
+    'salah-for-kids': 'salah_kids',
+    'seerah-for-kids': 'seerah_kids',
+    'arkan-for-kids': 'arkan_kids',
+}
+# كورسات بالإنجليزي (/en/courses/<slug>/): نفس المحرك، وMETA['lang'] = 'en'
+CATALOG_EN = {
+    'arabic-alphabet': 'arabic_alphabet_en',
 }
 _BARE = re.compile(r'\{\{t:(\d+):(\d+)\}\}')
 
@@ -30,21 +39,22 @@ FINAL_Q = tajweed.FINAL_Q
 PASS_MARK = tajweed.PASS_MARK
 
 
-def _example(s, a, phrases, note, slug):
+def _example(s, a, phrases, note, slug, lang='ar'):
     if phrases:
-        return tajweed.example(s, a, phrases, note)
+        return tajweed.example(s, a, phrases, note, lang=lang)
     tokens = dict(quran.verses(s))[a].split()
-    return {'s': s, 'a': a, 'surah': quran.surah_name(s), 'note': note,
+    return {'s': s, 'a': a, 'surah': tajweed.surah_label(s, lang), 'note': note,
             'tokens': [(t, False) for t in tokens], 'audio': quran.audio_url(tajweed.RECITER, s, a)}
 
 
 class Course:
     def __init__(self, slug):
-        if slug not in CATALOG:
+        if slug not in CATALOG and slug not in CATALOG_EN:
             raise KeyError(slug)
-        mod = import_module(f'courses.content.{CATALOG[slug]}')
+        mod = import_module(f'courses.content.{CATALOG.get(slug) or CATALOG_EN[slug]}')
         self.slug, self.meta = slug, dict(mod.META)
-        self.prefix = f'/courses/{slug}/'
+        self.lang = self.meta.get('lang', 'ar')
+        self.prefix = f'/en/courses/{slug}/' if self.lang == 'en' else f'/courses/{slug}/'
         self.lessons = []
         for raw in mod.LESSONS:
             n = raw['n']
@@ -53,8 +63,8 @@ class Course:
                 qid = f'{slug}-{n}-{i}'
                 shown, answer = tajweed._shuffle(qid, [bare(o) for o in options])
                 quiz.append({'id': qid, 'q': bare(q), 'options': shown, 'answer': answer, 'why': bare(why)})
-            self.lessons.append(dict(raw, body=bare(tajweed.expand(raw['body'])), drill=raw.get('drill', ''),
-                                     examples=[_example(*e, slug=slug) for e in raw.get('examples', [])],
+            self.lessons.append(dict(raw, body=bare(tajweed.expand(raw['body'], self.lang)), drill=raw.get('drill', ''),
+                                     examples=[_example(*e, slug=slug, lang=self.lang) for e in raw.get('examples', [])],
                                      quiz=quiz, url=f'{self.prefix}day-{n}/'))
         self.weeks = [{'title': t, 'lessons': self.lessons[a - 1:b]} for t, a, b in mod.WEEKS]
 
@@ -90,5 +100,5 @@ def course(slug):
     return Course(slug)
 
 
-def all_courses():
-    return [course(s) for s in CATALOG]
+def all_courses(lang='ar'):
+    return [course(s) for s in (CATALOG_EN if lang == 'en' else CATALOG)]

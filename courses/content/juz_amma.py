@@ -1070,6 +1070,7 @@ LESSONS = [
 # بعنوان موجّه لبحث «طريقة حفظ سورة …». أيام المراجعة والاختبار تفضل noindex.
 for _les in LESSONS:
     if _les['kind'] == 'lesson':
+        _les['surahs'] = sorted({e[0] for e in _les['examples']}, reverse=True)
         _what = _les['title'].split(': ', 1)[1]
         _t = f'طريقة حفظ {_what}: المعنى والمتشابهات بالصوت'
         if len(_t) > 60:

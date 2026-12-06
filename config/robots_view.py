@@ -11,7 +11,7 @@ PRIVATE_PATHS = [
     '/ramadan/competition/p/', '/ramadan/competition/me/', '/ramadan/competition/certificate/', '/reminders/',
     '/blog/?search=', '/questions/?search=', '/*?sort=',
     # روابط فيها باراميترات تتبع/حاسبات، ليها canonical للرابط النضيف؛ بنقفلها عشان جوجل يصرف الزحف على المقالات
-    '/contact/?', '/en/contact/?', '/*?*kh=', '/*?*years=', '/blog/?category=', '/questions/?filter=',
+    '/contact/?', '/en/contact/?', '/fr/contact/?', '/*?*kh=', '/*?*years=', '/blog/?category=', '/questions/?filter=',
 ]
 
 

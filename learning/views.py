@@ -363,7 +363,64 @@ def quran_surah(request, n):
         'surah_articles': quran.surah_articles(n),
         'kids_article': quran.kids_articles().get(n),
         'surah_questions': _surah_questions(meta['name']),
+        'hifz_url': _hifz_url(n),
     }))
+
+
+def _hifz_url(n):
+    from .surah_hifz import course_day
+    from .surah_hifz_intro import INTRO
+    return f'/quran/{n}/hifz/' if n in INTRO else course_day(n)
+
+
+def quran_surah_hifz(request, n):
+    """«طريقة حفظ سورة X»: خطة محسوبة بالأيام، ومتشابهات السورة، والآيات المتكررة (learning/surah_hifz.py).
+    السور اللي ليها يوم في كورس حفظ بتتحوّل لليوم ده (فيه نفس الحاجة وأكتر)."""
+    from django.shortcuts import redirect
+    from . import surah_hifz as sh
+    from .surah_hifz_intro import INTRO
+    if not 1 <= n <= 114:
+        raise Http404
+    day = sh.course_day(n)
+    if day:
+        return redirect(day, permanent=True)
+    if n not in INTRO:
+        raise Http404
+    f = sh.facts(n)
+    plans = sh.plans(n)
+    medium = plans[1]
+    faq = [
+        (f'في كم يوم أحفظ سورة {f["name"]}؟',
+         f'سورة {f["name"]} حوالي {f["pages"]} صفحة ({f["count"]} آية). بمعدل نصف صفحة يوميًا مع يوم مراجعة كل 5 أيام تحفظها في '
+         f'{medium["total_days"]} يومًا تقريبًا، وبمعدل صفحة يوميًا في {plans[2]["total_days"]} يومًا، وبمعدل ربع صفحة في {plans[0]["total_days"]} يومًا.'),
+        (f'كم عدد آيات سورة {f["name"]}؟', f'سورة {f["name"]} {f["count"]} آية، وعدد كلماتها {f["words"]} كلمة تقريبًا، '
+                                          f'وتبدأ في الصفحة {f["page_from"]} من مصحف المدينة.'),
+        (f'هل سورة {f["name"]} مكية أم مدنية؟', f'سورة {f["name"]} {f["type_ar"]}، وترتيبها {f["n"]} في المصحف.'),
+        (f'ما أطول آية في سورة {f["name"]}؟', f'أطول آية فيها الآية {f["longest"]} ({f["longest_words"]} كلمة). قسّمها عند الحفظ إلى جملتين أو ثلاث.'),
+    ]
+    related = [(u, t) for u, t in quran.surah_articles(n)]
+    if n == 2:
+        related.insert(0, ('/blog/surah-al-baqarah-hifz-plan/', 'خطة حفظ سورة البقرة في 100 يوم'))
+    return render(request, 'learning/surah_hifz.html', {
+        'f': f, 'intro': INTRO[n], 'plans': plans, 'similar': sh.similar(n), 'repeats': sh.repeats(n),
+        'faq': faq, 'related': related[:6], 'kids_article': quran.kids_articles().get(n),
+        'prev': n - 1 if n > 1 and (n - 1) in INTRO else None, 'next': n + 1 if (n + 1) in INTRO else None,
+        'prev_name': quran.surah_name(n - 1) if n > 1 else '', 'next_name': quran.surah_name(n + 1) if n < 114 else '',
+    })
+
+
+def surah_hifz_index(request):
+    """فهرس «طريقة حفظ سور القرآن»: كل السور، والسور اللي ليها يوم في كورس بتروح لليوم ده"""
+    from . import surah_hifz as sh
+    from .surah_hifz_intro import INTRO
+    rows = []
+    for m in quran.index():
+        n = m['id']
+        url = f'/quran/{n}/hifz/' if n in INTRO else sh.course_day(n)
+        if url:
+            rows.append({'n': n, 'name': m['name'], 'count': m['count'], 'url': url,
+                         'pages': sh.facts(n)['pages'], 'course': n not in INTRO})
+    return render(request, 'learning/surah_hifz_index.html', {'rows': rows})
 
 
 def _live_blog_url(url):
@@ -443,9 +500,80 @@ def kids_adhkar(request, lang='ar'):
 def kids_games(request, lang='ar'):
     """ألعاب ركن الأطفال: رتّب الآيات، وخمّن النبي"""
     from . import kids_activities as ka
+    games = {'order': ka.order_game(lang), 'guess': ka.prophet_game(lang)}
+    extra = {}
+    if lang == 'ar':
+        from . import kids_games2 as g2
+        games.update(complete=g2.complete_game(), match=g2.match_game(), memory=g2.memory_game())
+        extra = {'daily': g2.daily(timezone.localdate())}
     return render(request, _kids_tpl('games', lang), _kids_ctx(
-        [], lang, games={'order': ka.order_game(lang), 'guess': ka.prophet_game(lang)},
-        order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS)))
+        [], lang, games=games, order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS), **extra))
+
+
+def kids_questions(request):
+    """بنك الأسئلة الدينية للأطفال: المواضيع ومسابقات المواسم ومولّد المسابقات المطبوعة"""
+    from . import kids_stories as ks, qbank
+    all_topics = qbank.topics()
+    return render(request, 'learning/kids_questions.html', {
+        'all_topics': all_topics, 'topics': [t for t in all_topics if not t.get('season')], 'seasons': [t for t in all_topics if t.get('season')],
+        'total': qbank.total(), 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+
+
+def kids_questions_topic(request, slug):
+    """صفحة موضوع: الأسئلة بإجاباتها ودليلها (ظاهرة لولي الأمر وللبحث) والطفل يجاوب ويكسب نجوم كل 3 أسئلة"""
+    from . import kids_stories as ks, qbank
+    if slug not in qbank.BY_SLUG:
+        raise Http404
+    t = qbank.topic(slug)
+    others = [o for o in qbank.topics() if o['slug'] != slug]
+    return render(request, 'learning/kids_questions_topic.html', {
+        't': t, 'others': others, 'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
+
+
+def kids_questions_print(request):
+    """مولّد مسابقات مطبوعة: يختار المعلم/ولي الأمر المواضيع والسن والعدد، والورقة بتتعمل في المتصفح وتتطبع"""
+    from . import qbank
+    return render(request, 'learning/kids_questions_print.html', {
+        'topics': qbank.topics(), 'bank': qbank.bank(), 'total': qbank.total()})
+
+
+def kids_worksheets(request):
+    """مكتبة أوراق العمل للطباعة: أوراق عامة + ورقة لكل سورة من جزء عمّ والفاتحة"""
+    from . import worksheets as ws
+    gen, sur = ws.all_sheets()
+    return render(request, 'learning/worksheets.html', {'general': gen, 'surahs': sur})
+
+
+def kids_worksheet(request, slug):
+    """ورقة عمل واحدة جاهزة للطباعة (A4)"""
+    from . import worksheets as ws
+    g = ws.general(slug)
+    if g:
+        return render(request, 'learning/worksheet.html', {'w': g})
+    n = ws.surah_slug_map().get(slug)
+    if not n:
+        raise Http404
+    sheet = ws.surah_sheet(n)
+    idx = ws.SURAH_SHEETS.index(n)
+    near = [ws.surah_sheet(m) for m in ws.SURAH_SHEETS[max(0, idx - 3):idx + 4] if m != n]
+    return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near})
+
+
+def halaqa_schedule(request):
+    """مولّد جدول الحلقة للمعلم: المقرر ومقدار الحفظ وأيام الحلقة، ويطلع جدول حصص بالتاريخ (حفظ جديد + مراجعة)
+    وخانات للطلاب، جاهز للطباعة. الحساب كله في المتصفح من عدد آيات كل سورة."""
+    idx = quran.index()
+    return render(request, 'learning/halaqa_schedule.html', {
+        'surahs': [{'n': s['id'], 'name': s['name'], 'count': s['count']} for s in idx]})
+
+
+def kids_school(request):
+    """«مدرسة العجمي للأطفال»: مستوى الطفل حسب نجومه، والأوسمة (كل قسم في ركن الأطفال وسام)، وسلاسل الأيام.
+    كل التقدم على جهاز الطفل (localStorage)، والصفحة بتحسبه في المتصفح من إعدادات الأقسام دي."""
+    from . import kids_games2 as g2, kids_stories as ks
+    cfg = g2.school_config()
+    return render(request, 'learning/kids_school.html', {'cfg': cfg, 'levels': cfg['levels'], 'cats': cfg['cats'],
+                                                         'max_stars': ks.max_stars(), 'cert_stars': ks.STARS_FOR_CERTIFICATE})
 
 
 def journey(request, lang='ar'):

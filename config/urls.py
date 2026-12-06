@@ -13,7 +13,7 @@ from core.push_status import push_status
 from core.seo_opportunities import seo_opportunities
 
 from .robots_view import llms_txt, robots_txt
-from .sitemaps import (CoursesSitemap, BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
+from .sitemaps import (CoursesSitemap, KidsExtrasSitemap, BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
                        JobSitemap, PlannerSitemap, QuranSitemap, StaticViewSitemap, VideoSitemap)
 
 
@@ -26,6 +26,7 @@ sitemaps = {
     'static': StaticViewSitemap,
     'countries': CountrySitemap,
     'courses': CoursesSitemap,
+    'kids': KidsExtrasSitemap,
     'blog': BlogPostSitemap,
     'blog-categories': BlogCategorySitemap,
     # الأسئلة المُجابة بس (السؤال من غير إجابة عليه noindex)
@@ -84,6 +85,7 @@ urlpatterns = [
     path('accounts/contact/', RedirectView.as_view(pattern_name='contact', permanent=True)),
 
     path('en/', include('core.urls_en')),
+    path('fr/', include('core.urls_fr')),
     path('', include('core.urls')),
     path('', include('chat.urls')),
     path('', include('learning.urls')),

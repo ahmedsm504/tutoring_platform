@@ -1,2 +1,2 @@
 {# العملة بيحددها السيرفر من بلد الزائر (core/geo.py)؛ مفيش اختيار عملة عشان محدش يشوف أسعار بلد تانية #}
-<p class="currency-picker">{% if en %}Prices shown in {{ price_name }}.{% else %}الأسعار معروضة بـ{{ price_name }}.{% endif %}</p>
+<p class="currency-picker">{% if fr %}Prix affichés en {{ price_name }}.{% elif en %}Prices shown in {{ price_name }}.{% else %}الأسعار معروضة بـ{{ price_name }}.{% endif %}</p>

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}أسئلة دينية للأطفال مع الإجابات: {{ total }} سؤال سهل بالدليل ومسابقات للطباعة | العجمي{% endblock %}
+{% block meta_description %}{{ total }} سؤالًا دينيًّا للأطفال مع الإجابات ودليلها: العقيدة والأنبياء والسيرة والصلاة والقرآن والصحابة والآداب، ومسابقات رمضان والحج والهجرة للطباعة.{% endblock %}
+{% block meta_keywords %}أسئلة دينية للأطفال مع الإجابات, أسئلة دينية سهلة للأطفال, مسابقة دينية للأطفال, أسئلة إسلامية للأطفال, مسابقة رمضان للأطفال, أسئلة وأجوبة دينية للأطفال{% endblock %}
+{% block og_title %}أسئلة دينية للأطفال مع الإجابات ❓{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_questions' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"أسئلة دينية للأطفال","item":"{{ SITE_URL }}{% url 'kids_questions' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"أسئلة دينية للأطفال مع الإجابات","itemListElement":[{% for t in all_topics %}{"@type":"ListItem","position":{{ forloop.counter }},"name":"{{ t.seo_title|escapejs }}","url":"{{ SITE_URL }}{{ t.url }}"}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">أسئلة دينية</li></ol>
+  <h1>أسئلة دينية للأطفال مع الإجابات ❓</h1>
+  <p>{{ total }} سؤالًا سهلًا في العقيدة والأنبياء والسيرة والعبادات والقرآن والصحابة والآداب، ومع كل إجابة دليلها من القرآن أو الحديث الصحيح. أجب واكسب النجوم، أو اطبع مسابقة جاهزة للحلقة والمدرسة.</p>
+  {% include 'learning/kids/_score.html' %}
+</div></header>
+<section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
+  {% include 'learning/kids/_nav.html' with current='questions' %}
+
+  <h2 class="kd-sec">اختر موضوعًا</h2>
+  <ul class="qb-topics">
+    {% for t in topics %}
+    <li><a href="{{ t.url }}"><span class="qb-emoji" aria-hidden="true">{{ t.emoji }}</span><strong>{{ t.title }}</strong>
+      <small>{{ t.count }} سؤالًا · {{ t.small }} للصغار و{{ t.big }} للكبار</small></a></li>
+    {% endfor %}
+  </ul>
+
+  <h2 class="kd-sec" id="seasons">مسابقات المواسم</h2>
+  <p>أسئلة جاهزة لكل موسم: للسهرة العائلية في رمضان، وللعشر من ذي الحجة، ولبداية السنة الهجرية.</p>
+  <ul class="qb-topics">
+    {% for t in seasons %}
+    <li data-season="{{ t.season }}"><a href="{{ t.url }}"><span class="qb-emoji" aria-hidden="true">{{ t.emoji }}</span><strong>{{ t.title }}</strong>
+      <small>{{ t.count }} سؤالًا</small><em class="qb-now" hidden>🔔 موسمها الآن</em></a></li>
+    {% endfor %}
+  </ul>
+
+  <div class="qb-print-cta">
+    <div><h2>🖨️ اطبع مسابقة جاهزة في دقيقة</h2>
+      <p>اختر المواضيع والسن وعدد الأسئلة، ويطلع لك ورقة مسابقة مرتبة باسم الحلقة ومعها ورقة الإجابات. كل مرة نسخة مختلفة.</p></div>
+    <a class="btn btn-gold" href="{% url 'kids_questions_print' %}">افتح مولّد المسابقات</a>
+  </div>
+
+  <div class="article kd-parents">
+    <h2>لولي الأمر والمعلم: كيف تستخدم بنك الأسئلة؟</h2>
+    <ol>
+      <li><strong>اختر الموضوع</strong> الذي يتعلمه طفلك الآن، وكل سؤال مكتوب بجانبه السن المناسب له (٥–٨ أو ٩–١٢).</li>
+      <li><strong>دع الطفل يجيب بنفسه</strong>: كل 3 أسئلة جولة، وكل إجابة صحيحة بنجمة تُضاف إلى نجومه في ركن الأطفال.</li>
+      <li><strong>اقرأ الدليل معه</strong> بعد كل إجابة، فالهدف أن يتعلم لماذا كانت الإجابة صحيحة.</li>
+      <li><strong>للحلقة والفصل</strong>: استخدم مولّد المسابقات المطبوعة، واجعلها مسابقة بين فريقين.</li>
+    </ol>
+    <h2>من أين الأسئلة؟</h2>
+    <p>كتبنا الأسئلة بعناية، وكل إجابة معها دليلها: آية بنص المصحف، أو حديث من صحيح البخاري ومسلم، أو حديث في كتب السنن مع ذكر من رواه ودرجته. وما مصدره كتب السيرة كتبنا ذلك بوضوح.</p>
+  </div>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>تحب أن يتعلم طفلك القرآن ودينه مع معلمة؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=kids-questions">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+<script id="kd-data" type="application/json">{}</script>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script>
+<script>(function(){try{var m=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(new Date());
+// الموسم الحالي أو اللي قبله بشهر: رمضان (شعبان/رمضان/شوال أوله)، الحج (ذو القعدة/ذو الحجة)، الهجرة (ذو الحجة آخره/محرم)
+var near={9:[8,9],12:[11,12],1:[12,1]};document.querySelectorAll('[data-season]').forEach(function(li){var s=+li.dataset.season;if((near[s]||[]).indexOf(m)>-1){li.classList.add('qb-season-now');li.querySelector('.qb-now').hidden=false;li.parentNode.prepend(li);}});}catch(e){}})();</script>{% endblock %}

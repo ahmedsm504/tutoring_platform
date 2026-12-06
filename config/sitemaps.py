@@ -60,8 +60,17 @@ class StaticViewSitemap(Sitemap):
         ('kids_adab', 0.7, 'monthly'),
         ('kids_adhkar', 0.8, 'monthly'),
         ('kids_games', 0.7, 'monthly'),
+        ('kids_questions', 0.9, 'weekly'),
+        ('kids_school', 0.6, 'monthly'),
+        ('kids_questions_print', 0.7, 'monthly'),
+        ('kids_worksheets', 0.8, 'monthly'),
+        ('halaqa_schedule', 0.7, 'monthly'),
         ('free_tools', 0.8, 'weekly'),
         ('en_free_tools', 0.7, 'weekly'),
+        ('fr_home', 0.7, 'weekly'),
+        ('fr_pricing', 0.7, 'weekly'),
+        ('fr_contact', 0.6, 'monthly'),
+        ('fr_about', 0.5, 'monthly'),
         ('en_kids_corner', 0.7, 'weekly'),
         ('en_kids_adab', 0.6, 'monthly'),
         ('en_kids_adhkar', 0.7, 'monthly'),
@@ -143,12 +152,27 @@ class CoursesSitemap(Sitemap):
     changefreq = 'weekly'
 
     def items(self):
-        from courses.engine import CATALOG, course
+        from courses.engine import CATALOG, CATALOG_EN, course
         out = [reverse('c_landing', args=[slug]) for slug in CATALOG]
+        out += [reverse('en_c_landing', args=[slug]) for slug in CATALOG_EN]
         # دروس ليها عنوان سيو (زي أيام حفظ جزء عم) بتتفهرس هي كمان
-        for slug in CATALOG:
+        for slug in [*CATALOG, *CATALOG_EN]:
             out += [les['url'] for les in course(slug).lessons if les.get('seo')]
         return out
+
+    def location(self, url):
+        return url
+
+
+class KidsExtrasSitemap(Sitemap):
+    """صفحات الأطفال والمعلمين اللي بتتولد من بيانات: مواضيع بنك الأسئلة الدينية (وأوراق العمل)"""
+    protocol = 'https'
+    priority = 0.8
+    changefreq = 'monthly'
+
+    def items(self):
+        from learning import qbank, worksheets
+        return [f'/kids/questions/{t["slug"]}/' for t in qbank.TOPICS] + worksheets.urls()
 
     def location(self, url):
         return url
@@ -329,17 +353,25 @@ class QuranSitemap(Sitemap):
     changefreq = 'monthly'
 
     def items(self):
-        return ['index', 'tracker'] + list(range(1, 115))
+        from learning.surah_hifz_intro import INTRO
+        # + صفحات «طريقة حفظ سورة X» (السور اللي من غير يوم في كورس حفظ؛ الباقي بيتحوّل لأيام الكورسات)
+        return ['index', 'tracker', 'hifz-index'] + list(range(1, 115)) + [f'hifz-{n}' for n in sorted(INTRO)]
 
     def location(self, obj):
         if obj == 'tracker':
             return reverse('quran_tracker')
+        if obj == 'hifz-index':
+            return reverse('surah_hifz_index')
+        if isinstance(obj, str) and obj.startswith('hifz-'):
+            return reverse('quran_surah_hifz', args=[int(obj[5:])])
         return reverse('quran_index') if obj == 'index' else reverse('quran_surah', args=[obj])
 
     def priority(self, obj):
-        if obj == 'index':
+        if obj in ('index', 'hifz-index'):
             return 0.85
         if obj == 'tracker':
+            return 0.7
+        if isinstance(obj, str):
             return 0.7
         return 0.75 if obj in (1, 2, 18, 36, 55, 56, 67, 112, 113, 114) else 0.6
 

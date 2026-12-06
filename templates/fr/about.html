@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}À propos d’Al-Agmi : une académie de Coran en ligne | Al-Agmi{% endblock %}
+{% block meta_description %}Al-Agmi est une académie de Coran en ligne qui enseigne la récitation, le Tajwid et la mémorisation avec méthode et compréhension, en cours individuels pour tous les âges.{% endblock %}
+{% block og_title %}À propos d’Al-Agmi Quran Academy{% endblock %}
+{% block og_description %}Une académie de Coran en ligne : la compréhension avant la mémorisation, la méthode avant la quantité.{% endblock %}
+{% block twitter_title %}À propos d’Al-Agmi{% endblock %}
+{% block twitter_description %}Une académie de Coran en ligne pour tous les âges.{% endblock %}
+{% block og_image_alt %}Al-Agmi Quran Academy{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"AboutPage","name":"À propos - Al-Agmi Quran Academy","inLanguage":"fr","url":"{{ canonical_url }}","mainEntity":{"@id":"{{ SITE_URL }}/#organization"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+ {"@type":"ListItem","position":1,"name":"Accueil","item":"{{ SITE_URL }}/fr/"},
+ {"@type":"ListItem","position":2,"name":"À propos","item":"{{ canonical_url }}"}]}
+</script>
+{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="container">
+    <ol class="crumbs"><li><a href="{% url 'fr_home' %}">Accueil</a></li><li aria-current="page">À propos</li></ol>
+    <h1>Al-Agmi : un savoir compris, un impact durable</h1>
+    <p>Une académie de Coran en ligne convaincue qu’une vraie relation avec le Coran commence par la compréhension avant la mémorisation, et par la méthode avant la quantité.</p>
+  </div>
+</header>
+<section class="section">
+  <div class="container split">
+    <ul class="toc" aria-label="Sur cette page">
+      <li><a href="#who">Qui sommes-nous</a></li><li><a href="#vision">Notre vision</a></li><li><a href="#mission">Notre mission</a></li>
+      <li><a href="#values">Nos valeurs</a></li><li><a href="#why">Pourquoi nous choisir</a></li>
+    </ul>
+    <div class="prose">
+      <h2 id="who" style="margin-top:0;">Qui sommes-nous</h2>
+      <p>Nous proposons un enseignement du Coran qui allie une transmission fidèle à des explications claires, sans complication ni apprentissage par cœur aride. Nous enseignons la récitation et le Tajwid pas à pas, en respectant le niveau de chaque élève, pour que le Coran vive dans le cœur avant la langue.</p>
+      <p>Notre objectif : former des lecteurs qui comprennent ce qu’ils récitent, en connaissent les règles et restent attachés au Coran dans leur caractère et leur comportement.</p>
+      <h2 id="vision">Notre vision</h2>
+      <p>Diffuser l’enseignement du Coran de façon simple et porteuse de sens, pour que sa lumière atteigne chaque foyer, chaque cœur et chaque esprit, et que ceux qui le mémorisent deviennent des ambassadeurs du bien partout où ils sont.</p>
+      <h2 id="mission">Notre mission</h2>
+      <p>Transmettre et enseigner le Saint Coran aux arabophones comme aux non-arabophones, dans un cadre sûr et efficace. Nous ne fournissons pas seulement un enseignant : nous offrons un compagnon et un guide qui marche avec vous sur ce chemin.</p>
+      <h2 id="values">Nos valeurs</h2>
+      <ul class="checklist">
+        <li>Vivre selon le comportement enseigné par le Saint Coran</li><li>La sincérité dans notre travail</li>
+        <li>L’excellence et la qualité de l’enseignement</li><li>Le respect mutuel et la courtoisie</li>
+        <li>L’amélioration continue</li><li>La responsabilité et la fiabilité</li>
+      </ul>
+      <h2 id="why">Pourquoi choisir Al-Agmi pour apprendre le Coran ?</h2>
+      <ul class="checklist">
+        <li>Des enseignants qualifiés titulaires d’une ijâza dans le Saint Coran</li><li>Des cours individuels adaptés à chaque élève</li>
+        <li>Des horaires flexibles</li><li>Des cours en ligne ouverts aux élèves de tous les pays</li>
+        <li>Un suivi continu et une évaluation régulière</li><li>Un cours d’essai gratuit</li><li>Des programmes pour chaque âge et chaque niveau</li>
+      </ul>
+      <div class="hero-actions" style="margin-top:28px;"><a class="btn btn-primary" href="{% url 'fr_contact' %}">Réserver un cours d’essai gratuit</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}مسابقة دينية للأطفال للطباعة: مولّد أسئلة وأجوبة جاهزة PDF للحلقة والمدرسة | العجمي{% endblock %}
+{% block meta_description %}اصنع مسابقة دينية للأطفال جاهزة للطباعة في دقيقة: اختر المواضيع والسن وعدد الأسئلة، وتطلع ورقة مرتبة باسم الحلقة ومعها ورقة الإجابات. مجانًا.{% endblock %}
+{% block meta_keywords %}مسابقة دينية للأطفال للطباعة, أسئلة دينية للأطفال pdf, مسابقة إسلامية للأطفال جاهزة, ورقة أسئلة دينية للأطفال, مسابقة رمضان للأطفال للطباعة{% endblock %}
+{% block og_title %}مولّد المسابقات الدينية للأطفال 🖨️{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_questions_print' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">
+<link rel="stylesheet" href="{% static 'css/print-sheet.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"أسئلة دينية للأطفال","item":"{{ SITE_URL }}{% url 'kids_questions' %}"},{"@type":"ListItem","position":3,"name":"مولّد المسابقات المطبوعة","item":"{{ SITE_URL }}{% url 'kids_questions_print' %}"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مولّد المسابقات الدينية للأطفال","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"{{ SITE_URL }}{% url 'kids_questions_print' %}"}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_questions' %}">أسئلة دينية</a></li><li aria-current="page">مسابقة للطباعة</li></ol>
+  <h1>🖨️ مسابقة دينية للأطفال جاهزة للطباعة</h1>
+  <p>اختر المواضيع والسن وعدد الأسئلة، وتظهر لك ورقة مسابقة مرتبة ومعها ورقة الإجابات بالدليل. اطبعها أو احفظها PDF، وكل ضغطة على «نسخة جديدة» تعطيك أسئلة أخرى من {{ total }} سؤالًا.</p>
+</div></header>
+<section class="section"><div class="container">
+  <form class="pg-form no-print" id="pg-form" onsubmit="return false">
+    <fieldset><legend>المواضيع</legend>
+      <div class="pg-row">{% for t in topics %}<label><input type="checkbox" name="t" value="{{ t.slug }}" data-name="{{ t.short }}"{% if not t.season %} checked{% endif %}> {{ t.emoji }} {{ t.short }} <small>({{ t.count }})</small></label>{% endfor %}</div>
+    </fieldset>
+    <fieldset><legend>السن</legend>
+      <div class="pg-row">
+        <label><input type="radio" name="a" value="" checked> كل الأعمار</label>
+        <label><input type="radio" name="a" value="s"> ٥–٨ سنوات</label>
+        <label><input type="radio" name="a" value="b"> ٩–١٢ سنة</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>عدد الأسئلة</legend>
+      <div class="pg-row">
+        <label><input type="radio" name="n" value="10" checked> 10</label>
+        <label><input type="radio" name="n" value="15"> 15</label>
+        <label><input type="radio" name="n" value="20"> 20</label>
+        <label><input type="radio" name="n" value="30"> 30</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>شكل الورقة</legend>
+      <div class="pg-row">
+        <label><input type="radio" name="f" value="mc" checked> اختيار من متعدد</label>
+        <label><input type="radio" name="f" value="open"> سؤال وسطر للإجابة</label>
+        <label><input type="checkbox" name="k" value="1" checked> ورقة الإجابات مع الدليل</label>
+      </div>
+    </fieldset>
+    <label for="pg-title"><strong>عنوان المسابقة</strong> (اختياري)</label>
+    <input type="text" id="pg-title" name="title" maxlength="80" placeholder="مثال: مسابقة حلقة الفجر، أو مسابقة الأسرة في رمضان">
+    <div class="pg-actions">
+      <button type="button" class="btn btn-primary" id="pg-new">🔀 نسخة جديدة</button>
+      <button type="button" class="btn btn-gold" id="pg-print">🖨️ اطبع / احفظ PDF</button>
+      <button type="button" class="btn" id="pg-share">🔗 انسخ رابط هذه النسخة</button>
+    </div>
+    <p class="qb-hint" id="pg-msg" role="status"></p>
+  </form>
+  <div id="pg-out" aria-live="polite"></div>
+  <div class="article kd-parents no-print">
+    <h2>أفكار لاستخدام المسابقة</h2>
+    <ul>
+      <li><strong>في الحلقة</strong>: قسّم الطلاب فريقين، واقرأ السؤال بصوت عالٍ، والفريق الأسرع يجيب.</li>
+      <li><strong>في البيت</strong>: مسابقة بعد العشاء مرة في الأسبوع، والفائز يختار حكاية الليلة.</li>
+      <li><strong>في رمضان</strong>: اختر «مسابقة رمضان» وحدها، واطبع ورقة لكل ليلة بضغطة «نسخة جديدة».</li>
+      <li><strong>نفس النسخة لكل الطلاب</strong>: انسخ رابط النسخة وأرسله لزميلك المعلم، فتظهر له الأسئلة نفسها.</li>
+    </ul>
+  </div>
+</div></section>
+{{ bank|json_script:"pg-bank" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/qbank-print.js' %}" defer></script>{% endblock %}

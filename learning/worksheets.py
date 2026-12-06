@@ -1,0 +1,158 @@
+"""مكتبة أوراق العمل للطباعة (/kids/worksheets/): صفحات HTML بتتطبع على A4 (أو تتحفظ PDF من المتصفح).
+
+نوعين:
+- أوراق عامة: تتبّع الحروف، أشكال الحرف، جدول الصلاة، جدول الأذكار، متابعة حفظ جزء عمّ، ورد رمضان.
+- ورقة عمل لكل سورة من جزء عمّ + الفاتحة: نص السورة بالمصحف، «أكمل الكلمة الناقصة» من بنك كلمات،
+  أسئلة عن السورة (عدد الآيات، مكية أم مدنية، قبلها وبعدها في المصحف)، وأسئلة مسابقة السور لو موجودة،
+  وورقة الإجابات. كل حاجة متولدة من نص المصحف نفسه، فمفيش كلمة مكتوبة غلط."""
+import random
+import re
+from functools import lru_cache
+
+from . import quran
+
+LETTERS = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي'.split()
+# اسم الحرف للأطفال
+LETTER_NAMES = ['ألف', 'باء', 'تاء', 'ثاء', 'جيم', 'حاء', 'خاء', 'دال', 'ذال', 'راء', 'زاي', 'سين', 'شين', 'صاد', 'ضاد', 'طاء', 'ظاء',
+                'عين', 'غين', 'فاء', 'قاف', 'كاف', 'لام', 'ميم', 'نون', 'هاء', 'واو', 'ياء']
+NON_JOINING = set('ادذرزو')  # الحروف اللي مبتتوصلش باللي بعدها
+ZWJ = '\u200d'
+WAQF = re.compile('[\u06D6-\u06DC\u06DE\u06E9]')
+PRAYERS = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
+DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']
+
+GENERAL = [
+    dict(slug='arabic-letters-tracing', kind='letters', emoji='✏️', title='تتبّع الحروف الهجائية',
+         seo_title='ورقة عمل تتبع الحروف الهجائية للأطفال للطباعة (28 حرفًا) PDF',
+         description='ورقة عمل للأطفال لتتبّع الحروف الهجائية الـ28 وكتابتها وتلوينها، جاهزة للطباعة أو الحفظ PDF مجانًا.',
+         intro='كل حرف مكتوب مفرّغًا ليتتبّعه الطفل بالقلم ويلوّنه، ثم يكتبه وحده في المربع بجانبه.'),
+    dict(slug='arabic-letter-forms', kind='forms', emoji='🔤', title='أشكال الحرف في أول الكلمة ووسطها وآخرها',
+         seo_title='ورقة عمل أشكال الحروف العربية في أول ووسط وآخر الكلمة للطباعة',
+         description='جدول أشكال الحروف الهجائية في أول الكلمة ووسطها وآخرها، وورقة تدريب يكتب فيها الطفل كل شكل بنفسه. للطباعة مجانًا.',
+         intro='الحرف العربي يتغير شكله حسب مكانه في الكلمة. الصفحة الأولى جدول للمراجعة، والثانية يكتب فيها الطفل الأشكال بنفسه.'),
+    dict(slug='prayer-chart', kind='prayer', emoji='🕌', title='جدول الصلاة الأسبوعي للأطفال',
+         seo_title='جدول الصلاة للأطفال للطباعة: متابعة الصلوات الخمس أسبوعيًّا بالنجوم',
+         description='جدول أسبوعي للأطفال لمتابعة الصلوات الخمس بالنجوم، مع خانة للسنن وصلاة الجماعة، جاهز للطباعة وتعليقه في البيت.',
+         intro='يلوّن الطفل نجمة لكل صلاة صلّاها في وقتها، وفي آخر الأسبوع يعد نجومه. علّقه على الثلاجة أو بجانب سريره.'),
+    dict(slug='adhkar-chart', kind='adhkar', emoji='🤲', title='جدول الأذكار اليومية للأطفال',
+         seo_title='جدول الأذكار اليومية للأطفال للطباعة: أذكار الصباح والطعام والنوم',
+         description='جدول أسبوعي للأطفال بالأذكار اليومية (الاستيقاظ والصباح والطعام والخروج والنوم) بمصادرها، يعلّم الطفل على ما قاله كل يوم.',
+         intro='الأذكار مكتوبة بمصدرها، وأمام كل ذكر خانة لكل يوم من أيام الأسبوع يعلّم فيها الطفل إذا قاله.'),
+    dict(slug='juz-amma-tracker', kind='juz', emoji='🌙', title='جدول متابعة حفظ جزء عمّ',
+         seo_title='جدول متابعة حفظ جزء عم للأطفال للطباعة: حفظت، راجعت، سمّعت',
+         description='جدول لمتابعة حفظ سور جزء عمّ الـ37 للأطفال: خانات «حفظت» و«راجعت» و«سمّعت» وتاريخ لكل سورة. للطباعة مجانًا.',
+         intro='السور مرتبة من الناس إلى النبأ كما يحفظها الأطفال عادة، وأمام كل سورة عدد آياتها وخانات للمتابعة.'),
+    dict(slug='ramadan-quran-tracker', kind='ramadan', emoji='📖', title='جدول ورد القرآن في رمضان',
+         seo_title='جدول ختمة رمضان للطباعة: ورد القرآن اليومي جزء كل يوم',
+         description='جدول ختم القرآن في رمضان للطباعة: 30 يومًا، جزء كل يوم، مع خانات للصلاة والصدقة والذكر. مناسب للكبار والأطفال.',
+         intro='جزء كل يوم يعني ختمة كاملة في رمضان. لوّن خانة كل يوم تقرأ فيه وردك، وأضف خانات الصلاة والصدقة والذكر.'),
+]
+
+# سور أوراق العمل: الفاتحة وجزء عمّ
+SURAH_SHEETS = [1] + list(range(78, 115))
+JUZ_AMMA_ORDER = list(range(114, 77, -1))
+
+
+def _slug(n):
+    from core.en_content import SURAH_EN
+    return 'surat-' + re.sub(r'[^a-z]+', '-', re.sub(r"['’`]", '', SURAH_EN[n - 1][0].lower())).strip('-')
+
+
+def surah_slug_map():
+    return {_slug(n): n for n in SURAH_SHEETS}
+
+
+def _letters_only(w):
+    from courses.tajweed import norm
+    return norm(w)
+
+
+@lru_cache(maxsize=None)
+def surah_sheet(n):
+    """ورقة عمل سورة: النص، والكلمات الناقصة ببنك كلمات، وأسئلة، والإجابات"""
+    idx = quran.index()
+    info = idx[n - 1]
+    verses = quran.verses(n)
+    rnd = random.Random(f'ws-{n}')
+    # أكمل الناقص: حتى 8 آيات موزعة على السورة، ومن كل آية أطول كلمة (مش أول كلمة) ومتكررتش قبل كده
+    picks = [verses[round(i * (len(verses) - 1) / 7)] for i in range(8)] if len(verses) > 8 else list(verses)
+    seen_a, blanks, used = set(), [], set()
+    for a, text in picks:
+        if a in seen_a:
+            continue
+        seen_a.add(a)
+        toks = text.split()
+        cands = [(len(_letters_only(t)), -i, i) for i, t in enumerate(toks) if i > 0 or len(toks) == 1]
+        cands = [c for c in sorted(cands, reverse=True) if _letters_only(toks[c[2]]) not in used and c[0] >= 3]
+        if not cands:
+            continue
+        i = cands[0][2]
+        used.add(_letters_only(toks[i]))
+        blanks.append({'a': a, 'before': ' '.join(toks[:i]), 'after': ' '.join(toks[i + 1:]), 'word': WAQF.sub('', toks[i])})
+    bank = [b['word'] for b in blanks]
+    rnd.shuffle(bank)
+    prev_name = idx[n - 2]['name'] if n > 1 else None
+    next_name = idx[n]['name'] if n < 114 else None
+    facts = [
+        ('كم عدد آيات السورة؟', f'{info["count"]} آيات' if 3 <= info['count'] <= 10 else f'{info["count"]} آية'),
+        ('هل السورة مكية أم مدنية؟', 'مكية' if info['type'] == 'meccan' else 'مدنية'),
+    ]
+    if prev_name:
+        facts.append(('ما اسم السورة التي قبلها في المصحف؟', f'سورة {prev_name}'))
+    if next_name:
+        facts.append(('ما اسم السورة التي بعدها في المصحف؟', f'سورة {next_name}'))
+    facts.append(('ما أول كلمة في السورة؟' if n == 1 else 'ما أول كلمة في السورة بعد البسملة؟', WAQF.sub('', verses[0][1].split()[0])))
+    # أسئلة مسابقة السور (اختيار من متعدد) لو السورة ليها مقال للأطفال
+    quiz = []
+    from .kids_surah_quiz import SURAHS
+    for slug, title, emoji, qs in SURAHS:
+        if title.replace('سورة ', '').strip() == info['name']:
+            quiz = [{'q': q, 'options': sorted(opts, key=lambda o: rnd.random()), 'right': opts[0], 'why': why}
+                    for q, opts, why in qs]
+            break
+    from core.en_content import SURAH_EN
+    return {'n': n, 'name': info['name'], 'count': info['count'], 'type': info['type'], 'verses': verses,
+            'blanks': blanks, 'bank': bank, 'facts': facts, 'quiz': quiz, 'slug': _slug(n), 'tr': SURAH_EN[n - 1][0],
+            'url': f'/kids/worksheets/{_slug(n)}/', 'kids_article': f'/blog/surat-{slug}-for-kids/' if quiz else '',
+            'seo_title': f'ورقة عمل سورة {info["name"]} للأطفال للطباعة مع الإجابات',
+            'description': f'ورقة عمل سورة {info["name"]} للأطفال: نص السورة، وأكمل الكلمة الناقصة، وأسئلة عن السورة، وورقة الإجابات. جاهزة للطباعة أو PDF مجانًا.'}
+
+
+def _forms(ch):
+    """أشكال الحرف: منفصل، أول، وسط، آخر (بالـ ZWJ عشان المتصفح يرسم الشكل المتصل)"""
+    joins_next = ch not in NON_JOINING
+    return {'alone': ch, 'start': ch + ZWJ if joins_next else ch, 'middle': ZWJ + ch + ZWJ if joins_next else ZWJ + ch,
+            'end': ZWJ + ch}
+
+
+def general(slug):
+    g = next((x for x in GENERAL if x['slug'] == slug), None)
+    if not g:
+        return None
+    g = dict(g, url=f'/kids/worksheets/{slug}/')
+    if g['kind'] in ('letters', 'forms'):
+        g['letters'] = [dict(_forms(ch), ch=ch, name=nm) for ch, nm in zip(LETTERS, LETTER_NAMES)]
+    elif g['kind'] == 'prayer':
+        g['rows'], g['days'] = PRAYERS + ['السنن الرواتب', 'صلاة في المسجد / جماعة'], DAYS
+    elif g['kind'] == 'adhkar':
+        from . import kids_activities as ka
+        g['adhkar'] = [d for _, items in ka.adhkar() for d in items]
+        g['days'] = DAYS
+    elif g['kind'] == 'juz':
+        idx = quran.index()
+        g['surahs'] = [(n, idx[n - 1]['name'], idx[n - 1]['count']) for n in JUZ_AMMA_ORDER]
+    elif g['kind'] == 'ramadan':
+        g['days30'] = list(range(1, 31))
+    return g
+
+
+def all_sheets():
+    idx = quran.index()
+    return ([dict(g, url=f'/kids/worksheets/{g["slug"]}/') for g in GENERAL],
+            [{'n': n, 'name': idx[n - 1]['name'], 'count': idx[n - 1]['count'], 'url': f'/kids/worksheets/{_slug(n)}/'}
+             for n in SURAH_SHEETS])
+
+
+def urls():
+    gen, sur = all_sheets()
+    return [g['url'] for g in gen] + [s['url'] for s in sur]
