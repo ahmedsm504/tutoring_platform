@@ -24,6 +24,16 @@
       (right === all.length ? 'ما شاء الله! أجبت كل الأسئلة إجابة صحيحة 🎉' :
       'أحسنت! أجبت ' + right + ' من ' + all.length + ' إجابة صحيحة. اقرأ الأدلة وحاول مرة أخرى غدًا 🌟');
     box.hidden = false;
+    // تحدّى أصحابك: رسالة واتساب جاهزة بنتيجتك ورابط نفس الأسئلة
+    var msg = EN ? 'I got ' + right + ' of ' + all.length + ' in this Islamic quiz for kids. Can you beat me? ' :
+      'جبت ' + right + ' من ' + all.length + ' في مسابقة الأسئلة الدينية دي. تقدر تغلبني؟ ';
+    var a = document.createElement('a');
+    a.className = 'btn btn-gold'; a.style.marginTop = '10px'; a.style.display = 'inline-flex';
+    a.href = 'https://wa.me/?text=' + encodeURIComponent(msg + location.origin + location.pathname);
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = EN ? '📲 Challenge a friend on WhatsApp' : '📲 تحدّى صاحبك على واتساب';
+    a.addEventListener('click', function () { if (window.gtag) window.gtag('event', 'share', { method: 'whatsapp_challenge', item_id: location.pathname }); });
+    box.appendChild(document.createElement('br')); box.appendChild(a);
   }
   qs.forEach(function (li) {
     var answer = +li.dataset.answer, btns = li.querySelectorAll('.kd-opt'), det = li.querySelector('details');

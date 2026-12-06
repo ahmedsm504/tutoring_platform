@@ -155,6 +155,7 @@
   <ul class="ws-surahs no-print">{% for s in near %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}</ul>
   {% endif %}
   {% if w.kind == 'surah' %}<div class="no-print">{% include 'includes/surah_links.html' with links=surah_links heading='كمّل مع سورة '|add:w.name %}</div>{% endif %}
+  {% if w.kind == 'surah' %}{% include 'includes/share_bar.html' with title='ورقة عمل سورة '|add:w.name|add:' للأطفال للطباعة' label='شارك ورقة العمل:' %}{% else %}{% include 'includes/share_bar.html' with title=w.title|add:' للطباعة' label='شارك ورقة العمل:' %}{% endif %}
   <div class="inline-cta no-print" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك مع معلمة تشجعه؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=worksheet">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}

@@ -622,11 +622,11 @@ h1, h2 { line-height: 1.3; }
 .programs li { background: var(--surface); border: 2px solid var(--line); border-radius: 22px; padding: 20px; transition: transform .15s, border-color .15s; }
 .programs li:hover { transform: translateY(-3px) rotate(-.3deg); }
 .programs li:nth-child(6n+1) { border-color: #c9d5ff; } .programs li:nth-child(6n+1) .prog-kind { background: #e7ecff; color: #2747d9; }
-.programs li:nth-child(6n+2) { border-color: #ffe1a1; } .programs li:nth-child(6n+2) .prog-kind { background: #fff1c7; color: #a26a00; }
+.programs li:nth-child(6n+2) { border-color: #ffe1a1; } .programs li:nth-child(6n+2) .prog-kind { background: #fff1c7; color: #7f5300; }
 .programs li:nth-child(6n+3) { border-color: #ffc4d6; } .programs li:nth-child(6n+3) .prog-kind { background: #ffe3ec; color: #c22a5c; }
-.programs li:nth-child(6n+4) { border-color: #b6eee3; } .programs li:nth-child(6n+4) .prog-kind { background: #ddf7f1; color: #0f8a74; }
+.programs li:nth-child(6n+4) { border-color: #b6eee3; } .programs li:nth-child(6n+4) .prog-kind { background: #ddf7f1; color: #0a6b5a; }
 .programs li:nth-child(6n+5) { border-color: #d9c9ff; } .programs li:nth-child(6n+5) .prog-kind { background: #efe8ff; color: #6d3fe0; }
-.programs li:nth-child(6n+6) { border-color: #ffd0b3; } .programs li:nth-child(6n+6) .prog-kind { background: #ffeadb; color: #c4561a; }
+.programs li:nth-child(6n+6) { border-color: #ffd0b3; } .programs li:nth-child(6n+6) .prog-kind { background: #ffeadb; color: #9c4313; }
 .prog-kind { border-radius: 999px; font-weight: 700; }
 
 /* المميزات بأيقونات دوائر ملونة */
@@ -713,7 +713,7 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 .tool-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .tool-txt strong { font-size: 1.05rem; line-height: 1.45; }
 .tool-txt small { color: var(--muted); font-size: .92rem; line-height: 1.65; }
-.tool-badge { font-style: normal; font-size: .7rem; font-weight: 800; color: #fff; background: #ff6b9a; padding: 2px 8px; border-radius: 99px; vertical-align: middle; white-space: nowrap; }
+.tool-badge { font-style: normal; font-size: .7rem; font-weight: 800; color: #fff; background: #c8245a; padding: 2px 8px; border-radius: 99px; vertical-align: middle; white-space: nowrap; }
 .tool-grid.compact { grid-template-columns: 1fr; gap: 8px; }
 .tool-grid.compact .tool-card { padding: 10px 12px; box-shadow: none; align-items: center; }
 .tool-grid.compact .tool-ic { width: 40px; height: 40px; font-size: 1.25rem; border-radius: 12px; }

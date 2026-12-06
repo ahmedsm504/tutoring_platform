@@ -31,6 +31,7 @@
     <div><h2>تحتاج أسئلة أكثر؟</h2><p>اصنع مسابقة دينية مطبوعة باختيارك من أكثر من 200 سؤال، أو اطبع شهادات تقدير لكل طلاب الحلقة بالأسماء.</p></div>
     <div class="pg-actions" style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-gold" href="{% url 'kids_questions_print' %}">مولّد المسابقات</a><a class="btn" href="{% url 'quran_certificate' %}?mode=batch">شهادات الحلقة</a></div>
   </div>
+  {% include 'includes/share_bar.html' with title='أوراق عمل إسلامية للأطفال للطباعة مجانًا 🖨️' label='ابعتها لمعلمي الحلقة والمدرسة:' %}
   <div class="inline-cta" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك هذه السور مع معلمة؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=worksheets">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}

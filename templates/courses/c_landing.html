@@ -57,6 +57,7 @@
       {% for o in others %}<li><a href="{{ o.prefix }}">{{ o.meta.emoji }} {{ o.meta.title }}</a></li>{% endfor %}
       {% for url, label in m.related %}<li><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul></aside>
   {% if course_links %}{% include 'includes/surah_links.html' with links=course_links heading='يكمّل الكورس' %}{% endif %}
+  {% include 'includes/share_bar.html' with title=m.title|add:' مجانًا بشهادة' label='شارك الكورس:' %}
   <div class="inline-cta" style="margin-top:28px;"><p><strong>{{ m.cta }}</strong> حصص فردية أونلاين على توقيت بلدك، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program={{ m.booking }}&amp;ref=course-{{ c.slug }}">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}
