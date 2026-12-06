@@ -336,6 +336,14 @@ def quran_tracker(request):
     return render(request, 'learning/quran_tracker.html', {'surahs': quran.index()})
 
 
+def quran_review(request):
+    """«راجع إيه النهارده؟»: ورد مراجعة يومي بالتكرار المتباعد من السور المعلّمة في متابعة الحفظ (على جهاز الزائر)"""
+    from . import ayah
+    names = {m['id']: m['name'] for m in quran.index()}
+    units = [dict(u, name=names[u['s']]) for u in ayah.review_units()]
+    return render(request, 'learning/quran_review.html', {'units': units, 'surahs': quran.index()})
+
+
 def quran_surah(request, n):
     if not 1 <= n <= 114:
         raise Http404
@@ -397,6 +405,56 @@ def quran_search(request):
     if q:
         resp['X-Robots-Tag'] = 'noindex, follow'
     return resp
+
+
+def asma_allah(request):
+    """أسماء الله الحسنى ومعانيها بالدليل من القرآن والسنة + لعبة المعاني (learning/asma.py)"""
+    from . import asma
+    names = asma.names()
+    game = [{'name': d['name'], 'meaning': d['meaning']} for d in names if d['name'] != 'الله']
+    ayah_180 = dict(quran.verses(7, 180, 180))[180]
+    asma_ayah = ' '.join(ayah_180.split()[:5]).rstrip('ۖۗۚۛۙۘ')
+    return render(request, 'learning/asma_allah.html', {'names': names, 'game': game, 'asma_ayah': asma_ayah})
+
+
+def kids_nawawi(request):
+    """الأربعون النووية بشرح مبسط للأطفال والأسرة (learning/nawawi.py)"""
+    from . import nawawi
+    return render(request, 'learning/kids_nawawi.html', {'hadiths': nawawi.hadiths(), 'note': nawawi.NOTE})
+
+
+def kids_nawawi_hadith(request, n):
+    from . import nawawi
+    h = nawawi.get(n)
+    if not h:
+        raise Http404
+    hs = nawawi.hadiths()
+    desc = f'شرح حديث «{h["title"]}» للأطفال بأسلوب مبسط: الحديث رقم {n} من الأربعين النووية بنصه وتخريجه، ودروس نتعلمها وسؤال.'
+    if len(desc) > 158:
+        desc = f'شرح حديث «{h["title"]}» للأطفال: الحديث {n} من الأربعين النووية بنصه وتخريجه ودروسه.'
+    return render(request, 'learning/kids_nawawi_hadith.html', {
+        'h': h, 'desc': desc[:160], 'note': nawawi.NOTE,
+        'prev': hs[n - 2] if n > 1 else None, 'next': hs[n] if n < len(hs) else None})
+
+
+def adhkar_index(request):
+    """الأذكار اليومية للكبار: الصباح والمساء وبعد الصلاة والنوم + السبحة (learning/adhkar.py)"""
+    from . import adhkar
+    return render(request, 'learning/adhkar_index.html', {'pages': adhkar.all_pages()})
+
+
+def adhkar_page(request, slug):
+    from . import adhkar
+    p = adhkar.page(slug)
+    if not p:
+        raise Http404
+    others = [x for x in adhkar.all_pages() if x['slug'] != slug]
+    return render(request, 'learning/adhkar_page.html', {'p': p, 'others': others})
+
+
+def adhkar_tasbeeh(request):
+    from . import adhkar
+    return render(request, 'learning/adhkar_tasbeeh.html', {'tasbeeh': adhkar.TASBEEH, 'pages': adhkar.all_pages()})
 
 
 def _surah_links(n, exclude=()):

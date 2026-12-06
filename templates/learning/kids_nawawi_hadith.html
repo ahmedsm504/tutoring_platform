@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}شرح حديث «{{ h.title }}» للأطفال | الأربعون النووية {{ h.n }}{% endblock %}
+{% block meta_description %}{{ desc }}{% endblock %}
+{% block meta_keywords %}شرح حديث {{ h.title }}, حديث {{ h.title }} للأطفال, الحديث {{ h.n }} من الأربعين النووية, الأربعون النووية للأطفال{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_nawawi_hadith' h.n %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">
+{% if prev %}<link rel="prev" href="{{ prev.url }}">{% endif %}{% if next %}<link rel="next" href="{{ next.url }}">{% endif %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الأربعون النووية للأطفال","item":"{{ SITE_URL }}{% url 'kids_nawawi' %}"},{"@type":"ListItem","position":3,"name":"{{ h.title }}","item":"{{ SITE_URL }}{% url 'kids_nawawi_hadith' h.n %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.nw-text{margin:0 0 6px;padding:18px 20px;border-radius:18px;background:#fffdf7;border:1px solid var(--line);border-inline-start:5px solid var(--gold);font-size:1.2rem;line-height:2.1}
+.nw-src{margin:0 0 18px;color:var(--muted);font-size:.92rem}
+.nw-box{margin:0 0 16px;padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.nw-box h2{font-size:1.15rem;margin:0 0 8px}
+.nw-box p{margin:0;line-height:2}
+.nw-q{display:grid;gap:8px;margin-top:10px}
+.nw-q button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.nw-q button.ok{border-color:#15803d;background:#ecfdf3}
+.nw-q button.no{border-color:#b91c1c;background:#fef2f2}
+.nw-mem{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.nw-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}
+.nw-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center;font-size:.92rem}
+.nw-nav .nx{grid-column:2}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_nawawi' %}">الأربعون النووية</a></li><li aria-current="page">الحديث {{ h.n }}</li></ol>
+  <h1>شرح حديث «{{ h.title }}» للأطفال</h1>
+  <p>الحديث رقم {{ h.n }} من الأربعين النووية: اقرأه، وافهم معناه، وجاوب على السؤال، وعلّم عليه لما تحفظه.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:860px;">
+  {% include 'learning/kids/_nav.html' with current='nawawi' %}
+  <blockquote class="nw-text">{{ h.text }}</blockquote>
+  <p class="nw-src">📚 {{ h.src }}</p>
+  <div class="nw-box"><h2>💡 معنى الحديث ببساطة</h2><p>{{ h.explain }}</p></div>
+  <div class="nw-box"><h2>🌱 أتعلم من الحديث</h2><ul style="margin:0;">{% for l in h.lessons %}<li>{{ l }}</li>{% endfor %}</ul></div>
+  <div class="nw-box" data-nwq data-right="{{ h.right }}"><h2>❓ سؤال</h2><p>{{ h.q }}</p><div class="nw-q">{% for o in h.opts %}<button type="button">{{ o }}</button>{% endfor %}</div><p data-msg style="margin-top:8px;font-weight:700;"></p></div>
+  <div class="nw-mem"><button class="btn btn-primary" type="button" data-mem="{{ h.n }}">✓ حفظت الحديث ده</button><span data-mem-msg style="color:var(--muted);"></span></div>
+  <nav class="nw-nav" aria-label="التنقل بين الأحاديث">
+    {% if prev %}<a href="{{ prev.url }}" rel="prev">→ {{ prev.n }}. {{ prev.title }}</a>{% endif %}
+    {% if next %}<a class="nx" href="{{ next.url }}" rel="next">{{ next.n }}. {{ next.title }} ←</a>{% endif %}
+  </nav>
+  <p style="margin-top:14px;"><a class="btn" href="{% url 'kids_nawawi' %}">📜 كل الأحاديث الأربعين</a></p>
+  {% include 'includes/share_bar.html' with title='شرح حديث «'|add:h.title|add:'» للأطفال' %}
+  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">{{ note }}</p>
+  <div class="inline-cta" style="margin-top:20px;"><p><strong>عايز طفلك يحفظ القرآن ويتعلم دينه مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=kids-nawawi-{{ h.n }}">احجز حلقة مجانية لطفلك</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var box = document.querySelector('[data-nwq]'), right = box.dataset.right, wrap = box.querySelector('.nw-q'), msg = box.querySelector('[data-msg]');
+  var btns = [].slice.call(wrap.children);
+  for (var i = btns.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); wrap.appendChild(btns[j]); btns.splice(j, 1); }
+  [].forEach.call(wrap.children, function (b) {
+    b.addEventListener('click', function () {
+      if (wrap.dataset.done) return; wrap.dataset.done = 1;
+      var ok = b.textContent === right; b.classList.add(ok ? 'ok' : 'no');
+      if (!ok) [].forEach.call(wrap.children, function (c) { if (c.textContent === right) c.classList.add('ok'); });
+      msg.textContent = ok ? '🌟 أحسنت!' : 'الإجابة الصحيحة متعلّمة بالأخضر 👍';
+      try { if (window.gtag) gtag('event', 'nawawi_answer', { ok: ok }); } catch (e) {}
+    });
+  });
+  var K = 'nawawi-v1', m = {}; try { m = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
+  var mb = document.querySelector('[data-mem]'), n = mb.dataset.mem, mm = document.querySelector('[data-mem-msg]');
+  function paint() { mb.textContent = m[n] ? '✓ حفظته (اضغط للإلغاء)' : '✓ حفظت الحديث ده'; mm.textContent = 'حفظت ' + Object.keys(m).length + ' من 42'; }
+  mb.addEventListener('click', function () { if (m[n]) delete m[n]; else m[n] = 1; try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {} paint(); });
+  paint();
+})();
+</script>
+{% endblock %}

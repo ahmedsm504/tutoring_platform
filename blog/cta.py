@@ -80,6 +80,20 @@ def tools_for(post, key):
     tools = []
     if re.search(r'رمضان|ramadan', title, re.I) or (ramadan_season and key == 'general'):
         tools.append(('/ramadan/', 'خطة رمضان مع القرآن 🌙'))
+    # الأذكار والتفسير: روابط للصفحات الجديدة لو المقال عنهم (لغير مقالات الأطفال)
+    if key not in ('kids', 'teens'):
+        if re.search(r'أذكار الصباح|اذكار الصباح|أذكار المساء|اذكار المساء|morning-adhkar|evening-adhkar', title, re.I):
+            tools.append(('/adhkar/morning/', 'أذكار الصباح والمساء بالعدّاد 📿'))
+        elif re.search(r'أذكار النوم|اذكار النوم|sleep', title, re.I) and re.search(r'ذكر|أذكار|اذكار|دعاء|adhkar|dua', title, re.I):
+            tools.append(('/adhkar/sleep/', 'أذكار النوم بالعدّاد 🌙'))
+        elif re.search(r'بعد الصلاة|after-prayer', title, re.I):
+            tools.append(('/adhkar/after-prayer/', 'الأذكار بعد الصلاة بالعدّاد 🕌'))
+        elif re.search(r'أذكار|اذكار|التسبيح|الاستغفار|سبحة|adhkar|tasbeeh|istighfar', title, re.I):
+            tools.append(('/adhkar/', 'الأذكار اليومية بالعدّاد والسبحة 📿'))
+        if re.search(r'أسماء الله|اسماء الله|الأسماء الحسنى|asma', title, re.I):
+            tools.append(('/asma-allah/', 'أسماء الله الحسنى ومعانيها بالدليل ✨'))
+        if re.search(r'تفسير|معنى آية|معنى اية|tafsir', title, re.I):
+            tools.append(('/quran/search/', 'ابحث عن آية بكلمة واقرأ تفسيرها 🔎'))
     # الكورسات المجانية الجديدة (/courses/) على حسب موضوع المقال بالظبط
     if re.search(r'الوقف|الابتداء|السكت|waqf', title, re.I):
         tools.append(('/courses/waqf-ibtida/', 'كورس الوقف والابتداء المجاني 🎓'))
@@ -114,6 +128,8 @@ def tools_for(post, key):
             tools.append(('/kids/worksheets/', 'أوراق عمل للأطفال للطباعة 🖨️'))
         if re.search(r'دعاء|أذكار|اذكار|adhkar|dua', title, re.I):
             tools.append(('/kids/adhkar/', 'أذكار الطفل اليومية 🤲'))
+        if re.search(r'النووية|حديث|أحاديث|احاديث|hadith', title, re.I):
+            tools.append(('/kids/nawawi/', 'الأربعون النووية للأطفال بشرح مبسط 📜'))
         if re.search(r'آداب|أدب|أخلاق|adab|manners|etiquette', title, re.I):
             tools.append(('/kids/adab/', 'آداب الطفل المسلم بالنجوم 🌷'))
         tools += [('/kids/', 'ركن الأطفال: حكايات ونجوم ⭐'), ('/kids/games/', 'ألعاب قرآنية للأطفال 🎮'),

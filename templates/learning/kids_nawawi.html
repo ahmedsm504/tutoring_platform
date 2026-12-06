@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}الأربعون النووية للأطفال بشرح مبسط ودروس وأسئلة | العجمي{% endblock %}
+{% block meta_description %}الأربعون النووية للأطفال والأسرة: 42 حديثًا بنصها وتخريجها، ومع كل حديث شرح مبسط ودرسين وسؤال، وتعلّم على الحديث اللي حفظه طفلك.{% endblock %}
+{% block meta_keywords %}الأربعون النووية للأطفال, شرح الأربعين النووية للأطفال, أحاديث للأطفال, حفظ الأربعين النووية, أحاديث نبوية قصيرة للأطفال{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_nawawi' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"الأربعون النووية للأطفال","item":"{{ SITE_URL }}{% url 'kids_nawawi' %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.nw-prog{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.nw-prog .t{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.nw-prog .t i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold))}
+.nw-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.nw-list a{display:flex;gap:10px;align-items:flex-start;height:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.nw-list a:hover{border-color:var(--gold)}
+.nw-list .n{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--line);font-weight:800}
+.nw-list li.mem .n{background:var(--green);color:#fff}
+.nw-list strong{display:block;line-height:1.6}
+.nw-list small{color:var(--muted);font-size:.82rem}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">الأربعون النووية</li></ol>
+  <h1>الأربعون النووية للأطفال 📜</h1>
+  <p>42 حديثًا جمعها الإمام النووي، فيها أصول ديننا وأخلاقنا. مع كل حديث شرح بسيط ودرسين وسؤال، وعلّم على الحديث لما تحفظه.</p>
+</div></header>
+<section class="section"><div class="container">
+  {% include 'learning/kids/_nav.html' with current='nawawi' %}
+  <div class="nw-prog" aria-live="polite"><strong>حفظت <span data-nw-count>0</span> من {{ hadiths|length }} حديثًا</strong><div class="t"><i data-nw-bar></i></div></div>
+  <ol class="nw-list">
+    {% for h in hadiths %}<li data-nw="{{ h.n }}"><a href="{{ h.url }}"><span class="n">{{ h.n }}</span><span><strong>{{ h.title }}</strong><small>{{ h.src }}</small></span></a></li>{% endfor %}
+  </ol>
+  <div class="article kd-parents" style="margin-top:24px;">
+    <h2>لولي الأمر: إزاي يحفظ طفلك الأربعين النووية؟</h2>
+    <ul>
+      <li><strong>حديث كل أسبوع</strong>: اقرأ الحديث مع طفلك، واشرحه بالمثال من حياته، وكرره يوميًا حتى يحفظه.</li>
+      <li><strong>ابدأ بالقصير</strong> مثل «لا تغضب» و«دع ما يريبك» و«من حسن إسلام المرء تركه ما لا يعنيه».</li>
+      <li><strong>اربط الحديث بموقف</strong>: لما يغضب ذكّره بـ«لا تغضب»، ولما يساعد أخاه ذكّره بحديث «حتى يحب لأخيه».</li>
+    </ul>
+    <p style="color:var(--muted);font-size:.9rem;">{{ note }}</p>
+  </div>
+  {% include 'includes/share_bar.html' with title='الأربعون النووية للأطفال بشرح مبسط ودروس وأسئلة' %}
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز طفلك يحفظ القرآن ويتعلم دينه مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=kids-nawawi">احجز حلقة مجانية لطفلك</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var m = {}; try { m = JSON.parse(localStorage.getItem('nawawi-v1') || '{}') || {}; } catch (e) {}
+  var lis = document.querySelectorAll('[data-nw]'), c = 0;
+  lis.forEach(function (li) { if (m[li.dataset.nw]) { li.classList.add('mem'); c++; } });
+  document.querySelector('[data-nw-count]').textContent = c;
+  document.querySelector('[data-nw-bar]').style.width = (100 * c / lis.length) + '%';
+})();
+</script>
+{% endblock %}

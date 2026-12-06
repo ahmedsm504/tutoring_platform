@@ -55,5 +55,12 @@ urlpatterns = [
     path('quran/<int:n>/hifz/', views.quran_surah_hifz, name='quran_surah_hifz'),
     path('quran/<int:n>/<int:a>/', views.quran_ayah, name='quran_ayah'),
     path('quran/search/', views.quran_search, name='quran_search'),
+    path('quran/review/', views.quran_review, name='quran_review'),
+    path('asma-allah/', views.asma_allah, name='asma_allah'),
+    path('kids/nawawi/', views.kids_nawawi, name='kids_nawawi'),
+    path('kids/nawawi/<int:n>/', views.kids_nawawi_hadith, name='kids_nawawi_hadith'),
+    path('adhkar/', views.adhkar_index, name='adhkar_index'),
+    path('adhkar/tasbeeh/', views.adhkar_tasbeeh, name='adhkar_tasbeeh'),
+    path('adhkar/<slug:slug>/', views.adhkar_page, name='adhkar_page'),
     path('quran/hifz-surahs/', views.surah_hifz_index, name='surah_hifz_index'),
 ]

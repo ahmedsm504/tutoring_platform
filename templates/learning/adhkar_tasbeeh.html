@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}سبحة إلكترونية أونلاين مجانية بالعداد | العجمي{% endblock %}
+{% block meta_description %}سبحة إلكترونية مجانية على الموبايل: اختار الذكر (سبحان الله، الحمد لله، الله أكبر، الاستغفار) وحدد الهدف 33 أو 100، واضغط للعد مع اهتزاز عند كل جولة.{% endblock %}
+{% block meta_keywords %}سبحة إلكترونية, سبحة اونلاين, عداد تسبيح, تسبيح 33, عداد استغفار{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'adhkar_tasbeeh' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/adhkar.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الأذكار اليومية","item":"{{ SITE_URL }}{% url 'adhkar_index' %}"},{"@type":"ListItem","position":3,"name":"السبحة الإلكترونية","item":"{{ SITE_URL }}{% url 'adhkar_tasbeeh' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'adhkar_index' %}">الأذكار اليومية</a></li><li aria-current="page">السبحة الإلكترونية</li></ol>
+  <h1>📿 سبحة إلكترونية بالعدّاد</h1>
+  <p>اختار الذكر، واضغط على الدايرة الكبيرة مع كل تسبيحة. الموبايل بيهتز لما تخلص الجولة.</p>
+</div></header>
+<section class="section"><div class="container">
+  <div class="tb" data-tasbeeh>
+    <ul class="tb-chips">{% for t, n in tasbeeh %}<li><button type="button" data-dhikr="{{ t }}" data-target="{{ n }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ t }}</button></li>{% endfor %}</ul>
+    <p class="tb-dhikr" data-show>{{ tasbeeh.0.0 }}</p>
+    <button class="tb-btn" type="button" data-tap aria-label="سبّح"><span class="tb-ring"></span><span><span class="c" data-count>0</span><small>من <span data-goal>{{ tasbeeh.0.1 }}</span></small></span></button>
+    <ul class="tb-stats"><li>الجولات<b data-rounds>0</b></li><li>كل تسبيحك النهارده<b data-today>0</b></li></ul>
+    <div class="tb-row">
+      <label>الهدف <select data-goal-select><option>33</option><option>34</option><option>100</option><option>1000</option><option value="0">من غير هدف</option></select></label>
+      <label>ذكر من عندك <input type="text" data-custom maxlength="40" placeholder="اكتب الذكر"></label>
+    </div>
+    <div class="tb-row"><button class="btn" type="button" data-zero>↺ صفّر العداد</button><label><input type="checkbox" data-vibe checked style="width:auto;"> اهتزاز</label></div>
+  </div>
+  <div style="max-width:760px;margin:30px auto 0;">
+    <h2 style="font-size:1.2rem;">من فضل التسبيح</h2>
+    <ul>
+      <li>«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم» (متفق عليه).</li>
+      <li>«من قال: سبحان الله وبحمده، في يوم مائة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر» (متفق عليه).</li>
+      <li>«لأن أقول: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، أحب إليّ مما طلعت عليه الشمس» (رواه مسلم).</li>
+    </ul>
+    <ul class="dk-cards" style="margin-top:18px;">{% for o in pages %}<li><a href="{% url 'adhkar_page' o.slug %}"><span class="e">{{ o.emoji }}</span><strong>{{ o.name }}</strong><small>{{ o.n }} ذكر بالعدّاد والمصدر</small></a></li>{% endfor %}</ul>
+    {% include 'includes/share_bar.html' with title='سبحة إلكترونية مجانية على الموبايل' %}
+  </div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/adhkar.js' %}" defer></script>{% endblock %}
