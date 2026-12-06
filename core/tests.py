@@ -2569,3 +2569,17 @@ class FrenchPagesTests(TestCase):
                                               'gender': 'female', 'notes': '8 ans'})
         self.assertRedirects(r, '/fr/contact/merci/')
         self.assertTrue(TrialBooking.objects.get().notes.startswith('[FR site]'))
+
+
+class WeeklyContent20261206Tests(TestCase):
+    def test_faqir_miskin_article_published_and_linked(self):
+        from blog.models import Post
+        slug = 'faqir-and-miskin-difference'
+        self.assertEqual(Post.objects.get(slug=slug).status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('tafsir-ayah-innama-as-sadaqatu-lil-fuqara', 'najwa-private-talk-in-the-quran'):
+            self.assertContains(self.client.get(f'/blog/{src}/'), f'/blog/{slug}/')
+
+    def test_question_redirects_to_article(self):
+        from qna.views import question_redirects
+        self.assertEqual(question_redirects().get('ما-الفرق-بين-الفقير-والمسكين-في-القرآن'), 'faqir-and-miskin-difference')
