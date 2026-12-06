@@ -72,13 +72,24 @@ MEMORY_BOARDS = [
 ]
 
 
+MEMORY_BOARDS_EN = [
+    ('anbiya', 'Prophets and their stories', [('Nuh', 'The ark'), ('Yunus', 'The whale'), ('Salih', 'The she-camel'), ('Musa', 'The staff'),
+                                              ('Sulayman', 'The talking ant'), ('Ibrahim', 'The cool fire'), ('Yusuf', 'The well'), ('Dawud', 'Soft iron')]),
+    ('quran', 'Quran facts', [('Longest surah', 'Al-Baqarah'), ('Shortest surah', 'Al-Kawthar'), ('Greatest verse', 'Ayat Al-Kursi'),
+                              ('Equal to a third of the Quran', 'Al-Ikhlas'), ('Greatest surah', 'Al-Fatihah'), ('No Bismillah', 'At-Tawbah'),
+                              ('Bismillah twice', 'An-Naml'), ('Number of surahs', '114')]),
+    ('books', 'Books and months', [('Torah', 'Musa'), ('Gospel', 'Isa'), ('Psalms', 'Dawud'), ('Quran', 'Muhammad ﷺ'),
+                                   ('Ramadan', 'Fasting'), ('Dhul-Hijjah', 'Hajj'), ('Muharram', 'Ashura'), ('Shawwal', 'Eid al-Fitr')]),
+]
+
+
 def _norm(w):
     from courses.tajweed import norm
     return norm(w)
 
 
 @lru_cache(maxsize=None)
-def complete_game():
+def complete_game(lang='ar'):
     """لكل سورة: حتى 5 آيات، كل آية من غير آخر كلمة، و3 اختيارات من أواخر آيات نفس السورة (مختلفة في النطق)"""
     idx = quran.index()
     out = []
@@ -102,7 +113,11 @@ def complete_game():
             opts = [right] + rnd.sample(wrong, 2)
             rnd.shuffle(opts)
             qs.append({'a': a, 'stem': ' '.join(toks[:-1]), 'options': opts, 'answer': opts.index(right)})
-        out.append({'id': f'complete-{s}', 's': s, 'name': idx[s - 1]['name'], 'qs': qs})
+        name = idx[s - 1]['name']
+        if lang == 'en':
+            from core.en_content import SURAH_EN
+            name = SURAH_EN[s - 1][0]
+        out.append({'id': f'complete-{s}', 's': s, 'name': name, 'qs': qs})
     return out
 
 
@@ -112,19 +127,22 @@ def match_game():
 
 
 @lru_cache(maxsize=None)
-def memory_game():
-    return [{'id': f'memory-{k}', 'title': title, 'pairs': [[a, b] for a, b in pairs]} for k, title, pairs in MEMORY_BOARDS]
+def memory_game(lang='ar'):
+    boards = MEMORY_BOARDS_EN if lang == 'en' else MEMORY_BOARDS
+    return [{'id': f'memory-{k}', 'title': title, 'pairs': [[a, b] for a, b in pairs]} for k, title, pairs in boards]
 
 
-def max_stars():
+def max_stars(lang='ar'):
+    if lang == 'en':
+        return 3 * (len(complete_game('en')) + len(MEMORY_BOARDS_EN))
     return 3 * (len(complete_game()) + len(MATCH_SETS) + len(MEMORY_BOARDS))
 
 
-def daily(today=None):
+def daily(today=None, lang='ar'):
     """تحدي اليوم: 5 أسئلة من بنك الأسئلة (من غير مواسم)، ثابتة لليوم كله"""
     from . import qbank
     today = today or date.today()
-    pool = [(t['slug'], q) for t in qbank.topics() if not t.get('season') for q in t['questions']]
+    pool = [(t['slug'], q) for t in qbank.topics(lang) if not t.get('season') for q in t['questions']]
     rnd = random.Random(f'daily-{today.isoformat()}')
     picked = rnd.sample(pool, 5)
     return {'day': today.isoformat(), 'qs': [{'q': q['q'], 'options': q['options'], 'answer': q['answer'], 'why': q['why'],

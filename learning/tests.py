@@ -668,7 +668,10 @@ class KidsExpansionTests(TestCase):
         r = self.client.get('/kids/games/')
         for anchor in ('id="daily"', 'id="complete"', 'id="match"', 'id="memory"', 'kids_games2'):
             self.assertContains(r, anchor)
-        self.assertEqual(self.client.get('/en/kids/games/').status_code, 200)
+        en = self.client.get('/en/kids/games/')
+        for anchor in ('id="daily"', 'id="complete"', 'id="memory"', 'kids_games2'):
+            self.assertContains(en, anchor)
+        self.assertNotContains(en, 'id="match"')
         r = self.client.get('/kids/school/')
         self.assertContains(r, 'مدرسة العجمي')
         self.assertContains(r, 'id="sc-cfg"')

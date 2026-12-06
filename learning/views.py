@@ -509,10 +509,12 @@ def kids_games(request, lang='ar'):
     from . import kids_activities as ka
     games = {'order': ka.order_game(lang), 'guess': ka.prophet_game(lang)}
     extra = {}
+    from . import kids_games2 as g2
     if lang == 'ar':
-        from . import kids_games2 as g2
         games.update(complete=g2.complete_game(), match=g2.match_game(), memory=g2.memory_game())
-        extra = {'daily': g2.daily(timezone.localdate())}
+    else:
+        games.update(complete=g2.complete_game('en'), memory=g2.memory_game('en'))
+    extra = {'daily': g2.daily(timezone.localdate(), lang)}
     return render(request, _kids_tpl('games', lang), _kids_ctx(
         [], lang, games=games, order_count=len(ka.ORDER_SURAHS), guess_count=len(ka.PROPHETS), **extra))
 

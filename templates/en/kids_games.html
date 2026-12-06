@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Quran Games for Kids: Order the Verses and Guess the Prophet | Al-Agmi{% endblock %}
-{% block meta_description %}Free Islamic games for kids: put the verses of {{ order_count }} short surahs in the right order, and guess the prophet from 3 Quran clues in {{ guess_count }} rounds. Stars for every game.{% endblock %}
+{% block title %}Quran Games for Kids: Complete the Verse, Memory Cards, Daily Challenge | Al-Agmi{% endblock %}
+{% block meta_description %}Free Islamic games for kids: complete the verse, order the verses, memory cards, guess the prophet and a daily 5-question challenge. Stars for every game.{% endblock %}
 {% block meta_keywords %}Quran games for kids, Islamic games for kids, guess the prophet game, Quran memorization game, Islamic learning games online{% endblock %}
 {% block og_title %}Quran games for kids 🎮{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'en_kids_games' %}{% endblock %}
@@ -19,6 +19,25 @@
 </div></header>
 <section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
   {% include 'en/kids/_nav.html' with current='games' %}
+  <ul class="kd-hub" style="margin-bottom:8px">
+    <li><a href="#daily"><span aria-hidden="true">🔥</span><strong>Daily challenge</strong><small>5 new questions every day</small></a></li>
+    <li><a href="#order"><span aria-hidden="true">🧩</span><strong>Order the verses</strong><small>{{ order_count }} surahs</small></a></li>
+    <li><a href="#complete"><span aria-hidden="true">✍️</span><strong>Complete the verse</strong><small>{{ games.complete|length }} surahs</small></a></li>
+    <li><a href="#memory"><span aria-hidden="true">🃏</span><strong>Memory cards</strong><small>{{ games.memory|length }} boards</small></a></li>
+    <li><a href="#guess"><span aria-hidden="true">🔍</span><strong>Guess the prophet</strong><small>{{ guess_count }} stories</small></a></li>
+  </ul>
+
+  <h2 class="kd-sec" id="daily">🔥 Daily challenge</h2>
+  <p>5 new questions every day, the same for every child. Answer every day and build your streak 🔥</p>
+  <div class="kd-game" id="kd-daily" data-day="{{ daily.day }}">
+    <p class="kd-game-head"><strong id="kd-daily-streak"></strong></p>
+    <ol class="qb-list" id="kd-daily-list">
+      {% for q in daily.qs %}<li class="qb-q" data-answer="{{ q.answer }}"><p class="qb-title">{{ q.q }}</p>
+        <div class="kd-opts">{% for o in q.options %}<button type="button" class="kd-opt" data-i="{{ forloop.counter0 }}">{{ o }}</button>{% endfor %}</div>
+        <p class="kd-why" hidden>{{ q.why }}</p></li>{% endfor %}
+    </ol>
+    <p class="kd-game-msg" id="kd-daily-msg" role="status"></p>
+  </div>
 
   <h2 class="kd-sec" id="order">🧩 Order the verses</h2>
   <p>Choose a surah, then tap its verses (in Arabic) in the right order from the first to the last. No mistakes = 3 stars ⭐⭐⭐</p>
@@ -30,6 +49,29 @@
     <ol class="kd-order-done" id="kd-order-done" dir="rtl"></ol>
     <div class="kd-order-pool" id="kd-order-pool" dir="rtl"></div>
     <p class="kd-game-msg" id="kd-order-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="complete">✍️ Complete the verse</h2>
+  <p>Choose a surah, then choose the word (in Arabic) that completes each verse. All right = 3 stars ⭐⭐⭐</p>
+  <div class="kd-pick" role="group" aria-label="Choose a surah">
+    {% for g in games.complete %}<button type="button" class="kd-chip" data-complete="{{ forloop.counter0 }}">{{ g.name }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-complete" hidden>
+    <p class="kd-game-head"><strong id="kd-complete-title"></strong> · <span id="kd-complete-progress"></span></p>
+    <p class="kd-ayah" id="kd-complete-stem" dir="rtl" lang="ar"></p>
+    <div class="kd-opts kd-opts-quran" id="kd-complete-opts" dir="rtl" lang="ar"></div>
+    <p class="kd-game-msg" id="kd-complete-msg" role="status"></p>
+  </div>
+
+  <h2 class="kd-sec" id="memory">🃏 Memory cards</h2>
+  <p>Turn over two cards at a time and match each card with its pair. Fewer moves means more stars.</p>
+  <div class="kd-pick" role="group" aria-label="Choose a board">
+    {% for g in games.memory %}<button type="button" class="kd-chip" data-memory="{{ forloop.counter0 }}">{{ g.title }} <span class="kd-chip-stars" data-stars-for="{{ g.id }}" aria-hidden="true"></span></button>{% endfor %}
+  </div>
+  <div class="kd-game" id="kd-memory" hidden>
+    <p class="kd-game-head"><strong id="kd-memory-title"></strong> · <span id="kd-memory-moves"></span></p>
+    <div class="kd-cards" id="kd-memory-grid"></div>
+    <p class="kd-game-msg" id="kd-memory-msg" role="status"></p>
   </div>
 
   <h2 class="kd-sec" id="guess">🔍 Guess the prophet</h2>
@@ -51,4 +93,4 @@
 {{ games|json_script:"kd-games" }}
 {{ quiz_data|json_script:"kd-data" }}
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kids.js' %}" defer></script><script src="{% static 'js/kids_games.js' %}" defer></script><script src="{% static 'js/kids_games2.js' %}" defer></script>{% endblock %}

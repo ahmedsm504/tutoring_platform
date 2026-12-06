@@ -5,6 +5,28 @@
   var dataEl = document.getElementById('kd-games');
   if (!dataEl) return;
   var G = JSON.parse(dataEl.textContent);
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? {
+    streak: function (s, total) { return s ? '🔥 Your streak: ' + s + ' day' + (s === 1 ? '' : 's') + ' · Total days: ' + total : 'Start your streak today 🔥'; },
+    dailyDone: function (r, n) { return (r === n ? 'MashaAllah! 5 out of 5 🎉' : 'Well done! ' + r + ' out of ' + n + '.') + ' Come back tomorrow for a new challenge and keep your streak 🔥'; },
+    dailyPrev: function (p) { return 'You did today\'s challenge (' + p + ' out of 5) ✔ You can answer again to revise.'; },
+    surah: function (n) { return 'Surah ' + n; }, verse: function (i, n) { return 'Verse ' + i + ' of ' + n; },
+    completeDone: function (r, n, st, t, full) { return 'You got ' + r + ' of ' + n + ' ' + st + (t ? ' · Your stars: ' + t : '') + (full ? ' 🎉' : ' — read the surah in the mushaf and try again'); },
+    pickWord: 'Choose the word first 👆', right: '✔ Correct!', wrongMeaning: 'That is not its meaning, try again.',
+    matchDone: function (st, m, t) { return 'Well done! ' + st + (m ? ' (mistakes: ' + m + ')' : ' with no mistakes 🎉') + ' · Your stars: ' + t; },
+    moves: function (m) { return 'Moves: ' + m; }, hidden: 'Hidden card',
+    memoryDone: function (m, st, t) { return 'Great! You matched all the pairs in ' + m + ' moves ' + st + ' · Your stars: ' + t; }
+  } : {
+    streak: function (s, total) { return s ? '🔥 سلسلتك: ' + s + (s === 1 ? ' يوم' : ' أيام') + ' · مجموع أيامك: ' + total : 'ابدأ سلسلتك اليوم 🔥'; },
+    dailyDone: function (r, n) { return (r === n ? 'ما شاء الله! 5 من 5 🎉' : 'أحسنت! ' + r + ' من ' + n + '.') + ' تعال غدًا لتحدٍّ جديد وكمّل سلسلتك 🔥'; },
+    dailyPrev: function (p) { return 'أجبت تحدي اليوم (' + p + ' من 5) ✔ تقدر تجاوب تاني للمراجعة.'; },
+    surah: function (n) { return 'سورة ' + n; }, verse: function (i, n) { return 'الآية ' + i + ' من ' + n; },
+    completeDone: function (r, n, st, t, full) { return 'أجبت ' + r + ' من ' + n + ' ' + st + (t ? ' · مجموع نجومك: ' + t : '') + (full ? ' 🎉' : ' — اقرأ السورة من المصحف ثم حاول مرة أخرى'); },
+    pickWord: 'اختر الكلمة أولًا 👆', right: '✔ صحيح!', wrongMeaning: 'ليس هذا معناها، جرّب مرة أخرى.',
+    matchDone: function (st, m, t) { return 'أحسنت! ' + st + (m ? ' (أخطاء: ' + m + ')' : ' بلا أخطاء 🎉') + ' · مجموع نجومك: ' + t; },
+    moves: function (m) { return 'المحاولات: ' + m; }, hidden: 'بطاقة مقلوبة',
+    memoryDone: function (m, st, t) { return 'رائع! لاقيت كل الأزواج في ' + m + ' محاولة ' + st + ' · مجموع نجومك: ' + t; }
+  };
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function award(id, n) { return window.kdAward ? window.kdAward(id, n) : 0; }
@@ -31,7 +53,7 @@
     };
     var paintStreak = function () {
       var d = load(), s = streak(d), total = Object.keys(d).length;
-      $('kd-daily-streak').textContent = s ? '🔥 سلسلتك: ' + s + (s === 1 ? ' يوم' : ' أيام') + ' · مجموع أيامك: ' + total : 'ابدأ سلسلتك اليوم 🔥';
+      $('kd-daily-streak').textContent = T.streak(s, total);
     };
     var items = [].slice.call(daily.querySelectorAll('.qb-q')), answered = 0, right = 0;
     var prev = load()[day];
@@ -48,14 +70,13 @@
           if (answered === items.length) {
             var d = load(); if (d[day] == null || right > d[day]) d[day] = right; save(d);
             paintStreak();
-            $('kd-daily-msg').textContent = (right === items.length ? 'ما شاء الله! 5 من 5 🎉' : 'أحسنت! ' + right + ' من ' + items.length + '.') +
-              ' تعال غدًا لتحدٍّ جديد وكمّل سلسلتك 🔥';
+            $('kd-daily-msg').textContent = T.dailyDone(right, items.length);
             track('kids_daily', { score: right, streak: streak(d) });
           }
         });
       });
     });
-    if (prev != null) $('kd-daily-msg').textContent = 'أجبت تحدي اليوم (' + prev + ' من 5) ✔ تقدر تجاوب تاني للمراجعة.';
+    if (prev != null) $('kd-daily-msg').textContent = T.dailyPrev(prev);
     paintStreak();
   }
 
@@ -64,11 +85,11 @@
   cChips.forEach(function (btn) {
     btn.addEventListener('click', function () {
       var g = G.complete[+btn.dataset.complete], i = 0, right = 0, box = $('kd-complete');
-      $('kd-complete-title').textContent = 'سورة ' + g.name;
+      $('kd-complete-title').textContent = T.surah(g.name);
       $('kd-complete-msg').textContent = '';
       var show = function () {
         var q = g.qs[i], opts = $('kd-complete-opts');
-        $('kd-complete-progress').textContent = 'الآية ' + (i + 1) + ' من ' + g.qs.length;
+        $('kd-complete-progress').textContent = T.verse(i + 1, g.qs.length);
         $('kd-complete-stem').textContent = '﴿' + q.stem + ' … ﴾';
         opts.innerHTML = '';
         q.options.forEach(function (o, j) {
@@ -84,8 +105,7 @@
               var ratio = right / g.qs.length, n = ratio === 1 ? 3 : ratio >= 0.75 ? 2 : ratio >= 0.4 ? 1 : 0;
               var t = n ? award(g.id, n) : 0;
               opts.innerHTML = '';
-              $('kd-complete-msg').textContent = 'أجبت ' + right + ' من ' + g.qs.length + ' ' + stars(n) + (t ? ' · مجموع نجومك: ' + t : '') +
-                (n < 3 ? ' — اقرأ السورة من المصحف ثم حاول مرة أخرى' : ' 🎉');
+              $('kd-complete-msg').textContent = T.completeDone(right, g.qs.length, stars(n), t, n === 3);
               track('kids_game_complete', { surah: g.s, score: right });
             }, ok ? 700 : 1500);
           });
@@ -102,7 +122,7 @@
     btn.addEventListener('click', function () {
       var g = G.match[+btn.dataset.match], box = $('kd-match'), W = $('kd-match-words'), M = $('kd-match-means');
       var sel = null, done = 0, mistakes = 0;
-      $('kd-match-title').textContent = 'سورة ' + g.name; $('kd-match-msg').textContent = '';
+      $('kd-match-title').textContent = T.surah(g.name); $('kd-match-msg').textContent = '';
       W.innerHTML = ''; M.innerHTML = '';
       shuffle(g.pairs.map(function (p, i) { return i; })).forEach(function (i) {
         var b = el('button', 'kd-opt kd-word', g.pairs[i].w); b.type = 'button'; b.dataset.i = i;
@@ -117,18 +137,18 @@
         var b = el('button', 'kd-opt', g.pairs[i].m); b.type = 'button';
         b.addEventListener('click', function () {
           if (b.disabled) return;
-          if (!sel) { $('kd-match-msg').textContent = 'اختر الكلمة أولًا 👆'; return; }
+          if (!sel) { $('kd-match-msg').textContent = T.pickWord; return; }
           if (+sel.dataset.i === i) {
             sel.classList.remove('sel'); sel.classList.add('ok'); b.classList.add('ok'); sel.disabled = b.disabled = true; sel = null; done++;
-            $('kd-match-msg').textContent = '✔ صحيح!';
+            $('kd-match-msg').textContent = T.right;
             if (done === g.pairs.length) {
               var n = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1, t = award(g.id, n);
-              $('kd-match-msg').textContent = 'أحسنت! ' + stars(n) + (mistakes ? ' (أخطاء: ' + mistakes + ')' : ' بلا أخطاء 🎉') + ' · مجموع نجومك: ' + t;
+              $('kd-match-msg').textContent = T.matchDone(stars(n), mistakes, t);
               track('kids_game_match', { set: g.id, mistakes: mistakes });
             }
           } else {
             mistakes++; b.classList.add('bad'); setTimeout(function () { b.classList.remove('bad'); }, 600);
-            $('kd-match-msg').textContent = 'ليس هذا معناها، جرّب مرة أخرى.';
+            $('kd-match-msg').textContent = T.wrongMeaning;
           }
         });
         M.appendChild(b);
@@ -146,10 +166,10 @@
       g.pairs.forEach(function (p, i) { cards.push({ t: p[0], k: i }); cards.push({ t: p[1], k: i }); });
       cards = shuffle(cards);
       $('kd-memory-title').textContent = g.title; $('kd-memory-msg').textContent = '';
-      var paintMoves = function () { $('kd-memory-moves').textContent = 'المحاولات: ' + moves; };
+      var paintMoves = function () { $('kd-memory-moves').textContent = T.moves(moves); };
       paintMoves(); grid.innerHTML = '';
       cards.forEach(function (c) {
-        var b = el('button', 'kd-card-m'); b.type = 'button'; b.setAttribute('aria-label', 'بطاقة مقلوبة');
+        var b = el('button', 'kd-card-m'); b.type = 'button'; b.setAttribute('aria-label', T.hidden);
         var face = el('span', null, c.t); b.appendChild(face);
         b.addEventListener('click', function () {
           if (lock || b.classList.contains('up')) return;
@@ -160,12 +180,12 @@
             open1.b.classList.add('ok'); b.classList.add('ok'); open1 = null; found++;
             if (found === g.pairs.length) {
               var extra = moves - g.pairs.length, n = extra <= 4 ? 3 : extra <= 9 ? 2 : 1, t = award(g.id, n);
-              $('kd-memory-msg').textContent = 'رائع! لاقيت كل الأزواج في ' + moves + ' محاولة ' + stars(n) + ' · مجموع نجومك: ' + t;
+              $('kd-memory-msg').textContent = T.memoryDone(moves, stars(n), t);
               track('kids_game_memory', { board: g.id, moves: moves });
             }
           } else {
             lock = true; var a = open1.b; open1 = null;
-            setTimeout(function () { a.classList.remove('up'); b.classList.remove('up'); a.setAttribute('aria-label', 'بطاقة مقلوبة'); b.setAttribute('aria-label', 'بطاقة مقلوبة'); lock = false; }, 900);
+            setTimeout(function () { a.classList.remove('up'); b.classList.remove('up'); a.setAttribute('aria-label', T.hidden); b.setAttribute('aria-label', T.hidden); lock = false; }, 900);
           }
         });
         grid.appendChild(b);
