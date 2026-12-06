@@ -36,6 +36,11 @@
   <a class="btn" href="{% url 'quran_kids' %}">🧒 شرح السور للأطفال</a>
   <a class="btn" href="{% url 'quran_certificate' %}">🏅 شهادة حفظ للأطفال</a>
   <a class="btn" href="{% url 'ramadan' %}">🌙 رمضان مع القرآن</a></p>
+  <form class="qs-inline" method="get" action="{% url 'quran_search' %}" role="search" style="display:flex;gap:8px;margin:18px 0 10px;">
+    <label class="sr-only" for="qsi">ابحث عن آية بكلمة منها</label>
+    <input id="qsi" name="q" type="search" placeholder="🔎 ابحث عن آية بكلمة منها" maxlength="80" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink);">
+    <button class="btn btn-primary" type="submit">ابحث</button>
+  </form>
   <label class="sr-only" for="sfind">ابحث عن سورة</label>
   <input id="sfind" class="sfind" type="search" placeholder="🔎 ابحث باسم السورة أو رقمها">
   <ul class="sgrid" id="sgrid">

@@ -787,3 +787,78 @@ class ShareAndLinksTests(TestCase):
         self.assertRedirects(r, '/quran/khatma/', status_code=301)
         r = self.client.get('/quran/khatam-planner/ramadan/')
         self.assertEqual((r.status_code, r['Location']), (301, '/quran/khatma/ramadan/'))
+
+
+class AyahPagesTests(TestCase):
+    """صفحة لكل آية بالتفسير الميسر + البحث بكلمة"""
+
+    def test_data_complete(self):
+        from learning import ayah, quran
+        total = 0
+        for m in quran.index():
+            for a in range(1, m['count'] + 1):
+                assert ayah.tafsir(m['id'], a).strip()
+                assert ayah.plain(m['id'], a).strip()
+                total += 1
+        self.assertEqual(total, 6236)
+        self.assertEqual(len(ayah.all_urls()), 6236)
+
+    def test_page_juz(self):
+        from learning import ayah
+        self.assertEqual((ayah.page_of(1, 1), ayah.juz_of(1, 1)), (1, 1))
+        self.assertEqual((ayah.page_of(2, 255), ayah.juz_of(2, 255)), (42, 3))
+        self.assertEqual((ayah.page_of(114, 6), ayah.juz_of(114, 6)), (604, 30))
+        self.assertEqual((ayah.juz_of(18, 74), ayah.juz_of(18, 75)), (15, 16))
+
+    def test_ayah_page(self):
+        r = self.client.get('/quran/2/255/')
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('آية الكرسي', html)
+        self.assertIn('التفسير الميسر', html)
+        self.assertIn('مجمع الملك فهد', html)
+        self.assertIn('href="/quran/2/254/"', html)
+        self.assertIn('href="/quran/2/256/"', html)
+        self.assertIn('ref=ayah-2-255', html)
+        import re
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+        self.assertLessEqual(len(desc), 160)
+        # آخر آية في سورة → أول آية في اللي بعدها
+        self.assertIn('href="/quran/3/1/"', self.client.get('/quran/2/286/').content.decode())
+        for bad in ('/quran/2/287/', '/quran/115/1/', '/quran/1/0/'):
+            self.assertEqual(self.client.get(bad).status_code, 404)
+
+    def test_surah_page_links_every_ayah(self):
+        html = self.client.get('/quran/112/').content.decode()
+        for a in range(1, 5):
+            self.assertIn(f'href="/quran/112/{a}/"', html)
+
+    def test_search(self):
+        from learning import ayah
+        total, res = ayah.search('ومن يتق الله يجعل له مخرجا')
+        self.assertEqual((total, res[0]['s'], res[0]['a']), (1, 65, 2))
+        self.assertGreater(ayah.search('امنوا')[0], 100)   # من غير همزة
+        self.assertEqual(ayah.search('ا')[0], 0)
+        r = self.client.get('/quran/search/', {'q': 'رب اشرح لي صدري'})
+        self.assertContains(r, '/quran/20/25/')
+        self.assertEqual(r['X-Robots-Tag'], 'noindex, follow')
+        self.assertContains(self.client.get('/quran/search/'), 'ابحث عن آية')
+
+    def test_search_ref_redirect(self):
+        for q in ('البقرة 255', '2:255', '٢:٢٥٥', 'سورة البقرة آية 255', 'آية الكرسي'):
+            r = self.client.get('/quran/search/', {'q': q})
+            self.assertRedirects(r, '/quran/2/255/', fetch_redirect_response=False)
+
+    def test_article_refs_link_to_ayah(self):
+        from core.templatetags.content_tags import ayah_audio, rich
+        html = ayah_audio(rich('﴿قل هو الله أحد﴾ [الإخلاص: 1] ثم [الإخلاص: 1] و [البقرة: 999]'))
+        self.assertEqual(html.count('href="/quran/112/1/"'), 1)
+        self.assertNotIn('/quran/2/999/', html)
+
+    def test_sitemap(self):
+        from config.sitemaps import AyahSitemap
+        sm = AyahSitemap()
+        items = sm.items()
+        self.assertEqual(len(items), 6237)
+        self.assertEqual(sm.priority('/quran/2/255/'), 0.8)
+        self.assertEqual(sm.priority('/quran/2/1/'), 0.5)

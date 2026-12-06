@@ -478,6 +478,16 @@ def ayah_audio(html):
         srcs = ' '.join(quran.audio_url(quran.DEFAULT_RECITER, s, i) for i in range(a, b + 1))
         return f' <button type="button" class="ayah-play" data-src="{srcs}" aria-label="{label}">▶</button>'
 
-    html = rx_ar.sub(lambda m: m.group(0) + button(names[m.group(1)], m.group(2), m.group(3), 'استمع للآية'), str(html))
+    linked = set()
+
+    def ar(m):
+        # المرجع نفسه بيبقى لينك لصفحة الآية (تفسيرها)، أول مرة بس لكل آية في المقال
+        s, a = names[m.group(1)], int(m.group(2))
+        ref = m.group(0)
+        if (s, a) not in linked and 1 <= a <= quran.ayah_count(s):
+            linked.add((s, a))
+            ref = f'[<a class="ayah-ref" href="/quran/{s}/{a}/" title="تفسير الآية">{ref[1:-1]}</a>]'
+        return ref + button(s, m.group(2), m.group(3), 'استمع للآية')
+    html = rx_ar.sub(ar, str(html))
     html = rx_en.sub(lambda m: m.group(0) + button(int(m.group(1)), m.group(2), m.group(3), 'Listen'), html)
     return mark_safe(html)

@@ -53,5 +53,7 @@ urlpatterns = [
     path('quran/hifz-plan/<slug:slug>/', vp.hifz, name='hifz_preset'),
     path('quran/<int:n>/', views.quran_surah, name='quran_surah'),
     path('quran/<int:n>/hifz/', views.quran_surah_hifz, name='quran_surah_hifz'),
+    path('quran/<int:n>/<int:a>/', views.quran_ayah, name='quran_ayah'),
+    path('quran/search/', views.quran_search, name='quran_search'),
     path('quran/hifz-surahs/', views.surah_hifz_index, name='surah_hifz_index'),
 ]

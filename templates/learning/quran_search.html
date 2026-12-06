@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if q %}نتائج البحث عن «{{ q }}» في القرآن{% else %}ابحث عن آية في القرآن بكلمة منها{% endif %} | العجمي{% endblock %}
+{% block meta_description %}ابحث عن أي آية في القرآن الكريم بكلمة واحدة تفتكرها منها، من غير تشكيل، واعرف اسم السورة ورقم الآية، وافتح تفسيرها الميسر واستمع لها.{% endblock %}
+{% block robots %}{% if q %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_search' %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">{% endblock %}
+{% block extra_css %}
+<style>
+.qs-form{display:flex;gap:8px;margin:0 0 14px}
+.qs-form input{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:1.05rem;background:var(--surface);color:var(--ink)}
+.qs-form button{flex:none}
+.qs-ex{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:0 0 18px}
+.qs-ex a{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);text-decoration:none;font-size:.92rem}
+.qs-res{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.qs-res a{display:block;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink)}
+.qs-res a:hover{border-color:var(--gold)}
+.qs-res .t{font-family:var(--qp-font,'Amiri Quran','Amiri',serif);font-size:1.35rem;line-height:2.1;display:block}
+.qs-res .r{display:block;color:var(--green);font-weight:700;font-size:.92rem;margin-top:4px}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">البحث في القرآن</li></ol>
+  <h1>ابحث عن آية في القرآن بكلمة منها</h1>
+  <p>اكتب أي كلمة أو جزء من آية فاكره، من غير تشكيل، وهيطلعلك اسم السورة ورقم الآية وتفسيرها.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <form class="qs-form" method="get" action="{% url 'quran_search' %}" role="search">
+    <label class="sr-only" for="qs">كلمة من الآية</label>
+    <input id="qs" name="q" type="search" value="{{ q }}" placeholder="مثلًا: ومن يتق الله يجعل له مخرجا" maxlength="80" autocomplete="off" {% if not q %}autofocus{% endif %}>
+    <button class="btn btn-primary" type="submit">ابحث</button>
+  </form>
+  {% if q %}
+    {% if total %}
+      <p>عدد الآيات اللي فيها «{{ q }}»: <strong>{{ total }}</strong>{% if total > results|length %}، وده أول {{ results|length }} منها. اكتب كلمات أكتر عشان تقرّب النتيجة{% endif %}.</p>
+      <ol class="qs-res">{% for r in results %}<li><a href="{{ r.url }}"><span class="t" lang="ar">﴿{{ r.text }}﴾</span><span class="r">سورة {{ r.name }}، الآية {{ r.a }}: اقرأ التفسير ←</span></a></li>{% endfor %}</ol>
+    {% else %}
+      <p>مفيش آية فيها «{{ q }}» بالشكل ده. جرّب كلمة واحدة بس، أو اكتبها من غير «ال»، أو اكتب اسم السورة ورقم الآية زي «الكهف 10».</p>
+    {% endif %}
+  {% else %}
+    <p style="margin:0 0 6px;font-weight:600;">جرّب:</p>
+    <ul class="qs-ex">{% for e in examples %}<li><a href="?q={{ e|urlencode }}">{{ e }}</a></li>{% endfor %}</ul>
+    <h2 style="font-size:1.2rem;">إزاي تبحث صح؟</h2>
+    <ul>
+      <li>اكتب من غير تشكيل، والهمزات مش مهمة: «امنوا» زي «آمنوا».</li>
+      <li>كل ما تكتب كلمات أكتر من الآية، النتيجة بتبقى أدق.</li>
+      <li>لو عارف السورة والرقم اكتبهم كده: «البقرة 255» أو «2:255»، وهتفتح الآية على طول.</li>
+      <li>من كل نتيجة تقدر تفتح صفحة الآية: تسمعها بصوت الحصري وكبار القراء وتقرأ تفسيرها الميسر.</li>
+    </ul>
+  {% endif %}
+  <p style="margin-top:22px;"><a class="btn" href="{% url 'quran_index' %}">📖 فهرس سور القرآن</a> <a class="btn" href="{% url 'quran_surah' 2 %}">سورة البقرة</a> <a class="btn" href="{% url 'quran_ayah' 2 255 %}">آية الكرسي وتفسيرها</a></p>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز تحفظ القرآن بالتجويد مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=quran-search">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}

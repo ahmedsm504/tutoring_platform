@@ -380,6 +380,25 @@ class QuranSitemap(Sitemap):
         return 0.75 if obj in (1, 2, 18, 36, 55, 56, 67, 112, 113, 114) else 0.6
 
 
+class AyahSitemap(Sitemap):
+    """صفحة لكل آية (6236) بالتفسير الميسر: «تفسير الآية X من سورة Y»"""
+    protocol = 'https'
+    changefreq = 'yearly'
+
+    def items(self):
+        from learning.ayah import all_urls
+        return ['/quran/search/'] + all_urls()
+
+    def location(self, obj):
+        return obj
+
+    def priority(self, obj):
+        from learning.ayah import NAMES
+        if obj == '/quran/search/' or tuple(int(x) for x in obj.strip('/').split('/')[1:]) in NAMES:
+            return 0.8
+        return 0.5
+
+
 class PlannerSitemap(Sitemap):
     """حاسبة ختم القرآن وخطة الحفظ (عربي + إنجليزي) والصفحات الجاهزة (رمضان، 30 يوم، سنة…)"""
     protocol = 'https'

@@ -368,6 +368,37 @@ def quran_surah(request, n):
     }))
 
 
+def quran_ayah(request, n, a):
+    """صفحة لكل آية: النص العثماني + الاستماع + التفسير الميسر + التنقل (learning/ayah.py)"""
+    from . import ayah
+    if not ayah.exists(n, a):
+        raise Http404
+    info = ayah.info(n, a)
+    return render(request, 'learning/quran_ayah.html', _player_ctx({
+        'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.TAFSIR_SOURCE,
+        'hifz_url': _hifz_url(n),
+        'surah_links': _surah_links(n, exclude=('kids',)),
+    }))
+
+
+def quran_search(request):
+    """البحث عن آية بكلمة منها. «البقرة 255» أو «2:255» بيودّي على صفحة الآية على طول."""
+    from django.shortcuts import redirect
+    from . import ayah
+    q = (request.GET.get('q') or '').strip()[:80]
+    ref = ayah.lookup_ref(q) if q else None
+    if ref:
+        return redirect(ayah.url(*ref))
+    total, results = ayah.search(q) if q else (0, [])
+    resp = render(request, 'learning/quran_search.html', {
+        'q': q, 'total': total, 'results': results,
+        'examples': ['الصبر', 'رب اشرح لي صدري', 'ومن يتق الله', 'إن مع العسر يسرا', 'الكهف 10', 'آية الكرسي'],
+    })
+    if q:
+        resp['X-Robots-Tag'] = 'noindex, follow'
+    return resp
+
+
 def _surah_links(n, exclude=()):
     from .links import surah_links
     return surah_links(n, exclude=exclude)
