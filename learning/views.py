@@ -407,6 +407,16 @@ def quran_search(request):
     return resp
 
 
+def asma_allah(request):
+    """أسماء الله الحسنى ومعانيها بالدليل من القرآن والسنة + لعبة المعاني (learning/asma.py)"""
+    from . import asma
+    names = asma.names()
+    game = [{'name': d['name'], 'meaning': d['meaning']} for d in names if d['name'] != 'الله']
+    ayah_180 = dict(quran.verses(7, 180, 180))[180]
+    asma_ayah = ' '.join(ayah_180.split()[:5]).rstrip('ۖۗۚۛۙۘ')
+    return render(request, 'learning/asma_allah.html', {'names': names, 'game': game, 'asma_ayah': asma_ayah})
+
+
 def adhkar_index(request):
     """الأذكار اليومية للكبار: الصباح والمساء وبعد الصلاة والنوم + السبحة (learning/adhkar.py)"""
     from . import adhkar

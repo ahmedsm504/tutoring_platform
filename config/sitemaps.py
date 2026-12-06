@@ -62,6 +62,7 @@ class StaticViewSitemap(Sitemap):
         ('adhkar_index', 0.9, 'monthly'),
         ('adhkar_tasbeeh', 0.8, 'monthly'),
         ('quran_review', 0.8, 'monthly'),
+        ('asma_allah', 0.9, 'monthly'),
         ('kids_games', 0.7, 'monthly'),
         ('kids_questions', 0.9, 'weekly'),
         ('kids_school', 0.6, 'monthly'),

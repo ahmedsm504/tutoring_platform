@@ -10,7 +10,7 @@ from django.http import HttpResponse, HttpResponsePermanentRedirect
 PUBLIC_PREFIXES = (
     '/about/', '/contact/', '/pricing/', '/quality-standards/', '/privacy-policy/', '/terms/', '/editorial-policy/', '/site-index/',
     '/blog/', '/questions/', '/quran/', '/en/', '/fr/', '/videos/', '/jobs/', '/static/', '/media/',
-    '/online-quran/', '/programs/', '/level-test/', '/ramadan/', '/tajweed-course/', '/courses/', '/kids/', '/free-tools/', '/quiz/', '/adhkar/',
+    '/online-quran/', '/programs/', '/level-test/', '/ramadan/', '/tajweed-course/', '/courses/', '/kids/', '/free-tools/', '/quiz/', '/adhkar/', '/asma-allah/',
     '/sitemap.xml', '/robots.txt', '/ads.txt', '/llms.txt', '/favicon.ico', '/firebase-messaging-sw.js',
 )
 PRIVATE_UNDER_PUBLIC = ('/questions/vote', '/questions/vote-community', '/questions/verify-community',

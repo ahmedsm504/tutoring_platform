@@ -931,3 +931,28 @@ class QuranReviewTests(TestCase):
         self.assertContains(r, 'rv-units')
         self.assertContains(r, 'js/review')
         self.assertContains(self.client.get('/quran/hifz-tracker/'), '/quran/review/')
+
+
+class AsmaAllahTests(TestCase):
+    """أسماء الله الحسنى: كل اسم ليه دليل، واللي دليله آية لازم الاسم يكون في نصها"""
+
+    def test_evidence(self):
+        from learning import asma, ayah
+        names = asma.names()
+        self.assertEqual(len(names), 99)
+        self.assertEqual(len({d['name'] for d in names}), 99)
+        sp = ayah._search_raw()['spelled']
+        for d in names:
+            self.assertTrue(d['meaning'])
+            if 'quran' in d:
+                verse = ' ' + ayah.norm(sp[d['s'] - 1][d['a'] - 1]) + ' '
+                self.assertIn(ayah.norm(d['word']), verse, d['name'])
+            else:
+                self.assertTrue(d['hadith'] and d['src'], d['name'])
+
+    def test_page(self):
+        r = self.client.get('/asma-allah/')
+        self.assertContains(r, 'الرزاق')
+        self.assertContains(r, '/quran/51/58/')
+        self.assertContains(r, 'an-data')
+        self.assertContains(r, 'index, follow')

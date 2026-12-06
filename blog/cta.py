@@ -90,6 +90,8 @@ def tools_for(post, key):
             tools.append(('/adhkar/after-prayer/', 'الأذكار بعد الصلاة بالعدّاد 🕌'))
         elif re.search(r'أذكار|اذكار|التسبيح|الاستغفار|سبحة|adhkar|tasbeeh|istighfar', title, re.I):
             tools.append(('/adhkar/', 'الأذكار اليومية بالعدّاد والسبحة 📿'))
+        if re.search(r'أسماء الله|اسماء الله|الأسماء الحسنى|asma', title, re.I):
+            tools.append(('/asma-allah/', 'أسماء الله الحسنى ومعانيها بالدليل ✨'))
         if re.search(r'تفسير|معنى آية|معنى اية|tafsir', title, re.I):
             tools.append(('/quran/search/', 'ابحث عن آية بكلمة واقرأ تفسيرها 🔎'))
     # الكورسات المجانية الجديدة (/courses/) على حسب موضوع المقال بالظبط

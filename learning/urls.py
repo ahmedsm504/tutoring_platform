@@ -56,6 +56,7 @@ urlpatterns = [
     path('quran/<int:n>/<int:a>/', views.quran_ayah, name='quran_ayah'),
     path('quran/search/', views.quran_search, name='quran_search'),
     path('quran/review/', views.quran_review, name='quran_review'),
+    path('asma-allah/', views.asma_allah, name='asma_allah'),
     path('adhkar/', views.adhkar_index, name='adhkar_index'),
     path('adhkar/tasbeeh/', views.adhkar_tasbeeh, name='adhkar_tasbeeh'),
     path('adhkar/<slug:slug>/', views.adhkar_page, name='adhkar_page'),
