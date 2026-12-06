@@ -47,6 +47,8 @@ TOOLS = {
              until=date(2027, 3, 11)),  # بعد المسابقة بتختفي من القوايم (غيّر التاريخ مع مسابقة رمضان الجاي)
         dict(key='quran', url='quran_index', emoji='📖', title='المصحف مكتوب واستماع', group='learn',
              desc='114 سورة بالرسم العثماني، واستماع آية بآية بصوت الحصري والمنشاوي وكبار القراء مع التكرار.'),
+        dict(key='quran_search', url='quran_search', emoji='🔎', title='ابحث عن آية بكلمة وتفسيرها', group='learn', badge='جديد',
+             desc='اكتب كلمة تفتكرها من الآية، يطلعلك اسم السورة ورقم الآية، وصفحة لكل آية فيها التفسير الميسر والاستماع.'),
         dict(key='hifz_plan', url='hifz_planner', emoji='🗓️', title='خطة حفظ القرآن', group='hifz',
              desc='كم صفحة تحفظ في اليوم عشان تختم حفظك في سنة أو 3 أو 5 سنين، بجدول شهري بالسور.'),
         dict(key='tracker', url='quran_tracker', emoji='✅', title='متابعة الحفظ والمراجعة', group='hifz',

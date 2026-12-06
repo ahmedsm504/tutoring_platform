@@ -1,0 +1,186 @@
+"""صفحة لكل آية (/quran/<سورة>/<آية>/) + البحث عن آية بكلمة (/quran/search/).
+
+البيانات (learning/data):
+- tafsir_muyassar.json.gz: التفسير الميسر (نخبة من العلماء، مجمع الملك فهد لطباعة المصحف الشريف)،
+  نسخة Tanzil.net، قائمة لكل سورة فيها تفسير كل آية بالترتيب. النص بيتعرض زي ما هو من غير تعديل.
+- quran_search.json.gz: نص المصحف بالإملاء الحديث من غير تشكيل (spelled) + النص المبسّط (simple)،
+  بيستخدموا في البحث بس؛ النص اللي بيتعرض دايمًا هو الرسم العثماني بتاعنا (learning/quran.py).
+"""
+import gzip
+import json
+import re
+from bisect import bisect_right
+from functools import lru_cache
+from pathlib import Path
+
+from . import mushaf, quran
+
+DATA = Path(__file__).resolve().parent / 'data'
+
+TAFSIR_SOURCE = 'التفسير الميسر، إعداد نخبة من العلماء، مجمع الملك فهد لطباعة المصحف الشريف'
+
+# أسماء مشهورة لبعض الآيات (الناس بتدوّر بيها)
+NAMES = {
+    (2, 255): 'آية الكرسي',
+    (2, 285): 'خواتيم سورة البقرة',
+    (2, 286): 'خواتيم سورة البقرة',
+    (2, 282): 'آية الدَّين',
+    (24, 35): 'آية النور',
+    (21, 87): 'دعوة ذي النون',
+    (33, 56): 'آية الصلاة على النبي ﷺ',
+}
+
+
+@lru_cache(maxsize=1)
+def _tafsir():
+    with gzip.open(DATA / 'tafsir_muyassar.json.gz', 'rt', encoding='utf-8') as f:
+        return json.load(f)
+
+
+@lru_cache(maxsize=1)
+def _search_raw():
+    with gzip.open(DATA / 'quran_search.json.gz', 'rt', encoding='utf-8') as f:
+        return json.load(f)
+
+
+def tafsir(s, a):
+    return _tafsir()[s - 1][a - 1]
+
+
+def plain(s, a):
+    """نص الآية بالرسم المبسّط من غير تشكيل (للوصف والمشاركة)"""
+    return re.sub(' +', ' ', _MARKS.sub('', _search_raw()['simple'][s - 1][a - 1])).strip()
+
+
+def exists(s, a):
+    return 1 <= s <= 114 and 1 <= a <= quran.ayah_count(s)
+
+
+def page_of(s, a):
+    """رقم الصفحة في مصحف المدينة (604 صفحة)"""
+    return bisect_right(mushaf.PAGE_START, (s, a))
+
+
+def juz_of(s, a):
+    return bisect_right(mushaf.JUZ_FIRST, (s, a))
+
+
+def prev_ayah(s, a):
+    if a > 1:
+        return s, a - 1
+    if s > 1:
+        return s - 1, quran.ayah_count(s - 1)
+    return None
+
+
+def next_ayah(s, a):
+    if a < quran.ayah_count(s):
+        return s, a + 1
+    if s < 114:
+        return s + 1, 1
+    return None
+
+
+def url(s, a):
+    return f'/quran/{s}/{a}/'
+
+
+def _clip(text, n):
+    if len(text) <= n:
+        return text
+    cut = text[:n].rsplit(' ', 1)[0]
+    return cut + '…'
+
+
+def info(s, a):
+    """كل اللي صفحة الآية محتاجاه"""
+    name = quran.surah_name(s)
+    meta = quran.index()[s - 1]
+    special = NAMES.get((s, a), '')
+    p = plain(s, a)
+    title = f'{special}: ' if special else ''
+    title += f'سورة {name} الآية {a} مكتوبة وتفسيرها'
+    tail = ' | تفسيرها الميسر واستماعها بصوت الحصري.'
+    desc = _clip(f'سورة {name} الآية {a}: {p}', 158 - len(tail)) + tail
+    pv, nx = prev_ayah(s, a), next_ayah(s, a)
+    count = meta['count']
+    near = [i for i in range(max(1, a - 4), min(count, a + 4) + 1) if i != a]
+    return {
+        's': s, 'a': a, 'name': name, 'meta': meta, 'special': special,
+        'text': dict(quran.verses(s, a, a))[a], 'plain': p, 'tafsir': tafsir(s, a),
+        'title': title, 'description': desc,
+        'page': page_of(s, a), 'juz': juz_of(s, a),
+        'prev': pv and {'s': pv[0], 'a': pv[1], 'name': quran.surah_name(pv[0]), 'url': url(*pv)},
+        'next': nx and {'s': nx[0], 'a': nx[1], 'name': quran.surah_name(nx[0]), 'url': url(*nx)},
+        'near': near, 'audio': quran.audio_url(quran.DEFAULT_RECITER, s, a),
+        'verses': list(quran.verses(s, a, a)),
+    }
+
+
+# ---------------- البحث ----------------
+_MARKS = re.compile('[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]')
+_LETTERS = (('آ', 'ا'), ('أ', 'ا'), ('إ', 'ا'), ('ٱ', 'ا'), ('ى', 'ي'), ('ة', 'ه'), ('ؤ', 'و'), ('ئ', 'ي'))
+
+
+def norm(text):
+    """من غير تشكيل، وتوحيد الألفات والهمزات والتاء المربوطة، وكل الفواصل مسافة واحدة"""
+    t = _MARKS.sub('', text or '')
+    for x, y in _LETTERS:
+        t = t.replace(x, y)
+    t = re.sub('[^ء-ي0-9 ]+', ' ', t)
+    return re.sub(' +', ' ', t).strip()
+
+
+@lru_cache(maxsize=1)
+def _index():
+    raw = _search_raw()
+    rows = []
+    for si, (sp, sm) in enumerate(zip(raw['spelled'], raw['simple']), start=1):
+        for ai, (x, y) in enumerate(zip(sp, sm), start=1):
+            rows.append((si, ai, f' {norm(x)} ', f' {norm(y)} '))
+    return rows
+
+
+@lru_cache(maxsize=1)
+def _surah_names():
+    return {norm(m['name']): m['id'] for m in quran.index()}
+
+
+def lookup_ref(q):
+    """«2:255» أو «البقرة 255» أو «سورة البقرة آية 255» → (2, 255) لو موجودة"""
+    t = (q or '').strip().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789'))
+    for ref, name in NAMES.items():
+        if norm(t) == norm(name):
+            return ref
+    m = re.fullmatch(r'(\d{1,3})\s*[:/\-. ]\s*(\d{1,3})', t)
+    if m:
+        s, a = int(m.group(1)), int(m.group(2))
+        return (s, a) if exists(s, a) else None
+    m = re.fullmatch(r'(?:سوره\s+)?(.+?)\s+(?:الايه|ايه|اية|الاية)?\s*(\d{1,3})', norm(t))
+    if m:
+        name = m.group(1).strip()
+        s = _surah_names().get(name) or _surah_names().get('ال' + name)
+        if s and exists(s, int(m.group(2))):
+            return s, int(m.group(2))
+    return None
+
+
+def search(q, limit=100):
+    """بيرجع (عدد النتايج كله، أول limit نتيجة). الكلمة لازم تكون حرفين على الأقل."""
+    nq = norm(q)
+    if len(nq.replace(' ', '')) < 2:
+        return 0, []
+    total, out = 0, []
+    for s, a, x, y in _index():
+        if nq in x or nq in y:
+            total += 1
+            if len(out) < limit:
+                out.append((s, a))
+    idx = quran.index()
+    res = [{'s': s, 'a': a, 'name': idx[s - 1]['name'], 'text': dict(quran.verses(s, a, a))[a],
+            'url': url(s, a)} for s, a in out]
+    return total, res
+
+
+def all_urls():
+    return [url(m['id'], a) for m in quran.index() for a in range(1, m['count'] + 1)]
