@@ -98,7 +98,12 @@ p { margin: 0 0 1em; }
   .nav { display: none; position: absolute; top: 100%; right: 0; left: 0; flex-direction: column; align-items: stretch; gap: 2px;
          background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 16px 18px; box-shadow: 0 18px 30px rgba(21, 42, 143, .12); }
   .nav.open { display: flex; }
-  .nav a { padding: 13px 14px; font-size: 1.02rem; }
+  /* المنيو بيتقفل على طول الشاشة ويتسكرل لوحده، والصفحة اللي وراه واقفة */
+  .nav { max-height: calc(100vh - 74px); max-height: var(--nav-max, calc(100dvh - 74px)); overflow-y: auto; overscroll-behavior: contain;
+         -webkit-overflow-scrolling: touch; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .nav a { padding: 13px 14px; font-size: 1.02rem; min-height: 48px; display: flex; align-items: center; }
+  html.nav-locked { overflow: hidden; }
+  html.nav-locked body::after { content: ""; position: fixed; inset: 0; background: rgba(13, 25, 70, .35); z-index: 90; }
   .nav a[aria-current="page"] { box-shadow: inset -3px 0 0 var(--gold); background: var(--green-tint); }
   .header-actions .account-link { display: none; }
 }
@@ -681,9 +686,11 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 @media (max-width: 1480px) and (min-width: 1181px) { .nav-drop-btn { padding-inline: 8px; font-size: .9rem; } .nav-new { display: none; } }
 @media (max-width: 1320px) and (min-width: 1181px) { .nav a { padding-inline: 5px; font-size: .86rem; } .nav-drop-btn { padding-inline: 7px; font-size: .86rem; } .nav-drop-btn::after { display: none; } .header-inner { gap: 12px; } }
 @media (max-width: 1180px) {
-  .nav-drop-btn { width: 100%; justify-content: flex-start; padding: 13px 14px; font-size: 1.02rem; border-radius: 12px; cursor: default; }
-  .nav-drop-btn::after { display: none; }
-  .nav-drop-panel { display: grid; position: static; width: auto; box-shadow: none; border: 0; padding: 6px 0 10px; }
+  /* في المنيو على الموبايل: الأدوات مقفولة لحد ما تدوس عليها (عشان باقي الروابط تبان) */
+  .nav-drop-btn { width: 100%; justify-content: flex-start; padding: 13px 14px; font-size: 1.02rem; border-radius: 12px; min-height: 48px; }
+  .nav-drop-btn::after { margin-inline-start: auto; }
+  .nav-drop-panel { display: none; position: static; width: auto; box-shadow: none; border: 0; padding: 6px 0 10px; }
+  .nav-drop.open .nav-drop-panel { display: grid; }
   .nav-drop-panel::before { display: none; }
   .nav-drop-panel a { padding: 10px; font-size: .92rem; background: var(--page); }
 }
@@ -744,3 +751,18 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 /* ---------- زرار سماع الآية في المقالات ---------- */
 .ayah-play { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-inline-start: 6px; vertical-align: middle; border-radius: 50%; border: 1.5px solid var(--gold); background: #fff; color: var(--green-deep); font-size: .8rem; cursor: pointer; line-height: 1; }
 .ayah-play:hover, .ayah-play.playing { background: var(--gold); color: #fff; }
+
+/* الشاشات الصغيرة جدًا (آيفون SE وأندرويد 360): كل الهيدر لازم يبان، وزرار المنيو أهمهم */
+@media (max-width: 400px) {
+  .header-inner { gap: 6px; }
+  .brand { gap: 6px; }
+  .header-actions { gap: 6px; }
+  .header-actions .btn { padding: 7px 10px; font-size: .78rem; min-height: 40px; }
+  .lang-switch { padding: 6px 8px; font-size: .78rem; }
+  .menu-btn { width: 42px; height: 42px; flex: none; }
+  .menu-btn span:nth-child(1) { top: 13px; } .menu-btn span:nth-child(2) { top: 20px; } .menu-btn span:nth-child(3) { top: 27px; }
+}
+@media (max-width: 350px) {
+  .brand-name { display: none; }
+  .header-actions .btn { padding: 7px 8px; font-size: .74rem; }
+}
