@@ -532,6 +532,28 @@ def kids_questions_print(request):
         'topics': qbank.topics(), 'bank': qbank.bank(), 'total': qbank.total()})
 
 
+def kids_worksheets(request):
+    """مكتبة أوراق العمل للطباعة: أوراق عامة + ورقة لكل سورة من جزء عمّ والفاتحة"""
+    from . import worksheets as ws
+    gen, sur = ws.all_sheets()
+    return render(request, 'learning/worksheets.html', {'general': gen, 'surahs': sur})
+
+
+def kids_worksheet(request, slug):
+    """ورقة عمل واحدة جاهزة للطباعة (A4)"""
+    from . import worksheets as ws
+    g = ws.general(slug)
+    if g:
+        return render(request, 'learning/worksheet.html', {'w': g})
+    n = ws.surah_slug_map().get(slug)
+    if not n:
+        raise Http404
+    sheet = ws.surah_sheet(n)
+    idx = ws.SURAH_SHEETS.index(n)
+    near = [ws.surah_sheet(m) for m in ws.SURAH_SHEETS[max(0, idx - 3):idx + 4] if m != n]
+    return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near})
+
+
 def journey(request, lang='ar'):
     """«رحلتي»: تقدّم الزائر في كل الأدوات المجانية في صفحة واحدة. التقدم نفسه محفوظ على جهازه (static/js/journey.js
     بيقراه)، ومسابقة رمضان بس من السيرفر (كوكي المتسابق). صفحة شخصية: noindex."""

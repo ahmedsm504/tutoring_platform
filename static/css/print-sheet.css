@@ -27,7 +27,7 @@
 .pg-actions{display:flex;flex-wrap:wrap;gap:10px}
 .pg-actions .btn{min-height:46px}
 @media print{
-  @page{size:A4;margin:12mm}
+  @page{size:A4 portrait;margin:12mm}
   .site-header,.site-footer,.promo-bar,.season-bar,.skip-link,.fab-wa,.no-print,.page-head{display:none!important}
   body,main{background:#fff!important}
   main .section{padding:0!important}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ w.seo_title }} | العجمي{% endblock %}
+{% block meta_description %}{{ w.description }}{% endblock %}
+{% block og_title %}{{ w.seo_title }}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{{ w.url }}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">
+<link rel="stylesheet" href="{% static 'css/print-sheet.css' %}">
+<style>
+.ws-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.ws-bar label{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet th,.sheet td{border:1.5px solid #333;padding:6px;text-align:center;vertical-align:middle}
+.sheet th{background:#f1f4fb}
+.ws-quran{font-family:'Amiri Quran','Amiri',serif;font-size:1.45rem;line-height:2.4;text-align:justify}
+.ws-quran .an{font-family:inherit;color:#555;font-size:.9em}
+.ws-blank{border-bottom:2px dotted #333;display:inline-block;min-width:110px}
+.ws-bank{display:flex;flex-wrap:wrap;gap:8px 12px;border:2px dashed #888;border-radius:12px;padding:10px 12px;margin:8px 0 14px;font-family:'Amiri Quran','Amiri',serif;font-size:1.25rem}
+.ws-bank span{padding:2px 10px;border:1px solid #bbb;border-radius:8px}
+.ws-fill li{margin-bottom:10px;font-family:'Amiri Quran','Amiri',serif;font-size:1.3rem;line-height:2.3}
+.ws-trace{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ws-trace div{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #444;border-radius:10px;padding:2px 10px;min-height:92px}
+.ws-trace b{font-size:66px;line-height:1;color:transparent;-webkit-text-stroke:1.6px #555;font-weight:700}
+.ws-trace small{display:block;font-size:.8rem;color:#444;text-align:center}
+.ws-trace i{display:block;width:70px;height:70px;border:1.5px dashed #999;border-radius:8px}
+.ws-forms td{font-size:1.9rem;line-height:1.4}
+.ws-forms td.nm{font-size:1rem;font-weight:700}
+.ws-star{font-size:1.25rem;color:#999}
+.ws-box{display:inline-block;width:20px;height:20px;border:1.5px solid #333;border-radius:4px}
+.ws-adhkar td.t{text-align:start;font-size:.9rem}
+.ws-adhkar td.t strong{display:block;font-size:1rem}
+.ws-draw{border:2px dashed #888;border-radius:12px;height:170px;margin-top:8px}
+@media print{.ws-quran{font-size:1.35rem}.sheet-answers.ws-off{display:none!important}}
+</style>
+{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"أوراق عمل للأطفال","item":"{{ SITE_URL }}{% url 'kids_worksheets' %}"},{"@type":"ListItem","position":3,"name":"{% if w.kind == 'surah' %}سورة {{ w.name }}{% else %}{{ w.title|escapejs }}{% endif %}","item":"{{ SITE_URL }}{{ w.url }}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_worksheets' %}">أوراق عمل</a></li><li aria-current="page">{% if w.kind == 'surah' %}سورة {{ w.name }}{% else %}{{ w.title }}{% endif %}</li></ol>
+  <h1>{% if w.kind == 'surah' %}ورقة عمل سورة {{ w.name }} للأطفال{% else %}{{ w.emoji }} {{ w.title }}{% endif %}</h1>
+  <p>{% if w.kind == 'surah' %}نص السورة، وأكمل الكلمة الناقصة، وأسئلة عن السورة، وفي الصفحة الأخيرة الإجابات. اضغط «اطبع» أو احفظها PDF.{% else %}{{ w.intro }}{% endif %}</p>
+</div></header>
+<section class="section"><div class="container">
+  <div class="ws-bar no-print">
+    <button type="button" class="btn btn-gold" onclick="window.print()">🖨️ اطبع / احفظ PDF</button>
+    {% if w.kind == 'surah' %}<label><input type="checkbox" id="ws-ans" checked> اطبع ورقة الإجابات</label>{% endif %}
+    <a class="btn" href="{% url 'kids_worksheets' %}">كل أوراق العمل</a>
+  </div>
+
+{% if w.kind == 'surah' %}
+  <div class="sheet">
+    <div class="sheet-head"><div><h2>ورقة عمل: سورة {{ w.name }}</h2><p>{{ w.count }} آية · {% if w.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</p></div><p>⭐⭐⭐</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>التاريخ:</span></div>
+    <h3>١. اقرأ السورة</h3>
+    <p class="ws-quran">{% for a, t in w.verses %}{{ t }} <span class="an">﴿{{ a }}﴾</span> {% endfor %}</p>
+    <h3>٢. أكمل الكلمة الناقصة من بنك الكلمات</h3>
+    <div class="ws-bank">{% for b in w.bank %}<span>{{ b }}</span>{% endfor %}</div>
+    <ol class="ws-fill">{% for b in w.blanks %}<li>{{ b.before }} <span class="ws-blank">&nbsp;</span> {{ b.after }} <span class="an">({{ b.a }})</span></li>{% endfor %}</ol>
+  </div>
+  <div class="sheet">
+    <h3>٣. أجب عن الأسئلة</h3>
+    {% for q, a in w.facts %}<div class="sheet-q"><p>{{ forloop.counter }}. {{ q }}</p><div class="sheet-lines"></div></div>{% endfor %}
+    {% if w.quiz %}<h3>٤. اختر الإجابة الصحيحة</h3>
+    {% for q in w.quiz %}<div class="sheet-q"><p>{{ forloop.counter }}. {{ q.q }}</p><ul class="sheet-opts">{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ul></div>{% endfor %}{% endif %}
+    <h3>{% if w.quiz %}٥{% else %}٤{% endif %}. ارسم أو اكتب شيئًا تعلّمته من السورة</h3>
+    <div class="ws-draw"></div>
+    <p class="sheet-foot">ورقة عمل مجانية من مؤسسة العجمي لتحفيظ القرآن · alagme.com/kids/worksheets/</p>
+  </div>
+  <div class="sheet sheet-answers" id="ws-answers">
+    <div class="sheet-head"><h2>الإجابات: سورة {{ w.name }}</h2></div>
+    <h3>أكمل الكلمة الناقصة</h3>
+    <ol>{% for b in w.blanks %}<li>الآية {{ b.a }}: <strong class="ws-quran" style="font-size:1.2rem">{{ b.word }}</strong></li>{% endfor %}</ol>
+    <h3>الأسئلة</h3>
+    <ol>{% for q, a in w.facts %}<li>{{ q }} <strong>{{ a }}</strong></li>{% endfor %}</ol>
+    {% if w.quiz %}<h3>اختر الإجابة الصحيحة</h3>
+    <ol>{% for q in w.quiz %}<li><strong>{{ q.right }}</strong><div class="kd-why">{{ q.why }}</div></li>{% endfor %}</ol>{% endif %}
+  </div>
+
+{% elif w.kind == 'letters' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>تتبّع الحروف الهجائية ✏️</h2><p>تتبّع الحرف ثم اكتبه في المربع</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>التاريخ:</span></div>
+    <div class="ws-trace">{% for l in w.letters %}<div><span><b>{{ l.ch }}</b><small>{{ l.name }}</small></span><i></i></div>{% endfor %}</div>
+    <p class="sheet-foot">alagme.com/kids/worksheets/</p>
+  </div>
+
+{% elif w.kind == 'forms' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>أشكال الحرف 🔤</h2><p>للمراجعة</p></div>
+    <table class="ws-forms"><thead><tr><th>الحرف</th><th>وحده</th><th>أول الكلمة</th><th>وسط الكلمة</th><th>آخر الكلمة</th></tr></thead>
+    <tbody>{% for l in w.letters %}<tr><td class="nm">{{ l.name }}</td><td>{{ l.alone }}</td><td>{{ l.start }}</td><td>{{ l.middle }}</td><td>{{ l.end }}</td></tr>{% endfor %}</tbody></table>
+    <p style="margin-top:8px">الحروف <strong>ا د ذ ر ز و</strong> لا تتصل بالحرف الذي بعدها، لذلك شكلها في أول الكلمة مثل شكلها وحدها.</p>
+  </div>
+  <div class="sheet">
+    <div class="sheet-head"><h2>اكتب أشكال الحرف ✏️</h2><p>تدريب</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>التاريخ:</span></div>
+    <table class="ws-forms"><thead><tr><th>الحرف</th><th>أول الكلمة</th><th>وسط الكلمة</th><th>آخر الكلمة</th></tr></thead>
+    <tbody>{% for l in w.letters %}<tr><td>{{ l.alone }}</td><td></td><td></td><td></td></tr>{% endfor %}</tbody></table>
+  </div>
+
+{% elif w.kind == 'prayer' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>جدول صلاتي 🕌</h2><p>لوّن نجمة لكل صلاة في وقتها</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>الأسبوع:</span></div>
+    <table><thead><tr><th>الصلاة</th>{% for d in w.days %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in w.rows %}<tr><th>{{ r }}</th>{% for d in w.days %}<td class="ws-star">☆</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    <div class="sheet-fields" style="margin-top:16px"><span>مجموع نجومي هذا الأسبوع:</span><span>هديتي:</span></div>
+    <p>قال النبي ﷺ لما سُئل: أيّ العمل أحب إلى الله؟ قال: «الصلاة على وقتها» رواه البخاري ومسلم.</p>
+    <p class="sheet-foot">alagme.com/kids/worksheets/</p>
+  </div>
+
+{% elif w.kind == 'adhkar' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>أذكاري اليومية 🤲</h2><p>علّم ✓ على كل ذكر قلته</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>الأسبوع:</span></div>
+    <table class="ws-adhkar"><thead><tr><th>الذكر</th>{% for d in w.days %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for d in w.adhkar %}<tr><td class="t"><strong>{{ d.title }}</strong>{{ d.text }} <small>({{ d.src }})</small></td>{% for x in w.days %}<td><span class="ws-box"></span></td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    <p class="sheet-foot">alagme.com/kids/adhkar/</p>
+  </div>
+
+{% elif w.kind == 'juz' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>متابعة حفظ جزء عمّ 🌙</h2><p>37 سورة</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>بدأت في:</span></div>
+    <table><thead><tr><th>#</th><th>السورة</th><th>آياتها</th><th>حفظت</th><th>راجعت</th><th>سمّعت</th><th>التاريخ</th></tr></thead>
+    <tbody>{% for n, name, c in w.surahs %}<tr><td>{{ forloop.counter }}</td><th>{{ name }}</th><td>{{ c }}</td><td><span class="ws-box"></span></td><td><span class="ws-box"></span></td><td><span class="ws-box"></span></td><td style="min-width:90px"></td></tr>{% endfor %}</tbody></table>
+    <p class="sheet-foot">alagme.com/courses/juz-amma/</p>
+  </div>
+
+{% elif w.kind == 'ramadan' %}
+  <div class="sheet">
+    <div class="sheet-head"><h2>وردي في رمضان 📖</h2><p>جزء كل يوم = ختمة</p></div>
+    <div class="sheet-fields"><span>الاسم:</span><span>رمضان عام:</span></div>
+    <table><thead><tr><th>اليوم</th><th>الجزء</th><th>قرأت وردي</th><th>الصلوات الخمس</th><th>التراويح</th><th>صدقة</th><th>ذكر</th></tr></thead>
+    <tbody>{% for d in w.days30 %}<tr><td>{{ d }}</td><td>{{ d }}</td><td><span class="ws-box"></span></td><td class="ws-star">☆☆☆☆☆</td><td><span class="ws-box"></span></td><td><span class="ws-box"></span></td><td><span class="ws-box"></span></td></tr>{% endfor %}</tbody></table>
+    <p class="sheet-foot">alagme.com/quran/khatma/</p>
+  </div>
+{% endif %}
+
+  {% if near %}
+  <h2 class="kd-sec no-print">أوراق سور أخرى</h2>
+  <ul class="ws-surahs no-print">{% for s in near %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}</ul>
+  {% endif %}
+  {% if w.kind == 'surah' %}
+  <p class="no-print" style="margin-top:18px">استمع للسورة آية آية في <a href="{% url 'quran_surah' w.n %}">صفحة سورة {{ w.name }}</a>{% if w.kids_article %}، واقرأ <a href="{{ w.kids_article }}">شرح سورة {{ w.name }} للأطفال</a>{% endif %}.</p>
+  {% endif %}
+  <div class="inline-cta no-print" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك مع معلمة تشجعه؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=worksheet">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
+{% block extra_js %}<script>(function(){var c=document.getElementById('ws-ans'),a=document.getElementById('ws-answers');if(c&&a)c.addEventListener('change',function(){a.classList.toggle('ws-off',!c.checked)});document.querySelector('.ws-bar .btn-gold').addEventListener('click',function(){if(window.gtag)gtag('event','worksheet_print',{sheet:location.pathname})})})();</script>{% endblock %}

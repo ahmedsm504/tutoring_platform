@@ -108,3 +108,8 @@
 .qb-ans summary{cursor:pointer;font-weight:700;color:var(--green-deep,#12306b);min-height:32px}
 .qb-ans p{margin:6px 0 0}
 .qb-tools a.kd-chip{display:inline-flex;align-items:center}
+/* أوراق العمل (/kids/worksheets/) */
+.ws-surahs{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ws-surahs a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);text-decoration:none;color:var(--ink);text-align:center}
+.ws-surahs a:hover{border-color:var(--green)}
+.ws-surahs small{color:var(--ink-soft)}

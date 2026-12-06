@@ -62,6 +62,7 @@ class StaticViewSitemap(Sitemap):
         ('kids_games', 0.7, 'monthly'),
         ('kids_questions', 0.9, 'weekly'),
         ('kids_questions_print', 0.7, 'monthly'),
+        ('kids_worksheets', 0.8, 'monthly'),
         ('free_tools', 0.8, 'weekly'),
         ('en_free_tools', 0.7, 'weekly'),
         ('en_kids_corner', 0.7, 'weekly'),
@@ -164,8 +165,8 @@ class KidsExtrasSitemap(Sitemap):
     changefreq = 'monthly'
 
     def items(self):
-        from learning import qbank
-        return [f'/kids/questions/{t["slug"]}/' for t in qbank.TOPICS]
+        from learning import qbank, worksheets
+        return [f'/kids/questions/{t["slug"]}/' for t in qbank.TOPICS] + worksheets.urls()
 
     def location(self, url):
         return url

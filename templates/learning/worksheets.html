@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}أوراق عمل إسلامية للأطفال للطباعة PDF: سور جزء عمّ والحروف وجداول الصلاة | العجمي{% endblock %}
+{% block meta_description %}مكتبة أوراق عمل للأطفال جاهزة للطباعة مجانًا: ورقة لكل سورة من جزء عمّ بالإجابات، وتتبّع الحروف، وجدول الصلاة والأذكار ومتابعة الحفظ.{% endblock %}
+{% block meta_keywords %}أوراق عمل إسلامية للأطفال, أوراق عمل سور جزء عم, ورقة عمل سورة للأطفال pdf, تتبع الحروف العربية للأطفال, جدول الصلاة للأطفال للطباعة, أوراق عمل قرآن للأطفال{% endblock %}
+{% block og_title %}أوراق عمل إسلامية للأطفال للطباعة 🖨️{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'kids_worksheets' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/course.css' %}">
+<link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"أوراق عمل للطباعة","item":"{{ SITE_URL }}{% url 'kids_worksheets' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head kd-hero"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">أوراق عمل</li></ol>
+  <h1>🖨️ أوراق عمل إسلامية للأطفال للطباعة</h1>
+  <p>اختر الورقة واضغط «اطبع» أو احفظها PDF من نفس الزر. ورقة لكل سورة من جزء عمّ والفاتحة ومعها الإجابات، وأوراق للحروف وجداول للصلاة والأذكار والحفظ. كلها مجانية.</p>
+</div></header>
+<section class="section"><div class="container">
+  <h2 class="kd-sec">أوراق عامة</h2>
+  <ul class="qb-topics">
+    {% for g in general %}<li><a href="{{ g.url }}"><span class="qb-emoji" aria-hidden="true">{{ g.emoji }}</span><strong>{{ g.title }}</strong><small>{{ g.intro|truncatechars:90 }}</small></a></li>{% endfor %}
+  </ul>
+  <h2 class="kd-sec" id="surahs">ورقة عمل لكل سورة</h2>
+  <p>في كل ورقة: نص السورة بالرسم العثماني، و«أكمل الكلمة الناقصة» من بنك كلمات، وأسئلة عن السورة، وورقة الإجابات.</p>
+  <ul class="ws-surahs">
+    {% for s in surahs %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}
+  </ul>
+  <div class="qb-print-cta">
+    <div><h2>تحتاج أسئلة أكثر؟</h2><p>اصنع مسابقة دينية مطبوعة باختيارك من أكثر من 200 سؤال، أو اطبع شهادات تقدير لكل طلاب الحلقة بالأسماء.</p></div>
+    <div class="pg-actions" style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-gold" href="{% url 'kids_questions_print' %}">مولّد المسابقات</a><a class="btn" href="{% url 'quran_certificate' %}?mode=batch">شهادات الحلقة</a></div>
+  </div>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>تحب أن يحفظ طفلك هذه السور مع معلمة؟</strong> حلقات فردية أونلاين للأطفال، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=nourania&amp;ref=worksheets">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}

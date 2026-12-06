@@ -90,7 +90,8 @@
 .cert-note{font-size:.85rem;color:var(--muted);margin-top:10px}
 @media print{
   @page{size:A4 landscape;margin:10mm}
-  body *{visibility:hidden}
+  /* الطباعة بتطلع الشهادة بس، في الصفحات اللي فيها شهادة (باقي الصفحات زي أوراق العمل بتتطبع عادي) */
+  body:has(#cert:not([hidden])) *{visibility:hidden}
   #cert,#cert *{visibility:visible}
   #cert{position:fixed;inset:0;box-shadow:none;border-radius:0}
 }
