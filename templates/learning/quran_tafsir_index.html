@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}التفسير الميسر للقرآن الكريم كاملًا سورة سورة | العجمي{% endblock %}
+{% block meta_description %}التفسير الميسر للقرآن الكريم كاملًا: اختار السورة واقرأ تفسيرها آية آية مع النص العثماني والاستماع. 114 سورة من الفاتحة إلى الناس.{% endblock %}
+{% block meta_keywords %}التفسير الميسر, تفسير القرآن الكريم, تفسير القرآن كامل, تفسير السور, تفسير مبسط للقرآن{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_tafsir_index' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"التفسير الميسر","item":"{{ SITE_URL }}{% url 'quran_tafsir_index' %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.tfi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:0;margin:0;list-style:none}
+.tfi a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tfi a:hover{border-color:var(--gold)}
+.tfi .n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--line);font-weight:800;font-size:.9rem}
+.tfi small{display:block;color:var(--muted);font-size:.8rem}
+.tfi-find{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink);margin:0 0 14px}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">التفسير الميسر</li></ol>
+  <h1>التفسير الميسر للقرآن الكريم سورة سورة</h1>
+  <p>اختار السورة تقرأ تفسيرها كامل آية آية، وكل آية تحتها معناها بالتفسير الميسر لمجمع الملك فهد لطباعة المصحف الشريف.</p>
+</div></header>
+<section class="section"><div class="container">
+  <label class="sr-only" for="tfi-find">ابحث عن سورة</label>
+  <input id="tfi-find" class="tfi-find" type="search" placeholder="🔎 اكتب اسم السورة">
+  <ol class="tfi" id="tfi">{% for m in surahs %}<li data-k="{{ m.name }}"><a href="{% url 'quran_surah_tafsir' m.id %}"><span class="n">{{ m.id }}</span><span>تفسير سورة {{ m.name }}<small>{{ m.count }} آية · {% if m.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</small></span></a></li>{% endfor %}</ol>
+  <p style="margin-top:18px;"><a class="btn btn-primary" href="{% url 'quran_search' %}">🔎 ابحث عن آية بكلمة منها</a> <a class="btn" href="{% url 'quran_juz_index' %}">📚 أجزاء القرآن</a></p>
+  {% include 'includes/share_bar.html' with title='التفسير الميسر للقرآن الكريم سورة سورة' %}
+</div></section>
+{% endblock %}
+{% block extra_js %}<script>
+(function(){var f=document.getElementById('tfi-find'),li=document.querySelectorAll('#tfi li');
+function n(s){return s.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'')}
+f.addEventListener('input',function(){var q=n(f.value.trim());li.forEach(function(x){x.hidden=q&&n(x.dataset.k).indexOf(q)<0;});});})();
+</script>{% endblock %}

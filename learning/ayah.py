@@ -216,5 +216,111 @@ def review_units(chunk=3):
     return out
 
 
+# ---------------- تفسير السورة كاملة + صفحات الأجزاء ----------------
+def surah_tafsir(n):
+    """[(رقم الآية، النص العثماني، التفسير الميسر)] للسورة كلها"""
+    return [(a, t, tafsir(n, a)) for a, t in quran.verses(n, 1, quran.ayah_count(n))]
+
+
+JUZ_FAMOUS = {30: 'جزء عمّ', 29: 'جزء تبارك', 28: 'جزء قد سمع'}
+_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+        'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر',
+        'الثامن عشر', 'التاسع عشر', 'العشرون', 'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون',
+        'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون',
+        'التاسع والعشرون', 'الثلاثون']
+
+
+def juz_end(j):
+    """آخر آية في الجزء j"""
+    if j == 30:
+        return 114, 6
+    return prev_ayah(*mushaf.JUZ_FIRST[j])
+
+
+@lru_cache(maxsize=30)
+def juz(j):
+    """الجزء j: أوله وآخره، صفحاته، واسمه (أول كلمتين فيه)، ومقاطعه سورة سورة"""
+    (s1, a1), (s2, a2) = mushaf.JUZ_FIRST[j - 1], juz_end(j)
+    segs = []
+    for s in range(s1, s2 + 1):
+        a = a1 if s == s1 else 1
+        b = a2 if s == s2 else quran.ayah_count(s)
+        segs.append({'s': s, 'name': quran.surah_name(s), 'from': a, 'to': b,
+                     'whole': a == 1 and b == quran.ayah_count(s), 'verses': quran.verses(s, a, b)})
+    first_words = 'الم' if j == 1 else ' '.join(_MARKS.sub('', plain(s1, a1)).split()[:2])
+    p1 = mushaf.JUZ_START[j - 1]
+    p2 = mushaf.JUZ_START[j] - 1 if j < 30 else mushaf.TOTAL_PAGES
+    return {'j': j, 'ord': _ORD[j - 1], 'famous': JUZ_FAMOUS.get(j, ''), 'first_words': first_words,
+            'start': (s1, a1), 'end': (s2, a2), 'start_name': quran.surah_name(s1), 'end_name': quran.surah_name(s2),
+            'pages': (p1, p2), 'segs': segs, 'ayat': sum(x['to'] - x['from'] + 1 for x in segs)}
+
+
+def juz_list():
+    return [{k: v for k, v in juz(j).items() if k != 'segs'} for j in range(1, 31)]
+
+
+# ---------------- المقالات اللي ذكرت كل آية ----------------
+_REF_RX = None
+
+
+def _ref_rx():
+    global _REF_RX
+    if _REF_RX is None:
+        names = sorted((m['name'] for m in quran.index()), key=len, reverse=True)
+        _REF_RX = re.compile(r'\[(' + '|'.join(map(re.escape, names)) + r'):\s*(\d+)(?:\s*[-–]\s*(\d+))?\]')
+    return _REF_RX
+
+
+def article_index():
+    """{'refs': {'سورة:آية': [id المقال]}, 'posts': {id: (slug, title)}} من مراجع [السورة: N] في المقالات المنشورة.
+    بيتحسب مرة كل 12 ساعة (حوالي ثانيتين) ويتخزن في الكاش."""
+    from django.core.cache import cache
+    key = 'ayah:articles:v1'
+    data = cache.get(key)
+    if data is None:
+        from blog.models import Post
+        names = {m['name']: m['id'] for m in quran.index()}
+        rx = _ref_rx()
+        refs, posts = {}, {}
+        qs = Post.objects.filter(status='published').values_list('id', 'slug', 'title', 'content')
+        for pid, slug, title, content in qs.iterator():
+            seen = set()
+            for m in rx.finditer(content or ''):
+                s, a = names[m.group(1)], int(m.group(2))
+                b = int(m.group(3) or a)
+                for x in range(a, min(b, a + 20) + 1):
+                    k = f'{s}:{x}'
+                    if k not in seen:
+                        seen.add(k)
+                        refs.setdefault(k, []).append(pid)
+            if seen:
+                posts[pid] = (slug, title)
+        data = {'refs': refs, 'posts': posts}
+        cache.set(key, data, 12 * 3600)
+    return data
+
+
+def _post_links(ids, limit):
+    from django.urls import reverse
+    posts = article_index()['posts']
+    return [(reverse('blog_detail', args=[posts[i][0]]), posts[i][1]) for i in ids[:limit] if i in posts]
+
+
+def articles_for(s, a, limit=5):
+    """مقالات ذكرت الآية دي (الأحدث الأول)"""
+    ids = sorted(article_index()['refs'].get(f'{s}:{a}', []), reverse=True)
+    return _post_links(ids, limit)
+
+
+def articles_for_surah(s, limit=8):
+    """أكتر المقالات اللي استشهدت بآيات السورة"""
+    from collections import Counter
+    refs = article_index()['refs']
+    c = Counter()
+    for a in range(1, quran.ayah_count(s) + 1):
+        c.update(refs.get(f'{s}:{a}', []))
+    return _post_links([i for i, _ in c.most_common()], limit)
+
+
 def all_urls():
     return [url(m['id'], a) for m in quran.index() for a in range(1, m['count'] + 1)]

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}أجزاء القرآن الكريم الثلاثون مكتوبة: من أين يبدأ كل جزء؟ | العجمي{% endblock %}
+{% block meta_description %}أجزاء القرآن الكريم الثلاثون مكتوبة كاملة بالرسم العثماني: بداية ونهاية كل جزء وصفحاته في مصحف المدينة، وكل آية برابط لتفسيرها.{% endblock %}
+{% block meta_keywords %}أجزاء القرآن, أجزاء القرآن مكتوبة, بداية كل جزء في القرآن, جزء عم مكتوب, جزء تبارك مكتوب, الأجزاء الثلاثون{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_juz_index' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"أجزاء القرآن","item":"{{ SITE_URL }}{% url 'quran_juz_index' %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.jzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.jzi a{display:flex;gap:12px;align-items:center;height:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.jzi a:hover{border-color:var(--gold)}
+.jzi .n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--green);color:#fff;font-weight:800;font-size:1.1rem}
+.jzi strong{display:block}
+.jzi small{display:block;color:var(--muted);font-size:.84rem;line-height:1.7}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">أجزاء القرآن</li></ol>
+  <h1>أجزاء القرآن الكريم الثلاثون مكتوبة</h1>
+  <p>القرآن 30 جزءًا في مصحف المدينة (604 صفحة). اختار الجزء تقرأه كامل بالرسم العثماني، وكل آية فيه رابط لتفسيرها والاستماع ليها.</p>
+</div></header>
+<section class="section"><div class="container">
+  <ol class="jzi">{% for d in juzs %}<li><a href="{% url 'quran_juz' d.j %}"><span class="n">{{ d.j }}</span><span><strong>الجزء {{ d.ord }}{% if d.famous %} ({{ d.famous }}){% else %} «{{ d.first_words }}»{% endif %}</strong><small>من {{ d.start_name }} {{ d.start.1 }} إلى {{ d.end_name }} {{ d.end.1 }} · صفحة {{ d.pages.0 }}–{{ d.pages.1 }}</small></span></a></li>{% endfor %}</ol>
+  <p style="margin-top:20px;"><a class="btn btn-primary" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن: جدول ختمتك يوم بيوم</a> <a class="btn" href="{% url 'quran_index' %}">📖 فهرس السور</a></p>
+  {% include 'includes/share_bar.html' with title='أجزاء القرآن الكريم الثلاثون مكتوبة' %}
+</div></section>
+{% endblock %}

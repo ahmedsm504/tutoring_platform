@@ -491,3 +491,21 @@ def ayah_audio(html):
     html = rx_ar.sub(ar, str(html))
     html = rx_en.sub(lambda m: m.group(0) + button(int(m.group(1)), m.group(2), m.group(3), 'Listen'), html)
     return mark_safe(html)
+
+
+@register.filter
+def ayah_links(html):
+    """زي ayah_audio بس من غير زرار الصوت: مرجع الآية [السورة: N] يبقى لينك لصفحة تفسيرها (أول مرة لكل آية).
+    للأسئلة والأجوبة ودروس الكورسات."""
+    from learning import quran
+    ayah_audio(' ')   # يجهّز الـ regex المشترك
+    names, rx_ar = _AYAH_REF_AR
+    linked = set()
+
+    def ar(m):
+        s, a = names[m.group(1)], int(m.group(2))
+        if (s, a) in linked or not 1 <= a <= quran.ayah_count(s):
+            return m.group(0)
+        linked.add((s, a))
+        return f'[<a class="ayah-ref" href="/quran/{s}/{a}/" title="تفسير الآية">{m.group(0)[1:-1]}</a>]'
+    return mark_safe(rx_ar.sub(ar, str(html)))

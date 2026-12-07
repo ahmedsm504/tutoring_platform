@@ -62,6 +62,8 @@ class StaticViewSitemap(Sitemap):
         ('adhkar_index', 0.9, 'monthly'),
         ('adhkar_tasbeeh', 0.8, 'monthly'),
         ('quran_review', 0.8, 'monthly'),
+        ('quran_juz_index', 0.9, 'monthly'),
+        ('quran_tafsir_index', 0.9, 'monthly'),
         ('asma_allah', 0.9, 'monthly'),
         ('kids_nawawi', 0.8, 'monthly'),
         ('kids_games', 0.7, 'monthly'),
@@ -394,6 +396,7 @@ class AyahSitemap(Sitemap):
         from learning.ayah import all_urls
         from learning.adhkar import SLUG_ORDER
         return (['/quran/search/'] + [f'/adhkar/{s}/' for s in SLUG_ORDER] + [f'/kids/nawawi/{n}/' for n in range(1, 43)]
+                + [f'/quran/{n}/tafsir/' for n in range(1, 115)] + [f'/quran/juz/{j}/' for j in range(1, 31)]
                 + all_urls())
 
     def location(self, obj):
@@ -405,6 +408,8 @@ class AyahSitemap(Sitemap):
             return 0.9
         if obj.startswith('/kids/nawawi/'):
             return 0.7
+        if obj.endswith('/tafsir/') or obj.startswith('/quran/juz/'):
+            return 0.8
         if obj == '/quran/search/' or tuple(int(x) for x in obj.strip('/').split('/')[1:]) in NAMES:
             return 0.8
         return 0.5

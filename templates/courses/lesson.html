@@ -16,7 +16,7 @@
 </div></header>
 
 <section class="section"><div class="container crs-wrap" id="crs-lesson" data-day="{{ les.n }}" data-total="{{ total }}">
-  <article class="article crs-body">{{ les.body|rich }}</article>
+  <article class="article crs-body">{{ les.body|rich|ayah_links }}</article>
 
   {% if les.examples %}
   <section class="crs-examples" aria-labelledby="crs-ex-title">

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}تفسير سورة {{ meta.name }} كاملة آية آية (التفسير الميسر) | العجمي{% endblock %}
+{% block meta_description %}{{ desc }}{% endblock %}
+{% block meta_keywords %}تفسير سورة {{ meta.name }}, تفسير سورة {{ meta.name }} كاملة, تفسير سورة {{ meta.name }} الميسر, معاني سورة {{ meta.name }}, شرح سورة {{ meta.name }}{% endblock %}
+{% block og_title %}تفسير سورة {{ meta.name }} كاملة آية آية{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_surah_tafsir' meta.id %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"سورة {{ meta.name }}","item":"{{ SITE_URL }}{% url 'quran_surah' meta.id %}"},{"@type":"ListItem","position":4,"name":"تفسير سورة {{ meta.name }}","item":"{{ SITE_URL }}{% url 'quran_surah_tafsir' meta.id %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.tf-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:0;list-style:none}
+.tf-facts li{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:.88rem}
+.tf-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tf-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.tf{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);scroll-margin-top:90px}
+.tf:target{border-color:var(--gold)}
+.tf .q{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:1.45rem;line-height:2.3;margin:0}
+.tf .q a{color:inherit;text-decoration:none}
+.tf .t{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);line-height:2;font-size:1.02rem}
+.tf .t b{color:var(--green)}
+.tf-basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:1.5rem;color:var(--green);margin:0 0 12px}
+.tf-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
+.tf-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
+.tf-nav .nx{grid-column:2}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li><a href="{% url 'quran_tafsir_index' %}">التفسير الميسر</a></li><li aria-current="page">سورة {{ meta.name }}</li></ol>
+  <h1>تفسير سورة {{ meta.name }} كاملة آية آية</h1>
+  <p>كل آية من سورة {{ meta.name }} بالرسم العثماني وتحتها معناها بالتفسير الميسر. اضغط على رقم أي آية تفتح صفحتها وتسمعها.</p>
+  <ul class="tf-facts"><li>{% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</li><li>{{ meta.count }} آية</li><li>تبدأ في الجزء {{ juz }}</li><li>صفحة {{ page }} في مصحف المدينة</li></ul>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <div class="tf-tools">
+    <a class="btn btn-primary" href="{% url 'quran_surah' meta.id %}">🎧 استمع لسورة {{ meta.name }}</a>
+    {% if hifz_url %}<a class="btn" href="{{ hifz_url }}">📅 طريقة حفظ السورة</a>{% endif %}
+    <a class="btn" href="{% url 'quran_tasmee' %}?s={{ meta.id }}">🎙️ سمّع السورة من حفظك</a>
+  </div>
+  {% if blog %}<aside class="related-learn" style="margin:0 0 18px;"><h2 style="font-size:1.1rem;">مقالات عن سورة {{ meta.name }}</h2><ul>{% for u, t in blog %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
+  {% if meta.id != 1 and meta.id != 9 %}<p class="tf-basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}
+  <ol class="tf-list">
+    {% for a, text, t in rows %}<li class="tf" id="a{{ a }}">
+      <p class="q" lang="ar">{{ text }} <a class="ayah-num" href="{% url 'quran_ayah' meta.id a %}" aria-label="صفحة الآية {{ a }}">{{ a }}</a></p>
+      <p class="t"><b>({{ a }})</b> {{ t }}</p>
+    </li>{% endfor %}
+  </ol>
+  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">المصدر: {{ tafsir_source }}. نص الآيات: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>).</p>
+  <nav class="tf-nav" aria-label="تفسير السور">
+    {% if prev %}<a href="{% url 'quran_surah_tafsir' prev.id %}">→ تفسير سورة {{ prev.name }}</a>{% endif %}
+    {% if next %}<a class="nx" href="{% url 'quran_surah_tafsir' next.id %}">تفسير سورة {{ next.name }} ←</a>{% endif %}
+  </nav>
+  {% include 'includes/share_bar.html' with title='تفسير سورة '|add:meta.name|add:' كاملة آية آية' %}
+  {% if cited %}<aside class="related-learn" style="margin-top:22px;"><h2 style="font-size:1.1rem;">مقالات استشهدت بآيات من سورة {{ meta.name }}</h2><ul>{% for u, t in cited %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز تقرأ سورة {{ meta.name }} صح بالتجويد وتحفظها مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=tafsir-{{ meta.id }}">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
