@@ -89,9 +89,32 @@ def remote_info(key=KEY):
                 return t
             if t.get('language_iso_code') == 'ar' or str(t.get('key', '')).startswith('arabic'):
                 ar_keys.add(str(t.get('key')))
-    return {'key': key, 'version': '', '_not_listed': True,
+    info = {'key': key, 'version': '', '_not_listed': True,
             '_note': f'{key} مش في القائمة (المفاتيح العربي فيها: {", ".join(sorted(ar_keys)) or "مفيش"})'
                      + (f' | {" | ".join(errors)}' if errors else '')}
+    info.update(browse_info(key))
+    return info
+
+
+def browse_info(key=KEY):
+    """رقم الإصدار وروابط الملفات من صفحة التفسير على QuranEnc (لما مايكونش في قائمة الـ API).
+    روابط التحميل هناك شكلها: /downloads/csv/<key>_v1.0.2-csv.1.csv"""
+    import re
+    try:
+        html = _raw(f'https://quranenc.com/ar/browse/{key}', tries=2).decode('utf-8', 'ignore')
+    except CommandError:
+        return {}
+    out = {}
+    m = re.search(re.escape(key) + r'_v(\d+(?:\.\d+)+)-', html)
+    if m:
+        out['version'] = m.group(1)
+    for kind, ext in (('csv', 'csv'), ('xml', 'xml')):
+        m = re.search(r'(?:https://quranenc\.com)?/downloads/' + kind + '/' + re.escape(key) + r'_v[\d.]+-' + kind
+                      + r'\.\d+\.' + ext, html)
+        if m:
+            u = m.group(0)
+            out[f'{kind}_url'] = u if u.startswith('http') else 'https://quranenc.com' + u
+    return out
 
 
 def _norm_cols(cols):

@@ -364,7 +364,7 @@ def quran_surah(request, n):
     related.append((reverse('quran_tracker'), 'متابعة حفظ القرآن: سجّل السور اللي حفظتها ومواعيد مراجعتها'))
     related = [(_live_blog_url(u), t) for u, t in related]
     return render(request, 'learning/quran_surah.html', _player_ctx({
-        'surah': s, 'meta': meta, 'verses': list(enumerate(s['verses'], start=1)),
+        'surah': s, 'meta': meta, 'verses': list(enumerate(s['verses'], start=1)), 'ALT_URL': f'/en/quran/{n}/',
         'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
         'reciter_name': quran.RECITER_NAMES.get(rec or '', quran.RECITER_NAMES[quran.DEFAULT_RECITER]),
         'audio_first': quran.audio_url(quran.DEFAULT_RECITER, n, 1), 'related': related,
@@ -383,7 +383,7 @@ def quran_ayah(request, n, a):
         raise Http404
     info = ayah.info(n, a)
     return render(request, 'learning/quran_ayah.html', _player_ctx({
-        'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(),
+        'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(), 'ALT_URL': f'/en/quran/{n}/{a}/',
         'cited': ayah.articles_for(n, a),
         'hifz_url': _hifz_url(n),
         'surah_links': _surah_links(n, exclude=('kids',)),
@@ -416,7 +416,7 @@ def quran_tafsir_index(request):
 
 def quran_juz_index(request):
     from . import ayah
-    return render(request, 'learning/quran_juz_index.html', {'juzs': ayah.juz_list()})
+    return render(request, 'learning/quran_juz_index.html', {'juzs': ayah.juz_list(), 'ALT_URL': '/en/quran/juz/'})
 
 
 def quran_juz(request, j):
@@ -426,7 +426,8 @@ def quran_juz(request, j):
         raise Http404
     d = ayah.juz(j)
     return render(request, 'learning/quran_juz.html', {
-        'd': d, 'prev': ayah.juz(j - 1) if j > 1 else None, 'next': ayah.juz(j + 1) if j < 30 else None})
+        'd': d, 'prev': ayah.juz(j - 1) if j > 1 else None, 'next': ayah.juz(j + 1) if j < 30 else None,
+        'ALT_URL': f'/en/quran/juz/{j}/'})
 
 
 def quran_search(request):

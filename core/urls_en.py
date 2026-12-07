@@ -2,6 +2,7 @@ from django.urls import path
 
 from courses import views as cv
 from learning import views as lv
+from learning import views_en_quran as eq
 from learning import views_planner as vp
 
 from . import views_en as v
@@ -21,6 +22,10 @@ urlpatterns = [
     path('editorial-policy/', v.editorial_policy, name='en_editorial_policy'),
     path('quran/', v.quran_index, name='en_quran_index'),
     path('quran/for-kids/', v.quran_kids, name='en_quran_kids'),
+    path('quran/juz/', eq.en_juz_index, name='en_quran_juz_index'),
+    path('quran/juz/<int:j>/', eq.en_juz, name='en_quran_juz'),
+    path('quran/<int:n>/', eq.en_surah, name='en_quran_surah'),
+    path('quran/<int:n>/<int:a>/', eq.en_ayah, name='en_quran_ayah'),
     path('quran/juz-amma-challenge/', v.juz_amma_challenge, name='en_juz_amma_challenge'),
     path('quran/certificate/', v.quran_certificate, name='en_quran_certificate'),
     path('quran/memorization-test/', lv.tasmee_en, name='en_quran_tasmee'),

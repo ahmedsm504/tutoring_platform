@@ -415,6 +415,22 @@ class AyahSitemap(Sitemap):
         return 0.5
 
 
+class EnQuranSitemap(Sitemap):
+    """صفحات القرآن الإنجليزي: السور بالترجمة، صفحة لكل آية، والأجزاء (/en/quran/...)"""
+    protocol = 'https'
+    changefreq = 'yearly'
+
+    def items(self):
+        from learning.views_en_quran import all_urls
+        return all_urls()
+
+    def location(self, obj):
+        return obj
+
+    def priority(self, obj):
+        return 0.5 if obj.count('/') == 5 and not obj.startswith('/en/quran/juz/') else 0.7
+
+
 class PlannerSitemap(Sitemap):
     """حاسبة ختم القرآن وخطة الحفظ (عربي + إنجليزي) والصفحات الجاهزة (رمضان، 30 يوم، سنة…)"""
     protocol = 'https'

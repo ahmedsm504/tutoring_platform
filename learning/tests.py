@@ -1202,13 +1202,15 @@ class QuranEncNotListedTests(TestCase):
         from django.core.management import call_command
         from learning.models import TafsirVersion
         import learning.management.commands.sync_quranenc_tafsir as cmd
-        with mock.patch.object(cmd, '_get', self._get()), mock.patch.object(cmd.time, 'sleep'):
+        with mock.patch.object(cmd, '_get', self._get()), mock.patch.object(cmd.time, 'sleep'), \
+                mock.patch.object(cmd, 'browse_info', return_value={}):
             call_command('sync_quranenc_tafsir')
         v = TafsirVersion.objects.get()
         self.assertEqual((v.count, v.method, v.version), (6236, 'api', ''))
         # من غير إصدار: مفيش تحميل تاني قبل أسبوع
         calls = []
-        with mock.patch.object(cmd, '_get', side_effect=lambda u, tries=3: calls.append(u) or self._get()(u)):
+        with mock.patch.object(cmd, '_get', side_effect=lambda u, tries=3: calls.append(u) or self._get()(u)), \
+                mock.patch.object(cmd, 'browse_info', return_value={}):
             call_command('sync_quranenc_tafsir')
         self.assertTrue(all('/translations/list' in u for u in calls))
 
@@ -1218,7 +1220,69 @@ class QuranEncNotListedTests(TestCase):
         from django.core.management.base import CommandError
         from learning.models import TafsirVersion
         import learning.management.commands.sync_quranenc_tafsir as cmd
-        with mock.patch.object(cmd, '_get', self._get(sura_ok=False)), mock.patch.object(cmd.time, 'sleep'):
+        with mock.patch.object(cmd, '_get', self._get(sura_ok=False)), mock.patch.object(cmd.time, 'sleep'), \
+                mock.patch.object(cmd, 'browse_info', return_value={}):
             with self.assertRaises(CommandError):
                 call_command('sync_quranenc_tafsir')
         self.assertIn('arabic_mokhtasar', TafsirVersion.objects.get().last_error)
+
+
+
+class QuranEncBrowseAndEnglishTests(TestCase):
+    """رقم الإصدار وملف csv من صفحة QuranEnc + صفحات القرآن الإنجليزي"""
+
+    def test_browse_info(self):
+        from unittest import mock
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        html = ('<a href="https://quranenc.com/downloads/csv/arabic_moyassar_v1.0.3-csv.1.csv">CSV</a>'
+                '<a href="/downloads/xml/arabic_moyassar_v1.0.3-xml.1.xml">XML</a>').encode()
+        with mock.patch.object(cmd, '_raw', return_value=html):
+            info = cmd.browse_info('arabic_moyassar')
+        self.assertEqual(info['version'], '1.0.3')
+        self.assertTrue(info['csv_url'].endswith('arabic_moyassar_v1.0.3-csv.1.csv'))
+        self.assertEqual(info['xml_url'], 'https://quranenc.com/downloads/xml/arabic_moyassar_v1.0.3-xml.1.xml')
+
+    def _seed(self):
+        from django.core.cache import cache
+        from learning import quran
+        from learning.models import TafsirAyah, TafsirVersion
+        TafsirAyah.objects.bulk_create([TafsirAyah(source='english_saheeh', sura=m['id'], aya=a, text=f'EN {m["id"]}:{a}')
+                                        for m in quran.index() for a in range(1, m['count'] + 1)], batch_size=2000)
+        TafsirVersion.objects.create(source='english_saheeh', version='1.1.0', count=6236)
+        cache.delete('tafsir:english_saheeh')
+        self.addCleanup(cache.delete, 'tafsir:english_saheeh')
+
+    def test_pages_with_translation(self):
+        import re
+        self._seed()
+        for url, needle in (('/en/quran/18/', 'EN 18:10'), ('/en/quran/2/255/', 'Ayat al-Kursi'),
+                            ('/en/quran/juz/', '/en/quran/juz/30/'), ('/en/quran/juz/30/', 'Juz Amma'),
+                            ('/en/quran/', '/en/quran/114/')):
+            r = self.client.get(url)
+            self.assertContains(r, needle)
+            html = r.content.decode()
+            self.assertIn('index, follow', html, url)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+            self.assertLessEqual(len(desc), 160, url)
+        html = self.client.get('/en/quran/2/255/').content.decode()
+        self.assertIn('EN 2:255', html)
+        self.assertIn('version 1.1.0', html)
+        self.assertIn('hreflang="ar" href="https://', html)
+        self.assertIn('/quran/2/255/', html)
+        self.assertIn('/en/quran/2/255/', self.client.get('/quran/2/255/').content.decode())
+
+    def test_noindex_until_synced(self):
+        from django.core.cache import cache
+        cache.delete('tafsir:english_saheeh')
+        r = self.client.get('/en/quran/18/')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('noindex', r.content.decode())
+        for bad in ('/en/quran/115/', '/en/quran/2/287/', '/en/quran/juz/31/'):
+            self.assertEqual(self.client.get(bad).status_code, 404)
+
+    def test_sitemap(self):
+        from config.sitemaps import EnQuranSitemap
+        sm = EnQuranSitemap()
+        self.assertEqual(len(sm.items()), 1 + 30 + 114 + 6236)
+        self.assertEqual(sm.priority('/en/quran/2/255/'), 0.5)
+        self.assertEqual(sm.priority('/en/quran/2/'), 0.7)

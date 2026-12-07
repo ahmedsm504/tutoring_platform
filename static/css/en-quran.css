@@ -1,0 +1,30 @@
+/* صفحات القرآن الإنجليزي: /en/quran/<n>/ و /en/quran/<n>/<a>/ و /en/quran/juz/ */
+.eq-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:0;list-style:none}
+.eq-facts li{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:.88rem}
+.eq-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.eq-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.eq{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);scroll-margin-top:90px}
+.eq:target{border-color:var(--gold)}
+.eq-ar{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:1.5rem;line-height:2.3;margin:0;text-align:right}
+.eq-one .eq-ar{font-size:1.75rem}
+.eq-en{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);line-height:1.8;font-size:1.05rem}
+.eq-en a{text-decoration:none;margin-right:4px}
+.eq-act{margin:8px 0 0;display:flex;gap:12px;align-items:center;font-size:.9rem}
+.eq-play{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+.eq-play[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.eq-basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:1.5rem;color:var(--green);margin:0 0 12px}
+.eq-src{color:var(--muted);font-size:.85rem;margin-top:14px}
+.eq-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
+.eq-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
+.eq-nav .nx{grid-column:2}
+.eq-near{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:8px 0 0;list-style:none}
+.eq-near a{display:inline-block;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);text-decoration:none;font-weight:600}
+.eq-seg{margin:0 0 20px}
+.eq-seg h2{font-size:1.2rem}
+.eq-juz{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.eq-juz a{display:flex;gap:12px;align-items:center;height:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.eq-juz a:hover{border-color:var(--gold)}
+.eq-juz .n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--green);color:#fff;font-weight:800}
+.eq-juz strong{display:block}
+.eq-juz small{display:block;color:var(--muted);font-size:.84rem}
+@media (max-width:560px){.eq-ar{font-size:1.35rem}.eq-one .eq-ar{font-size:1.55rem}.eq{padding:12px}}

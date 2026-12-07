@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Juz {{ d.j }}{% if d.name_en %} ({{ d.name_en }}){% endif %} of the Quran with English Translation | Al-Agmi{% endblock %}
+{% block meta_description %}Read Juz {{ d.j }} of the Quran{% if d.name_en %} ({{ d.name_en }}){% endif %} in Arabic with English translation: from Surah {{ d.start_en }} {{ d.start.0 }}:{{ d.start.1 }} to Surah {{ d.end_en }} {{ d.end.0 }}:{{ d.end.1 }}, pages {{ d.pages.0 }}–{{ d.pages.1 }}.{% endblock %}
+{% block meta_keywords %}Juz {{ d.j }}, Juz {{ d.j }} English translation, Juz {{ d.j }} Quran{% if d.name_en %}, {{ d.name_en }}, {{ d.name_en }} English{% endif %}{% endblock %}
+{% block robots %}{% if not ok %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_juz' d.j %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">
+<link rel="stylesheet" href="{% static 'css/en-quran.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"The 30 Juz","item":"{{ SITE_URL }}{% url 'en_quran_juz_index' %}"},{"@type":"ListItem","position":3,"name":"Juz {{ d.j }}","item":"{{ SITE_URL }}{% url 'en_quran_juz' d.j %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_juz_index' %}">The 30 Juz</a></li><li aria-current="page">Juz {{ d.j }}</li></ol>
+  <h1>Juz {{ d.j }}{% if d.name_en %} ({{ d.name_en }}){% endif %} with English translation</h1>
+  <p>From Surah {{ d.start_en }} {{ d.start.0 }}:{{ d.start.1 }} to Surah {{ d.end_en }} {{ d.end.0 }}:{{ d.end.1 }}, in the Uthmani script with the meaning of every verse.</p>
+  <ul class="eq-facts"><li>{{ d.ayat }} verses</li><li>Pages {{ d.pages.0 }}–{{ d.pages.1 }}</li><li>{{ segs|length }} surah{{ segs|length|pluralize }}</li></ul>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  {% for g in segs %}
+  <section class="eq-seg" id="s{{ g.s }}" aria-labelledby="h{{ g.s }}">
+    <h2 id="h{{ g.s }}"><a href="{% url 'en_quran_surah' g.s %}">Surah {{ g.en }}</a>{% if not g.whole %} <small>(verses {{ g.from }}–{{ g.to }})</small>{% endif %}</h2>
+    {% if g.from == 1 and g.s != 1 and g.s != 9 %}<p class="eq-basmala" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}
+    <ol class="eq-list">{% for r in g.rows %}<li class="eq"><p class="eq-ar" lang="ar" dir="rtl">{{ r.ar }} <span class="ayah-num">{{ r.a }}</span></p>{% if r.en %}<p class="eq-en"><a href="{% url 'en_quran_ayah' g.s r.a %}"><b>{{ g.s }}:{{ r.a }}</b></a> {{ r.en }}</p>{% endif %}</li>{% endfor %}</ol>
+  </section>
+  {% endfor %}
+  {% if ok %}<p class="eq-src">{{ src.text }}. <a href="{{ src.url }}" rel="noopener" target="_blank">Source</a>.</p>{% endif %}
+  <nav class="eq-nav" aria-label="Juz">
+    {% if prev %}<a href="{% url 'en_quran_juz' prev %}">← Juz {{ prev }}</a>{% endif %}
+    {% if next %}<a class="nx" href="{% url 'en_quran_juz' next %}">Juz {{ next }} →</a>{% endif %}
+  </nav>
+  {% include 'includes/share_bar.html' with title='Juz '|add:d.ord|add:' of the Quran with English translation' en=1 %}
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Memorise this Juz with a certified teacher.</strong> One-to-one online classes, first class free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=en-juz-{{ d.j }}">Book a free trial class</a></div>
+</div></section>
+{% endblock %}

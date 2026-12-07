@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Surah {{ s.en }} ({{ s.meaning }}) English Translation, Arabic & Audio | Al-Agmi{% endblock %}
+{% block meta_description %}{{ desc }}{% endblock %}
+{% block meta_keywords %}Surah {{ s.en }}, Surah {{ s.en }} English translation, Surah {{ s.en }} in English, {{ s.meaning }}, Surah {{ s.en }} audio{% endblock %}
+{% block og_title %}Surah {{ s.en }} ({{ s.meaning }}) with English translation{% endblock %}
+{% block robots %}{% if not ok %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_surah' s.id %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">
+<link rel="stylesheet" href="{% static 'css/en-quran.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"The Holy Quran","item":"{{ SITE_URL }}{% url 'en_quran_index' %}"},{"@type":"ListItem","position":3,"name":"Surah {{ s.en }}","item":"{{ SITE_URL }}{% url 'en_quran_surah' s.id %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_index' %}">The Holy Quran</a></li><li aria-current="page">Surah {{ s.en }}</li></ol>
+  <h1>Surah {{ s.en }} ({{ s.meaning }}) with English translation</h1>
+  <p>Read Surah {{ s.en }} in the Uthmani script with the meaning of every verse in English, and press ▶ to listen to each verse.</p>
+  <ul class="eq-facts"><li>Surah {{ s.id }}</li><li>{{ s.count }} verses</li><li>{% if s.type == 'meccan' %}Meccan{% else %}Medinan{% endif %}</li><li>Starts in Juz {{ juz }}, page {{ page }}</li></ul>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <p class="eq-tools"><a class="btn btn-primary" href="{% url 'quran_surah' s.id %}" hreflang="ar">🎧 Full player with verse repeat</a> <a class="btn" href="{% url 'en_quran_tasmee' %}">🎙️ Test your memorisation</a> <a class="btn" href="{% url 'en_quran_juz_index' %}">📚 The 30 Juz</a></p>
+  {% if basmala %}<p class="eq-basmala" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}
+  <ol class="eq-list">
+    {% for r in rows %}<li class="eq" id="v{{ r.a }}">
+      <p class="eq-ar" lang="ar" dir="rtl">{{ r.ar }} <span class="ayah-num">{{ r.a }}</span></p>
+      {% if r.en %}<p class="eq-en"><a href="{% url 'en_quran_ayah' s.id r.a %}"><b>{{ s.id }}:{{ r.a }}</b></a> {{ r.en }}</p>{% endif %}
+      <p class="eq-act"><button type="button" class="eq-play" data-src="{{ r.audio }}" aria-label="Play verse {{ r.a }}">▶ Listen</button> <a href="{% url 'en_quran_ayah' s.id r.a %}">Verse {{ r.a }} page</a></p>
+    </li>{% endfor %}
+  </ol>
+  {% if ok %}<p class="eq-src">{{ src.text }}. <a href="{{ src.url }}" rel="noopener" target="_blank">Source</a>. Arabic text: QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" target="_blank">CC BY-SA 4.0</a>). Audio: everyayah.com.</p>{% endif %}
+  <nav class="eq-nav" aria-label="Surahs">
+    {% if prev %}<a href="{% url 'en_quran_surah' prev.id %}">← Surah {{ prev.en }}</a>{% endif %}
+    {% if next %}<a class="nx" href="{% url 'en_quran_surah' next.id %}">Surah {{ next.en }} →</a>{% endif %}
+  </nav>
+  {% include 'includes/share_bar.html' with title='Surah '|add:s.en|add:' with English translation' en=1 %}
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Want to recite Surah {{ s.en }} with correct Tajweed?</strong> One-to-one online classes with a certified teacher. Your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=en-surah-{{ s.id }}">Book a free trial class</a></div>
+</div></section>
+<audio id="eq-audio" preload="none"></audio>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/en-quran.js' %}" defer></script>{% endblock %}
