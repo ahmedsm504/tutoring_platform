@@ -146,6 +146,9 @@ class TafsirVersion(models.Model):
     last_update = models.CharField(max_length=40, blank=True, default='')
     count = models.PositiveIntegerField(default=0)
     synced_at = models.DateTimeField(auto_now=True)
+    method = models.CharField('طريقة آخر تحميل ناجح', max_length=20, blank=True, default='')
+    attempted_at = models.DateTimeField('آخر محاولة', null=True, blank=True)
+    last_error = models.TextField('آخر خطأ', blank=True, default='')
 
     class Meta:
         verbose_name = 'إصدار التفسير'

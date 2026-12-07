@@ -1108,3 +1108,73 @@ class QuranEncTafsirSyncTests(TestCase):
             with self.assertRaises(CommandError):
                 call_command('sync_quranenc_tafsir')
         self.assertEqual(list(TafsirAyah.objects.values_list('text', flat=True)), ['قديم'])
+
+
+class QuranEncTafsirFilesTests(TestCase):
+    """التحميل من ملف sqlite أو csv كامل (أخف على سيرفر QuranEnc من 114 طلب)، وتسجيل الخطأ"""
+
+    def _rows(self):
+        from learning import quran
+        return [(i, m['id'], a, f'تفسير {m["id"]}:{a}') for i, (m, a) in enumerate(
+            ((m, a) for m in quran.index() for a in range(1, m['count'] + 1)), start=1)]
+
+    def _info(self, **urls):
+        return {'translations': [dict({'key': 'arabic_moyassar', 'version': '1.1.0', 'title': 'التفسير الميسر'}, **urls)]}
+
+    def test_sqlite(self):
+        import json, os, sqlite3, tempfile
+        from unittest import mock
+        from django.core.management import call_command
+        from learning.models import TafsirAyah, TafsirVersion
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        fd, path = tempfile.mkstemp(suffix='.sqlite'); os.close(fd)
+        con = sqlite3.connect(path)
+        con.execute('create table arabic_moyassar (id integer, sura integer, aya integer, translation text, footnotes text)')
+        con.executemany('insert into arabic_moyassar values (?,?,?,?, "")', self._rows()); con.commit(); con.close()
+        blob = open(path, 'rb').read(); os.remove(path)
+
+        def raw(url, tries=4, timeout=60):
+            if url.endswith('.sqlite'):
+                return blob
+            return json.dumps(self._info(database_uncompressed_url='https://x/a.sqlite')).encode()
+        with mock.patch.object(cmd, '_raw', raw), mock.patch.object(cmd.time, 'sleep'):
+            call_command('sync_quranenc_tafsir')
+        v = TafsirVersion.objects.get()
+        self.assertEqual((v.count, v.method, v.version, v.last_error), (6236, 'sqlite', '1.1.0', ''))
+        self.assertEqual(TafsirAyah.objects.get(sura=112, aya=1).text, 'تفسير 112:1')
+
+    def test_csv_after_sqlite_fails(self):
+        import json
+        from unittest import mock
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from learning.models import TafsirVersion
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        body = 'id,sura,aya,translation,footnotes\n' + '\n'.join(f'{i},{s},{a},"{t}",' for i, s, a, t in self._rows())
+
+        def raw(url, tries=4, timeout=60):
+            if url.endswith('.sqlite'):
+                raise CommandError('HTTP 403 sqlite')
+            if url.endswith('.csv'):
+                return body.encode()
+            return json.dumps(self._info(database_uncompressed_url='https://x/a.sqlite', csv_url='https://x/a.csv')).encode()
+        with mock.patch.object(cmd, '_raw', raw), mock.patch.object(cmd.time, 'sleep'):
+            call_command('sync_quranenc_tafsir')
+        self.assertEqual(TafsirVersion.objects.get().method, 'csv')
+
+    def test_error_is_recorded(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from learning.models import TafsirVersion
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+
+        def raw(url, tries=4, timeout=60):
+            raise CommandError('QuranEnc: فشل التحميل: HTTP 429 ' + url)
+        with mock.patch.object(cmd, '_raw', raw), mock.patch.object(cmd.time, 'sleep'):
+            with self.assertRaises(CommandError):
+                call_command('sync_quranenc_tafsir')
+        v = TafsirVersion.objects.get()
+        self.assertIn('HTTP 429', v.last_error)
+        self.assertIsNotNone(v.attempted_at)
+        self.assertEqual(v.count, 0)

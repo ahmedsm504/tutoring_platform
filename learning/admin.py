@@ -27,5 +27,10 @@ class StudentActivityAdmin(admin.ModelAdmin):
 @admin.register(TafsirVersion)
 class TafsirVersionAdmin(admin.ModelAdmin):
     """للتأكد إن التفسير اتحمّل من QuranEnc (العدد لازم 6236) ورقم الإصدار"""
-    list_display = ('source', 'title', 'version', 'count', 'synced_at')
-    readonly_fields = ('source', 'title', 'version', 'last_update', 'count', 'synced_at')
+    list_display = ('source', 'version', 'count', 'method', 'synced_at', 'attempted_at', 'short_error')
+    readonly_fields = ('source', 'title', 'version', 'last_update', 'count', 'method', 'synced_at', 'attempted_at',
+                       'last_error')
+
+    @admin.display(description='آخر خطأ')
+    def short_error(self, obj):
+        return (obj.last_error or '—')[:160]
