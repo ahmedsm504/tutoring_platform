@@ -51,7 +51,7 @@ def _run():
             except Exception:
                 from core.models import IndexNowPing
                 IndexNowPing.objects.filter(url=TAFSIR_LOCK_URL).update(
-                    pinged_at=timezone.now() - TAFSIR_INTERVAL + timedelta(minutes=30))   # نحاول تاني بعد نص ساعة
+                    pinged_at=timezone.now() - TAFSIR_INTERVAL + timedelta(minutes=15))   # نحاول تاني بعد ربع ساعة
                 raise
     except Exception:
         logger.exception('تحديث التفسير من QuranEnc فشل')
