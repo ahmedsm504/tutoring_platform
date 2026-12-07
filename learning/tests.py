@@ -1178,3 +1178,47 @@ class QuranEncTafsirFilesTests(TestCase):
         self.assertIn('HTTP 429', v.last_error)
         self.assertIsNotNone(v.attempted_at)
         self.assertEqual(v.count, 0)
+
+
+class QuranEncNotListedTests(TestCase):
+    """التفسير الميسر مش في قائمة الترجمات: نكمّل بالـ API، ولو فشل نسجّل المفاتيح العربي اللي في القائمة"""
+
+    def _get(self, sura_ok=True):
+        from django.core.management.base import CommandError
+        from learning import quran
+
+        def get(url, tries=3):
+            if '/translations/list' in url:
+                return {'translations': [{'key': 'arabic_mokhtasar', 'language_iso_code': 'ar', 'version': '1.0.0'}]}
+            if not sura_ok:
+                raise CommandError('QuranEnc: فشل التحميل: HTTP 404 ' + url)
+            s = int(url.rstrip('/').split('/')[-1])
+            return {'result': [{'sura': str(s), 'aya': str(a), 'translation': f'ت {s}:{a}'}
+                               for a in range(1, quran.ayah_count(s) + 1)]}
+        return get
+
+    def test_api_used(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from learning.models import TafsirVersion
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        with mock.patch.object(cmd, '_get', self._get()), mock.patch.object(cmd.time, 'sleep'):
+            call_command('sync_quranenc_tafsir')
+        v = TafsirVersion.objects.get()
+        self.assertEqual((v.count, v.method, v.version), (6236, 'api', ''))
+        # من غير إصدار: مفيش تحميل تاني قبل أسبوع
+        calls = []
+        with mock.patch.object(cmd, '_get', side_effect=lambda u, tries=3: calls.append(u) or self._get()(u)):
+            call_command('sync_quranenc_tafsir')
+        self.assertTrue(all('/translations/list' in u for u in calls))
+
+    def test_error_lists_arabic_keys(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from learning.models import TafsirVersion
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        with mock.patch.object(cmd, '_get', self._get(sura_ok=False)), mock.patch.object(cmd.time, 'sleep'):
+            with self.assertRaises(CommandError):
+                call_command('sync_quranenc_tafsir')
+        self.assertIn('arabic_mokhtasar', TafsirVersion.objects.get().last_error)
