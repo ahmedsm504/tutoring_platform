@@ -18,6 +18,8 @@ LOCK_URL = '__scheduler__/indexnow'
 GSC_INTERVAL = timedelta(hours=20)
 GSC_LOCK_URL = '__scheduler__/gsc-v2'
 GSC_RETRY = timedelta(hours=1)
+TAFSIR_LOCK_URL = '__scheduler__/quranenc-tafsir'
+TAFSIR_INTERVAL = timedelta(hours=24)
 _next_check = 0.0
 _guard = threading.Lock()
 
@@ -41,6 +43,18 @@ def _run():
             call_command('indexnow_ping', '--refresh')
     except Exception:
         logger.exception('IndexNow scheduler فشل')
+    try:
+        # التفسير الميسر من QuranEnc: أول تحميل + التحديث لآخر إصدار (من شروطهم)، كل يوم
+        if _claim(TAFSIR_LOCK_URL, TAFSIR_INTERVAL):
+            try:
+                call_command('sync_quranenc_tafsir')
+            except Exception:
+                from core.models import IndexNowPing
+                IndexNowPing.objects.filter(url=TAFSIR_LOCK_URL).update(
+                    pinged_at=timezone.now() - TAFSIR_INTERVAL + timedelta(minutes=30))   # نحاول تاني بعد نص ساعة
+                raise
+    except Exception:
+        logger.exception('تحديث التفسير من QuranEnc فشل')
     try:
         if _claim('__scheduler__/reminders', timedelta(minutes=9)):
             from reminders.dispatch import run as send_reminders

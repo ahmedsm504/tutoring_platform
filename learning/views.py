@@ -383,7 +383,7 @@ def quran_ayah(request, n, a):
         raise Http404
     info = ayah.info(n, a)
     return render(request, 'learning/quran_ayah.html', _player_ctx({
-        'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.TAFSIR_SOURCE,
+        'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(),
         'cited': ayah.articles_for(n, a),
         'hifz_url': _hifz_url(n),
         'surah_links': _surah_links(n, exclude=('kids',)),
@@ -401,7 +401,8 @@ def quran_surah_tafsir(request, n):
     desc = f'تفسير سورة {meta["name"]} كاملة آية آية بالتفسير الميسر لمجمع الملك فهد، مع نص كل آية بالرسم العثماني ورابط للاستماع ({meta["count"]} آية).'
     return render(request, 'learning/quran_tafsir.html', {
         'meta': meta, 'rows': ayah.surah_tafsir(n), 'desc': desc[:160], 'first': first,
-        'tafsir_source': ayah.TAFSIR_SOURCE, 'juz': ayah.juz_of(n, 1), 'page': ayah.page_of(n, 1),
+        'tafsir_source': ayah.tafsir_source(), 'juz': ayah.juz_of(n, 1), 'page': ayah.page_of(n, 1),
+        'has_tafsir': bool(ayah.tafsir(n, 1)),
         'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
         'blog': quran.surah_articles(n, limit=4), 'cited': ayah.articles_for_surah(n, limit=6),
         'hifz_url': _hifz_url(n),

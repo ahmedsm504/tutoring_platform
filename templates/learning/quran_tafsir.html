@@ -4,6 +4,7 @@
 {% block meta_description %}{{ desc }}{% endblock %}
 {% block meta_keywords %}تفسير سورة {{ meta.name }}, تفسير سورة {{ meta.name }} كاملة, تفسير سورة {{ meta.name }} الميسر, معاني سورة {{ meta.name }}, شرح سورة {{ meta.name }}{% endblock %}
 {% block og_title %}تفسير سورة {{ meta.name }} كاملة آية آية{% endblock %}
+{% block robots %}{% if not has_tafsir %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'quran_surah_tafsir' meta.id %}{% endblock %}
 {% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'css/quran-player.css' %}">{% endblock %}
@@ -46,10 +47,10 @@
   <ol class="tf-list">
     {% for a, text, t in rows %}<li class="tf" id="a{{ a }}">
       <p class="q" lang="ar">{{ text }} <a class="ayah-num" href="{% url 'quran_ayah' meta.id a %}" aria-label="صفحة الآية {{ a }}">{{ a }}</a></p>
-      <p class="t"><b>({{ a }})</b> {{ t }}</p>
+      {% if t %}<p class="t"><b>({{ a }})</b> {{ t }}</p>{% endif %}
     </li>{% endfor %}
   </ol>
-  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">المصدر: {{ tafsir_source }}. نص الآيات: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>).</p>
+  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">التفسير: <a href="{{ tafsir_source.url }}" rel="noopener" target="_blank">{{ tafsir_source.text }}</a>. نص الآيات: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>).</p>
   <nav class="tf-nav" aria-label="تفسير السور">
     {% if prev %}<a href="{% url 'quran_surah_tafsir' prev.id %}">→ تفسير سورة {{ prev.name }}</a>{% endif %}
     {% if next %}<a class="nx" href="{% url 'quran_surah_tafsir' next.id %}">تفسير سورة {{ next.name }} ←</a>{% endif %}

@@ -792,12 +792,22 @@ class ShareAndLinksTests(TestCase):
 class AyahPagesTests(TestCase):
     """صفحة لكل آية بالتفسير الميسر + البحث بكلمة"""
 
+    def setUp(self):
+        from django.core.cache import cache
+        from learning.models import TafsirAyah, TafsirVersion
+        TafsirAyah.objects.create(source='arabic_moyassar', sura=2, aya=255, text='تفسير تجريبي لآية الكرسي')
+        TafsirVersion.objects.create(source='arabic_moyassar', version='1.0.9', count=6236)
+        cache.delete('tafsir:arabic_moyassar')
+
+    def tearDown(self):
+        from django.core.cache import cache
+        cache.delete('tafsir:arabic_moyassar')
+
     def test_data_complete(self):
         from learning import ayah, quran
         total = 0
         for m in quran.index():
             for a in range(1, m['count'] + 1):
-                assert ayah.tafsir(m['id'], a).strip()
                 assert ayah.plain(m['id'], a).strip()
                 total += 1
         self.assertEqual(total, 6236)
@@ -815,8 +825,12 @@ class AyahPagesTests(TestCase):
         self.assertEqual(r.status_code, 200)
         html = r.content.decode()
         self.assertIn('آية الكرسي', html)
-        self.assertIn('التفسير الميسر', html)
+        self.assertIn('تفسير تجريبي لآية الكرسي', html)
         self.assertIn('مجمع الملك فهد', html)
+        self.assertIn('QuranEnc.com (الإصدار 1.0.9)', html)
+        self.assertIn('quranenc.com/ar/browse/arabic_moyassar', html)
+        # آية لسه تفسيرها متحمّلش: الصفحة شغالة من غير صندوق التفسير
+        self.assertNotIn('class="tafsir-box"', self.client.get('/quran/2/254/').content.decode())
         self.assertIn('href="/quran/2/254/"', html)
         self.assertIn('href="/quran/2/256/"', html)
         self.assertIn('ref=ayah-2-255', html)
@@ -1044,3 +1058,53 @@ class TafsirJuzTests(TestCase):
         self.assertEqual(html.count('href="/quran/112/1/"'), 1)
         self.assertNotIn('ayah-play', html)
         self.assertNotIn('/quran/2/999/', html)
+
+
+
+class QuranEncTafsirSyncTests(TestCase):
+    """تزامن التفسير من QuranEnc: النص بيتخزن زي ما هو، وأي نقص بيلغي التحديث كله"""
+
+    def _fake(self, missing=None):
+        from learning import quran
+
+        def get(url, tries=3):
+            if '/translations/list/' in url:
+                return {'translations': [{'key': 'arabic_moyassar', 'version': '1.0.9', 'last_update': 1700000000,
+                                          'title': 'التفسير الميسر'}]}
+            s = int(url.rstrip('/').split('/')[-1])
+            n = quran.ayah_count(s) - (1 if s == missing else 0)
+            return {'result': [{'id': str(a), 'sura': str(s), 'aya': str(a), 'translation': f' تفسير {s}:{a} ',
+                                'footnotes': ''} for a in range(1, n + 1)]}
+        return get
+
+    def test_sync_and_skip(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from learning import ayah
+        from learning.models import TafsirAyah, TafsirVersion
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        with mock.patch.object(cmd, '_get', self._fake()), mock.patch.object(cmd.time, 'sleep'):
+            call_command('sync_quranenc_tafsir')
+        self.assertEqual(TafsirAyah.objects.count(), 6236)
+        self.assertEqual(TafsirVersion.objects.get().version, '1.0.9')
+        self.assertEqual(ayah.tafsir(2, 255), 'تفسير 2:255')
+        self.assertIn('الإصدار 1.0.9', ayah.tafsir_source()['text'])
+        # نفس الإصدار: مفيش تحميل تاني
+        with mock.patch.object(cmd, '_get', self._fake()) as g:
+            pass
+        calls = []
+        with mock.patch.object(cmd, '_get', side_effect=lambda u, tries=3: calls.append(u) or self._fake()(u)):
+            call_command('sync_quranenc_tafsir')
+        self.assertEqual(len(calls), 1)
+
+    def test_incomplete_changes_nothing(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from learning.models import TafsirAyah
+        import learning.management.commands.sync_quranenc_tafsir as cmd
+        TafsirAyah.objects.create(source='arabic_moyassar', sura=1, aya=1, text='قديم')
+        with mock.patch.object(cmd, '_get', self._fake(missing=50)), mock.patch.object(cmd.time, 'sleep'):
+            with self.assertRaises(CommandError):
+                call_command('sync_quranenc_tafsir')
+        self.assertEqual(list(TafsirAyah.objects.values_list('text', flat=True)), ['قديم'])
