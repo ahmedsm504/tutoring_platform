@@ -1,4 +1,4 @@
-{% load static content_tags %}
+{% load static content_tags perf_tags %}
 <!DOCTYPE html>
 <html lang="{% block html_lang %}{{ LANG }}{% endblock %}" dir="{% if LANG != 'ar' %}ltr{% else %}rtl{% endif %}">
 <head>
@@ -55,16 +55,16 @@
     {% block font_preload %}{% if LANG != 'ar' %}<link rel="preload" href="{% static 'fonts/ibm-plex-sans-arabic-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{% static 'fonts/baloo-bhaijaan-2-latin-800-normal.woff2' %}" as="font" type="font/woff2" crossorigin>{% else %}<link rel="preload" href="{% static 'fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{% static 'fonts/baloo-bhaijaan-2-arabic-800-normal.woff2' %}" as="font" type="font/woff2" crossorigin>{% endif %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    {% inline_css 'css/fonts.css' %}
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     {% block legacy_css %}{% endblock %}
 
-    <!-- Google Tag Manager (async - مش بيعطل الرسم) -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-WLL77QGN');</script>
+    <!-- Google Tag Manager: بيتحمّل بعد ما الصفحة تخلص (أو أول تفاعل) عشان مايزاحمش الرسم على الموبايل -->
+    <script>(function(w,d){w.dataLayer=w.dataLayer||[];w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+    var done=false;function go(){if(done)return;done=true;var j=d.createElement('script');j.async=true;
+    j.src='https://www.googletagmanager.com/gtm.js?id=GTM-WLL77QGN';d.head.appendChild(j);}
+    ['pointerdown','keydown','touchstart','scroll'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true});});
+    if(d.readyState==='complete')setTimeout(go,1500);else w.addEventListener('load',function(){setTimeout(go,1500);});})(window,document);</script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RNXPQQNRNP"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -160,8 +160,8 @@
       <div class="container header-inner">
         <a class="brand" href="{% url 'home' %}" aria-label="مؤسسة العجمي - الصفحة الرئيسية">
           {# اللوجو الأصلي متقصوص من الفراغ الأبيض: كامل على الشاشات الكبيرة، والقبة بس على الموبايل #}
-          <img class="brand-wordmark" src="{% static 'images/logo-wordmark.png' %}" alt="منصة العجمي التعليمية" width="202" height="48">
-          <img class="brand-mark" src="{% static 'images/logo-mark.png' %}" alt="" width="40" height="40">
+          <picture><source media="(max-width: 900px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><source srcset="{% static 'images/logo-wordmark-404.webp' %}" type="image/webp"><img class="brand-wordmark" src="{% static 'images/logo-wordmark-404.png' %}" alt="منصة العجمي التعليمية" width="202" height="48"></picture>
+          <picture><source srcset="{% static 'images/logo-mark-84.webp' %}" type="image/webp"><img class="brand-mark" src="{% static 'images/logo-mark-84.png' %}" alt="" width="40" height="40"></picture>
           <span class="brand-name brand-name-mobile">العجمي</span>
         </a>
         {% with u=request.resolver_match.url_name ns=request.resolver_match.namespace %}

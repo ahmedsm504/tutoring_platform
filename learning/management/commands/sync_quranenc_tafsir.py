@@ -286,4 +286,6 @@ class Command(BaseCommand):
                 last_update=str(info.get('last_update') or '')[:40], count=len(rows), last_error='',
                 synced_at=timezone.now())
         cache.delete(f'tafsir:{key}')
+        from learning import ayah
+        ayah._QE_LOCAL.pop(key, None)
         self.stdout.write(f'QuranEnc {key}: اتحدّث بـ {method} (الإصدار {version}، {len(rows)} آية)')

@@ -21,7 +21,7 @@ def robots_txt(request):
     site = getattr(settings, 'CANONICAL_URL', 'https://alagme.com').rstrip('/')
     lines = ["User-agent: *", "Allow: /"]
     lines += [f"Disallow: {p}" for p in PRIVATE_PATHS]
-    lines += ["", f"Sitemap: {site}/sitemap.xml", ""]
+    lines += ["", f"Sitemap: {site}/sitemap.xml", f"Sitemap: {site}/sitemap-index.xml", ""]
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
 
 

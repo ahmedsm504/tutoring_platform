@@ -44,10 +44,13 @@ sitemaps = {
 
 @cache_page(60 * 30)
 def sitemap_view(request, **kwargs):
+    if kwargs.get('section') and kwargs['section'] not in sitemaps:
+        from django.http import Http404
+        raise Http404
     # قالب بيضيف صورة الغلاف لكل مقال (image sitemap) عشان الصور تظهر في بحث جوجل للصور.
     # لو أي عنصر (مقال قديم مثلًا) عمل خطأ، بنسجله ونرجع الخريطة العادية بدل ما جوجل ياخد 500.
     try:
-        resp = sitemap(request, sitemaps=sitemaps, template_name='sitemaps/sitemap_images.xml')
+        resp = sitemap(request, sitemaps=sitemaps, template_name='sitemaps/sitemap_images.xml', **kwargs)
         resp.render()
         return resp
     except Exception:
@@ -60,7 +63,17 @@ def sitemap_view(request, **kwargs):
             safe[name] = cls
         except Exception:
             logging.getLogger(__name__).exception('قسم %s في خريطة الموقع فيه خطأ واتشال مؤقتًا', name)
-    resp = sitemap(request, sitemaps=safe)
+    resp = sitemap(request, sitemaps=safe, **({} if kwargs.get('section') not in safe else kwargs))
+    resp.render()
+    return resp
+
+
+@cache_page(60 * 30)
+def sitemap_index_view(request):
+    """فهرس خرايط الموقع: خريطة لكل قسم (الآيات، القرآن الإنجليزي، المقالات...) عشان Search Console
+    يوضح المفهرس في كل قسم لوحده. /sitemap.xml نفسها لسه فيها كل الروابط زي ما هي."""
+    from django.contrib.sitemaps.views import index
+    resp = index(request, sitemaps=sitemaps, sitemap_url_name='sitemap_section')
     resp.render()
     return resp
 
@@ -78,6 +91,8 @@ urlpatterns = [
     path('admin/seo-opportunities/', seo_opportunities, name='seo_opportunities'),
     path('admin/', admin.site.urls),
     path('sitemap.xml', sitemap_view, name='django.contrib.sitemaps.views.sitemap'),
+    path('sitemap-index.xml', sitemap_index_view, name='sitemap_index'),
+    path('sitemap-<section>.xml', sitemap_view, name='sitemap_section'),
     path('robots.txt', robots_txt, name='robots'),
     path('llms.txt', llms_txt, name='llms_txt'),
     path(f'{settings.INDEXNOW_KEY}.txt', indexnow_key),
