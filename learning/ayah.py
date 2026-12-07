@@ -37,8 +37,24 @@ NAMES = {
 }
 
 
+_QE_LOCAL = {}   # نسخة في ذاكرة العملية: cache.get بيفك تخزين القاموس كله (6236 نص) في كل نداء، وده كان بيبطّأ صفحة السورة
+
+
 def _qe(key):
     """{'سورة:آية': النص} لترجمة/تفسير من QuranEnc متخزن في قاعدة البيانات، في الكاش ساعة (فاضي لو لسه متزامنش)"""
+    import time as _t
+    from django.conf import settings
+    if getattr(settings, 'TESTING', False):   # التيستات بتغيّر البيانات وتمسح الكاش بنفسها
+        return _qe_shared(key)
+    hit = _QE_LOCAL.get(key)
+    if hit and hit[0] > _t.monotonic():
+        return hit[1]
+    data = _qe_shared(key)
+    _QE_LOCAL[key] = (_t.monotonic() + (600 if data['map'] else 60), data)
+    return data
+
+
+def _qe_shared(key):
     from django.core.cache import cache
     ck = f'tafsir:{key}'
     data = cache.get(ck)

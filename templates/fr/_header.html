@@ -1,8 +1,8 @@
 {% load static %}    <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="{% url 'fr_home' %}" aria-label="Al-Agmi Quran Academy - accueil">
-          <img class="brand-wordmark" src="{% static 'images/logo-wordmark.png' %}" alt="Al-Agmi Quran Academy" width="202" height="48">
-          <img class="brand-mark" src="{% static 'images/logo-mark.png' %}" alt="" width="40" height="40">
+          <picture><source media="(max-width: 900px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><source srcset="{% static 'images/logo-wordmark-404.webp' %}" type="image/webp"><img class="brand-wordmark" src="{% static 'images/logo-wordmark-404.png' %}" alt="Al-Agmi Quran Academy" width="202" height="48"></picture>
+          <picture><source srcset="{% static 'images/logo-mark-84.webp' %}" type="image/webp"><img class="brand-mark" src="{% static 'images/logo-mark-84.png' %}" alt="" width="40" height="40"></picture>
           <span class="brand-name brand-name-mobile">Al-Agmi</span>
         </a>
         {% with u=request.resolver_match.url_name %}

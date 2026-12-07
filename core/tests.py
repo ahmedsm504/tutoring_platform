@@ -2583,3 +2583,28 @@ class WeeklyContent20261206Tests(TestCase):
     def test_question_redirects_to_article(self):
         from qna.views import question_redirects
         self.assertEqual(question_redirects().get('ما-الفرق-بين-الفقير-والمسكين-في-القرآن'), 'faqir-and-miskin-difference')
+
+
+class SpeedAndSitemapIndexTests(TestCase):
+    """سرعة: الخطوط جوه الصفحة، GTM بعد التحميل، اللوجو مضغوط؛ وفهرس خرايط الموقع بالأقسام"""
+
+    def test_head(self):
+        html = self.client.get('/').content.decode()
+        self.assertIn("<style>@font-face{font-family:'IBM Plex Sans Arabic'", html)
+        self.assertNotIn('css/fonts.css', html)
+        self.assertIn("addEventListener('load'", html)
+        self.assertIn('logo-wordmark-404.', html)
+        self.assertNotIn('logo-wordmark.', html)
+        self.assertIn('logo-mark-84', html)
+
+    def test_sitemap_index(self):
+        r = self.client.get('/sitemap-index.xml')
+        self.assertContains(r, '/sitemap-ayat.xml')
+        self.assertContains(r, '/sitemap-blog.xml')
+        r = self.client.get('/sitemap-en-quran.xml')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('/en/quran/2/255/', r.content.decode())
+        self.assertNotIn('/blog/', r.content.decode())
+        self.assertEqual(self.client.get('/sitemap-nope.xml').status_code, 404)
+        self.assertIn('Sitemap: ', self.client.get('/robots.txt').content.decode())
+        self.assertIn('sitemap-index.xml', self.client.get('/robots.txt').content.decode())
