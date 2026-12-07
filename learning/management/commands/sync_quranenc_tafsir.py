@@ -74,18 +74,24 @@ def _items(data, *keys):
 
 
 def remote_info(key=KEY):
-    """بيانات الترجمة من القائمة (الإصدار وروابط الملفات). بنجرب كذا رابط لأن السيرفر أحيانًا بيرفض واحد منهم."""
-    errors = []
+    """بيانات الترجمة من القائمة (الإصدار وروابط الملفات). التفسير الميسر أحيانًا مش بيظهر في القائمة
+    مع إن صفحته والـ API بتاعه شغالين، فساعتها بنكمّل بالـ API من غير إصدار، ونسجّل المفاتيح العربي اللي في القائمة."""
+    errors, ar_keys = [], set()
     for url in (f'{API}/translations/list/ar?localization=ar', f'{API}/translations/list/ar',
                 f'{API}/translations/list'):
         try:
-            for t in _items(_get(url, tries=2), 'translations', 'result'):
-                if t.get('key') == key:
-                    return t
-            errors.append(f'{key} مش في {url}')
+            items = _items(_get(url, tries=2), 'translations', 'result')
         except CommandError as e:
             errors.append(str(e))
-    raise CommandError(' | '.join(errors))
+            continue
+        for t in items:
+            if t.get('key') == key:
+                return t
+            if t.get('language_iso_code') == 'ar' or str(t.get('key', '')).startswith('arabic'):
+                ar_keys.add(str(t.get('key')))
+    return {'key': key, 'version': '', '_not_listed': True,
+            '_note': f'{key} مش في القائمة (المفاتيح العربي فيها: {", ".join(sorted(ar_keys)) or "مفيش"})'
+                     + (f' | {" | ".join(errors)}' if errors else '')}
 
 
 def _norm_cols(cols):
@@ -239,11 +245,15 @@ class Command(BaseCommand):
         from learning.models import TafsirAyah, TafsirVersion
         info = remote_info(key)
         version = str(info.get('version') or '')
-        if status.version == version and status.count == TOTAL and not force:
+        fresh = status.synced_at and (timezone.now() - status.synced_at).days < 7
+        if status.count == TOTAL and not force and (version and status.version == version or not version and fresh):
             TafsirVersion.objects.filter(pk=status.pk).update(last_error='')
             self.stdout.write(f'QuranEnc {key}: محدّث (الإصدار {version})')
             return
-        method, rows = fetch(info, key)
+        try:
+            method, rows = fetch(info, key)
+        except CommandError as e:
+            raise CommandError(f'{e}' + (f' || {info["_note"]}' if info.get('_note') else ''))
         with transaction.atomic():
             TafsirAyah.objects.filter(source=key).delete()
             TafsirAyah.objects.bulk_create([TafsirAyah(source=key, sura=s, aya=a, text=t) for s, a, t in rows],
