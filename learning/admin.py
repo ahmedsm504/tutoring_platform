@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Homework, StudentActivity, Submission
+from .models import Homework, StudentActivity, Submission, TafsirVersion
 
 
 class SubmissionInline(admin.TabularInline):
@@ -22,3 +22,10 @@ class StudentActivityAdmin(admin.ModelAdmin):
     list_display = ('student', 'kind', 'detail', 'points', 'created_at')
     list_filter = ('kind',)
     search_fields = ('student__name',)
+
+
+@admin.register(TafsirVersion)
+class TafsirVersionAdmin(admin.ModelAdmin):
+    """للتأكد إن التفسير اتحمّل من QuranEnc (العدد لازم 6236) ورقم الإصدار"""
+    list_display = ('source', 'title', 'version', 'count', 'synced_at')
+    readonly_fields = ('source', 'title', 'version', 'last_update', 'count', 'synced_at')
