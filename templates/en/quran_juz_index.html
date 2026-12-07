@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}The 30 Juz of the Quran with English Translation | Al-Agmi{% endblock %}
+{% block meta_description %}All 30 Juz (parts) of the Quran in Arabic with English translation: where each Juz starts and ends, its pages in the Madinah Mushaf, and every verse with its meaning.{% endblock %}
+{% block meta_keywords %}30 Juz of Quran, Juz list, where does each Juz start, Juz Amma, Juz Tabarak, Quran parts{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_juz_index' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/en-quran.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"The Holy Quran","item":"{{ SITE_URL }}{% url 'en_quran_index' %}"},{"@type":"ListItem","position":3,"name":"The 30 Juz","item":"{{ SITE_URL }}{% url 'en_quran_juz_index' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_index' %}">The Holy Quran</a></li><li aria-current="page">The 30 Juz</li></ol>
+  <h1>The 30 Juz of the Quran with English translation</h1>
+  <p>The Quran is divided into 30 parts (Juz) in the Madinah Mushaf of 604 pages. Choose a Juz to read it in Arabic with the meaning of every verse.</p>
+</div></header>
+<section class="section"><div class="container">
+  <ol class="eq-juz">{% for d in juzs %}<li><a href="{% url 'en_quran_juz' d.j %}"><span class="n">{{ d.j }}</span><span><strong>Juz {{ d.j }}{% if d.name_en %} ({{ d.name_en }}){% endif %}</strong><small>{{ d.start_en }} {{ d.start.0 }}:{{ d.start.1 }} → {{ d.end_en }} {{ d.end.0 }}:{{ d.end.1 }} · pages {{ d.pages.0 }}–{{ d.pages.1 }}</small></span></a></li>{% endfor %}</ol>
+  <p style="margin-top:20px;"><a class="btn btn-primary" href="{% url 'en_khatma_planner' %}">📖 Quran khatam planner</a> <a class="btn" href="{% url 'en_quran_index' %}">All 114 surahs</a></p>
+  {% include 'includes/share_bar.html' with title='The 30 Juz of the Quran with English translation' en=1 %}
+</div></section>
+{% endblock %}

@@ -37,30 +37,54 @@ NAMES = {
 }
 
 
-def _tafsir():
-    """{(سورة، آية): نص التفسير} من قاعدة البيانات، متخزن في الكاش ساعة (فاضي لو لسه متزامنش)"""
+def _qe(key):
+    """{'سورة:آية': النص} لترجمة/تفسير من QuranEnc متخزن في قاعدة البيانات، في الكاش ساعة (فاضي لو لسه متزامنش)"""
     from django.core.cache import cache
-    key = f'tafsir:{TAFSIR_KEY}'
-    data = cache.get(key)
+    ck = f'tafsir:{key}'
+    data = cache.get(ck)
     if data is None:
         from .models import TafsirAyah, TafsirVersion
-        v = TafsirVersion.objects.filter(source=TAFSIR_KEY).first()
-        rows = TafsirAyah.objects.filter(source=TAFSIR_KEY).values_list('sura', 'aya', 'text')
+        v = TafsirVersion.objects.filter(source=key).first()
+        rows = TafsirAyah.objects.filter(source=key).values_list('sura', 'aya', 'text')
         data = {'map': {f'{s}:{a}': t for s, a, t in rows}, 'version': v.version if v else ''}
-        cache.set(key, data, 3600 if data['map'] else 300)
+        cache.set(ck, data, 3600 if data['map'] else 300)
     return data
+
+
+def _tafsir():
+    return _qe(TAFSIR_KEY)
 
 
 def tafsir(s, a):
     """نص التفسير زي ما هو من QuranEnc، أو '' لو التفسير لسه متحمّلش"""
-    return _tafsir()['map'].get(f'{s}:{a}', '')
+    return _qe(TAFSIR_KEY)['map'].get(f'{s}:{a}', '')
 
 
 def tafsir_source():
-    v = _tafsir()['version']
+    v = _qe(TAFSIR_KEY)['version']
     return {'name': TAFSIR_NAME, 'publisher': TAFSIR_PUBLISHER, 'url': TAFSIR_URL, 'version': v,
             'text': f'{TAFSIR_NAME}، {TAFSIR_PUBLISHER}، عن موسوعة القرآن الكريم QuranEnc.com'
                     + (f' (الإصدار {v})' if v else '')}
+
+
+# ترجمة معاني القرآن بالإنجليزي (صحيح إنترناشونال) من QuranEnc لصفحات /en/quran/
+TRANSLATION_KEY = 'english_saheeh'
+TRANSLATION_URL = 'https://quranenc.com/en/browse/english_saheeh'
+
+
+def translation(s, a):
+    return _qe(TRANSLATION_KEY)['map'].get(f'{s}:{a}', '')
+
+
+def has_translation():
+    return len(_qe(TRANSLATION_KEY)['map']) >= 6236
+
+
+def translation_source():
+    v = _qe(TRANSLATION_KEY)['version']
+    return {'url': TRANSLATION_URL, 'version': v,
+            'text': 'Translation of the meanings: Saheeh International, via the Noble Quran Encyclopedia QuranEnc.com'
+                    + (f' (version {v})' if v else '')}
 
 
 @lru_cache(maxsize=1)

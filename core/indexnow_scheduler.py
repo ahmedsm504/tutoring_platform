@@ -20,6 +20,7 @@ GSC_LOCK_URL = '__scheduler__/gsc-v2'
 GSC_RETRY = timedelta(hours=1)
 TAFSIR_LOCK_URL = '__scheduler__/quranenc-tafsir'
 TAFSIR_INTERVAL = timedelta(hours=24)
+TRANSLATION_LOCK_URL = '__scheduler__/quranenc-english'
 _next_check = 0.0
 _guard = threading.Lock()
 
@@ -55,6 +56,18 @@ def _run():
                 raise
     except Exception:
         logger.exception('تحديث التفسير من QuranEnc فشل')
+    try:
+        # ترجمة معاني القرآن الإنجليزي (صحيح إنترناشونال) لصفحات /en/quran/ من QuranEnc بنفس الشروط
+        if _claim(TRANSLATION_LOCK_URL, TAFSIR_INTERVAL):
+            try:
+                call_command('sync_quranenc_tafsir', key='english_saheeh')
+            except Exception:
+                from core.models import IndexNowPing
+                IndexNowPing.objects.filter(url=TRANSLATION_LOCK_URL).update(
+                    pinged_at=timezone.now() - TAFSIR_INTERVAL + timedelta(minutes=15))
+                raise
+    except Exception:
+        logger.exception('تحديث الترجمة الإنجليزي من QuranEnc فشل')
     try:
         if _claim('__scheduler__/reminders', timedelta(minutes=9)):
             from reminders.dispatch import run as send_reminders

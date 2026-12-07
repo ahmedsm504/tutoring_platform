@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Read the Quran Online in Arabic with Audio, Verse by Verse | Al-Agmi{% endblock %}
+{% block title %}Read the Quran Online with English Translation and Audio | Al-Agmi{% endblock %}
 {% block meta_description %}Read the Holy Quran online in the Uthmani script and listen verse by verse to Al-Husary, Al-Minshawi, Abdul Basit and Alafasy, with verse repeat for memorising. All 114 surahs, free.{% endblock %}
 {% block meta_keywords %}read Quran online, Quran with audio, listen to Quran verse by verse, Quran in Arabic, surah list, Quran memorization tool, Husary, Minshawi, Abdul Basit{% endblock %}
 {% block og_title %}Read and Listen to the Quran Verse by Verse - Al-Agmi{% endblock %}
@@ -22,7 +22,7 @@
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li aria-current="page">The Holy Quran</li></ol>
   <h1>Read and listen to the Quran, verse by verse</h1>
-  <p>Choose a surah, read it in the Uthmani script, and listen to your favourite reciter. You can repeat each verse and hide the text to test your memorisation. The surah pages are in Arabic.</p>
+  <p>Choose a surah, read it in the Uthmani script, and listen to your favourite reciter. You can repeat each verse and hide the text to test your memorisation. Every surah page shows the Arabic text with the English translation of each verse.</p>
 </div></header>
 <section class="section"><div class="container">
   <p style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px;"><a class="btn btn-primary" href="{% url 'en_quran_tasmee' %}">🎙️ Test your memorization by voice</a>
@@ -31,11 +31,12 @@
   <a class="btn btn-primary" href="{% url 'en_hifz_planner' %}">🗓️ Quran memorization planner</a>
   <a class="btn" href="{% url 'en_quran_kids' %}">🧒 Surahs explained for kids</a>
   <a class="btn" href="{% url 'en_juz_amma_challenge' %}">⭐ Juz Amma challenge</a>
-  <a class="btn" href="{% url 'en_ramadan' %}">🌙 Ramadan plan</a></p>
+  <a class="btn" href="{% url 'en_ramadan' %}">🌙 Ramadan plan</a>
+  <a class="btn" href="{% url 'en_quran_juz_index' %}">📚 The 30 Juz with translation</a></p>
   <label class="sr-only" for="sfind">Search for a surah</label>
   <input id="sfind" class="sfind" type="search" placeholder="🔎 Search by surah name or number">
   <ul class="sgrid" id="sgrid">
-    {% for s in surahs %}<li data-k="{{ s.id }} {{ s.en|lower }} {{ s.meaning|lower }} {{ s.name }}"><a href="{% url 'quran_surah' s.id %}" hreflang="ar"><span class="snum">{{ s.id }}</span><span class="sbody"><span class="sar" lang="ar">{{ s.name }}</span><span class="sname-en">{{ s.en }}</span><span class="smeta">{{ s.meaning }} · {{ s.count }} verses · {% if s.type == 'meccan' %}Meccan{% else %}Medinan{% endif %}</span></span></a></li>{% endfor %}
+    {% for s in surahs %}<li data-k="{{ s.id }} {{ s.en|lower }} {{ s.meaning|lower }} {{ s.name }}"><a href="{% url 'en_quran_surah' s.id %}"><span class="snum">{{ s.id }}</span><span class="sbody"><span class="sar" lang="ar">{{ s.name }}</span><span class="sname-en">{{ s.en }}</span><span class="smeta">{{ s.meaning }} · {{ s.count }} verses · {% if s.type == 'meccan' %}Meccan{% else %}Medinan{% endif %}</span></span></a></li>{% endfor %}
   </ul>
   <div class="inline-cta" style="margin-top:28px;"><p><strong>Want to memorise with a certified teacher?</strong> Your first online class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}">Book a free trial class</a></div>
   <p style="font-size:.8rem;color:var(--ink-soft);margin-top:18px;">Quran text: QuranEnc, the Noble Quran Encyclopedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" target="_blank">CC BY-SA 4.0</a>) · Recitations: EveryAyah.com</p>
