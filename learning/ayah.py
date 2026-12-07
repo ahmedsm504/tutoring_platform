@@ -1,10 +1,13 @@
-"""صفحة لكل آية (/quran/<سورة>/<آية>/) + البحث عن آية بكلمة (/quran/search/).
+"""صفحة لكل آية (/quran/<سورة>/<آية>/) + تفسير السور + البحث عن آية بكلمة (/quran/search/).
 
-البيانات (learning/data):
-- tafsir_muyassar.json.gz: التفسير الميسر (نخبة من العلماء، مجمع الملك فهد لطباعة المصحف الشريف)،
-  نسخة Tanzil.net، قائمة لكل سورة فيها تفسير كل آية بالترتيب. النص بيتعرض زي ما هو من غير تعديل.
-- quran_search.json.gz: نص المصحف بالإملاء الحديث من غير تشكيل (spelled) + النص المبسّط (simple)،
-  بيستخدموا في البحث بس؛ النص اللي بيتعرض دايمًا هو الرسم العثماني بتاعنا (learning/quran.py).
+المصادر (كلها بتسمح بإعادة النشر على موقع فيه إعلانات):
+- نص الآيات المعروض: الرسم العثماني من QuranEnc (learning/quran.py، CC BY-SA 4.0).
+- التفسير: التفسير الميسر (مجمع الملك فهد لطباعة المصحف الشريف) من موسوعة القرآن الكريم QuranEnc.com،
+  متخزن في قاعدة البيانات (learning.models.TafsirAyah) وبيتحدّث لوحده لآخر إصدار
+  (manage.py sync_quranenc_tafsir). شروطهم: النص من غير تعديل، وذكر الناشر والمصدر ورقم الإصدار،
+  ومن غير إعلانات غير لائقة (صفحات التفسير مفيهاش إعلانات أصلًا).
+- learning/data/quran_search.json.gz: نص المصحف بالرسم الإملائي من غير تشكيل من ويكي مصدر
+  (CC BY-SA)، للبحث بس ومش بيتعرض.
 """
 import gzip
 import json
@@ -17,7 +20,10 @@ from . import mushaf, quran
 
 DATA = Path(__file__).resolve().parent / 'data'
 
-TAFSIR_SOURCE = 'التفسير الميسر، إعداد نخبة من العلماء، مجمع الملك فهد لطباعة المصحف الشريف'
+TAFSIR_KEY = 'arabic_moyassar'
+TAFSIR_NAME = 'التفسير الميسر'
+TAFSIR_PUBLISHER = 'مجمع الملك فهد لطباعة المصحف الشريف'
+TAFSIR_URL = 'https://quranenc.com/ar/browse/arabic_moyassar'
 
 # أسماء مشهورة لبعض الآيات (الناس بتدوّر بيها)
 NAMES = {
@@ -31,10 +37,30 @@ NAMES = {
 }
 
 
-@lru_cache(maxsize=1)
 def _tafsir():
-    with gzip.open(DATA / 'tafsir_muyassar.json.gz', 'rt', encoding='utf-8') as f:
-        return json.load(f)
+    """{(سورة، آية): نص التفسير} من قاعدة البيانات، متخزن في الكاش ساعة (فاضي لو لسه متزامنش)"""
+    from django.core.cache import cache
+    key = f'tafsir:{TAFSIR_KEY}'
+    data = cache.get(key)
+    if data is None:
+        from .models import TafsirAyah, TafsirVersion
+        v = TafsirVersion.objects.filter(source=TAFSIR_KEY).first()
+        rows = TafsirAyah.objects.filter(source=TAFSIR_KEY).values_list('sura', 'aya', 'text')
+        data = {'map': {f'{s}:{a}': t for s, a, t in rows}, 'version': v.version if v else ''}
+        cache.set(key, data, 3600 if data['map'] else 300)
+    return data
+
+
+def tafsir(s, a):
+    """نص التفسير زي ما هو من QuranEnc، أو '' لو التفسير لسه متحمّلش"""
+    return _tafsir()['map'].get(f'{s}:{a}', '')
+
+
+def tafsir_source():
+    v = _tafsir()['version']
+    return {'name': TAFSIR_NAME, 'publisher': TAFSIR_PUBLISHER, 'url': TAFSIR_URL, 'version': v,
+            'text': f'{TAFSIR_NAME}، {TAFSIR_PUBLISHER}، عن موسوعة القرآن الكريم QuranEnc.com'
+                    + (f' (الإصدار {v})' if v else '')}
 
 
 @lru_cache(maxsize=1)
@@ -43,13 +69,12 @@ def _search_raw():
         return json.load(f)
 
 
-def tafsir(s, a):
-    return _tafsir()[s - 1][a - 1]
+_SMALL = re.compile('[\u06d6-\u06ed]')
 
 
 def plain(s, a):
-    """نص الآية بالرسم المبسّط من غير تشكيل (للوصف والمشاركة)"""
-    return re.sub(' +', ' ', _MARKS.sub('', _search_raw()['simple'][s - 1][a - 1])).strip()
+    """نص الآية العثماني من غير علامات الوقف والرموز الصغيرة (للوصف والمشاركة)"""
+    return re.sub(' +', ' ', _SMALL.sub('', dict(quran.verses(s, a, a))[a])).strip()
 
 
 def exists(s, a):
@@ -133,11 +158,10 @@ def norm(text):
 
 @lru_cache(maxsize=1)
 def _index():
-    raw = _search_raw()
     rows = []
-    for si, (sp, sm) in enumerate(zip(raw['spelled'], raw['simple']), start=1):
-        for ai, (x, y) in enumerate(zip(sp, sm), start=1):
-            rows.append((si, ai, f' {norm(x)} ', f' {norm(y)} '))
+    for si, verses in enumerate(_search_raw()['spelled'], start=1):
+        for ai, x in enumerate(verses, start=1):
+            rows.append((si, ai, f' {norm(x)} '))
     return rows
 
 
@@ -171,8 +195,8 @@ def search(q, limit=100):
     if len(nq.replace(' ', '')) < 2:
         return 0, []
     total, out = 0, []
-    for s, a, x, y in _index():
-        if nq in x or nq in y:
+    for s, a, x in _index():
+        if nq in x:
             total += 1
             if len(out) < limit:
                 out.append((s, a))
@@ -247,7 +271,7 @@ def juz(j):
         b = a2 if s == s2 else quran.ayah_count(s)
         segs.append({'s': s, 'name': quran.surah_name(s), 'from': a, 'to': b,
                      'whole': a == 1 and b == quran.ayah_count(s), 'verses': quran.verses(s, a, b)})
-    first_words = 'الم' if j == 1 else ' '.join(_MARKS.sub('', plain(s1, a1)).split()[:2])
+    first_words = 'الم' if j == 1 else ' '.join(_MARKS.sub('', plain(s1, a1)).replace('ٱ', 'ا').split()[:2])
     p1 = mushaf.JUZ_START[j - 1]
     p2 = mushaf.JUZ_START[j] - 1 if j < 30 else mushaf.TOTAL_PAGES
     return {'j': j, 'ord': _ORD[j - 1], 'famous': JUZ_FAMOUS.get(j, ''), 'first_words': first_words,

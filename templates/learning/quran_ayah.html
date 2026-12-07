@@ -42,11 +42,11 @@
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
   {% include 'learning/_player.html' with surah=ay.s from=ay.a to=ay.a verses=ay.verses %}
-  <div class="tafsir-box">
+  {% if ay.tafsir %}<div class="tafsir-box">
     <h2>تفسير الآية {{ ay.a }} من سورة {{ ay.name }} (التفسير الميسر)</h2>
     <p>{{ ay.tafsir }}</p>
-    <small>المصدر: {{ tafsir_source }}.</small>
-  </div>
+    <small>المصدر: <a href="{{ tafsir_source.url }}" rel="noopener" target="_blank">{{ tafsir_source.text }}</a>.</small>
+  </div>{% endif %}
   <nav class="ayah-nav" aria-label="التنقل بين الآيات">
     {% if ay.prev %}<a href="{{ ay.prev.url }}" rel="prev">→ {% if ay.prev.s != ay.s %}سورة {{ ay.prev.name }} {% endif %}الآية {{ ay.prev.a }}</a>{% endif %}
     <a class="mid" href="{% url 'quran_surah' ay.s %}#a{{ ay.a }}">📖 سورة {{ ay.name }} كاملة</a>

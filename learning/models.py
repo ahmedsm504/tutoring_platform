@@ -122,3 +122,31 @@ class StudentActivity(models.Model):
             n += 1
             d -= timedelta(days=1)
         return n
+
+
+class TafsirAyah(models.Model):
+    """تفسير آية من موسوعة القرآن الكريم QuranEnc.com (بيتحدّث لوحده من الـ API: manage.py sync_quranenc_tafsir).
+    النص بيتخزن ويتعرض زي ما هو من غير أي تعديل (من شروط QuranEnc)."""
+    source = models.CharField(max_length=40, db_index=True)
+    sura = models.PositiveSmallIntegerField()
+    aya = models.PositiveSmallIntegerField()
+    text = models.TextField()
+
+    class Meta:
+        unique_together = [('source', 'sura', 'aya')]
+        verbose_name = 'تفسير آية'
+        verbose_name_plural = 'تفسير الآيات (QuranEnc)'
+
+
+class TafsirVersion(models.Model):
+    """إصدار التفسير المخزّن من QuranEnc (لازم نذكر رقم الإصدار ونحدّث لآخر إصدار)"""
+    source = models.CharField(max_length=40, unique=True)
+    title = models.CharField(max_length=200, blank=True, default='')
+    version = models.CharField(max_length=40, blank=True, default='')
+    last_update = models.CharField(max_length=40, blank=True, default='')
+    count = models.PositiveIntegerField(default=0)
+    synced_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'إصدار التفسير'
+        verbose_name_plural = 'إصدارات التفسير (QuranEnc)'
