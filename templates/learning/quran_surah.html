@@ -46,10 +46,11 @@
     {% if next %}<a href="{% url 'quran_surah' next.id %}" rel="next">سورة {{ next.name }} ←</a>{% endif %}
   </nav>
   <section class="ayat-grid" aria-labelledby="ayat-title" style="margin-top:22px;"><h2 id="ayat-title" style="font-size:1.2rem;">تفسير آيات سورة {{ meta.name }} آية آية</h2>
-    <p style="margin:0 0 8px;color:var(--muted);">اختار رقم الآية تقرأ تفسيرها الميسر وتسمعها لوحدها.</p>
+    <p style="margin:0 0 8px;color:var(--muted);">اختار رقم الآية تقرأ تفسيرها الميسر وتسمعها لوحدها، أو <a href="{% url 'quran_surah_tafsir' meta.id %}"><strong>اقرأ تفسير سورة {{ meta.name }} كاملة في صفحة واحدة</strong></a>.</p>
     <ul class="ayat-links">{% for n, t in verses %}<li><a href="{% url 'quran_ayah' meta.id n %}" aria-label="تفسير الآية {{ n }}">{{ n }}</a></li>{% endfor %}</ul></section>
   {% include 'includes/hifz_quiz.html' with n=meta.id name=meta.name %}
   <p class="tm-entry" style="margin:16px 0 0;"><a class="btn btn-primary" href="{% url 'quran_tasmee' %}?s={{ meta.id }}">🎙️ سمّع سورة {{ meta.name }} من حفظك بصوتك</a> <span style="color:var(--muted);font-size:.9rem;">الآيات بتظهر وانت بتقرا، والكلمة اللي تنساها بتتعلّم.</span></p>
+  <p style="margin:10px 0 0;"><a class="btn btn-primary" href="{% url 'quran_surah_tafsir' meta.id %}">📘 تفسير سورة {{ meta.name }} كاملة آية آية</a></p>
   {% if hifz_url %}<p style="margin:10px 0 0;"><a class="btn" href="{{ hifz_url }}">📅 طريقة حفظ سورة {{ meta.name }}: خطة بالأيام والمتشابهات</a></p>{% endif %}
   {% if kids_article %}<p style="margin:18px 0 0;"><a class="btn btn-gold" href="{{ kids_article.0 }}">🧒 شرح سورة {{ meta.name }} للأطفال بقصة وأنشطة</a> <a class="btn" href="{% url 'quran_kids' %}">كل السور للأطفال</a></p>{% endif %}
   {% if surah_articles %}<aside class="related-learn" aria-labelledby="surah-art-title"><h2 id="surah-art-title" style="font-size:1.2rem;">عن سورة {{ meta.name }} في مدونتنا</h2>

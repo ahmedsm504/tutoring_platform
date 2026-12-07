@@ -859,7 +859,7 @@ class AyahPagesTests(TestCase):
         from config.sitemaps import AyahSitemap
         sm = AyahSitemap()
         items = sm.items()
-        self.assertEqual(len(items), 6237 + 4 + 42)   # + صفحات الأذكار الأربعة + الأربعين النووية
+        self.assertEqual(len(items), 6237 + 4 + 42 + 114 + 30)   # + الأذكار + الأربعين النووية + تفسير السور + الأجزاء
         self.assertEqual(sm.priority('/quran/2/255/'), 0.8)
         self.assertEqual(sm.priority('/quran/2/1/'), 0.5)
         self.assertEqual(sm.priority('/adhkar/morning/'), 0.9)
@@ -986,3 +986,61 @@ class NawawiTests(TestCase):
         desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
         self.assertLessEqual(len(desc), 160)
         self.assertEqual(self.client.get('/kids/nawawi/43/').status_code, 404)
+
+
+class TafsirJuzTests(TestCase):
+    """تفسير السورة كاملة + صفحات الأجزاء + ربط الآيات بالمقالات"""
+
+    def test_juz_cover_quran(self):
+        from learning import ayah, quran
+        self.assertEqual(sum(ayah.juz(j)['ayat'] for j in range(1, 31)), 6236)
+        for j in range(1, 30):
+            self.assertEqual(ayah.next_ayah(*ayah.juz(j)['end']), ayah.juz(j + 1)['start'])
+        self.assertEqual(ayah.juz(30)['famous'], 'جزء عمّ')
+        self.assertEqual(ayah.juz(30)['pages'], (582, 604))
+        self.assertEqual(ayah.juz(1)['segs'][0]['name'], quran.surah_name(1))
+
+    def test_pages(self):
+        import re
+        for url, needle in (('/quran/18/tafsir/', 'تفسير سورة الكهف'), ('/quran/tafsir/', '/quran/114/tafsir/'),
+                            ('/quran/juz/', '/quran/juz/30/'), ('/quran/juz/30/', 'جزء عمّ'),
+                            ('/quran/juz/16/', 'سورة مريم')):
+            r = self.client.get(url)
+            self.assertContains(r, needle)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
+            self.assertLessEqual(len(desc), 160, url)
+        for j in range(1, 31):
+            html = self.client.get(f'/quran/juz/{j}/').content.decode()
+            desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+            self.assertLessEqual(len(desc), 160, j)
+        html = self.client.get('/quran/112/tafsir/').content.decode()
+        for a in range(1, 5):
+            self.assertIn(f'href="/quran/112/{a}/"', html)
+        for bad in ('/quran/115/tafsir/', '/quran/juz/0/', '/quran/juz/31/'):
+            self.assertEqual(self.client.get(bad).status_code, 404)
+        self.assertContains(self.client.get('/quran/18/'), '/quran/18/tafsir/')
+
+    def test_article_index(self):
+        from blog.models import Post
+        from django.core.cache import cache
+        from learning import ayah
+        from blog.models import Category
+        from django.contrib.auth import get_user_model
+        from django.utils import timezone
+        u = get_user_model().objects.create_user('kursi_author', 'ka@example.com', 'x-Pass-12345')
+        cat, _ = Category.objects.get_or_create(slug='tafsir-test', defaults={'name': 'تفسير'})
+        p = Post.objects.create(title='مقال تجربة عن آية الكرسي', slug='kursi-test', status='published', author=u,
+                                category=cat, published_at=timezone.now() - timezone.timedelta(days=30),
+                                content='قال تعالى ﴿ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ﴾ [البقرة: 255]')
+        cache.delete('ayah:articles:v1')
+        self.assertIn(('/blog/kursi-test/', p.title), ayah.articles_for(2, 255))
+        self.assertIn(('/blog/kursi-test/', p.title), ayah.articles_for_surah(2, limit=10000))
+        self.assertContains(self.client.get('/quran/2/255/'), '/blog/kursi-test/')
+        cache.delete('ayah:articles:v1')
+
+    def test_ayah_links_filter(self):
+        from core.templatetags.content_tags import ayah_links
+        html = ayah_links('<p>﴿x﴾ [الإخلاص: 1] و[الإخلاص: 1] و[البقرة: 999]</p>')
+        self.assertEqual(html.count('href="/quran/112/1/"'), 1)
+        self.assertNotIn('ayah-play', html)
+        self.assertNotIn('/quran/2/999/', html)

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}الجزء {{ d.j }}{% if d.famous %} ({{ d.famous }}){% endif %} من القرآن مكتوب كامل بالتشكيل | العجمي{% endblock %}
+{% block meta_description %}الجزء {{ d.ord }} من القرآن الكريم{% if d.famous %} ({{ d.famous }}){% endif %} مكتوب كامل بالرسم العثماني: من سورة {{ d.start_name }} آية {{ d.start.1 }} إلى سورة {{ d.end_name }} آية {{ d.end.1 }}، صفحة {{ d.pages.0 }}–{{ d.pages.1 }}، مع تفسير كل آية.{% endblock %}
+{% block meta_keywords %}الجزء {{ d.j }} من القرآن, الجزء {{ d.ord }} مكتوب, جزء {{ d.first_words }}{% if d.famous %}, {{ d.famous }} مكتوب, {{ d.famous }} كامل{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_juz' d.j %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">
+{% if prev %}<link rel="prev" href="{% url 'quran_juz' prev.j %}">{% endif %}{% if next %}<link rel="next" href="{% url 'quran_juz' next.j %}">{% endif %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"أجزاء القرآن","item":"{{ SITE_URL }}{% url 'quran_juz_index' %}"},{"@type":"ListItem","position":3,"name":"الجزء {{ d.j }}","item":"{{ SITE_URL }}{% url 'quran_juz' d.j %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.jz-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:0;list-style:none}
+.jz-facts li{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:.88rem}
+.jz-toc{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 18px;list-style:none}
+.jz-toc a{display:inline-block;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);text-decoration:none;font-size:.9rem}
+.jz-seg{margin:0 0 18px;padding:16px 18px;border-radius:18px;background:#fffdf7;border:1px solid var(--line);scroll-margin-top:90px}
+.jz-seg h2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.15rem;margin:0 0 10px}
+.jz-seg h2 small{font-size:.85rem;font-weight:600}
+.jz-text{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:1.5rem;line-height:2.4;text-align:justify;margin:0;color:var(--ink)}
+.jz-text a.ayah-num{text-decoration:none}
+.jz-basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:1.45rem;color:var(--green);margin:0 0 8px}
+.jz-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
+.jz-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
+.jz-nav .nx{grid-column:2}
+@media (max-width:560px){.jz-text{font-size:1.35rem}.jz-seg{padding:14px 12px}}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_juz_index' %}">أجزاء القرآن</a></li><li aria-current="page">الجزء {{ d.j }}</li></ol>
+  <h1>الجزء {{ d.ord }}{% if d.famous %} ({{ d.famous }}){% else %} «{{ d.first_words }}»{% endif %} مكتوب كامل</h1>
+  <p>من سورة {{ d.start_name }} آية {{ d.start.1 }} إلى سورة {{ d.end_name }} آية {{ d.end.1 }}، بالرسم العثماني. اضغط على رقم أي آية تفتح تفسيرها وتسمعها.</p>
+  <ul class="jz-facts"><li>{{ d.ayat }} آية</li><li>صفحة {{ d.pages.0 }}–{{ d.pages.1 }}</li><li>{{ d.segs|length }} {% if d.segs|length == 1 %}سورة{% else %}سور{% endif %}</li></ul>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  {% if d.segs|length > 8 %}<details class="jz-more" style="margin:0 0 18px;"><summary style="cursor:pointer;font-weight:700;">📑 سور الجزء ({{ d.segs|length }} سورة): اضغط تختار</summary><ul class="jz-toc" style="margin-top:10px;">{% for g in d.segs %}<li><a href="#s{{ g.s }}">سورة {{ g.name }}</a></li>{% endfor %}</ul></details>
+  {% elif d.segs|length > 1 %}<ul class="jz-toc">{% for g in d.segs %}<li><a href="#s{{ g.s }}">سورة {{ g.name }}</a></li>{% endfor %}</ul>{% endif %}
+  {% for g in d.segs %}
+  <section class="jz-seg" id="s{{ g.s }}" aria-labelledby="h{{ g.s }}">
+    <h2 id="h{{ g.s }}"><span>سورة {{ g.name }}{% if not g.whole %} <small>(الآيات {{ g.from }}–{{ g.to }})</small>{% endif %}</span>
+      <small><a href="{% url 'quran_surah' g.s %}{% if g.from > 1 %}#a{{ g.from }}{% endif %}">🎧 استمع</a> · <a href="{% url 'quran_surah_tafsir' g.s %}{% if g.from > 1 %}#a{{ g.from }}{% endif %}">📘 التفسير</a></small></h2>
+    {% if g.from == 1 and g.s != 1 and g.s != 9 %}<p class="jz-basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}
+    <p class="jz-text" lang="ar">{% for n, t in g.verses %}{{ t }} <a class="ayah-num" href="{% url 'quran_ayah' g.s n %}" aria-label="تفسير الآية {{ n }}">{{ n }}</a> {% endfor %}</p>
+  </section>
+  {% endfor %}
+  <nav class="jz-nav" aria-label="الأجزاء">
+    {% if prev %}<a href="{% url 'quran_juz' prev.j %}">→ الجزء {{ prev.j }}</a>{% endif %}
+    {% if next %}<a class="nx" href="{% url 'quran_juz' next.j %}">الجزء {{ next.j }} ←</a>{% endif %}
+  </nav>
+  <p style="margin-top:16px;"><a class="btn" href="{% url 'quran_juz_index' %}">📚 كل أجزاء القرآن</a> <a class="btn" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن</a></p>
+  {% include 'includes/share_bar.html' with title='الجزء '|add:d.ord|add:' من القرآن مكتوب كامل' %}
+  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">نص الآيات: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>). تقسيم الأجزاء والصفحات حسب مصحف المدينة.</p>
+  <div class="inline-cta" style="margin-top:22px;"><p><strong>عايز تحفظ الجزء ده بالتجويد مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=juz-{{ d.j }}">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}
