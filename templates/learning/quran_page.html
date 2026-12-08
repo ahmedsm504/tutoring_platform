@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}صفحة {{ d.p }} من المصحف الشريف مكتوبة ({{ d.names|join:' و' }}) مع التفسير | العجمي{% endblock %}
+{% block meta_description %}صفحة {{ d.p }} من مصحف المدينة مكتوبة بالرسم العثماني: سورة {{ d.names.0 }} من الآية {{ d.start.1 }}، في الجزء {{ d.juz }}، مع التفسير الميسر لكل آية ورابط الاستماع.{% endblock %}
+{% block meta_keywords %}صفحة {{ d.p }} من المصحف, صفحة {{ d.p }} من القرآن, المصحف صفحة صفحة, تفسير صفحة {{ d.p }}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_page' d.p %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">
+{% if prev %}<link rel="prev" href="{% url 'quran_page' prev %}">{% endif %}{% if next %}<link rel="next" href="{% url 'quran_page' next %}">{% endif %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"المصحف صفحة صفحة","item":"{{ SITE_URL }}{% url 'quran_pages' %}"},{"@type":"ListItem","position":3,"name":"صفحة {{ d.p }}","item":"{{ SITE_URL }}{% url 'quran_page' d.p %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.mp-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:0;list-style:none}
+.mp-facts li{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:.88rem}
+.mp-sheet{padding:18px 20px;border-radius:18px;background:#fffdf7;border:1px solid var(--line)}
+.mp-sheet h2{font-size:1.1rem;margin:0 0 8px;text-align:center;color:var(--green)}
+.mp-basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:1.45rem;color:var(--green);margin:0 0 8px}
+.mp-text{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:1.55rem;line-height:2.45;text-align:justify;margin:0 0 12px}
+.mp-text a.ayah-num{text-decoration:none}
+.mp-tafsir{margin:18px 0 0}
+.mp-tafsir details{padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin:0 0 8px}
+.mp-tafsir summary{cursor:pointer;font-weight:700}
+.mp-tafsir p{margin:8px 0 0;line-height:2}
+.mp-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:18px 0 0;align-items:center}
+.mp-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
+.mp-nav .nx{grid-column:3}
+.mp-go{display:flex;gap:6px;justify-content:center}
+.mp-go input{width:80px;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit;text-align:center;background:var(--surface);color:var(--ink)}
+@media (max-width:560px){.mp-text{font-size:1.38rem}.mp-sheet{padding:14px 12px}.mp-nav{grid-template-columns:1fr 1fr}.mp-go{grid-column:1/-1;grid-row:2}.mp-nav .nx{grid-column:2}}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_pages' %}">المصحف صفحة صفحة</a></li><li aria-current="page">صفحة {{ d.p }}</li></ol>
+  <h1>صفحة {{ d.p }} من المصحف الشريف</h1>
+  <p>الصفحة {{ d.p }} من مصحف المدينة ({{ total }} صفحة) مكتوبة بالرسم العثماني، وتحتها تفسير كل آية.</p>
+  <ul class="mp-facts"><li>الجزء {{ d.juz }}</li><li>{% for n in d.names %}سورة {{ n }}{% if not forloop.last %} و{% endif %}{% endfor %}</li><li>{{ d.ayat }} آية</li></ul>
+</div></header>
+<section class="section"><div class="container" style="max-width:860px;">
+  <div class="mp-sheet">
+    {% for g in segs %}
+      {% if g.from == 1 %}<h2>سورة {{ g.name }}</h2>{% if g.s != 1 and g.s != 9 %}<p class="mp-basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}{% endif %}
+      <p class="mp-text" lang="ar">{% for a, t, tf in g.rows %}{{ t }} <a class="ayah-num" href="{% url 'quran_ayah' g.s a %}" aria-label="الآية {{ a }}">{{ a }}</a> {% endfor %}</p>
+    {% endfor %}
+  </div>
+  <nav class="mp-nav" aria-label="صفحات المصحف">
+    {% if prev %}<a href="{% url 'quran_page' prev %}" rel="prev">→ صفحة {{ prev }}</a>{% else %}<span></span>{% endif %}
+    <form class="mp-go" method="get" action="{% url 'quran_pages' %}"><label class="sr-only" for="mp-p">رقم الصفحة</label><input id="mp-p" name="p" type="number" min="1" max="{{ total }}" placeholder="{{ d.p }}"><button class="btn" type="submit">اذهب</button></form>
+    {% if next %}<a class="nx" href="{% url 'quran_page' next %}" rel="next">صفحة {{ next }} ←</a>{% endif %}
+  </nav>
+  <section class="mp-tafsir" aria-labelledby="tf-h"><h2 id="tf-h" style="font-size:1.15rem;">تفسير صفحة {{ d.p }}</h2>
+    {% for g in segs %}{% for a, t, tf in g.rows %}{% if tf %}<details><summary>{{ g.name }} {{ a }}</summary><p>{{ tf }}</p></details>{% endif %}{% endfor %}{% endfor %}
+    <p style="color:var(--muted);font-size:.85rem;">التفسير: <a href="{{ tafsir_source.url }}" rel="noopener" target="_blank">{{ tafsir_source.text }}</a>.</p>
+  </section>
+  <p style="margin-top:14px;"><a class="btn btn-primary" href="{% url 'quran_surah' d.start.0 %}#a{{ d.start.1 }}">🎧 استمع للصفحة من أول آية</a> <a class="btn" href="{% url 'quran_juz' d.juz %}">📚 الجزء {{ d.juz }} كامل</a> <a class="btn" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن</a></p>
+  {% include 'includes/share_bar.html' with title=share_title %}
+  <div class="inline-cta" style="margin-top:22px;"><p><strong>عايز تحفظ صفحة كل يوم مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=page-{{ d.p }}">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}

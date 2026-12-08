@@ -433,6 +433,19 @@ class EnQuranSitemap(Sitemap):
         return 0.5 if obj.count('/') == 5 and not obj.startswith('/en/quran/juz/') else 0.7
 
 
+class MushafPagesSitemap(Sitemap):
+    """صفحات المصحف الـ 604 (/quran/page/N/)"""
+    protocol = 'https'
+    changefreq = 'yearly'
+    priority = 0.5
+
+    def items(self):
+        return ['/quran/page/'] + [f'/quran/page/{p}/' for p in range(1, 605)]
+
+    def location(self, obj):
+        return obj
+
+
 class QuranTopicsSitemap(Sitemap):
     """«آيات عن …» بالعربي (/quran/topics/)"""
     protocol = 'https'

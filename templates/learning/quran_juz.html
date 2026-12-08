@@ -50,7 +50,7 @@
     {% if prev %}<a href="{% url 'quran_juz' prev.j %}">→ الجزء {{ prev.j }}</a>{% endif %}
     {% if next %}<a class="nx" href="{% url 'quran_juz' next.j %}">الجزء {{ next.j }} ←</a>{% endif %}
   </nav>
-  <p style="margin-top:16px;"><a class="btn" href="{% url 'quran_juz_index' %}">📚 كل أجزاء القرآن</a> <a class="btn" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن</a></p>
+  <p style="margin-top:16px;"><a class="btn" href="{% url 'quran_juz_index' %}">📚 كل أجزاء القرآن</a> <a class="btn" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن</a> <a class="btn" href="{% url 'quran_page' d.pages.0 %}">📄 اقرأ الجزء صفحة صفحة</a></p>
   {% include 'includes/share_bar.html' with title='الجزء '|add:d.ord|add:' من القرآن مكتوب كامل' %}
   <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">نص الآيات: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>). تقسيم الأجزاء والصفحات حسب مصحف المدينة.</p>
   <div class="inline-cta" style="margin-top:22px;"><p><strong>عايز تحفظ الجزء ده بالتجويد مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=juz-{{ d.j }}">احجز حلقة تجريبية مجانية</a></div>

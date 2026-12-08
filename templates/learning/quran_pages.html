@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}المصحف صفحة صفحة: 604 صفحة مكتوبة مع التفسير | العجمي{% endblock %}
+{% block meta_description %}اقرأ القرآن الكريم صفحة صفحة كما في مصحف المدينة (604 صفحة) مكتوبًا بالرسم العثماني، مع تفسير آيات كل صفحة. اكتب رقم الصفحة أو اخترها من الجزء.{% endblock %}
+{% block meta_keywords %}المصحف صفحة صفحة, صفحات المصحف, مصحف المدينة 604 صفحة, قراءة صفحة من القرآن يوميا{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_pages' %}{% endblock %}
+{% block extra_css %}
+<style>
+.mpi-go{display:flex;gap:8px;max-width:360px;margin:0 0 18px}
+.mpi-go input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink)}
+.mpi-juz{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.mpi-juz summary{cursor:pointer;font-weight:700}
+.mpi-juz ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:10px 0 0}
+.mpi-juz a{display:inline-block;min-width:40px;text-align:center;padding:6px 8px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:.9rem}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">المصحف صفحة صفحة</li></ol>
+  <h1>المصحف صفحة صفحة</h1>
+  <p>القرآن الكريم مقسم كما في مصحف المدينة إلى 604 صفحة. اكتب رقم الصفحة أو افتح الجزء واختار الصفحة.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:960px;">
+  <form class="mpi-go" method="get"><label class="sr-only" for="mpi-p">رقم الصفحة</label><input id="mpi-p" name="p" type="number" min="1" max="604" placeholder="رقم الصفحة (1–604)"><button class="btn btn-primary" type="submit">افتح الصفحة</button></form>
+  {% for d in juzs %}<details class="mpi-juz"{% if forloop.first %} open{% endif %}><summary>الجزء {{ d.j }}{% if d.famous %} ({{ d.famous }}){% endif %}: صفحة {{ d.pages.0 }}–{{ d.pages|last }}</summary>
+    <ul>{% for p in d.pages %}<li><a href="{% url 'quran_page' p %}">{{ p }}</a></li>{% endfor %}</ul></details>{% endfor %}
+  <p style="margin-top:18px;"><a class="btn" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن</a> <a class="btn" href="{% url 'quran_juz_index' %}">📚 أجزاء القرآن</a></p>
+</div></section>
+{% endblock %}
