@@ -409,6 +409,22 @@ def quran_surah_tafsir(request, n):
     })
 
 
+def quran_topics(request):
+    """«آيات عن …»: فهرس المواضيع (learning/topics.py)"""
+    from . import topics
+    return render(request, 'learning/quran_topics.html', {'topics': topics.all_topics(), 'ALT_URL': '/en/quran/topics/'})
+
+
+def quran_topic(request, slug):
+    from . import ayah, topics
+    t = topics.topic(slug)
+    if not t:
+        raise Http404
+    return render(request, 'learning/quran_topic.html', {
+        't': t, 'others': [x for x in topics.all_topics() if x['slug'] != slug],
+        'tafsir_source': ayah.tafsir_source(), 'ALT_URL': f'/en/quran/topics/{slug}/'})
+
+
 def quran_tafsir_index(request):
     """فهرس التفسير الميسر: رابط لتفسير كل سورة كاملة"""
     return render(request, 'learning/quran_tafsir_index.html', {'surahs': quran.index()})

@@ -95,7 +95,26 @@ def en_juz(request, j):
         'prev': j - 1 if j > 1 else None, 'next': j + 1 if j < 30 else None, 'ALT_URL': f'/quran/juz/{j}/'})
 
 
+def en_topics(request):
+    from . import topics
+    return render(request, 'en/quran_topics.html', {'topics': topics.all_topics(), 'ALT_URL': '/quran/topics/'})
+
+
+def en_topic(request, slug):
+    from . import topics
+    t = topics.topic(slug, lang='en')
+    if not t:
+        raise Http404
+    for r in t['rows']:
+        r['surah_en'] = SURAH_EN[r['s'] - 1][0]
+    return render(request, 'en/quran_topic.html', {
+        't': t, 'ok': ayah.has_translation(), 'src': ayah.translation_source(),
+        'others': [x for x in topics.all_topics() if x['slug'] != slug], 'ALT_URL': f'/quran/topics/{slug}/'})
+
+
 def all_urls():
+    from .topics import TOPICS
     return (['/en/quran/juz/'] + [f'/en/quran/juz/{j}/' for j in range(1, 31)]
+            + ['/en/quran/topics/'] + [f'/en/quran/topics/{t[0]}/' for t in TOPICS]
             + [f'/en/quran/{m["id"]}/' for m in quran.index()]
             + [f'/en/quran/{m["id"]}/{a}/' for m in quran.index() for a in range(1, m['count'] + 1)])

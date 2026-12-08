@@ -428,7 +428,23 @@ class EnQuranSitemap(Sitemap):
         return obj
 
     def priority(self, obj):
+        if obj.startswith('/en/quran/topics/'):
+            return 0.8
         return 0.5 if obj.count('/') == 5 and not obj.startswith('/en/quran/juz/') else 0.7
+
+
+class QuranTopicsSitemap(Sitemap):
+    """«آيات عن …» بالعربي (/quran/topics/)"""
+    protocol = 'https'
+    changefreq = 'monthly'
+    priority = 0.8
+
+    def items(self):
+        from learning.topics import TOPICS
+        return ['/quran/topics/'] + [f'/quran/topics/{t[0]}/' for t in TOPICS]
+
+    def location(self, obj):
+        return obj
 
 
 class PlannerSitemap(Sitemap):

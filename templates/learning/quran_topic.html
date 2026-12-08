@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}آيات عن {{ t.ar }} في القرآن الكريم مكتوبة مع التفسير | العجمي{% endblock %}
+{% block meta_description %}{{ t.count }} آية عن {{ t.ar }} في القرآن الكريم مكتوبة بالرسم العثماني مع تفسير كل آية بالتفسير الميسر واسم السورة ورقم الآية، مرتبة حسب ترتيب المصحف.{% endblock %}
+{% block meta_keywords %}آيات عن {{ t.ar }}, آيات قرآنية عن {{ t.ar }}, {{ t.ar }} في القرآن, آيات {{ t.ar }} مع التفسير{% endblock %}
+{% block og_title %}آيات عن {{ t.ar }} في القرآن الكريم{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_topic' t.slug %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"آيات حسب الموضوع","item":"{{ SITE_URL }}{% url 'quran_topics' %}"},{"@type":"ListItem","position":3,"name":"آيات عن {{ t.ar }}","item":"{{ SITE_URL }}{% url 'quran_topic' t.slug %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.tp-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.tp{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.tp .q{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:1.45rem;line-height:2.3;margin:0}
+.tp .r{display:inline-block;margin-top:4px;font-weight:700;font-size:.92rem}
+.tp details{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.tp summary{cursor:pointer;color:var(--green);font-weight:700;font-size:.92rem}
+.tp details p{margin:8px 0 0;line-height:2}
+.tp-others{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:8px 0 0;list-style:none}
+.tp-others a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);text-decoration:none;font-size:.92rem}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_topics' %}">آيات حسب الموضوع</a></li><li aria-current="page">{{ t.ar }}</li></ol>
+  <h1>آيات عن {{ t.ar }} في القرآن الكريم</h1>
+  <p>{{ t.desc_ar }}</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <p style="color:var(--muted);">هنا {{ t.count }} آية ذُكر فيها لفظ «{{ t.ar }}» أو مشتقاته، مرتبة حسب ترتيب المصحف. اضغط «التفسير» تحت أي آية تقرأ معناها، أو اسم السورة تفتح صفحة الآية وتسمعها.</p>
+  <ol class="tp-list">
+    {% for r in t.rows %}<li class="tp">
+      <p class="q" lang="ar">﴿{{ r.text }}﴾</p>
+      <a class="r" href="{% url 'quran_ayah' r.s r.a %}">[{{ r.surah }}: {{ r.a }}]</a>
+      {% if r.tafsir %}<details><summary>التفسير</summary><p>{{ r.tafsir }}</p></details>{% endif %}
+    </li>{% endfor %}
+  </ol>
+  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">التفسير: <a href="{{ tafsir_source.url }}" rel="noopener" target="_blank">{{ tafsir_source.text }}</a>. نص الآيات: QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>).</p>
+  {% include 'includes/share_bar.html' with title='آيات عن '|add:t.ar|add:' في القرآن الكريم' %}
+  <h2 style="font-size:1.15rem;margin-top:24px;">آيات عن مواضيع تانية</h2>
+  <ul class="tp-others">{% for o in others %}<li><a href="{% url 'quran_topic' o.slug %}">آيات عن {{ o.ar }}</a></li>{% endfor %}</ul>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>عايز تحفظ القرآن وتفهم معانيه مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=topic-{{ t.slug }}">احجز حلقة تجريبية مجانية</a></div>
+</div></section>
+{% endblock %}

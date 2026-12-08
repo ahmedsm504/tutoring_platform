@@ -1283,6 +1283,38 @@ class QuranEncBrowseAndEnglishTests(TestCase):
     def test_sitemap(self):
         from config.sitemaps import EnQuranSitemap
         sm = EnQuranSitemap()
-        self.assertEqual(len(sm.items()), 1 + 30 + 114 + 6236)
+        self.assertEqual(len(sm.items()), 1 + 30 + 114 + 6236 + 1 + 17)   # + آيات حسب الموضوع
         self.assertEqual(sm.priority('/en/quran/2/255/'), 0.5)
         self.assertEqual(sm.priority('/en/quran/2/'), 0.7)
+
+
+class QuranTopicsTests(TestCase):
+    """«آيات عن …» بالعربي والإنجليزي"""
+
+    def test_lists(self):
+        from learning import topics
+        for t in topics.TOPICS:
+            refs = topics.ayat(t[0])
+            self.assertGreaterEqual(len(refs), 5, t[0])
+            self.assertEqual(list(refs), sorted(refs), t[0])
+        self.assertIn((39, 53), topics.ayat('hope'))
+        self.assertNotIn((6, 85), topics.ayat('hope'))        # «وإلياس» مش يأس
+        self.assertNotIn((82, 7), topics.ayat('justice'))     # «فعدلك» بمعنى سوّاك
+        self.assertNotIn((2, 89), topics.ayat('tawbah'))      # «كتاب» مش توبة
+        self.assertIn((17, 23), topics.ayat('parents'))
+        self.assertIn((2, 183), topics.ayat('fasting'))
+
+    def test_pages(self):
+        import re
+        for url, needle in (('/quran/topics/', '/quran/topics/patience/'), ('/quran/topics/patience/', 'آيات عن الصبر'),
+                            ('/en/quran/topics/', '/en/quran/topics/parents/'),
+                            ('/en/quran/topics/parents/', 'Honouring Parents')):
+            r = self.client.get(url)
+            self.assertContains(r, needle)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
+            self.assertLessEqual(len(desc), 160, url)
+        html = self.client.get('/quran/topics/parents/').content.decode()
+        self.assertIn('href="/quran/17/23/"', html)
+        self.assertIn('/en/quran/topics/parents/', html)   # hreflang
+        for bad in ('/quran/topics/nope/', '/en/quran/topics/nope/'):
+            self.assertEqual(self.client.get(bad).status_code, 404)

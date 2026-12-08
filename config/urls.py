@@ -14,7 +14,7 @@ from core.seo_opportunities import seo_opportunities
 
 from .robots_view import llms_txt, robots_txt
 from .sitemaps import (CoursesSitemap, KidsExtrasSitemap, BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
-                       AyahSitemap, EnQuranSitemap, JobSitemap, PlannerSitemap, QuranSitemap, StaticViewSitemap, VideoSitemap)
+                       AyahSitemap, EnQuranSitemap, QuranTopicsSitemap, JobSitemap, PlannerSitemap, QuranSitemap, StaticViewSitemap, VideoSitemap)
 
 
 def indexnow_key(request):
@@ -36,6 +36,7 @@ sitemaps = {
     'quran': QuranSitemap,
     'ayat': AyahSitemap,
     'en-quran': EnQuranSitemap,
+    'quran-topics': QuranTopicsSitemap,
     'quran-tools': PlannerSitemap,
     'jobs': JobSitemap,
     'videos': VideoSitemap,
