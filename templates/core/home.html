@@ -159,6 +159,12 @@
     <div class="section-head center"><h2 id="tools-title">🎁 أدوات ومسابقات مجانية للعيلة كلها</h2>
       <p>اتعلّم التجويد، وسمّع حفظك بصوتك، وخلّي ولادك يحبوا حكايات القرآن. كله مجاني ومن غير تسجيل.</p></div>
     {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS %}
+    {% if votd %}<div class="votd" aria-labelledby="votd-h">
+      <h3 id="votd-h">📖 آية اليوم</h3>
+      <p class="votd-q" lang="ar">﴿{{ votd.text }}﴾</p>
+      <p class="votd-r"><a href="{% url 'quran_ayah' votd.s votd.a %}">[{{ votd.surah }}: {{ votd.a }}]</a></p>
+      {% if votd.tafsir %}<p class="votd-t">{{ votd.tafsir }} <a href="{% url 'quran_ayah' votd.s votd.a %}">اقرأ التفسير كامل واسمع الآية ←</a></p>{% endif %}
+    </div>{% endif %}
     <ul class="home-quick" aria-label="القرآن والأذكار">
       <li><a href="{% url 'quran_tafsir_index' %}">📘 التفسير الميسر سورة سورة</a></li>
       <li><a href="{% url 'quran_juz_index' %}">📚 أجزاء القرآن مكتوبة</a></li>

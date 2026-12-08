@@ -106,7 +106,16 @@ def home(request):
         faq_ldjson=json.dumps(sc.faq_schema(), ensure_ascii=False).replace('<', '\\u003c'),
         latest_posts=latest,
         latest_videos=_latest_videos(),
+        votd=_votd(),
     ))
+
+
+def _votd():
+    try:
+        from learning.topics import verse_of_day
+        return verse_of_day()
+    except Exception:   # آية اليوم إضافة: لو حصل أي خطأ الصفحة الرئيسية تفضل شغالة
+        return None
 
 
 def _latest_videos(lang=None):

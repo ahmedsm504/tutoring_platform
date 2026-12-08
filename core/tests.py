@@ -2608,3 +2608,18 @@ class SpeedAndSitemapIndexTests(TestCase):
         self.assertEqual(self.client.get('/sitemap-nope.xml').status_code, 404)
         self.assertIn('Sitemap: ', self.client.get('/robots.txt').content.decode())
         self.assertIn('sitemap-index.xml', self.client.get('/robots.txt').content.decode())
+
+
+class VerseOfDayTests(TestCase):
+    """آية اليوم في الرئيسية"""
+
+    def test_home(self):
+        import datetime
+        from learning.topics import verse_of_day
+        a, b = verse_of_day(datetime.date(2026, 1, 1)), verse_of_day(datetime.date(2026, 1, 2))
+        self.assertNotEqual((a['s'], a['a']), (b['s'], b['a']))
+        v = verse_of_day()
+        html = self.client.get('/').content.decode()
+        self.assertIn('آية اليوم', html)
+        self.assertIn(f'href="/quran/{v["s"]}/{v["a"]}/"', html)
+        self.assertEqual(self.client.get('/en/').status_code, 200)

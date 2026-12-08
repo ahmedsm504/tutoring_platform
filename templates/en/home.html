@@ -59,6 +59,11 @@
     <div class="section-head center"><h2 id="tools-title">🎁 Free Quran tools for the whole family</h2>
       <p>Learn Tajweed, test your memorization by voice and plan your hifz or khatam. All free, no sign-up.</p></div>
     {% include 'includes/tool_cards.html' with tools=FEATURED_TOOLS %}
+    {% if votd %}<div class="votd" dir="ltr" aria-labelledby="votd-h">
+      <h3 id="votd-h">📖 Verse of the day</h3>
+      <p class="votd-q" lang="ar" dir="rtl">{{ votd.text }}</p>
+      <p class="votd-t">{{ votd.en }} <a href="{% url 'en_quran_ayah' votd.s votd.a %}">{{ votd.surah_en }} {{ votd.s }}:{{ votd.a }} →</a></p>
+    </div>{% endif %}
     <p class="tools-more"><a class="btn btn-ghost" href="{% url 'en_free_tools' %}">All free tools ({{ TOOLS_COUNT }}) →</a></p>
   </div>
 </section>

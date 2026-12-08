@@ -115,5 +115,20 @@ def topic(slug, lang='ar', with_text=True):
     return d
 
 
+DAILY_POOL = ('hope', 'mercy', 'patience', 'gratitude', 'tawakkul', 'istighfar', 'parents', 'ihsan')
+
+
+def verse_of_day(day=None):
+    """آية اليوم: آية ثابتة طول اليوم من مواضيع الأمل والرحمة والصبر... (نفس الآية لكل الزوار)"""
+    import datetime
+    day = day or datetime.date.today()
+    pool = sorted({ref for slug in DAILY_POOL for ref in ayat(slug)})
+    s, a = pool[day.toordinal() % len(pool)]
+    tf = ayah.tafsir(s, a)
+    return {'s': s, 'a': a, 'surah': quran.surah_name(s), 'text': dict(quran.verses(s, a, a))[a],
+            'tafsir': (tf[:220].rsplit(' ', 1)[0] + '…') if len(tf) > 220 else tf,
+            'en': ayah.translation(s, a)}
+
+
 def all_topics():
     return [topic(t[0], with_text=False) for t in TOPICS]
