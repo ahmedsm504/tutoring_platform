@@ -379,12 +379,14 @@ def quran_surah(request, n):
 def quran_ayah(request, n, a):
     """صفحة لكل آية: النص العثماني + الاستماع + التفسير الميسر + التنقل (learning/ayah.py)"""
     from . import ayah
+    from .topics import topics_for
     if not ayah.exists(n, a):
         raise Http404
     info = ayah.info(n, a)
     return render(request, 'learning/quran_ayah.html', _player_ctx({
         'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(), 'ALT_URL': f'/en/quran/{n}/{a}/',
         'cited': ayah.articles_for(n, a),
+        'ayah_topics': topics_for(n, a),
         'hifz_url': _hifz_url(n),
         'surah_links': _surah_links(n, exclude=('kids',)),
     }))

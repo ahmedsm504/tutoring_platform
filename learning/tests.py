@@ -1365,3 +1365,10 @@ class EnglishQuranSearchTests(TestCase):
     def test_refs(self):
         for q, url in (('2:255', '/en/quran/2/255/'), ('Al-Kahf 10', '/en/quran/18/10/'), ('fatiha 7', '/en/quran/1/7/')):
             self.assertRedirects(self.client.get('/en/quran/search/', {'q': q}), url, fetch_redirect_response=False)
+
+
+class AyahTopicLinksTests(TestCase):
+    def test_links(self):
+        self.assertContains(self.client.get('/quran/39/53/'), 'href="/quran/topics/hope/"')
+        self.assertContains(self.client.get('/en/quran/39/53/'), 'href="/en/quran/topics/hope/"')
+        self.assertNotContains(self.client.get('/quran/1/1/'), '/quran/topics/hope/')

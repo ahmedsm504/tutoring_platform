@@ -31,6 +31,7 @@
     {% if prev %}<a href="{% url 'en_quran_ayah' prev.s prev.a %}" rel="prev">← {% if prev.s != s.id %}{{ prev.en }} {% endif %}{{ prev.s }}:{{ prev.a }}</a>{% endif %}
     {% if next %}<a class="nx" href="{% url 'en_quran_ayah' next.s next.a %}" rel="next">{% if next.s != s.id %}{{ next.en }} {% endif %}{{ next.s }}:{{ next.a }} →</a>{% endif %}
   </nav>
+  {% if ayah_topics %}<p style="margin:18px 0 0;">🗂️ {% for slug, ar, en in ayah_topics %}<a href="{% url 'en_quran_topic' slug %}">More Quran verses about {{ en }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   {% if near %}<h2 style="font-size:1.1rem;margin-top:22px;">More verses from Surah {{ s.en }}</h2>
   <ul class="eq-near">{% for i in near %}<li><a href="{% url 'en_quran_ayah' s.id i %}">{{ s.id }}:{{ i }}</a></li>{% endfor %}</ul>{% endif %}
   <p class="eq-tools" style="margin-top:18px;"><a class="btn btn-primary" href="{% url 'en_quran_surah' s.id %}">📖 Read the whole Surah {{ s.en }}</a> <a class="btn" href="{% url 'quran_ayah' s.id a %}" hreflang="ar" lang="ar">التفسير الميسر بالعربي</a></p>

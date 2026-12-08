@@ -54,6 +54,7 @@
   </nav>
   {% if ay.near %}<section aria-labelledby="near-title" style="margin-top:22px;"><h2 id="near-title" style="font-size:1.15rem;margin:0;">تفسير آيات قريبة من سورة {{ ay.name }}</h2>
     <ul class="near">{% for i in ay.near %}<li><a href="{% url 'quran_ayah' ay.s i %}" aria-label="الآية {{ i }}">{{ i }}</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if ayah_topics %}<p style="margin:18px 0 0;">🗂️ {% for slug, ar, en in ayah_topics %}<a href="{% url 'quran_topic' slug %}">آيات أخرى عن {{ ar }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   {% if cited %}<aside class="related-learn" style="margin-top:22px;"><h2 style="font-size:1.1rem;">مقالات استشهدت بالآية دي</h2><ul>{% for u, t in cited %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
   <div class="ayah-actions">
     <a class="btn btn-primary" href="{% url 'quran_surah_tafsir' ay.s %}#a{{ ay.a }}">📘 تفسير سورة {{ ay.name }} كاملة</a>

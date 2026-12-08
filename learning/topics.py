@@ -115,6 +115,20 @@ def topic(slug, lang='ar', with_text=True):
     return d
 
 
+@lru_cache(maxsize=1)
+def _by_ayah():
+    out = {}
+    for t in TOPICS:
+        for ref in ayat(t[0]):
+            out.setdefault(ref, []).append((t[0], t[1], t[2]))
+    return out
+
+
+def topics_for(s, a):
+    """[(slug، الاسم بالعربي، الاسم بالإنجليزي)] للمواضيع اللي الآية دي فيها"""
+    return _by_ayah().get((s, a), [])
+
+
 DAILY_POOL = ('hope', 'mercy', 'patience', 'gratitude', 'tawakkul', 'istighfar', 'parents', 'ihsan')
 
 
