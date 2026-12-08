@@ -74,6 +74,7 @@ def llms_txt(request):
 - [حاسبة ختم القرآن]({site}/quran/khatma/): جدول ختمة يوم بيوم بالصفحات والسور والآيات (رمضان، شهر، أسبوع، سنة) مع تقسيم على الصلوات
 - [خطة حفظ القرآن]({site}/quran/hifz-plan/): كم صفحة تحفظ يوميًا لحفظ القرآن في سنة أو 3 أو 5 سنوات، مع جدول شهري بالسور والأجزاء
 - [The Quran with English translation]({site}/en/quran/18/): every surah (/en/quran/N/) and every verse (/en/quran/N/V/) in Arabic with the Saheeh International translation via QuranEnc, plus the 30 Juz ({site}/en/quran/juz/)
+- [Search the Quran in English]({site}/en/quran/search/): search the Saheeh International translation by word, or open a verse by reference (2:255, Al-Kahf 10)
 - [Quran Khatam Planner (English)]({site}/en/quran/khatam-planner/): day-by-day Quran reading schedule for Ramadan, 30 days or any plan
 - [Quran Memorization Planner (English)]({site}/en/quran/memorization-planner/): hifz calculator with a monthly schedule by surah and juz
 - [Free Tajweed Course (English)]({site}/en/tajweed-course/): 30 short daily Tajweed lessons (Hafs), with audio examples, quizzes, a final test and a certificate

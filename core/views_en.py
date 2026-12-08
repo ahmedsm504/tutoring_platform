@@ -29,7 +29,21 @@ def home(request):
         'faq_ldjson': _ld(en.faq_schema()),
         'latest_posts': _english_posts()[:3],
         'latest_videos': _latest_videos(),
+        'votd': _votd(),
     })
+
+
+def _votd():
+    try:
+        from learning.topics import verse_of_day
+        from core.en_content import SURAH_EN
+        v = verse_of_day()
+        if not v['en']:
+            return None
+        v['surah_en'] = SURAH_EN[v['s'] - 1][0]
+        return v
+    except Exception:
+        return None
 
 
 def pricing(request):

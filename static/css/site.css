@@ -776,3 +776,10 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 .home-quick a{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
 .home-quick a:hover{border-color:var(--gold)}
 .brand picture { display: contents; }
+
+/* آية اليوم في الصفحة الرئيسية */
+.votd{max-width:820px;margin:22px auto 0;padding:18px 20px;border-radius:18px;background:#fffdf7;border:1px solid var(--line);border-inline-start:5px solid var(--gold);text-align:start}
+.votd h3{margin:0 0 6px;font-size:1.05rem;color:var(--green)}
+.votd-q{font-family:'Amiri Quran','Amiri',serif;font-size:1.5rem;line-height:2.2;margin:0;color:var(--ink)}
+.votd-r{margin:2px 0 0;font-weight:700;font-size:.92rem}
+.votd-t{margin:8px 0 0;line-height:1.9;color:var(--ink-soft,#475569)}

@@ -1283,7 +1283,7 @@ class QuranEncBrowseAndEnglishTests(TestCase):
     def test_sitemap(self):
         from config.sitemaps import EnQuranSitemap
         sm = EnQuranSitemap()
-        self.assertEqual(len(sm.items()), 1 + 30 + 114 + 6236 + 1 + 17)   # + آيات حسب الموضوع
+        self.assertEqual(len(sm.items()), 1 + 30 + 114 + 6236 + 1 + 17 + 1)   # + آيات حسب الموضوع + البحث
         self.assertEqual(sm.priority('/en/quran/2/255/'), 0.5)
         self.assertEqual(sm.priority('/en/quran/2/'), 0.7)
 
@@ -1340,3 +1340,28 @@ class MushafPagesTests(TestCase):
         self.assertRedirects(self.client.get('/quran/page/', {'p': '42'}), '/quran/page/42/', fetch_redirect_response=False)
         for bad in ('/quran/page/0/', '/quran/page/605/'):
             self.assertEqual(self.client.get(bad).status_code, 404)
+
+
+class EnglishQuranSearchTests(TestCase):
+    """البحث في الترجمة الإنجليزي"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        from learning.models import TafsirAyah, TafsirVersion
+        TafsirAyah.objects.create(source='english_saheeh', sura=2, aya=153, text='O you who have believed, seek help through patience and prayer.')
+        TafsirAyah.objects.create(source='english_saheeh', sura=39, aya=53, text='Do not despair of the mercy of Allah.')
+        TafsirVersion.objects.create(source='english_saheeh', version='1.1.2', count=6236)
+        cache.delete('tafsir:english_saheeh')
+        self.addCleanup(cache.delete, 'tafsir:english_saheeh')
+
+    def test_search(self):
+        r = self.client.get('/en/quran/search/', {'q': 'patience prayer'})
+        self.assertContains(r, '/en/quran/2/153/')
+        self.assertNotContains(r, '/en/quran/39/53/"')
+        self.assertEqual(r['X-Robots-Tag'], 'noindex, follow')
+        self.assertContains(self.client.get('/en/quran/search/', {'q': 'despair'}), '/en/quran/39/53/')
+        self.assertContains(self.client.get('/en/quran/search/'), 'Search the Quran in English')
+
+    def test_refs(self):
+        for q, url in (('2:255', '/en/quran/2/255/'), ('Al-Kahf 10', '/en/quran/18/10/'), ('fatiha 7', '/en/quran/1/7/')):
+            self.assertRedirects(self.client.get('/en/quran/search/', {'q': q}), url, fetch_redirect_response=False)
