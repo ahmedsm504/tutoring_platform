@@ -409,6 +409,29 @@ def quran_surah_tafsir(request, n):
     })
 
 
+def quran_page(request, p):
+    """صفحة من صفحات مصحف المدينة (1–604) مكتوبة، ومع كل آية تفسيرها"""
+    from . import ayah, mushaf
+    if not 1 <= p <= mushaf.TOTAL_PAGES:
+        raise Http404
+    d = ayah.mushaf_page(p)
+    segs = [dict(g, rows=[(a, t, ayah.tafsir(g['s'], a)) for a, t in g['verses']]) for g in d['segs']]
+    return render(request, 'learning/quran_page.html', {
+        'd': d, 'segs': segs, 'total': mushaf.TOTAL_PAGES, 'tafsir_source': ayah.tafsir_source(),
+        'share_title': f'صفحة {p} من المصحف الشريف مكتوبة',
+        'prev': p - 1 if p > 1 else None, 'next': p + 1 if p < mushaf.TOTAL_PAGES else None})
+
+
+def quran_pages(request):
+    from . import ayah
+    p = request.GET.get('p', '')
+    if p.isdigit() and 1 <= int(p) <= 604:
+        from django.shortcuts import redirect
+        return redirect('quran_page', p=int(p))
+    juzs = [dict(d, pages=list(range(d['pages'][0], d['pages'][1] + 1))) for d in ayah.juz_list()]
+    return render(request, 'learning/quran_pages.html', {'juzs': juzs})
+
+
 def quran_topics(request):
     """«آيات عن …»: فهرس المواضيع (learning/topics.py)"""
     from . import topics

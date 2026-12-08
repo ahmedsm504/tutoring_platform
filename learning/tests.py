@@ -1318,3 +1318,25 @@ class QuranTopicsTests(TestCase):
         self.assertIn('/en/quran/topics/parents/', html)   # hreflang
         for bad in ('/quran/topics/nope/', '/en/quran/topics/nope/'):
             self.assertEqual(self.client.get(bad).status_code, 404)
+
+
+class MushafPagesTests(TestCase):
+    """المصحف صفحة صفحة"""
+
+    def test_cover(self):
+        from learning import ayah
+        self.assertEqual(sum(ayah.mushaf_page(p)['ayat'] for p in range(1, 605)), 6236)
+        self.assertEqual(ayah.mushaf_page(42)['start'], (2, 253))
+        self.assertEqual(ayah.mushaf_page(604)['names'], ['الإخلاص', 'الفلق', 'الناس'])
+
+    def test_pages(self):
+        import re
+        r = self.client.get('/quran/page/42/')
+        self.assertContains(r, 'صفحة 42 من المصحف')
+        self.assertContains(r, 'href="/quran/2/255/"')
+        desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
+        self.assertLessEqual(len(desc), 160)
+        self.assertContains(self.client.get('/quran/page/'), '/quran/page/604/')
+        self.assertRedirects(self.client.get('/quran/page/', {'p': '42'}), '/quran/page/42/', fetch_redirect_response=False)
+        for bad in ('/quran/page/0/', '/quran/page/605/'):
+            self.assertEqual(self.client.get(bad).status_code, 404)

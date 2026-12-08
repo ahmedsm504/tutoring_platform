@@ -319,6 +319,20 @@ def juz(j):
             'pages': (p1, p2), 'segs': segs, 'ayat': sum(x['to'] - x['from'] + 1 for x in segs)}
 
 
+@lru_cache(maxsize=64)
+def mushaf_page(p):
+    """صفحة p من مصحف المدينة: مقاطعها سورة سورة (كل آية بنصها وتفسيرها بيتجاب في القالب)"""
+    s1, a1 = mushaf.PAGE_START[p - 1]
+    s2, a2 = prev_ayah(*mushaf.PAGE_START[p]) if p < mushaf.TOTAL_PAGES else (114, 6)
+    segs = []
+    for s in range(s1, s2 + 1):
+        a = a1 if s == s1 else 1
+        b = a2 if s == s2 else quran.ayah_count(s)
+        segs.append({'s': s, 'name': quran.surah_name(s), 'from': a, 'to': b, 'verses': quran.verses(s, a, b)})
+    return {'p': p, 'juz': juz_of(s1, a1), 'start': (s1, a1), 'end': (s2, a2), 'segs': segs,
+            'names': [g['name'] for g in segs], 'ayat': sum(g['to'] - g['from'] + 1 for g in segs)}
+
+
 def juz_list():
     return [{k: v for k, v in juz(j).items() if k != 'segs'} for j in range(1, 31)]
 
