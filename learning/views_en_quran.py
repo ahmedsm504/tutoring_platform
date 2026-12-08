@@ -112,9 +112,64 @@ def en_topic(request, slug):
         'others': [x for x in topics.all_topics() if x['slug'] != slug], 'ALT_URL': f'/quran/topics/{slug}/'})
 
 
+def _en_ref(q):
+    """«2:255» أو «Al-Baqarah 255» أو «surah kahf 10» → (سورة، آية)"""
+    import re
+    t = q.strip().lower()
+    m = re.fullmatch(r'(\d{1,3})\s*[:/\-. ]\s*(\d{1,3})', t)
+    if m:
+        s, a = int(m.group(1)), int(m.group(2))
+        return (s, a) if ayah.exists(s, a) else None
+    m = re.fullmatch(r'(?:surah\s+|sura\s+)?([a-z\'\- ]+?)\s*(?:verse\s+|ayah\s+|ayat\s+)?(\d{1,3})', t)
+    if m:
+        def k(x):
+            x = re.sub(r'[^a-z]', '', x.lower())
+            for p in ('ash', 'al', 'an', 'at', 'as', 'ar', 'ad', 'az', 'aal'):
+                if x.startswith(p) and len(x) > len(p) + 2:
+                    x = x[len(p):]
+                    break
+            return x.rstrip('h')
+        name = k(m.group(1))
+        for i, (tr, _) in enumerate(SURAH_EN, start=1):
+            if name and name == k(tr):
+                a = int(m.group(2))
+                return (i, a) if ayah.exists(i, a) else None
+    return None
+
+
+def en_search(request):
+    """البحث في ترجمة معاني القرآن بالإنجليزي (صحيح إنترناشونال)"""
+    import re
+    from django.shortcuts import redirect
+    q = (request.GET.get('q') or '').strip()[:80]
+    if q:
+        ref = _en_ref(q)
+        if ref:
+            return redirect('en_quran_ayah', n=ref[0], a=ref[1])
+    total, results = 0, []
+    words = [w for w in re.findall(r"[a-z']+", q.lower()) if len(w) > 1]
+    if words:
+        rx = [re.compile(r'\b' + re.escape(w), re.I) for w in words]
+        data = ayah._qe(ayah.TRANSLATION_KEY)['map']
+        for m in quran.index():
+            for a in range(1, m['count'] + 1):
+                t = data.get(f'{m["id"]}:{a}', '')
+                if t and all(r.search(t) for r in rx):
+                    total += 1
+                    if len(results) < 100:
+                        results.append({'s': m['id'], 'a': a, 'en': t, 'name': SURAH_EN[m['id'] - 1][0]})
+    resp = render(request, 'en/quran_search.html', {
+        'q': q, 'total': total, 'results': results, 'ok': ayah.has_translation(),
+        'examples': ['patience', 'mercy', 'parents', 'paradise', 'forgive', 'light', '2:255', 'Al-Kahf 10'],
+        'ALT_URL': '/quran/search/'})
+    if q:
+        resp['X-Robots-Tag'] = 'noindex, follow'
+    return resp
+
+
 def all_urls():
     from .topics import TOPICS
     return (['/en/quran/juz/'] + [f'/en/quran/juz/{j}/' for j in range(1, 31)]
-            + ['/en/quran/topics/'] + [f'/en/quran/topics/{t[0]}/' for t in TOPICS]
+            + ['/en/quran/topics/', '/en/quran/search/'] + [f'/en/quran/topics/{t[0]}/' for t in TOPICS]
             + [f'/en/quran/{m["id"]}/' for m in quran.index()]
             + [f'/en/quran/{m["id"]}/{a}/' for m in quran.index() for a in range(1, m['count'] + 1)])

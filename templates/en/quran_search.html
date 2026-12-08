@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if q %}“{{ q }}” in the Quran{% else %}Search the Quran in English by Word or Verse{% endif %} | Al-Agmi{% endblock %}
+{% block meta_description %}Search the meanings of the Quran in English (Saheeh International) by any word, or type a reference like 2:255 or Al-Kahf 10 to open the verse with its Arabic text and audio.{% endblock %}
+{% block robots %}{% if q %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_search' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/en-quran.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_index' %}">The Holy Quran</a></li><li aria-current="page">Search</li></ol>
+  <h1>Search the Quran in English</h1>
+  <p>Find any verse by a word from its English meaning, or type a reference like 2:255 or Al-Kahf 10.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <form method="get" role="search" style="display:flex;gap:8px;margin:0 0 14px;"><label class="sr-only" for="eqs">Word or reference</label>
+    <input id="eqs" name="q" type="search" value="{{ q }}" maxlength="80" placeholder="e.g. patience, mercy, 2:255" style="flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink);">
+    <button class="btn btn-primary" type="submit">Search</button></form>
+  {% if q %}
+    {% if total %}<p>Verses containing “{{ q }}”: <strong>{{ total }}</strong>{% if total > results|length %} (showing the first {{ results|length }}){% endif %}.</p>
+      <ol class="eq-list">{% for r in results %}<li class="eq"><p class="eq-en" style="border:0;padding:0;margin:0;"><a href="{% url 'en_quran_ayah' r.s r.a %}"><b>{{ r.name }} {{ r.s }}:{{ r.a }}</b></a> {{ r.en }}</p></li>{% endfor %}</ol>
+    {% elif not ok %}<p>The English translation is being loaded. Please try again in a few minutes.</p>
+    {% else %}<p>No verse contains “{{ q }}”. Try one word, or a reference like 2:255.</p>{% endif %}
+  {% else %}
+    <p style="margin:0 0 6px;font-weight:600;">Try:</p>
+    <ul class="eq-near">{% for e in examples %}<li><a href="?q={{ e|urlencode }}">{{ e }}</a></li>{% endfor %}</ul>
+  {% endif %}
+  <p style="margin-top:20px;"><a class="btn" href="{% url 'en_quran_topics' %}">🗂️ Verses by topic</a> <a class="btn" href="{% url 'en_quran_index' %}">📖 All 114 surahs</a></p>
+  {% if ok %}<p class="eq-src">Translation of the meanings: Saheeh International, via QuranEnc.com.</p>{% endif %}
+</div></section>
+{% endblock %}
