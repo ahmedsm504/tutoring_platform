@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}آيات قرآنية حسب الموضوع: الصبر والرزق والشكر وغيرها | العجمي{% endblock %}
+{% block meta_description %}آيات القرآن الكريم مجمّعة حسب الموضوع: آيات عن الصبر، والرزق، والشكر، والاستغفار، وبر الوالدين، والرحمة وغيرها، مكتوبة مع التفسير الميسر.{% endblock %}
+{% block meta_keywords %}آيات قرآنية حسب الموضوع, آيات عن الصبر, آيات عن الرزق, آيات عن الشكر, آيات عن بر الوالدين, آيات عن الرحمة{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_topics' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"آيات حسب الموضوع","item":"{{ SITE_URL }}{% url 'quran_topics' %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.tpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.tpi a{display:block;height:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tpi a:hover{border-color:var(--gold)}
+.tpi strong{display:block;font-size:1.08rem;color:var(--green)}
+.tpi small{display:block;color:var(--muted);line-height:1.7;margin-top:4px}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">آيات حسب الموضوع</li></ol>
+  <h1>آيات قرآنية حسب الموضوع</h1>
+  <p>اختار الموضوع تلاقي الآيات اللي ذُكر فيها مكتوبة بالرسم العثماني، ومع كل آية تفسيرها الميسر ورابط تسمعها.</p>
+</div></header>
+<section class="section"><div class="container">
+  <ul class="tpi">{% for t in topics %}<li><a href="{% url 'quran_topic' t.slug %}"><strong>آيات عن {{ t.ar }}</strong><small>{{ t.count }} آية · {{ t.desc_ar }}</small></a></li>{% endfor %}</ul>
+  <p style="margin-top:20px;"><a class="btn btn-primary" href="{% url 'quran_search' %}">🔎 ابحث عن آية بكلمة منها</a> <a class="btn" href="{% url 'quran_tafsir_index' %}">📘 التفسير الميسر سورة سورة</a></p>
+  {% include 'includes/share_bar.html' with title='آيات قرآنية حسب الموضوع مع التفسير' %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quran Verses by Topic: Patience, Provision, Gratitude and More | Al-Agmi{% endblock %}
+{% block meta_description %}Quran verses grouped by topic: patience, provision, gratitude, forgiveness, parents, mercy and more, in Arabic with English translation and verse references.{% endblock %}
+{% block meta_keywords %}Quran verses by topic, Quran verses about patience, Quran verses about parents, Quran verses about mercy, ayat by topic{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_topics' %}{% endblock %}
+{% block extra_meta %}<link rel="stylesheet" href="{% static 'css/en-quran.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"The Holy Quran","item":"{{ SITE_URL }}{% url 'en_quran_index' %}"},{"@type":"ListItem","position":3,"name":"Verses by topic","item":"{{ SITE_URL }}{% url 'en_quran_topics' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_index' %}">The Holy Quran</a></li><li aria-current="page">Verses by topic</li></ol>
+  <h1>Quran verses by topic</h1>
+  <p>Choose a topic to read the verses that mention it, in Arabic with the English translation of each verse.</p>
+</div></header>
+<section class="section"><div class="container">
+  <ol class="eq-juz">{% for t in topics %}<li><a href="{% url 'en_quran_topic' t.slug %}"><span class="n">{{ t.count }}</span><span><strong>{{ t.en }}</strong><small>{{ t.desc_en }}</small></span></a></li>{% endfor %}</ol>
+  <p style="margin-top:20px;"><a class="btn btn-primary" href="{% url 'en_quran_index' %}">📖 All 114 surahs</a> <a class="btn" href="{% url 'en_quran_juz_index' %}">📚 The 30 Juz</a></p>
+  {% include 'includes/share_bar.html' with title='Quran verses by topic' en=1 %}
+</div></section>
+{% endblock %}

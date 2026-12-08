@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quran Verses About {{ t.en }} with English Translation | Al-Agmi{% endblock %}
+{% block meta_description %}{{ t.count }} Quran verses about {{ t.en }} in Arabic with English translation (Saheeh International), each with its surah and verse number, in the order of the Mushaf.{% endblock %}
+{% block meta_keywords %}Quran verses about {{ t.en }}, ayat about {{ t.en }}, {{ t.en }} in the Quran, Quran quotes about {{ t.en }}{% endblock %}
+{% block robots %}{% if not ok %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_topic' t.slug %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/quran-player.css' %}">
+<link rel="stylesheet" href="{% static 'css/en-quran.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ SITE_URL }}/en/"},{"@type":"ListItem","position":2,"name":"Quran verses by topic","item":"{{ SITE_URL }}{% url 'en_quran_topics' %}"},{"@type":"ListItem","position":3,"name":"{{ t.en }}","item":"{{ SITE_URL }}{% url 'en_quran_topic' t.slug %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'en_home' %}">Home</a></li><li><a href="{% url 'en_quran_topics' %}">Verses by topic</a></li><li aria-current="page">{{ t.en }}</li></ol>
+  <h1>Quran verses about {{ t.en }}</h1>
+  <p>{{ t.desc_en }}</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  <p style="color:var(--muted);">{{ t.count }} verses that mention this word or its derivatives in Arabic, in the order of the Mushaf.</p>
+  <ol class="eq-list">
+    {% for r in t.rows %}<li class="eq">
+      <p class="eq-ar" lang="ar" dir="rtl">{{ r.text }}</p>
+      {% if r.en %}<p class="eq-en"><a href="{% url 'en_quran_ayah' r.s r.a %}"><b>{{ r.surah_en }} {{ r.s }}:{{ r.a }}</b></a> {{ r.en }}</p>{% else %}<p class="eq-act"><a href="{% url 'en_quran_ayah' r.s r.a %}">{{ r.surah_en }} {{ r.s }}:{{ r.a }}</a></p>{% endif %}
+    </li>{% endfor %}
+  </ol>
+  {% if ok %}<p class="eq-src">{{ src.text }}. <a href="{{ src.url }}" rel="noopener" target="_blank">Source</a>.</p>{% endif %}
+  {% include 'includes/share_bar.html' with title='Quran verses about '|add:t.en en=1 %}
+  <h2 style="font-size:1.1rem;margin-top:22px;">More topics</h2>
+  <ul class="eq-near">{% for o in others %}<li><a href="{% url 'en_quran_topic' o.slug %}">{{ o.en }}</a></li>{% endfor %}</ul>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Learn to read and understand the Quran.</strong> One-to-one online classes with a certified teacher. Your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=en-topic-{{ t.slug }}">Book a free trial class</a></div>
+</div></section>
+{% endblock %}

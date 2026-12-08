@@ -92,6 +92,11 @@ def tools_for(post, key):
             tools.append(('/adhkar/', 'الأذكار اليومية بالعدّاد والسبحة 📿'))
         if re.search(r'أسماء الله|اسماء الله|الأسماء الحسنى|asma', title, re.I):
             tools.append(('/asma-allah/', 'أسماء الله الحسنى ومعانيها بالدليل ✨'))
+        from learning.topics import TOPICS
+        for slug, name, *_ in TOPICS:
+            if re.search(r'(?:آيات|ايات)\s+(?:عن|في)\s+' + re.escape(name), title) or f'{name} في القرآن' in title:
+                tools.append((f'/quran/topics/{slug}/', f'آيات عن {name} مع التفسير 🗂️'))
+                break
         if re.search(r'تفسير|معنى آية|معنى اية|tafsir', title, re.I):
             tools.append(('/quran/search/', 'ابحث عن آية بكلمة واقرأ تفسيرها 🔎'))
     # الكورسات المجانية الجديدة (/courses/) على حسب موضوع المقال بالظبط
