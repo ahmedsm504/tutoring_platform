@@ -68,6 +68,18 @@ class PostQuerySet(models.QuerySet):
         return self.filter(status='published', pk__in=indexable_ids())
 
 
+
+def cloud_upload(f):
+    """يرفع الصورة على Cloudinary ويرجّع رابطها، وبعدها يرجّع مؤشر الملف لأوله.
+    لازم الرجوع: لما USE_CLOUDINARY_MEDIA شغال، Django بيرفع نفس الملف تاني في super().save()،
+    ومن غيره كان بيوصل فاضي وCloudinary يرفضه (BadRequest: Empty file) فحفظ المقال يقع بخطأ 500."""
+    result = cloudinary.uploader.upload(f)
+    try:
+        f.seek(0)
+    except Exception:
+        pass
+    return result['secure_url']
+
 class Post(models.Model):
     """مقالات البلوج"""
     STATUS_CHOICES = [
@@ -132,8 +144,7 @@ class Post(models.Model):
         
         # رفع الصورة على Cloudinary لو موجودة ولم يتم رفعها قبل
         if self.image and not self.cloud_url:
-            result = cloudinary.uploader.upload(self.image)
-            self.cloud_url = result['secure_url']
+            self.cloud_url = cloud_upload(self.image)
         
         # حساب وقت القراءة
         word_count = len(self.content.split())
@@ -190,8 +201,7 @@ class PostImage(models.Model):
 
     def save(self, *args, **kwargs):
         if self.image and not self.cloud_url:
-            result = cloudinary.uploader.upload(self.image)
-            self.cloud_url = result['secure_url']
+            self.cloud_url = cloud_upload(self.image)
         super().save(*args, **kwargs)
 
     def __str__(self):

@@ -2712,3 +2712,43 @@ class DeferredTagsTests(TestCase):
         from django.template.loader import render_to_string
         html = render_to_string('accounts/thank_you.html', {})
         self.assertIn('})(window,document,0);', html)
+
+
+class PostImageUploadTests(TestCase):
+    def test_image_still_full_for_storage_after_cloudinary_upload(self):
+        """رفع Cloudinary الأول بيقرا الملف لآخره، وstorage بتاع Cloudinary (USE_CLOUDINARY_MEDIA) بيبعت
+        الملف من مكانه الحالي من غير ما يرجع لأوله؛ كان بيوصل فاضي = BadRequest: Empty file = 500."""
+        from unittest import mock
+        from django.core.files.storage import Storage
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from accounts.models import User
+        from blog.models import Category, Post
+        data = b'\x89PNG\r\n\x1a\n' + b'x' * 500
+        seen = {}
+
+        class CloudLikeStorage(Storage):  # زي cloudinary_storage: بيقرا من المكان الحالي
+            def _save(self, name, content):
+                seen['stored'] = len(content.read())
+                return name
+
+            def exists(self, name):
+                return False
+
+            def url(self, name):
+                return '/m/' + name
+
+        def fake_upload(f, **kw):
+            seen['uploaded'] = len(f.read())
+            return {'secure_url': 'https://res.cloudinary.com/demo/image/upload/t.png'}
+
+        field = Post._meta.get_field('image')
+        with mock.patch.object(field, 'storage', CloudLikeStorage()), \
+                mock.patch('blog.models.cloudinary.uploader.upload', side_effect=fake_upload):
+            u = User.objects.create(username='imgtest')
+            c = Category.objects.create(name='اختبار', slug='img-test-cat')
+            p = Post(title='t', slug='img-test', author=u, category=c, content='x', status='draft',
+                     image=SimpleUploadedFile('t.png', data, content_type='image/png'))
+            p.save()
+        self.assertEqual(seen['uploaded'], len(data))
+        self.assertEqual(seen['stored'], len(data))
+        self.assertEqual(p.cloud_url, 'https://res.cloudinary.com/demo/image/upload/t.png')
