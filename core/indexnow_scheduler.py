@@ -80,6 +80,19 @@ def _run():
     except Exception:
         logger.exception('تنبيه الحجوزات اللي مكملتش فشل')
     try:
+        # محتوى اتغيّر (نشر جديد من GitHub على Railway، مقال جديد، عنوان اتعدّل): نبعت السايت ماب لجوجل
+        # فورًا بدل ما نستنى الدورة اليومية. أقصى مرة كل 30 دقيقة.
+        from core import gsc
+        from core.models import IndexNowPing
+        stamp = gsc.content_stamp()
+        key = '__scheduler__/gsc-stamp/' + stamp[:150]
+        if not IndexNowPing.objects.filter(url=key).exists() and _claim('__scheduler__/gsc-submit', timedelta(minutes=30)):
+            gsc.submit_all()
+            IndexNowPing.objects.filter(url__startswith='__scheduler__/gsc-stamp/').delete()
+            IndexNowPing.objects.create(url=key, pinged_at=timezone.now())
+    except Exception:
+        logger.exception('إرسال السايت ماب لجوجل بعد تغيير المحتوى فشل')
+    try:
         if _claim(GSC_LOCK_URL, GSC_INTERVAL):
             from core import gsc
             try:
