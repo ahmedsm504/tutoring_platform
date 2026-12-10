@@ -110,6 +110,7 @@
     <div class="post-meta">
       <span>{% if en %}Asked by {{ question.visitor_name|default:"a visitor" }}{% else %}سؤال من {{ question.visitor_name|default:"زائر" }}{% endif %}</span>
       <time datetime="{{ question.created_at|date:'c' }}">{% if en %}{% language 'en' %}{{ question.created_at|date:"F j, Y" }}{% endlanguage %}{% else %}{{ question.created_at|date:"j F Y" }}{% endif %}</time>
+      <span>{{ question.view_count }} {% if en %}views{% else %}مشاهدة{% endif %}</span>
       {% if has_official_answer %}<span>{% if en %}Answered{% else %}تمت الإجابة{% endif %}</span>{% endif %}
     </div>
   </div>

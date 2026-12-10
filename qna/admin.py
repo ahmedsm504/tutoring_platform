@@ -34,6 +34,13 @@ class PublicQuestionAdmin(admin.ModelAdmin):
     readonly_fields = ['view_count', 'created_at', 'updated_at']
     actions = ['mark_approved', 'mark_rejected', 'mark_spam', 'send_push_now']
 
+    def changelist_view(self, request, extra_context=None):
+        from django.contrib import messages
+        from django.utils.safestring import mark_safe
+        messages.info(request, mark_safe('📊 إجمالي المشاهدات والأكتر مشاهدة من المقالات والأسئلة: '
+                                         '<a href="/admin/traffic/">عدد المشاهدات</a>'))
+        return super().changelist_view(request, extra_context)
+
     def mark_approved(self, request, queryset):
         for question in queryset.exclude(status='approved'):
             question.status = 'approved'

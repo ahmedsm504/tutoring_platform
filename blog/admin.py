@@ -115,6 +115,14 @@ class PostAdmin(admin.ModelAdmin):
             obj.views_count
         )
     views_badge.short_description = 'المشاهدات'
+    views_badge.admin_order_field = 'views_count'
+
+    def changelist_view(self, request, extra_context=None):
+        from django.contrib import messages
+        from django.utils.safestring import mark_safe
+        messages.info(request, mark_safe('📊 إجمالي المشاهدات والأكتر مشاهدة من المقالات والأسئلة: '
+                                         '<a href="/admin/traffic/">عدد المشاهدات</a>'))
+        return super().changelist_view(request, extra_context)
     
     def reading_time_badge(self, obj):
         return format_html(

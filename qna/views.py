@@ -136,6 +136,9 @@ class QuestionListView(ListView):
         context['community_answers_count'] = CommunityAnswer.objects.filter(
             is_spam=False
         ).count()
+        context['total_views'] = PublicQuestion.objects.filter(
+            status='approved'
+        ).aggregate(total=Sum('view_count'))['total'] or 0
 
 
 
@@ -179,7 +182,8 @@ class QuestionDetailView(DetailView):
         slug = self.kwargs.get('slug')
         obj = get_object_or_404(PublicQuestion, slug=slug, status='approved')
 
-        if self.request.method == 'GET':
+        from core.traffic import is_bot
+        if self.request.method == 'GET' and not is_bot(self.request):
             PublicQuestion.objects.filter(pk=obj.pk).update(
                 view_count=F('view_count') + 1
             )
