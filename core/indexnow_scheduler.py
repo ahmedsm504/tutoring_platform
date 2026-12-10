@@ -74,6 +74,11 @@ def _run():
     except Exception:
         logger.exception('مسح كاش Cloudflare بعد النشر فشل')
     try:
+        from core.admin_alerts import announce_deploy
+        announce_deploy(_claim)  # إشعار للأدمن: نسخة جديدة اتنشرت (مقالات/إجابات المهام المجدولة وغيرها)
+    except Exception:
+        logger.exception('إشعار النشر للأدمن فشل')
+    try:
         if _claim('__scheduler__/lesson-reminders', timedelta(minutes=3)):
             from core.lesson_reminders import send_due
             send_due()  # تذكير الطلاب بحلقاتهم: قبلها بساعة وقبلها بدقايق
