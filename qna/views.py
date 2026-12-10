@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q, Count, F, Exists, OuterRef, Prefetch, Sum
 from django.views.generic import ListView, DetailView, CreateView
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.core.mail import send_mail
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseForbidden
@@ -146,15 +146,24 @@ class QuestionListView(ListView):
 
 
 def question_redirects():
-    """{slug السؤال: 'slug_المقال#القسم'}: أسئلة كانت بتظهر في جوجل وبقى لها مقال كامل -> 301 للمقال"""
+    """{slug السؤال: 'slug_المقال#القسم' أو 'q:slug_سؤال_تاني'}: أسئلة مابقاش ليها صفحة لوحدها -> 301.
+    - question_redirects.json: أسئلة بقى لها مقال كامل -> المقال.
+    - question_merges.json: أسئلة مكررة (نفس المعنى بكلام مختلف) -> السؤال الأساسي. لو الأساسي نفسه
+      اتحول لمقال، المكرر يروح للمقال على طول (من غير سلسلة تحويلات)."""
     global _QUESTION_REDIRECTS
     if _QUESTION_REDIRECTS is None:
         from pathlib import Path
-        path = Path(settings.BASE_DIR) / 'content_seed' / 'question_redirects.json'
-        try:
-            _QUESTION_REDIRECTS = json.loads(path.read_text(encoding='utf-8'))
-        except FileNotFoundError:
-            _QUESTION_REDIRECTS = {}
+        base = Path(settings.BASE_DIR) / 'content_seed'
+
+        def load(name):
+            try:
+                return json.loads((base / name).read_text(encoding='utf-8'))
+            except FileNotFoundError:
+                return {}
+        data = load('question_redirects.json')
+        for dup, target in load('question_merges.json').items():
+            data.setdefault(dup, data.get(target, 'q:' + target))
+        _QUESTION_REDIRECTS = data
     return _QUESTION_REDIRECTS
 
 
@@ -171,6 +180,8 @@ class QuestionDetailView(DetailView):
         if target:
             from django.http import HttpResponsePermanentRedirect
             from django.utils.encoding import iri_to_uri
+            if target.startswith('q:'):  # سؤال مكرر -> السؤال الأساسي
+                return HttpResponsePermanentRedirect(iri_to_uri(reverse('qna:question_detail', args=[target[2:]])))
             slug, _, anchor = target.partition('#')
             return HttpResponsePermanentRedirect(iri_to_uri(f'/blog/{slug}/' + (f'#{anchor}' if anchor else '')))
         return super().get(request, *args, **kwargs)

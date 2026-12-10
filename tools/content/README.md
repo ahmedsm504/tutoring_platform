@@ -17,6 +17,9 @@
 Question pages are `noindex` until the official answer reaches `qna/indexing.MIN_WORDS` (300) words.
 1. Write `tools/content/raw/answers/<question-slug>.md` (markdown; full ayat only as `{{a:S:A}}`; tables, examples,
    common mistakes, a short drill, 1–3 links to existing `/blog/<slug>/` articles). Skip slugs in
-   `content_seed/question_redirects.json`.
+   `content_seed/question_redirects.json` and `content_seed/question_merges.json` (duplicates merged into another
+   question: `{duplicate slug: canonical slug}`; `qna.views.question_redirects()` returns both).
+   Before writing, check the question isn't a duplicate of another one (same meaning, different wording or dialect):
+   if it is, add it to `question_merges.json` instead (canonical = the one with an expanded answer, else more views).
 2. `python3 tools/content/answers.py` → checks length/links/slug and writes `content_seed/answers/<slug>.md`.
 3. New qna migration calling `content_seed.seeding.apply_answer_files` (it applies every file; safe to re-run).

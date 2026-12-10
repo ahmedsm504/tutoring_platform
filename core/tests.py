@@ -2845,3 +2845,48 @@ class ViewCountsTests(TestCase):
         self.assertContains(r, '>1234<')
         self.assertContains(r, 'مقال المشاهدات')
         self.assertContains(self.client.get('/admin/blog/post/'), '/admin/traffic/')
+
+
+class QuestionMergeTests(TestCase):
+    def test_merge_file_is_consistent(self):
+        import json
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / 'content_seed'
+        merges = json.loads((base / 'question_merges.json').read_text())
+        self.assertGreaterEqual(len(merges), 20)
+        self.assertFalse(set(merges.values()) & set(merges), 'سؤال أساسي مدموج هو كمان')
+        self.assertFalse(set(merges) & set(json.loads((base / 'question_redirects.json').read_text())))
+
+    def test_duplicate_redirects_to_canonical_and_is_hidden(self):
+        from qna.views import question_redirects
+        u = get_user_model().objects.create_user('qm', 'qm@example.com', 'x')
+        cat = QuestionCategory.objects.create(name='تجويد', slug='tajweed-qm')
+        for slug, title in (('ما-هي-السور-المسبحات-في-القرآن', 'ما هي السور «المسبِّحات» في القرآن؟'),
+                            ('ما-هي-المسبحات', 'ما هي «المسبّحات»؟')):
+            PublicQuestion.objects.get_or_create(slug=slug, defaults={'title': title, 'question_text': 'x',
+                                                                      'category': cat, 'status': 'approved'})
+        self.assertEqual(question_redirects()['ما-هي-السور-المسبحات-في-القرآن'], 'q:ما-هي-المسبحات')
+        r = self.client.get('/questions/question/ما-هي-السور-المسبحات-في-القرآن/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], '/questions/question/%D9%85%D8%A7-%D9%87%D9%8A-%D8%A7%D9%84%D9%85%D8%B3%D8%A8%D8%AD%D8%A7%D8%AA/')
+        self.assertEqual(self.client.get('/questions/question/ما-هي-المسبحات/').status_code, 200)
+        html = self.client.get('/questions/?search=المسبحات').content.decode()
+        self.assertNotIn('السور «المسبِّحات» في القرآن', html)
+
+    def test_duplicate_of_article_redirected_question_goes_to_article(self):
+        import qna.views as v
+        v._QUESTION_REDIRECTS = None
+        old = v.question_redirects
+        try:
+            from unittest import mock
+            from pathlib import Path
+            real = Path.read_text
+
+            def fake(self, *a, **k):
+                if self.name == 'question_merges.json':
+                    return '{"dup-x": "ما-الفرق-بين-الفقير-والمسكين-في-القرآن"}'
+                return real(self, *a, **k)
+            with mock.patch.object(Path, 'read_text', fake):
+                self.assertEqual(v.question_redirects()['dup-x'], 'faqir-and-miskin-difference')
+        finally:
+            v._QUESTION_REDIRECTS = None
