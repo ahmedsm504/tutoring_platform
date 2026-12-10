@@ -116,6 +116,10 @@ PROGRAMS = [
     },
 ]
 
+PROGRAM_EMOJI = {'nourania': '🌱', 'ghiras': '🎙️', 'himma': '🚀', 'sufaraa': '🎓', 'nour-albayan': '📖', 'arbaeen': '📜'}
+for _p in PROGRAMS:
+    _p.setdefault('emoji', PROGRAM_EMOJI.get(_p['slug'], '⭐'))
+
 STEPS = [
     ('Réservez votre cours gratuit', 'Remplissez un court formulaire ou écrivez-nous sur WhatsApp, en indiquant l’âge et le niveau de l’élève.'),
     ('Essayez avec l’enseignant', 'Un cours d’essai gratuit en ligne où nous évaluons le niveau et faisons connaissance avec l’élève.'),

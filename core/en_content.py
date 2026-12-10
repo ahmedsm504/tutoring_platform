@@ -132,6 +132,12 @@ PROGRAMS = [
     },
 ]
 
+# أيقونة لكل برنامج (الشكل المبهج للأطفال)
+PROGRAM_EMOJI = {'nourania': '🌱', 'ghiras': '🎙️', 'himma': '🚀', 'sufaraa': '🎓', 'nour-albayan': '📖', 'arbaeen': '📜'}
+for _p in PROGRAMS:
+    _p.setdefault('emoji', PROGRAM_EMOJI.get(_p['slug'], '⭐'))
+
+
 STEPS = [
     ('Book your free class', 'Fill in a short form or message us on WhatsApp, and tell us the student\'s age and level.'),
     ('Try it with the teacher', 'A free online trial class where we assess the level and get to know the student.'),

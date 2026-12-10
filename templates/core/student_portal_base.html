@@ -105,6 +105,17 @@ th{color:var(--ink-muted); font-weight:700; font-size:0.8rem;}
     .side-menu{width:100%; position:static; display:flex; overflow-x:auto; gap:4px;}
     .side-menu a{white-space:nowrap;}
 }
+/* لمسة الشكل المبهج: كروت ستيكر وزراير مدوّرة */
+.card{border:2px solid #E3D8FB; box-shadow:0 6px 0 #E3D8FB, var(--shadow-md);}
+.stat-box{border-radius:18px; box-shadow:0 4px 0 #EEE9FA;}
+html[data-theme="dark"] .card{border-color:var(--border); box-shadow:0 6px 0 var(--border);}
+html[data-theme="dark"] .stat-box{box-shadow:none;}
+.btn{border-radius:999px;}
+.btn-primary{box-shadow:0 4px 0 var(--violet-700);}
+.btn-primary:active{transform:translateY(2px); box-shadow:0 2px 0 var(--violet-700);}
+.field input, .field select, .field textarea{border-radius:14px; border-width:2px;}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:#ffc83d; box-shadow:0 0 0 4px rgba(255,200,61,.3); outline:none;}
+.side-menu{border-width:2px;}
 </style>
 <meta name="static-url" content="{% static '' %}">
 <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
