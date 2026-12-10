@@ -783,3 +783,17 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 .votd-q{font-family:'Amiri Quran','Amiri',serif;font-size:1.5rem;line-height:2.2;margin:0;color:var(--ink)}
 .votd-r{margin:2px 0 0;font-weight:700;font-size:.92rem}
 .votd-t{margin:8px 0 0;line-height:1.9;color:var(--ink-soft,#475569)}
+
+/* سؤال الإشعارات لكل زائر (static/js/push.js askEveryone) */
+.push-ask { position: fixed; left: 12px; right: 12px; bottom: 78px; z-index: 9990; max-width: 460px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 16px; padding-inline-end: 38px; border-radius: 18px; background: var(--surface, #fff); color: var(--ink, #1d2433); box-shadow: 0 14px 40px rgba(15, 30, 70, .22); border: 1px solid var(--border, #e3e8f2); opacity: 0; transform: translateY(16px); transition: opacity .25s, transform .25s; }
+.push-ask.on { opacity: 1; transform: none; }
+.push-ask p { margin: 0; flex: 1 1 220px; min-width: 0; line-height: 1.5; }
+.push-ask p strong { display: block; font-size: .98rem; }
+.push-ask p span { display: block; font-size: .82rem; color: var(--muted, #5b6478); }
+.push-ask-ico { font-size: 1.5rem; }
+.push-ask-btns { display: flex; gap: 8px; flex: 1 1 100%; justify-content: flex-end; }
+.push-ask-btns button { border: 0; border-radius: 12px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+.push-ask-yes { background: var(--green, #2563eb); color: #fff; }
+.push-ask-no { background: transparent; color: var(--muted, #5b6478); }
+.push-ask-x { position: absolute; top: 6px; inset-inline-end: 8px; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--muted, #5b6478); cursor: pointer; padding: 4px; }
+@media (min-width: 900px) { .push-ask { left: auto; right: 24px; bottom: 24px; width: 440px; } } /* يمين: زرار الواتساب على الشمال */

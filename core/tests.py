@@ -3031,3 +3031,77 @@ class EdgeCacheTests(TestCase):
             self.assertFalse(edge_cache.purge_after_deploy(_claim))
             self.assertEqual(purge.call_count, 1)
             self.assertEqual(purge.call_args[0][0], {'purge_everything': True})
+
+
+@override_settings(ADMIN_ALERTS_IN_TESTS=True)
+class AdminAlertsTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.sent = []
+        patcher = mock.patch('accounts.notifications.send_in_background', side_effect=lambda f, *a, **k: self.sent.append(a))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def titles(self):
+        return [a[0] for a in self.sent]
+
+    def test_comment_answer_report_participant(self):
+        from blog.models import Category, Comment, Post
+        from qna.models import CommunityAnswer, QuestionReport
+        u = User.objects.create_user('aa-author', password='x')
+        post = Post.objects.create(title='مقال', slug='aa-post', author=u, category=Category.objects.create(name='ت', slug='aa-c'),
+                                   content='x', status='published')
+        Comment.objects.create(post=post, author_name='سارة', author_email='s@x.com', content='جزاكم الله خيرا')
+        cat = QuestionCategory.objects.create(name='تجويد', slug='aa-qc')
+        q = PublicQuestion.objects.create(title='سؤال', slug='aa-q', question_text='x', category=cat, status='approved')
+        CommunityAnswer.objects.create(question=q, answer_text='إجابة', visitor_name='أحمد')
+        QuestionReport.objects.create(question=q, report_type=QuestionReport._meta.get_field('report_type').choices[0][0],
+                                      description='غلط', reporter_ip='1.2.3.4')
+        joined = ' | '.join(self.titles())
+        self.assertIn('💬 تعليق جديد', joined)
+        self.assertIn('🗣️ إجابة جديدة من أحمد', joined)
+        self.assertIn('🚩 إبلاغ جديد', joined)
+
+    def test_teacher_absent_and_complaint(self):
+        country = Country.objects.create(name='مصر-تنبيه')
+        teacher = Teacher.objects.create(name='منى')
+        student = Student.objects.create(country=country, teacher=teacher, name='علي', month='ديسمبر',
+                                         phone='0107', guardian_phone='0108')
+        lesson = Lesson.objects.create(student=student, teacher=teacher, scheduled_at=timezone.now())
+        self.assertFalse(self.sent)
+        lesson.status = 'teacher_absent'
+        lesson.save()
+        lesson.notes = 'x'
+        lesson.save()  # مفيش تغيير في الحالة: مايتبعتش تاني
+        from core.models import TeacherComplaint
+        TeacherComplaint.objects.create(teacher=teacher, description='اتأخرت')
+        titles = self.titles()
+        self.assertEqual(sum('محضرتش' in t for t in titles), 1)
+        self.assertTrue(any('شكوى على المعلمة منى' in t for t in titles))
+
+    def test_server_error_alert_throttled(self):
+        import logging
+        from core.admin_alerts import ServerErrorAlertHandler
+        h = ServerErrorAlertHandler()
+        req = mock.Mock(path='/blog/x/')
+        for _ in range(3):
+            rec = logging.LogRecord('django.request', logging.ERROR, __file__, 1, 'Internal Server Error', None, None)
+            rec.request = req
+            h.emit(rec)
+        self.assertEqual(self.titles(), ['⚠️ خطأ في الموقع'])
+
+    def test_deploy_announced_once(self):
+        from core.admin_alerts import announce_deploy
+        from core.indexnow_scheduler import _claim
+        with mock.patch.dict('os.environ', {'RAILWAY_GIT_COMMIT_SHA': 'deadbeef', 'RAILWAY_GIT_COMMIT_MESSAGE': 'New article: X (#300)\n\nbody'}):
+            announce_deploy(_claim)
+            announce_deploy(_claim)
+        self.assertEqual(self.titles(), ['🚀 تحديث جديد اتنشر على الموقع'])
+        self.assertEqual(self.sent[0][1], 'New article: X (#300)')
+
+    def test_visitor_prompt_shipped(self):
+        from django.contrib.staticfiles import finders
+        js = open(finders.find('js/push.js'), encoding='utf-8').read()
+        self.assertIn('askEveryone', js)
+        self.assertIn('تحب يوصلك إشعار بكل مقال وسؤال جديد؟', js)

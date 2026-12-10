@@ -252,9 +252,12 @@ CORS_ALLOWED_ORIGINS = [f'https://{CANONICAL_HOST}', f'https://www.{CANONICAL_HO
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler'},
+                 # خطأ 500: إشعار على موبايل الأدمن (core/admin_alerts.py، مرة كل نص ساعة لنفس الصفحة)
+                 'admin_push': {'class': 'core.admin_alerts.ServerErrorAlertHandler', 'level': 'ERROR'}},
     'root': {'handlers': ['console'], 'level': 'WARNING'},
     'loggers': {
+        'django.request': {'handlers': ['console', 'admin_push'], 'level': 'WARNING', 'propagate': False},
         'django.security': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
         'chat': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
     },
