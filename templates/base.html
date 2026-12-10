@@ -59,19 +59,22 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     {% block legacy_css %}{% endblock %}
 
-    <!-- Google Tag Manager: بيتحمّل بعد ما الصفحة تخلص (أو أول تفاعل) عشان مايزاحمش الرسم على الموبايل -->
-    <script>(function(w,d){w.dataLayer=w.dataLayer||[];w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-    var done=false;function go(){if(done)return;done=true;var j=d.createElement('script');j.async=true;
-    j.src='https://www.googletagmanager.com/gtm.js?id=GTM-WLL77QGN';d.head.appendChild(j);}
-    ['pointerdown','keydown','touchstart','scroll'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true});});
-    if(d.readyState==='complete')setTimeout(go,1500);else w.addEventListener('load',function(){setTimeout(go,1500);});})(window,document);</script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RNXPQQNRNP"></script>
+    <!-- Google tag + GTM (~400KB جافاسكريبت): بيتحمّلوا بعد ما الصفحة تخلص والمتصفح يفضى، مش مع أول لمسة
+         (التحميل مع اللمس/السكرول كان بيشغّل السكريبتات التقيلة وقت تفاعل الزائر فيبوّظ INP).
+         الأحداث (gtag/dataLayer) بتتجمع في الطابور وبتتبعت أول ما السكريبت يوصل. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       gtag('js', new Date());
       gtag('config', 'G-RNXPQQNRNP');
       gtag('config', 'AW-18213459162');
+      (function(w,d,delay){var done=false;
+        function add(src){var j=d.createElement('script');j.async=true;j.src=src;d.head.appendChild(j);}
+        function go(){if(done)return;done=true;add('https://www.googletagmanager.com/gtag/js?id=G-RNXPQQNRNP');
+          add('https://www.googletagmanager.com/gtm.js?id=GTM-WLL77QGN');}
+        function later(){setTimeout(function(){(w.requestIdleCallback||function(f){setTimeout(f,1);})(go,{timeout:2000});},delay);}
+        if(d.readyState==='complete')later();else w.addEventListener('load',later);})(window,document,{% block tags_delay %}2500{% endblock %});
     </script>
     {# إعلانات AdSense بتتحمّل في صفحات المحتوى بس (الرئيسية والمدونة والمقالات الطويلة)، مش في الدخول والفورمات والبورتال والأسئلة القصيرة #}
     {% block adsense %}{% endblock %}
