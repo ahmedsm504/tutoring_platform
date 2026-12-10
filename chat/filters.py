@@ -105,18 +105,26 @@ def _strong_spans(text):
     """[(start, end, kind)] على النص بعد تحويل الأرقام العربية بس (نفس الطول)"""
     t = to_ascii_digits(text or '')
     spans = []
+    # لينكات مسموحة (Meet / Zoom / الموقع): رقم اجتماع Zoom جواها مش رقم تليفون
+    allowed = [(m.start(), m.end()) for m in _URL_RE.finditer(t) if _is_allowed_url(m.group(0))]
+
+    def inside_allowed(m):
+        return any(s0 <= m.start() and m.end() <= e0 for s0, e0 in allowed)
+
     for m in _PHONE_RE.finditer(t):
-        if _DATE_RE.match(m.group(0)):
+        if _DATE_RE.match(m.group(0)) or inside_allowed(m):
             continue
         if len(re.sub(r'\D', '', m.group(0))) >= 8:
             spans.append((m.start(), m.end(), 'phone'))
     for m in _EMAIL_RE.finditer(t):
-        spans.append((m.start(), m.end(), 'email'))
+        if not inside_allowed(m):
+            spans.append((m.start(), m.end(), 'email'))
     for m in _URL_RE.finditer(t):
         if not _is_allowed_url(m.group(0)):
             spans.append((m.start(), m.end(), 'link'))
     for m in _HANDLE_RE.finditer(t):
-        spans.append((m.start(), m.end(), 'handle'))
+        if not inside_allowed(m):
+            spans.append((m.start(), m.end(), 'handle'))
     low = t.lower()
     for m in _NUM_WORDS_RE.finditer(normalize_ar(t)):
         # normalize_ar ممكن تغير الطول (تشكيل/تكرار)، فبنحجب الرسالة كلها في الحالة النادرة دي

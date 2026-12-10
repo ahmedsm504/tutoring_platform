@@ -137,7 +137,8 @@ th{color:var(--ink-muted); font-weight:700; font-size:0.8rem;}
         <a href="{% url 'teacher_evaluations_list' %}" class="{% if 'evaluations' in request.path %}active{% endif %}"><i class="fas fa-file-lines"></i> التقييمات الشهرية</a>
         <a href="{% url 'teacher_games' %}" class="{% if 'games' in request.path %}active{% endif %}"><i class="fas fa-gamepad"></i> الألعاب</a>
         <a href="{% url 'teacher_whiteboard' %}" class="{% if 'whiteboard' in request.path %}active{% endif %}"><i class="fas fa-chalkboard"></i> سبورة تفاعلية</a>
-        <a href="{% url 'teacher_schedule_requests' %}" class="{% if 'schedule-requests' in request.path %}active{% endif %}"><i class="fas fa-clock-rotate-left"></i> طلبات المواعيد</a>
+        <a href="{% url 'teacher_schedule_requests' %}" class="{% if 'schedule-requests' in request.path %}active{% endif %}"><i class="fas fa-clock-rotate-left"></i> طلب تأجيل / تعديل موعد</a>
+        <a href="{% url 'teacher_meeting_link' %}" class="{% if 'meeting-link' in request.path %}active{% endif %}"><i class="fas fa-video"></i> لينك الحلقات</a>
     </div>
     <div class="container">
         {% if messages %}

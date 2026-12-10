@@ -47,7 +47,7 @@
 <div class="card">
     <div class="table-container">
         <table class="lt-table">
-            <thead><tr><th>#</th><th>الموعد</th><th>الطالب</th><th>الحالة</th><th>الأجر (جنيه)</th><th>تسجيل الحلقة</th></tr></thead>
+            <thead><tr><th>#</th><th>الموعد</th><th>الطالب</th><th>الحالة</th><th>الأجر (جنيه)</th><th>إجراءات</th></tr></thead>
             <tbody>
                 {% for row in rows %}
                 <tr class="lt-row-{{ row.group }}">
@@ -58,10 +58,12 @@
                         {% if row.group == 'completed' %}✅ {% elif row.group == 'absent' %}🔴 {% elif row.group == 'postponed' %}⏸ {% else %}🗓️ {% endif %}{{ row.label }}
                     </span>
                     {% if row.lesson.recorded_by %}<div style="font-size:0.72rem; color:var(--ink-muted); margin-top:3px;">{{ row.lesson.recorded_by_label }} · {{ row.lesson.status_recorded_at|date:"H:i" }}</div>{% endif %}
+                    {% if row.lesson.started_at %}<div style="font-size:0.72rem; margin-top:3px; {% if row.lesson.was_late %}color:var(--red); font-weight:700;{% else %}color:var(--ink-muted);{% endif %}">دخلتي {{ row.lesson.started_at|date:"H:i" }}{% if row.lesson.was_late %} · متأخرة {{ row.lesson.late_minutes }} د{% endif %}</div>{% endif %}
                     </td>
                     <td>{% if row.earned %}<strong>{{ row.earned|floatformat:"-2" }}</strong>{% else %}<span style="color:var(--ink-muted);">0</span>{% endif %}</td>
                     <td>
                         {% include 'core/_teacher_mark_buttons.html' with lesson=row.lesson next_url=request.get_full_path %}
+                        {% if row.group == 'upcoming' and row.lesson.status == 'scheduled' %}<a href="{% url 'teacher_schedule_requests' %}?lesson={{ row.lesson.id }}" style="display:inline-block; margin:4px 0 0 6px; border-radius:999px; padding:7px 12px; font-size:0.8rem; font-weight:700; background:var(--amber-soft); color:var(--amber); text-decoration:none;">📅 طلب تأجيل</a>{% endif %}
                         {% if row.lesson.teacher_can_delete %}
                         <form method="POST" action="{% url 'teacher_delete_lesson' row.lesson.id %}" style="display:inline-block; margin:4px 0 0 6px;"
                               onsubmit="return confirm('حذف الحلقة دي من جدولك؟');">

@@ -12,6 +12,7 @@
     <div class="stat-box" style="border-right-color:var(--amber);"><div class="number">{{ attendance_stats.teacher_absent }}</div><div class="label">🟠 غياب المعلمة</div></div>
     <div class="stat-box" style="border-right-color:#B87F16;"><div class="number">{{ attendance_stats.excused }}</div><div class="label">🟡 اعتذارات المعلمة</div></div>
     <div class="stat-box" style="border-right-color:var(--red);"><div class="number">{{ attendance_stats.student_absent }}</div><div class="label">🔴 غياب الطلاب</div></div>
+    <div class="stat-box" style="border-right-color:var(--red);"><div class="number">{{ month_stats.late }}</div><div class="label">⏰ تأخيرات الشهر ({{ month_stats.late_minutes_total }} دقيقة)</div></div>
 </div>
 
 <div class="card">
@@ -40,12 +41,13 @@
     <h4 style="margin-top:0; color:var(--violet-700);">📋 حلقات {{ teacher.name }} - تسجيل الحالة والسبب والملاحظات</h4>
     <div class="table-container">
         <table>
-            <thead><tr><th>الطالب</th><th>الموعد</th><th>الحالة الحالية</th><th>تسجيل / تعديل الحالة</th></tr></thead>
+            <thead><tr><th>الطالب</th><th>الموعد</th><th>الدخول</th><th>الحالة الحالية</th><th>تسجيل / تعديل الحالة</th></tr></thead>
             <tbody>
                 {% for l in lessons %}
                 <tr>
                     <td>{{ l.student.name }}</td>
                     <td>{{ l.scheduled_at|date:"Y/m/d H:i" }}</td>
+                    <td style="font-size:.78rem; white-space:nowrap;">{% include 'core/_lesson_join_info.html' with l=l %}</td>
                     <td>
                         {% if l.status == 'completed' %}<span class="badge" style="background:var(--green-soft); color:var(--green);">تمت</span>
                         {% elif l.status == 'scheduled' %}<span class="badge" style="background:var(--amber-soft); color:var(--amber);">مجدولة</span>
@@ -69,7 +71,7 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="4" style="text-align:center;">لا يوجد حلقات مسجلة.</td></tr>
+                <tr><td colspan="5" style="text-align:center;">لا يوجد حلقات مسجلة.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

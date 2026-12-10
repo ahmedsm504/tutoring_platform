@@ -3355,3 +3355,105 @@ class UnifiedLoginTests(TestCase):
         self.client.logout()
         r = self._login('s_login', next='https://evil.example/')
         self.assertEqual(r['Location'], reverse('student_portal_home'))
+
+
+class ClassJoinAndLatenessTests(TestCase):
+    """المشرفة بتسجل الحلقة، والمعلمة والطالب بيدخلوا من زرار على الموقع (والتأخير بيتحسب لوحده)"""
+
+    def setUp(self):
+        from datetime import timedelta
+        U = get_user_model()
+        self.country = Country.objects.create(name='مصر-حلقات')
+        self.sup_user = U.objects.create_user('sup_cls', password='x-Pass-12345')
+        self.sup = Supervisor.objects.create(name='مشرفة حلقات', user=self.sup_user)
+        self.t_user = U.objects.create_user('t_cls', password='x-Pass-12345')
+        self.teacher = Teacher.objects.create(name='أ. حلقات', user=self.t_user, supervisor=self.sup,
+                                              meeting_link='https://meet.google.com/abc-defg-hij')
+        self.s_user = U.objects.create_user('s_cls', password='x-Pass-12345')
+        self.student = Student.objects.create(country=self.country, teacher=self.teacher, name='طالب حلقات', month='x', user=self.s_user)
+        self.lesson = Lesson.objects.create(student=self.student, teacher=self.teacher,
+                                            scheduled_at=timezone.now() - timedelta(minutes=12), duration_minutes=40)
+
+    def test_meeting_link_validation(self):
+        from core.models import is_meeting_link
+        for ok in ('https://meet.google.com/abc-defg-hij', 'https://us05web.zoom.us/j/81234567890?pwd=x', 'https://zoom.us/my/teacher.name'):
+            self.assertTrue(is_meeting_link(ok), ok)
+        for bad in ('http://meet.google.com/abc-defg-hij', 'https://meet.google.com.evil.com/x', 'https://zoom.us.fake.net/j/1',
+                    'https://wa.me/201012345678', 'https://meet.google.com/', 'https://user:pw@zoom.us/j/1', 'javascript:alert(1)'):
+            self.assertFalse(is_meeting_link(bad), bad)
+        self.client.force_login(self.t_user)
+        self.client.post(reverse('teacher_meeting_link'), {'meeting_link': 'https://t.me/someone'})
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.meeting_link, 'https://meet.google.com/abc-defg-hij')
+        self.client.post(reverse('teacher_meeting_link'), {'meeting_link': 'https://us05web.zoom.us/j/81234567890?pwd=x'})
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.meeting_link, 'https://us05web.zoom.us/j/81234567890?pwd=x')
+
+    def test_teacher_join_records_lateness_and_opens_link(self):
+        self.client.force_login(self.t_user)
+        page = self.client.get(reverse('teacher_portal_home')).content.decode()
+        self.assertIn('ادخلي الحلقة', page)
+        r = self.client.post(reverse('teacher_mark_lesson_started', args=[self.lesson.id]))
+        self.assertEqual(r['Location'], 'https://meet.google.com/abc-defg-hij')
+        self.lesson.refresh_from_db()
+        self.assertTrue(self.lesson.was_late)
+        self.assertGreaterEqual(self.lesson.late_minutes(), 11)
+        first = self.lesson.started_at
+        self.client.post(reverse('teacher_mark_lesson_started', args=[self.lesson.id]))
+        self.lesson.refresh_from_db()
+        self.assertEqual(self.lesson.started_at, first)  # أول دخول بس
+        from core.models import TeacherActivity
+        self.assertIn('متأخرة', TeacherActivity.objects.get(kind='joined').text())
+
+    def test_join_only_near_class_time(self):
+        from datetime import timedelta
+        later = Lesson.objects.create(student=self.student, teacher=self.teacher, scheduled_at=timezone.now() + timedelta(hours=3))
+        self.client.force_login(self.t_user)
+        self.client.post(reverse('teacher_mark_lesson_started', args=[later.id]))
+        later.refresh_from_db()
+        self.assertIsNone(later.started_at)
+
+    def test_teacher_can_no_longer_mark_status(self):
+        self.client.force_login(self.t_user)
+        self.client.post(reverse('teacher_mark_lesson', args=[self.lesson.id]), {'status': 'completed'})
+        self.lesson.refresh_from_db()
+        self.assertEqual(self.lesson.status, 'scheduled')
+        page = self.client.get(reverse('teacher_lessons_table')).content.decode()
+        self.assertNotIn('✅ تمت</button>', page)
+
+    def test_supervisor_marks_and_lateness_is_kept(self):
+        self.lesson.mark_started()
+        self.client.force_login(self.sup_user)
+        page = self.client.get(reverse('supervisor_portal_home')).content.decode()
+        self.assertIn('متأخرة', page)
+        self.client.post(reverse('supervisor_mark_lesson', args=[self.lesson.id]), {'status': 'completed'})
+        self.lesson.refresh_from_db()
+        self.assertEqual((self.lesson.status, self.lesson.recorded_by, self.lesson.was_late), ('completed', 'supervisor', True))
+        stats = self.teacher.monthly_lesson_stats()
+        self.assertEqual(stats['late'], 1)
+        self.assertGreaterEqual(stats['late_minutes_total'], 11)
+        page = self.client.get(reverse('supervisor_teacher_detail', args=[self.teacher.id])).content.decode()
+        self.assertIn('تأخيرات الشهر', page)
+
+    def test_student_join_button(self):
+        self.client.force_login(self.s_user)
+        page = self.client.get(reverse('student_portal_home')).content.decode()
+        self.assertIn('ادخل الحلقة', page)
+        r = self.client.post(reverse('student_join_lesson', args=[self.lesson.id]))
+        self.assertEqual(r['Location'], 'https://meet.google.com/abc-defg-hij')
+        self.lesson.refresh_from_db()
+        self.assertIsNotNone(self.lesson.student_joined_at)
+        # طالب تاني مايقدرش يدخل حلقة مش بتاعته
+        U = get_user_model()
+        other = U.objects.create_user('s_cls2', password='x-Pass-12345')
+        Student.objects.create(country=self.country, teacher=self.teacher, name='تاني', month='x', user=other)
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(reverse('student_join_lesson', args=[self.lesson.id])).status_code, 404)
+
+    def test_chat_allows_meet_and_zoom_only(self):
+        from chat import filters
+        self.assertFalse(filters.scan('لينك الحلقة https://us05web.zoom.us/j/81234567890?pwd=AbC').is_strong)
+        self.assertFalse(filters.scan('https://meet.google.com/abc-defg-hij').is_strong)
+        self.assertTrue(filters.scan('https://meet.google.com.evil.com/x').is_strong)
+        self.assertTrue(filters.scan('https://bit.ly/x').is_strong)
+        self.assertTrue(filters.scan('رقمي 01012345678 و https://zoom.us/j/81234567890').is_strong)

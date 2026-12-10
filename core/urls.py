@@ -96,6 +96,7 @@ urlpatterns = [
     path('teacher-portal/lessons/<int:lesson_id>/delete/', views.teacher_delete_lesson, name='teacher_delete_lesson'),
     path('teacher-portal/lessons/<int:lesson_id>/mark/', views.teacher_mark_lesson, name='teacher_mark_lesson'),
     path('teacher-portal/lessons/<int:lesson_id>/mark-started/', views.teacher_mark_lesson_started, name='teacher_mark_lesson_started'),
+    path('teacher-portal/meeting-link/', views.teacher_meeting_link, name='teacher_meeting_link'),
     path('teacher-portal/schedule-requests/', views.teacher_schedule_requests, name='teacher_schedule_requests'),
     path('teacher-portal/evaluations/', views.teacher_evaluations_list, name='teacher_evaluations_list'),
     path('teacher-portal/evaluations/<int:evaluation_id>/', views.teacher_evaluation_detail, name='teacher_evaluation_detail'),
@@ -114,6 +115,7 @@ urlpatterns = [
     path('student-portal/login/', student_views.student_login, name='student_login'),
     path('student-portal/logout/', student_views.student_logout, name='student_logout'),
     path('student-portal/', student_views.student_portal_home, name='student_portal_home'),
+    path('student-portal/lessons/<int:lesson_id>/join/', student_views.student_join_lesson, name='student_join_lesson'),
 
     # إدارة المشرفات (من لوحة الأدمن)
     path('supervisors/', views.supervisors_list, name='supervisors_list'),

@@ -21,7 +21,7 @@ import calendar
 from .models import (
     Teacher, Student, Country, StudentNote, Expense, Payment, TeacherSalaryRecord, MonthlyEvaluation,
     Lesson, ScheduleRequest, TeacherComplaint, Supervisor, CurriculumDocument, TeacherActivity,
-    StaffDocument, STAFF_LEVEL_CHOICES,
+    StaffDocument, STAFF_LEVEL_CHOICES, TEACHER_CAN_MARK_LESSONS, JOIN_OPENS_MINUTES_BEFORE, is_meeting_link,
 )
 from . import staff_files
 
@@ -730,6 +730,11 @@ def edit_teacher(request, teacher_id):
         teacher.whatsapp = _or_none(request.POST.get('whatsapp'))
         teacher.governorate = _or_none(request.POST.get('governorate'))
         teacher.hire_date = _or_none(request.POST.get('hire_date'))
+        link = request.POST.get('meeting_link', '').strip()
+        if not link or is_meeting_link(link):
+            teacher.meeting_link = link
+        else:
+            messages.error(request, 'لينك الحلقات لازم يكون Google Meet أو Zoom، فاتساب زي ما كان.')
         staff_files.save_profile_fields(teacher, request.POST)
         teacher.save()
         errors = staff_files.save_documents(teacher, request.FILES, request.user)
@@ -1417,7 +1422,7 @@ def mark_lesson(request, lesson_id):
 
     if request.method == 'POST':
         new_status = request.POST.get('status')
-        was_late = request.POST.get('was_late') == 'on'
+        was_late = True if request.POST.get('was_late') == 'on' else None  # None = من وقت دخول المعلمة
         valid_statuses = dict(Lesson.STATUS_CHOICES)
         if new_status not in valid_statuses or new_status == 'unregistered':
             messages.error(request, 'حالة غير صحيحة.')
@@ -1658,9 +1663,10 @@ def teacher_portal_home(request):
     stat_year = _to_int_or_none(request.GET.get('year')) or now.year
     stat_month = _to_int_or_none(request.GET.get('month')) or now.month
 
-    due_lessons = [l for l in teacher.lessons.filter(status='scheduled') if l.is_ongoing_or_due()]
+    due_lessons = [l for l in teacher.lessons.filter(status='scheduled').select_related('student') if l.join_is_open()]
     upcoming = teacher.lessons.filter(status='scheduled', scheduled_at__gte=now).order_by('scheduled_at')[:10]
-    overdue_unrecorded = [l for l in teacher.lessons.filter(status='scheduled') if l.is_overdue_unrecorded()]
+    # المعلمة مبقتش بتسجل حالة الحلقات، فمفيش داعي لتنبيه "حلقات مسجلتيهاش"
+    overdue_unrecorded = [l for l in teacher.lessons.filter(status='scheduled') if l.is_overdue_unrecorded()] if TEACHER_CAN_MARK_LESSONS else []
 
     students_progress = [
         {'student': s, 'progress': s.lessons_progress_label()}
@@ -1729,13 +1735,40 @@ def teacher_lessons_table(request):
 
 @teacher_login_required
 def teacher_mark_lesson_started(request, lesson_id):
-    """المعلمة تضغط "بدء الحلقة" الساعة اللي بتبدأ فيها فعليًا"""
+    """زرار "ادخلي الحلقة": بيسجل وقت دخول المعلمة (ومنه التأخير أوتوماتيك)
+    وبيفتح لينك الحلقة بتاعها (Meet أو Zoom)."""
     teacher = request.user.teacher_profile
     lesson = get_object_or_404(Lesson, pk=lesson_id, teacher=teacher)
-    if request.method == 'POST':
+    if request.method != 'POST':
+        return redirect('teacher_portal_home')
+    if not lesson.started_at and not lesson.join_is_open():
+        messages.error(request, f'زرار الدخول بيتفتح قبل الحلقة بـ{JOIN_OPENS_MINUTES_BEFORE} دقيقة.')
+        return redirect('teacher_portal_home')
+    if not lesson.started_at:
         lesson.mark_started()
-        messages.success(request, f'تم تسجيل بدء حلقة {lesson.student.name}.')
-    return redirect('teacher_portal_home')
+        TeacherActivity.log(teacher, 'joined', lesson)
+    if is_meeting_link(teacher.meeting_link):
+        return redirect(teacher.meeting_link)
+    messages.warning(request, 'اتسجل دخولك، بس لسه محطيتيش لينك الحلقة. حطيه هنا عشان الطالب يقدر يدخل.')
+    return redirect('teacher_meeting_link')
+
+
+@teacher_login_required
+def teacher_meeting_link(request):
+    """المعلمة بتحط لينك حلقاتها (Google Meet أو Zoom بس)"""
+    teacher = request.user.teacher_profile
+    if request.method == 'POST':
+        link = request.POST.get('meeting_link', '').strip()
+        if link and not is_meeting_link(link):
+            messages.error(request, 'اللينك لازم يكون Google Meet (https://meet.google.com/...) أو Zoom (https://zoom.us/j/...).')
+        else:
+            if link != teacher.meeting_link:
+                teacher.meeting_link = link
+                teacher.save(update_fields=['meeting_link'])
+                TeacherActivity.log(teacher, 'link', None)
+            messages.success(request, 'اتحفظ لينك الحلقات.' if link else 'اتشال لينك الحلقات.')
+            return redirect('teacher_portal_home')
+    return render(request, 'core/teacher_meeting_link.html', {'teacher': teacher})
 
 
 @teacher_login_required
@@ -1745,6 +1778,9 @@ def teacher_mark_lesson(request, lesson_id):
     teacher = request.user.teacher_profile
     lesson = get_object_or_404(Lesson, pk=lesson_id, teacher=teacher)
 
+    if request.method == 'POST' and not TEACHER_CAN_MARK_LESSONS:
+        messages.error(request, 'تسجيل حالة الحلقة (تمت / غياب) بقى من المشرفة. لو عايزة تأجلي حلقة ابعتي طلب تأجيل.')
+        return redirect(_safe_next(request, 'teacher_lessons_table'))
     if request.method == 'POST':
         new_status = request.POST.get('status')
         if new_status not in lesson.teacher_mark_options():
@@ -2399,6 +2435,7 @@ def supervisor_teacher_detail(request, teacher_id):
         'lessons': lessons,
         'status_choices': Lesson.STATUS_CHOICES,
         'attendance_stats': attendance_stats,
+        'month_stats': teacher.monthly_lesson_stats(),
     }
     return render(request, 'core/supervisor_teacher_detail.html', context)
 

@@ -22,7 +22,7 @@
             <label>الحلقة المطلوب تعديل موعدها *</label>
             <select name="related_lesson" required>
                 <option value="">--- اختاري الحلقة ---</option>
-                {% for l in upcoming_lessons %}<option value="{{ l.id }}">{{ l.student.name }} - {{ l.scheduled_at|date:"Y/m/d H:i" }}</option>{% endfor %}
+                {% for l in upcoming_lessons %}<option value="{{ l.id }}"{% if l.id|stringformat:"s" == request.GET.lesson %} selected{% endif %}>{{ l.student.name }} - {{ l.scheduled_at|date:"Y/m/d H:i" }}</option>{% endfor %}
             </select>
         </div>
         <div class="field">

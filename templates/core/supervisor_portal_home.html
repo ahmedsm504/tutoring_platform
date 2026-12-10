@@ -26,13 +26,14 @@
             <h4 style="margin-top:0; color:var(--violet-700);">🗓️ مواعيد اليوم ({{ today|date:"Y/m/d" }})</h4>
             <div class="table-container">
                 <table>
-                    <thead><tr><th>المعلمة</th><th>الطالب</th><th>الموعد</th><th>الحالة</th><th>تسجيل سريع</th></tr></thead>
+                    <thead><tr><th>المعلمة</th><th>الطالب</th><th>الموعد</th><th>الدخول</th><th>الحالة</th><th>تسجيل سريع</th></tr></thead>
                     <tbody>
                         {% for l in today_lessons %}
                         <tr>
                             <td><a href="{% url 'supervisor_teacher_detail' l.teacher_id %}">{{ l.teacher.name }}</a></td>
                             <td>{{ l.student.name }}</td>
                             <td>{{ l.scheduled_at|date:"H:i" }}</td>
+                            <td style="font-size:.78rem; white-space:nowrap;">{% include 'core/_lesson_join_info.html' with l=l %}</td>
                             <td>
                                 {% if l.status == 'completed' %}<span class="badge" style="background:var(--green-soft); color:var(--green);">تمت</span>
                                 {% elif l.status == 'scheduled' %}<span class="badge" style="background:var(--amber-soft); color:var(--amber);">مجدولة</span>
@@ -59,7 +60,7 @@
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="5" style="text-align:center;">لا يوجد حلقات اليوم.</td></tr>
+                        <tr><td colspan="6" style="text-align:center;">لا يوجد حلقات اليوم.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

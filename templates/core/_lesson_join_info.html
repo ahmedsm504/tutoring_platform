@@ -1,0 +1,3 @@
+{# مين دخل الحلقة وإمتى، وتأخير المعلمة. المتغير: l #}
+{% if l.started_at %}<div style="{% if l.was_late %}color:var(--red); font-weight:700;{% else %}color:var(--green);{% endif %}">👩‍🏫 {{ l.started_at|date:"H:i" }}{% if l.was_late %} (متأخرة {{ l.late_minutes }} د){% endif %}</div>{% else %}<div style="color:var(--ink-muted);">👩‍🏫 لسه مدخلتش</div>{% endif %}
+{% if l.student_joined_at %}<div style="color:var(--green);">🎓 {{ l.student_joined_at|date:"H:i" }}</div>{% else %}<div style="color:var(--ink-muted);">🎓 لسه مدخلش</div>{% endif %}

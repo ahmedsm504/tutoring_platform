@@ -1,8 +1,12 @@
 """بوابة الطالب: الطالب (أو ولي أمره) بيدخل يشوف مواعيده وتقاريره ويكلم معلمته في الشات."""
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
-from django.shortcuts import redirect, render
+from datetime import timedelta
+
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+
+from .models import JOIN_OPENS_MINUTES_BEFORE, Lesson, is_meeting_link
 
 from chat.views import student_login_required
 
@@ -49,6 +53,10 @@ def student_portal_home(request):
         'conv': conv,
         'last_msg': last_msg,
         'upcoming': student.lessons.filter(status='scheduled', scheduled_at__gte=now).order_by('scheduled_at')[:6],
+        'join_now': [l for l in student.lessons.filter(
+            status='scheduled', scheduled_at__lte=now + timedelta(minutes=JOIN_OPENS_MINUTES_BEFORE),
+            scheduled_at__gte=now - timedelta(hours=4)).select_related('teacher').order_by('scheduled_at') if l.join_is_open(now)],
+        'now': now,
         'completed_month': completed_month,
         'month_total': month_lessons.count(),
         'completed_all': completed_all,
@@ -76,3 +84,21 @@ def _learning_ctx(student):
         'daily': {'surah': s, 'ayah': a, 'name': quran.surah_name(s), 'text': quran.verses(s, a, a)[0][1],
                   'audio': quran.audio_url(quran.DEFAULT_RECITER, s, a)},
     }
+
+
+@student_login_required
+def student_join_lesson(request, lesson_id):
+    """زرار "ادخل الحلقة": بيسجل وقت دخول الطالب وبيفتح لينك المعلمة (Meet أو Zoom بس)."""
+    student = request.user.core_student
+    lesson = get_object_or_404(Lesson.objects.select_related('teacher'), pk=lesson_id, student=student)
+    if request.method != 'POST':
+        return redirect('student_portal_home')
+    if not lesson.join_is_open():
+        messages.error(request, f'زرار الدخول بيتفتح قبل الحلقة بـ{JOIN_OPENS_MINUTES_BEFORE} دقيقة.')
+        return redirect('student_portal_home')
+    lesson.mark_student_joined()
+    link = lesson.teacher.meeting_link
+    if is_meeting_link(link):
+        return redirect(link)
+    messages.info(request, 'المعلمة هتبعتلك لينك الحلقة في الشات.')
+    return redirect('student_chat')
