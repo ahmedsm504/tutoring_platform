@@ -10,6 +10,9 @@ from chat.views import student_login_required
 def student_login(request):
     if request.user.is_authenticated and hasattr(request.user, 'core_student'):
         return redirect('student_portal_home')
+    if request.method != 'POST':
+        from .login_views import login_redirect
+        return login_redirect('student')(request)
     if request.method == 'POST':
         user = authenticate(request, username=request.POST.get('username', '').strip(),
                             password=request.POST.get('password', ''))

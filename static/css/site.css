@@ -1035,3 +1035,22 @@ html body .dk-cards li:nth-child(6n+6) a, html body .crs-card:nth-of-type(6n+6) 
 html body .dk-cards a:hover, html body .crs-card:hover { transform: translateY(-3px); }
 html body .dk-cards .e { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: var(--joy-sun); font-size: 1.7rem; }
 html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px; overflow: hidden; border: 3px solid var(--joy-sky-d); box-shadow: 0 6px 0 var(--joy-sky-d); }
+
+/* ---- صفحة الدخول الموحدة ---- */
+.login-card { border: 3px solid var(--joy-sky-d); box-shadow: 0 8px 0 var(--joy-sky-d); }
+.login-roles { border: 0; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.login-roles legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.login-role { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px; border-radius: 18px; border: 2px solid #e3e9ff; background: #fff; cursor: pointer; text-align: center; transition: transform .12s, border-color .12s, background .12s; }
+.login-role input { position: absolute; opacity: 0; pointer-events: none; }
+.login-role-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--joy-sky); font-size: 1.6rem; }
+.login-role:nth-of-type(2) .login-role-ico { background: var(--joy-pink); }
+.login-role:nth-of-type(3) .login-role-ico { background: var(--joy-mint); }
+.login-role-label { font-weight: 700; font-size: .92rem; line-height: 1.3; }
+.login-role:has(input:checked) { border-color: #ffc83d; background: var(--joy-sun); box-shadow: 0 4px 0 var(--joy-sun-d); transform: translateY(-2px); }
+.login-role:has(input:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+.login-hint { margin: 10px 0 18px; padding: 10px 14px; border-radius: 14px; background: #f6f8ff; color: var(--ink-soft); font-size: .92rem; line-height: 1.7; }
+.login-pass { position: relative; }
+.login-pass input { padding-inline-end: 48px; }
+.login-eye { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font-size: 1.1rem; }
+.login-foot { margin: 16px 0 0; text-align: center; font-size: .92rem; color: var(--ink-soft); }
+@media (max-width: 380px) { .login-roles { gap: 6px; } .login-role-label { font-size: .82rem; } }

@@ -1622,6 +1622,9 @@ def revoke_teacher_login(request, teacher_id):
 def teacher_login(request):
     if request.user.is_authenticated and hasattr(request.user, 'teacher_profile'):
         return redirect('teacher_portal_home')
+    if request.method != 'POST':
+        from .login_views import login_redirect
+        return login_redirect('teacher')(request)
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
@@ -2251,6 +2254,9 @@ def revoke_supervisor_login(request, supervisor_id):
 def supervisor_login(request):
     if request.user.is_authenticated and hasattr(request.user, 'supervisor_profile'):
         return redirect('supervisor_portal_home')
+    if request.method != 'POST':
+        from .login_views import login_redirect
+        return login_redirect('supervisor')(request)
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()

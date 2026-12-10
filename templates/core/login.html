@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block adsense %}{% endblock %}
+{% block title %}تسجيل الدخول | مؤسسة العجمي{% endblock %}
+{% block meta_description %}دخول الطلاب وأولياء الأمور والمعلمات والمشرفات على منصة مؤسسة العجمي لتحفيظ القرآن الكريم.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="container">
+    <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">تسجيل الدخول</li></ol>
+    <h1>تسجيل الدخول</h1>
+    <p>اختار إنت مين، وادخل باسم المستخدم وكلمة السر.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container" style="max-width:560px;">
+    <div class="form-card login-card">
+      {% if messages %}{% for m in messages %}<div class="notice {% if m.level >= 40 %}notice-error{% else %}notice-success{% endif %}" role="alert">{{ m }}</div>{% endfor %}{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <fieldset class="login-roles">
+          <legend>أنا</legend>
+          {% for key, emoji, label, hint in roles %}
+          <label class="login-role">
+            <input type="radio" name="as" value="{{ key }}"{% if key == role %} checked{% endif %} data-hint="{{ hint }}">
+            <span class="login-role-ico" aria-hidden="true">{{ emoji }}</span>
+            <span class="login-role-label">{{ label }}</span>
+          </label>
+          {% endfor %}
+        </fieldset>
+        <p class="login-hint" id="login-hint">{% for key, emoji, label, hint in roles %}{% if key == role %}{{ hint }}{% endif %}{% endfor %}</p>
+
+        <div class="field">
+          <label for="id_username">اسم المستخدم</label>
+          <input id="id_username" type="text" name="username" value="{{ username }}" required autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto">
+        </div>
+        <div class="field">
+          <label for="id_password">كلمة السر</label>
+          <div class="login-pass">
+            <input id="id_password" type="password" name="password" required autocomplete="current-password" dir="ltr">
+            <button type="button" class="login-eye" aria-label="إظهار كلمة السر" data-eye>👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">دخول</button>
+      </form>
+      <p class="login-foot" data-role-foot="student"{% if role != 'student' %} hidden{% endif %}>لسه معندكش حساب؟ <a href="{% url 'contact' %}">احجز حلقتك المجانية</a> وكمّل تسجيلك، وحسابك هيتفتح علطول.</p>
+      <p class="login-foot" data-role-foot="staff"{% if role == 'student' %} hidden{% endif %}>نسيتي كلمة السر؟ كلمي الإدارة وهتغيرهالك.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var hint = document.getElementById('login-hint');
+  document.querySelectorAll('.login-role input').forEach(function (r) {
+    r.addEventListener('change', function () {
+      hint.textContent = r.dataset.hint;
+      var student = r.value === 'student';
+      document.querySelector('[data-role-foot="student"]').hidden = !student;
+      document.querySelector('[data-role-foot="staff"]').hidden = student;
+    });
+  });
+  var eye = document.querySelector('[data-eye]'), pw = document.getElementById('id_password');
+  eye.addEventListener('click', function () { pw.type = pw.type === 'password' ? 'text' : 'password'; });
+  if (!document.getElementById('id_username').value) document.getElementById('id_username').focus();
+})();
+</script>
+{% endblock %}

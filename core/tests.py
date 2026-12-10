@@ -3291,3 +3291,67 @@ class StaffFilesTests(TestCase):
         page = self.client.get(reverse('supervisors_list')).content.decode()
         self.assertIn('مجازة: ورش', page)
         self.assertIn(reverse('edit_supervisor', args=[sup.id]), page)
+
+
+class UnifiedLoginTests(TestCase):
+    """صفحة دخول واحدة: كل حساب بيروح على بوابته، والصفحات القديمة بتحوّل عليها"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        U = get_user_model()
+        self.country = Country.objects.create(name='مصر-دخول')
+        self.t_user = U.objects.create_user('t_login', password='x-Pass-12345')
+        self.teacher = Teacher.objects.create(name='أ. دخول', user=self.t_user)
+        self.s_user = U.objects.create_user('s_login', password='x-Pass-12345')
+        self.student = Student.objects.create(country=self.country, teacher=self.teacher, name='طالب دخول', month='x', user=self.s_user)
+        self.sup_user = U.objects.create_user('sup_login', password='x-Pass-12345')
+        self.sup = Supervisor.objects.create(name='مشرفة دخول', user=self.sup_user)
+        self.admin = U.objects.create_superuser('adm_login', 'al@example.com', 'x-Pass-12345')
+
+    def _login(self, username, role='student', **extra):
+        return self.client.post(reverse('portal_login'), {'username': username, 'password': 'x-Pass-12345', 'as': role, **extra})
+
+    def test_each_account_goes_to_its_own_portal(self):
+        for username, home in (('s_login', 'student_portal_home'), ('t_login', 'teacher_portal_home'),
+                               ('sup_login', 'supervisor_portal_home'), ('adm_login', 'dashboard_home')):
+            self.client.logout()
+            # الدور اللي اتختار فوق مايفرقش: التوجيه من الحساب نفسه
+            r = self._login(username, role='teacher')
+            self.assertEqual(r['Location'], reverse(home), username)
+
+    def test_page_and_menu(self):
+        r = self.client.get(reverse('portal_login') + '?as=supervisor')
+        self.assertContains(r, 'تسجيل الدخول')
+        self.assertContains(r, 'value="supervisor" checked')
+        self.assertContains(r, 'noindex')
+        home = self.client.get('/').content.decode()
+        self.assertIn(reverse('portal_login'), home)
+        self.assertNotIn('دخول الطلاب', home)
+
+    def test_old_login_pages_redirect_to_the_single_page(self):
+        for name, role in (('student_login', 'student'), ('teacher_login', 'teacher'), ('supervisor_login', 'supervisor')):
+            r = self.client.get(reverse(name))
+            self.assertEqual(r['Location'], reverse('portal_login') + f'?as={role}')
+        self.assertEqual(self.client.get('/accounts/login/')['Location'], reverse('portal_login') + '?as=student')
+        # حساب طالب بيحاول يفتح بورتال المعلمة -> بيرجع لبوابته هو
+        self.client.force_login(self.s_user)
+        r = self.client.get(reverse('teacher_portal_home'), follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse('student_portal_home'))
+
+    def test_wrong_password_and_lockout(self):
+        r = self.client.post(reverse('portal_login'), {'username': 's_login', 'password': 'nope'})
+        self.assertContains(r, 'اسم المستخدم أو كلمة السر غلط')
+        for _ in range(10):
+            self.client.post(reverse('portal_login'), {'username': 's_login', 'password': 'nope'})
+        r = self._login('s_login')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'محاولات غلط كتير')
+        self.assertFalse('_auth_user_id' in self.client.session)
+
+    def test_safe_next_only(self):
+        r = self._login('s_login', next=reverse('student_chat'))
+        self.assertEqual(r['Location'], reverse('student_chat'))
+        self.client.logout()
+        r = self._login('s_login', next='https://evil.example/')
+        self.assertEqual(r['Location'], reverse('student_portal_home'))

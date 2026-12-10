@@ -190,10 +190,11 @@
           {% if user.is_authenticated %}
             {% if user.core_student %}<a href="{% url 'student_portal_home' %}"><span class="nav-ico" aria-hidden="true">🎓</span>بوابة الطالب</a>
             {% elif user.teacher_profile %}<a href="{% url 'teacher_portal_home' %}"><span class="nav-ico" aria-hidden="true">👩‍🏫</span>بورتال المعلمة</a>
+            {% elif user.supervisor_profile %}<a href="{% url 'supervisor_portal_home' %}"><span class="nav-ico" aria-hidden="true">🧑‍💼</span>بوابة المشرفة</a>
             {% elif user.is_staff %}<a href="{% url 'dashboard_home' %}"><span class="nav-ico" aria-hidden="true">⚙️</span>لوحة التحكم</a>{% endif %}
             <a href="{% url 'logout' %}"><span class="nav-ico" aria-hidden="true">🚪</span>تسجيل الخروج</a>
           {% else %}
-            <a href="{% url 'student_login' %}"><span class="nav-ico" aria-hidden="true">🎓</span>دخول الطلاب</a>
+            <a href="{% url 'portal_login' %}" {% if u == 'portal_login' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🔑</span>تسجيل الدخول</a>
           {% endif %}
         </nav>
         {% endwith %}
@@ -282,7 +283,7 @@
             <li><a href="{% url 'editorial_policy' %}">منهجية المحتوى</a></li>
             <li><a href="{% url 'privacy' %}">سياسة الخصوصية</a></li>
             <li><a href="{% url 'terms' %}">الشروط والأحكام</a></li>
-            <li><a href="{% url 'student_login' %}">بوابة الطالب</a></li>
+            <li><a href="{% url 'portal_login' %}">تسجيل الدخول</a></li>
             <li><a href="{% url 'fr_home' %}" hreflang="fr" lang="fr">Version française</a></li>
           </ul>
         </div>

@@ -103,6 +103,9 @@ def _home_for(user):
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(_home_for(request.user))
+    if request.method != 'POST':
+        from core.login_views import login_redirect
+        return login_redirect('student')(request)
 
     if request.method == 'POST':
         username = request.POST.get('username')
