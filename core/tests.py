@@ -2664,3 +2664,18 @@ class GscInstantSubmitTests(TestCase):
         urls = [c.args[0] for c in s.put.call_args_list]
         self.assertEqual(len(urls), 2)
         self.assertTrue(any('sitemap-index.xml' in u for u in urls))
+
+
+class WeeklyContent20261210Tests(TestCase):
+    def test_improve_voice_article_published_and_linked(self):
+        from blog.models import Post
+        slug = 'improve-voice-quran-recitation'
+        self.assertEqual(Post.objects.get(slug=slug).status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('taghanni-quran-maqamat', 'recitation-speeds-tahqiq-tadwir-hadr'):
+            self.assertContains(self.client.get(f'/blog/{src}/'), f'/blog/{slug}/')
+
+    def test_question_redirects_to_article(self):
+        from qna.views import question_redirects
+        self.assertEqual(question_redirects().get('كيف-أقرأ-القرآن-بصوت-جميل-وأحسن-صوتي-في-التلاوة'),
+                         'improve-voice-quran-recitation')
