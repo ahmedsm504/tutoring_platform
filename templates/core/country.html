@@ -32,14 +32,18 @@
 <section class="section">
   <div class="container prose">
     <h2 id="times">مواعيد الحصص</h2>
-    <p>المواعيد على حسب رغبتك: بتختار الأيام والساعة اللي تناسبك وتناسب الطالب، والمعلمة بتظبط الحصة على توقيت {{ country.name }}.</p>
-    <p>الإجازة الأسبوعية {{ country.in }}: {{ country.weekend }}. وبنثبت معاك موعد الحصة على توقيت بلدك، والمعلمة هي اللي بتحسب الفرق.</p>
+    <ul class="time-cards">
+      <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>إنت تختار الأيام</b><span>اللي تناسب الطالب ومدرسته وظروف البيت.</span></li>
+      <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>وتختار الساعة</b><span>الوقت اللي يريحك، وتقدر تغيره بعدين.</span></li>
+      <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-globe"/></svg></span><b>على توقيت {{ country.name }}</b><span>والمعلمة هي اللي بتحسب فرق التوقيت.</span></li>
+    </ul>
+    <p class="tc-note"><svg aria-hidden="true"><use href="#i-star"/></svg><span>الإجازة الأسبوعية {{ country.in }}: {{ country.weekend }}. وبنثبت معاك موعد الحصة اللي تختاره.</span></p>
 
     <h2 id="prices">الباقات</h2>
     <p>كل الباقات حصص فردية (طالب واحد مع معلمة)، والدفع شهري.</p>
     <div class="plan-side" style="position:static; max-width:520px;">
       {% include 'includes/price_table.html' %}
-      <p class="plan-note">أول حلقة مجانية، وبعدها بتختار الباقة اللي تناسبك. تفاصيل كل باقة في <a href="{% url 'pricing' %}">صفحة الباقات</a>.</p>
+      <p class="plan-note">تفاصيل كل باقة ومميزاتها في <a href="{% url 'pricing' %}">صفحة الباقات</a>.</p>
     </div>
 
     {% if guide %}<h2 id="guide">{{ guide.0 }}</h2>

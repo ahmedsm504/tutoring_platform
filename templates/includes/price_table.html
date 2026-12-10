@@ -1,9 +1,12 @@
 {# الأسعار مش بتتعرض على الموقع (قرار صاحب الموقع، 10 ديسمبر 2026): المشرف بيقولها بعد الحلقة التجريبية، والسعر المناسب لبلد كل حاجز بيتسجل مع حجزه (TrialBooking.price_quote) #}
-<div class="price-ask" data-price-ask>
-  {% if fr %}<p><strong>4, 8 ou 12 cours par mois, de 40 minutes ou d'une heure.</strong></p>
-  <p>Le tarif dépend du nombre et de la durée des cours : votre superviseur vous l'indique après le cours d'essai gratuit, sans engagement.</p>
-  {% elif en %}<p><strong>4, 8 or 12 classes a month, 40 minutes or an hour each.</strong></p>
-  <p>The fee depends on the number and length of classes: your supervisor tells you after the free trial class, with no commitment.</p>
-  {% else %}<p><strong>4 أو 8 أو 12 حصة في الشهر، والحصة 40 دقيقة أو ساعة.</strong></p>
-  <p>السعر حسب عدد الحصص ومدتها، والمشرف بيقولهولك بعد الحلقة التجريبية المجانية، ومن غير أي التزام.</p>{% endif %}
+<div class="pkg" data-price-ask>
+  <ul class="pkg-facts">
+    <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>4 · 8 · 12</b><small>{% if fr %}cours par mois{% elif en %}classes a month{% else %}حصة في الشهر{% endif %}</small></li>
+    <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>{% if fr %}40 ou 60{% elif en %}40 or 60{% else %}40 أو 60{% endif %}</b><small>{% if fr %}minutes par cours{% elif en %}minutes a class{% else %}دقيقة للحصة{% endif %}</small></li>
+    <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-user"/></svg></span><b>{% if fr %}1 à 1{% elif en %}1-to-1{% else %}فردية{% endif %}</b><small>{% if fr %}un élève, une enseignante{% elif en %}one student, one teacher{% else %}طالب مع معلمة{% endif %}</small></li>
+  </ul>
+  <div class="pkg-free">
+    <span class="pkg-gift"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
+    <div>{% if fr %}<b>Le premier cours est gratuit</b><small>Votre superviseur vous indique ensuite le tarif, sans engagement.</small>{% elif en %}<b>Your first class is free</b><small>Your supervisor shares the fee afterwards, with no commitment.</small>{% else %}<b>أول حلقة مجانية</b><small>والسعر بيقولهولك المشرف بعدها، ومن غير أي التزام.</small>{% endif %}</div>
+  </div>
 </div>

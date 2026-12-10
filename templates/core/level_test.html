@@ -18,11 +18,22 @@
     <h2>ليه رشحنالك البرنامج ده؟</h2>
     <ul class="checklist">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
     <h2>الترشيح</h2>
-    {% if is_course %}
-    <p><strong>{{ prog.kind }} {{ prog.name }}</strong>، حلقة 40 دقيقة. السعر حسب عدد الحلقات، والمشرف بيقولهولك بعد الحلقة التجريبية المجانية.</p>
-    {% else %}
-    <p><strong>{{ count }} {% if count > 10 %}حصة{% else %}حصص{% endif %} في الشهر، {% if minutes == 60 %}ساعة للحصة{% else %}40 دقيقة للحصة{% endif %}.</strong> والسعر بيقولهولك المشرف بعد الحلقة التجريبية المجانية، ومن غير أي التزام.</p>
-    {% endif %}
+    <div class="pkg" style="max-width:520px;">
+      <ul class="pkg-facts">
+        {% if is_course %}
+        <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-star"/></svg></span><b style="white-space:normal;">{{ prog.name }}</b><small>{{ prog.kind }}</small></li>
+        <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>40</b><small>دقيقة للحلقة</small></li>
+        {% else %}
+        <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>{{ count }}</b><small>{% if count > 10 %}حصة{% else %}حصص{% endif %} في الشهر</small></li>
+        <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>{% if minutes == 60 %}60{% else %}40{% endif %}</b><small>دقيقة للحصة</small></li>
+        {% endif %}
+        <li><span class="pkg-ico"><svg aria-hidden="true"><use href="#i-user"/></svg></span><b>فردية</b><small>طالب مع معلمة</small></li>
+      </ul>
+      <div class="pkg-free">
+        <span class="pkg-gift"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
+        <div><b>أول حلقة مجانية</b><small>والسعر بيقولهولك المشرف بعدها، ومن غير أي التزام.</small></div>
+      </div>
+    </div>
     <div class="hero-actions" style="margin-top:24px;">
       <a class="btn btn-primary" href="{% url 'contact' %}?program={{ prog.slug }}&amp;ref=level-test&amp;note={{ note|urlencode }}">احجز حلقة تجريبية مجانية</a>
       <a class="btn btn-ghost" href="{% url 'pricing' %}#{{ prog.slug }}">تفاصيل {{ prog.kind }} {{ prog.name }}</a>

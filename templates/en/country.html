@@ -29,14 +29,18 @@
 <section class="section">
   <div class="container prose">
     <h2 id="times">Class times</h2>
-    <p>You choose the days and times that suit you and your child, and the teacher fits the class to {{ c.name }} time.</p>
-    <p>Weekend in {{ c.name }}: {{ c.weekend }}. We fix your class in your own time zone, and the teacher handles the difference.</p>
+    <ul class="time-cards">
+      <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>You choose the days</b><span>Whatever fits school and family life.</span></li>
+      <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>You choose the time</b><span>Any time that suits you, and you can change it later.</span></li>
+      <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-globe"/></svg></span><b>In your local time</b><span>The teacher handles the time difference.</span></li>
+    </ul>
+    <p class="tc-note"><svg aria-hidden="true"><use href="#i-star"/></svg><span>Weekend in {{ c.name }}: {{ c.weekend }}. We fix the class time you choose.</span></p>
 
     <h2 id="prices">Packages</h2>
     <p>All packages are one-to-one classes, paid monthly.</p>
     <div class="plan-side" style="position:static; max-width:520px;">
       {% include 'includes/price_table.html' with en=True %}
-      <p class="plan-note">The first class is free; you choose a package afterwards. Details of each programme are on the <a href="{% url 'en_pricing' %}">programmes page</a>.</p>
+      <p class="plan-note">Details of each programme are on the <a href="{% url 'en_pricing' %}">programmes page</a>.</p>
     </div>
 
     {% if guide %}<h2 id="guide">{{ guide.0 }}</h2>
