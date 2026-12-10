@@ -1684,9 +1684,11 @@ class BookingAndPricingTests(TestCase):
     def test_no_prices_on_the_site(self):
         # الأسعار اتشالت من الموقع (10 ديسمبر 2026): المشرف بيقولها بعد الحلقة التجريبية
         for url in (reverse('pricing'), '/en/pricing/', '/fr/programmes/', '/online-quran/saudi-arabia/',
-                    '/en/online-quran-classes/usa/', '/level-test/'):
+                    '/online-quran/egypt/', '/en/online-quran-classes/usa/', '/level-test/', '/about/'):
             r = self.client.get(url)
             self.assertEqual(r.status_code, 200, url)
+            self.assertNotContains(r, '{#', msg_prefix=url)  # تعليق قالب على أكتر من سطر بيظهر للزوار
+            self.assertNotContains(r, 'الأسعار', msg_prefix=url)
             self.assertNotContains(r, 'data-price-table')
             self.assertNotContains(r, '"price":')
             for cur in ('ريال سعودي', 'دولار أمريكي', 'جنيه مصري', 'السعر الشهري', 'Monthly price'):
