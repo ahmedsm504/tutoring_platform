@@ -2890,3 +2890,79 @@ class QuestionMergeTests(TestCase):
                 self.assertEqual(v.question_redirects()['dup-x'], 'faqir-and-miskin-difference')
         finally:
             v._QUESTION_REDIRECTS = None
+
+
+class LessonReminderTests(TestCase):
+    def setUp(self):
+        from accounts.models import FCMToken
+        self.country = Country.objects.create(name='مصر-تذكير')
+        self.teacher = Teacher.objects.create(name='فاطمة أحمد')
+        self.s_user = User.objects.create_user('stud-rem', password='pass12345', user_type='student')
+        self.student = Student.objects.create(country=self.country, teacher=self.teacher, name='يوسف', month='ديسمبر',
+                                              phone='01033333333', guardian_phone='01044444444', user=self.s_user)
+        FCMToken.objects.create(token='tok-student', user=self.s_user)
+        self.sent = []
+
+    def send(self, users, title, body, url='/', tag=''):
+        self.sent.append((users[0].username, title, body, url, tag))
+
+    def test_hour_then_soon_once_each(self):
+        from core.lesson_reminders import send_due
+        now = timezone.now()
+        lesson = Lesson.objects.create(student=self.student, teacher=self.teacher, scheduled_at=now + timezone.timedelta(minutes=55))
+        self.assertEqual(send_due(now, self.send), 1)
+        self.assertEqual(send_due(now, self.send), 0)  # مايتكررش
+        self.assertIn('بعد ساعة', self.sent[0][2])
+        self.assertIn('مع المعلمة فاطمة', self.sent[0][2])
+        self.assertEqual(self.sent[0][3], '/student-portal/')
+        later = now + timezone.timedelta(minutes=47)  # فاضل 8 دقايق
+        self.assertEqual(send_due(later, self.send), 1)
+        self.assertIn('قربت تبدأ', self.sent[1][1])
+        self.assertIn('10 دقايق', self.sent[1][2])
+        lesson.refresh_from_db()
+        self.assertEqual(lesson.reminder_stage, 2)
+        self.assertEqual(send_due(later, self.send), 0)
+
+    def test_skips_cancelled_far_past_and_students_without_push(self):
+        from core.lesson_reminders import send_due
+        now = timezone.now()
+        Lesson.objects.create(student=self.student, teacher=self.teacher, status='cancelled',
+                              scheduled_at=now + timezone.timedelta(minutes=40))
+        Lesson.objects.create(student=self.student, teacher=self.teacher, scheduled_at=now + timezone.timedelta(hours=3))
+        Lesson.objects.create(student=self.student, teacher=self.teacher, scheduled_at=now - timezone.timedelta(minutes=5))
+        other = Student.objects.create(country=self.country, teacher=self.teacher, name='بلا إشعارات', month='ديسمبر',
+                                       phone='01055555555', guardian_phone='01066666666',
+                                       user=User.objects.create_user('nopush', password='x', user_type='student'))
+        Lesson.objects.create(student=other, teacher=self.teacher, scheduled_at=now + timezone.timedelta(minutes=40))
+        self.assertEqual(send_due(now, self.send), 0)
+
+    def test_late_added_lesson_gets_soon_reminder_only(self):
+        from core.lesson_reminders import send_due
+        now = timezone.now()
+        Lesson.objects.create(student=self.student, teacher=self.teacher, scheduled_at=now + timezone.timedelta(minutes=20))
+        self.assertEqual(send_due(now, self.send), 1)
+        self.assertIn('قربت تبدأ', self.sent[0][1])
+        self.assertEqual(send_due(now, self.send), 0)
+
+    def test_portal_shows_reminder_card_and_push_script(self):
+        self.client.force_login(self.s_user)
+        r = self.client.get('/student-portal/')
+        self.assertContains(r, 'فعّل تذكير الحلقات')
+        self.assertContains(r, 'data-push-enable')
+        self.assertNotContains(r, 'id="push-js"')  # البوابة بتستخدم تسجيل الشات نفسه (chat/_live.html)
+
+    def test_site_pages_use_push_js_without_inline_csrf(self):
+        html = self.client.get('/').content.decode()
+        self.assertIn('id="push-js"', html)
+        self.assertNotIn('initPush', html)
+
+    def test_cross_site_token_is_not_linked_to_account(self):
+        import json as _json
+        from accounts.models import FCMToken
+        self.client.force_login(self.s_user)
+        self.client.post('/save-fcm-token/', data=_json.dumps({'token': 'evil'}), content_type='application/json',
+                         HTTP_ORIGIN='https://evil.example', HTTP_SEC_FETCH_SITE='cross-site')
+        self.assertIsNone(FCMToken.objects.get(token='evil').user)
+        self.client.post('/save-fcm-token/', data=_json.dumps({'token': 'mine'}), content_type='application/json',
+                         HTTP_ORIGIN='http://testserver', HTTP_SEC_FETCH_SITE='same-origin')
+        self.assertEqual(FCMToken.objects.get(token='mine').user, self.s_user)

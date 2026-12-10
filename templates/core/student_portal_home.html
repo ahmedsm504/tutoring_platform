@@ -18,6 +18,13 @@
 html[data-theme="dark"] .daily{background:var(--surface);}
 .daily-text{font-family:'Amiri Quran',serif; font-size:clamp(1.4rem,3.8vw,2rem); line-height:2.3; text-align:center; margin:12px 0 6px; --qp-gold:#c49a2c;}
 .daily .ayah-num{border-color:#c49a2c; color:#c49a2c;}
+.sp-push{display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#EEF2FF; border:1px solid #C7D2FE; color:#312E81; border-radius:18px; padding:14px 18px; margin-bottom:18px;}
+.sp-push[hidden]{display:none;}
+.sp-push .ic{font-size:1.6rem;}
+.sp-push p{margin:0; flex:1; min-width:200px;}
+.sp-push small{display:block; color:#4C4A7A;}
+.sp-push button{border:0; border-radius:12px; padding:10px 16px; font-weight:700; background:#4F46E5; color:#fff; cursor:pointer; font-family:inherit;}
+html[data-theme="dark"] .sp-push{background:var(--surface); color:inherit;}
 </style>
 {% endblock %}
 {% block content %}
@@ -33,6 +40,20 @@ html[data-theme="dark"] .daily{background:var(--surface);}
       <small>{% if last_msg %}{{ last_msg.preview|truncatechars:50 }}{% else %}ابعت سؤالك لمعلمتك{% endif %}</small></span>
   </a>
   {% endif %}
+</div>
+
+<div class="sp-push" data-push-card data-push-always hidden>
+  <span class="ic" aria-hidden="true">🔔</span>
+  <p><strong>فعّل تذكير الحلقات</strong><small>هيوصلك إشعار قبل الحلقة بساعة وقبلها بدقايق، ورسايل معلمتك أول ما توصل.</small></p>
+  <button type="button" data-push-enable>فعّل الإشعارات</button>
+</div>
+<div class="sp-push" data-push-on hidden style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+  <span class="ic" aria-hidden="true">✅</span>
+  <p><strong>تذكير الحلقات شغال على الجهاز ده</strong><small>هيوصلك إشعار قبل كل حلقة بساعة وقبلها بدقايق.</small></p>
+</div>
+<div class="sp-push" data-push-blocked hidden style="background:#FEF2F2;border-color:#FECACA;color:#7F1D1D;">
+  <span class="ic" aria-hidden="true">🔕</span>
+  <p><strong>الإشعارات مقفولة في المتصفح</strong><small>عشان يوصلك تذكير الحلقات: افتح إعدادات الموقع من علامة القفل جنب العنوان وخلّي الإشعارات «سماح».</small></p>
 </div>
 
 <div class="tiles">

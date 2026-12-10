@@ -581,13 +581,19 @@ def save_fcm_token(request):
                      error=f"{str(data['client_error'])[:400]}\n{request.META.get('HTTP_USER_AGENT', '')[:200]}")
                 return JsonResponse({'status': 'logged'})
             token = data.get('token')
-            is_admin = request.user.is_staff if request.user.is_authenticated else False
+            # الطلب مش محتاج CSRF (الصفحات العامة بتتخزن في الكاش من غير توكن)، فمانربطش التوكن بالحساب
+            # (إشعارات الشات وتذكير الحلقات) غير لو الطلب جاي من نفس الموقع
+            from urllib.parse import urlparse
+            origin = request.META.get('HTTP_ORIGIN') or request.META.get('HTTP_REFERER') or ''
+            same_site = (request.META.get('HTTP_SEC_FETCH_SITE', 'same-origin') in ('same-origin', 'none')
+                         and (not origin or urlparse(origin).netloc == request.get_host()))
+            user = request.user if request.user.is_authenticated and same_site else None
+            is_admin = bool(user and user.is_staff)
 
             if token and len(token) < 4096:
                 FCMToken.objects.update_or_create(
                     token=token,
-                    defaults={'is_admin': is_admin,
-                              'user': request.user if request.user.is_authenticated else None}
+                    defaults={'is_admin': is_admin, 'user': user}
                 )
                 return JsonResponse({'status': 'success'})
             return JsonResponse({'status': 'error', 'message': 'لا يوجد token'})
