@@ -2698,3 +2698,17 @@ class GscPickUrlsTests(TestCase):
         self.assertTrue(gsc.is_bulk(picked[3]))
         self.assertFalse(gsc.is_bulk('https://alagme.com/quran/2/'))
         self.assertTrue(gsc.is_bulk('https://alagme.com/en/quran/1/1/'))
+
+
+class DeferredTagsTests(TestCase):
+    def test_google_tags_load_after_page_not_in_head(self):
+        html = self.client.get('/').content.decode()
+        self.assertNotIn('<script async src="https://www.googletagmanager.com/gtag/js', html)
+        self.assertIn("gtag('config', 'AW-18213459162')", html)
+        self.assertIn('})(window,document,2500);', html)
+        self.assertNotIn("'pointerdown','keydown','touchstart','scroll'", html)
+
+    def test_thank_you_loads_tags_without_delay(self):
+        from django.template.loader import render_to_string
+        html = render_to_string('accounts/thank_you.html', {})
+        self.assertIn('})(window,document,0);', html)
