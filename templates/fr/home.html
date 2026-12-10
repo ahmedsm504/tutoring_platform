@@ -62,7 +62,7 @@
       {% for p in programs %}<li><span class="prog-kind">{{ p.kind }}</span><div><h3><a href="{% url 'fr_pricing' %}#{{ p.slug }}">{{ p.name }}</a></h3><p class="prog-aud">{{ p.audience }}</p></div></li>{% endfor %}
     </ul>
     <div class="section-foot">
-      <a class="btn btn-primary" href="{% url 'fr_pricing' %}">Détails des programmes et tarifs</a>
+      <a class="btn btn-primary" href="{% url 'fr_pricing' %}">Détails des programmes</a>
       <a class="btn btn-ghost" href="{% url 'fr_contact' %}">Vous hésitez ? Demandez-nous</a>
     </div>
   </div>

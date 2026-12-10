@@ -656,6 +656,9 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 .currency-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }
 .currency-picker label { font-weight: 600; }
 .currency-picker select { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink, #1b2559); min-width: 160px; }
+.price-ask { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
+.price-ask p { margin: 0 0 6px; }
+.price-ask p:last-child { margin: 0; color: var(--ink-soft); }
 .price-table td[data-p] { font-weight: 700; font-variant-numeric: tabular-nums; }
 .price-table th, .price-table td { text-align: start; }
 [dir="ltr"] .plan-side caption, [dir="ltr"] .plan-side th { text-align: left; }

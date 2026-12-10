@@ -1,8 +1,10 @@
 """أسعار الباقات بعملة الزائر.
 
-القاعدة (من صاحب الموقع، 24 نوفمبر 2026):
-- الحصة 40 دقيقة بـ 3 دولار، والحصة 60 دقيقة بـ 5 دولار. باقي العملات بما يعادلها،
-  وسعر الباقة كلها متقرّب لأقرب رقم صحيح (من غير كسور).
+القاعدة (من صاحب الموقع، 10 ديسمبر 2026):
+- الحصة 40 دقيقة بـ 4 دولار، وباقي العملات بما يعادلها (ما عدا مصر)، وكل رقم متقرّب لأقرب
+  رقم صحيح (من غير كسور).
+- الأسعار مش بتتعرض على الموقع: المشرف بيقولها بعد الحلقة التجريبية، والسعر المناسب لبلد كل
+  حاجز بيتسجل مع حجزه وقت الحجز (quote() تحت ← accounts.TrialBooking.price_quote).
 - مصر: حصة 40 دقيقة: 4 حصص بـ 200 جنيه، 8 بـ 350، 12 بـ 500، والـ 60 دقيقة بالضعف.
 - الدورات (نور البيان، الأربعون النووية) من غير سعر على الموقع.
 
@@ -11,7 +13,7 @@
 import json
 from decimal import ROUND_HALF_UP, Decimal
 
-USD_PER_CLASS = {40: Decimal('3'), 60: Decimal('5')}
+USD_PER_CLASS = {40: Decimal('4'), 60: Decimal('5')}  # سعر الساعة لسه متحددش بعد تغيير 10 ديسمبر
 COUNTS = (4, 8, 12)
 EGP_PACKAGES = {4: 200, 8: 350, 12: 500}  # حصة 40 دقيقة، والـ 60 بالضعف
 DURATIONS = {}  # كل العملات (ومصر) حصة 40 دقيقة أو ساعة
@@ -52,14 +54,22 @@ def durations(code):
     return DURATIONS.get(code, DEFAULT_DURATIONS)
 
 
+def class_price(code, minutes=40):
+    """سعر الحصة الواحدة بعملة البلد، متقرّب لعدد صحيح (من غير كسور)"""
+    if code == 'EGP':
+        return round(EGP_PACKAGES[4] / 4) * (2 if minutes == 60 else 1)
+    usd = USD_PER_CLASS[60 if minutes == 60 else 40]
+    return max(1, int((usd * CURRENCIES[code]['rate']).quantize(Decimal('1'), rounding=ROUND_HALF_UP)))
+
+
 def package_price(code, count, minutes=None):
-    """سعر الباقة الشهرية (عدد صحيح). minutes الافتراضي = أقصر حصة في العملة دي"""
+    """سعر الباقة الشهرية (عدد صحيح) = سعر الحصة المقرّب × عدد الحصص (مصر ليها باقات ثابتة).
+    minutes الافتراضي = أقصر حصة في العملة دي"""
     short, long_ = durations(code)
     minutes = minutes or short
     if code == 'EGP':
         return EGP_PACKAGES[count] * (2 if minutes == 60 else 1)
-    usd = USD_PER_CLASS[60 if minutes == 60 else 40] * count
-    return int((usd * CURRENCIES[code]['rate']).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+    return class_price(code, minutes) * count
 
 
 def table(code):
@@ -83,3 +93,11 @@ def context(code=None, en=False):
         'price_rows': table(code),
         'price_durations': durations(code),
     }
+
+
+def quote(code):
+    """السعر المناسب لبلد الحاجز (حصة 40 دقيقة)، بيتسجل مع الحجز عشان المشرف يقول نفس السعر:
+    «ريال سعودي: الحصة 15 · 4 حصص 60 · 8 حصص 120 · 12 حصة 180»"""
+    code = code if code in CURRENCIES else DEFAULT_EN
+    packs = ' · '.join(f"{n} {'حصة' if n > 10 else 'حصص'} {package_price(code, n, 40)}" for n in COUNTS)
+    return f"{CURRENCIES[code]['ar']}: الحصة {class_price(code, 40)} · {packs}"

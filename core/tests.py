@@ -1670,16 +1670,29 @@ class BookingAndPricingTests(TestCase):
     """الأسعار بالعملات، صفحات الدول، الحجز على خطوتين، ومصدر الحجز"""
 
     def test_prices(self):
-        from core.pricing import package_price, table
-        self.assertEqual([r[1] for r in table('USD')], ['12', '24', '36'])
-        self.assertEqual([r[2] for r in table('USD')], ['20', '40', '60'])
+        # الحصة 40 دقيقة بـ 4 دولار وما يعادلها (ما عدا مصر)، كل رقم صحيح، والباقة = سعر الحصة × العدد
+        from core.pricing import class_price, package_price, quote, table
+        self.assertEqual([r[1] for r in table('USD')], ['16', '32', '48'])
         self.assertTrue(all(r[1].isdigit() and r[2].isdigit() for c in ('SAR', 'KWD', 'GBP', 'EUR', 'CAD') for r in table(c)))
+        self.assertEqual(class_price('SAR'), 15)
+        self.assertEqual(package_price('SAR', 8), 120)
         self.assertEqual([r[1] for r in table('EGP')], ['200', '350', '500'])
         self.assertEqual(str(package_price('EGP', 12, 60)), '1000')
-        r = self.client.get(reverse('pricing'))
-        self.assertContains(r, 'data-price-table')
-        self.assertNotContains(r, 'id="prices-data"')  # مفيش جداول عملات تانية في الصفحة
-        self.assertContains(self.client.get('/en/pricing/'), 'data-price-table')
+        self.assertEqual(quote('SAR'), 'ريال سعودي: الحصة 15 · 4 حصص 60 · 8 حصص 120 · 12 حصة 180')
+        self.assertEqual(quote('XXX'), quote('USD'))
+
+    def test_no_prices_on_the_site(self):
+        # الأسعار اتشالت من الموقع (10 ديسمبر 2026): المشرف بيقولها بعد الحلقة التجريبية
+        for url in (reverse('pricing'), '/en/pricing/', '/fr/programmes/', '/online-quran/saudi-arabia/',
+                    '/en/online-quran-classes/usa/', '/level-test/'):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            self.assertNotContains(r, 'data-price-table')
+            self.assertNotContains(r, '"price":')
+            for cur in ('ريال سعودي', 'دولار أمريكي', 'جنيه مصري', 'السعر الشهري', 'Monthly price'):
+                self.assertNotContains(r, cur, msg_prefix=url)
+            self.assertNotRegex(r.content.decode(), r'\d+\s*(US dollars|USD|SAR|\$)')
+        self.assertContains(self.client.get(reverse('pricing')), 'data-price-ask')
 
     def test_country_pages(self):
         from core.countries import COUNTRIES
@@ -1687,11 +1700,12 @@ class BookingAndPricingTests(TestCase):
         for c in COUNTRIES:
             r = self.client.get(reverse('country_page', args=[c['slug']]))
             self.assertEqual(r.status_code, 200, c['slug'])
-            self.assertContains(r, 'data-price-table')
+            self.assertContains(r, 'data-price-ask')
+            self.assertNotContains(r, 'متاح؟')  # جدول المواعيد المتاحة اتشال: المواعيد على حسب رغبة الطالب
         self.assertEqual(self.client.get('/online-quran/narnia/').status_code, 404)
         egypt = self.client.get('/online-quran/egypt/')
-        self.assertContains(egypt, '>200<')
-        self.assertContains(egypt, '>500<')
+        self.assertNotContains(egypt, '>200<')
+        self.assertContains(egypt, 'المواعيد على حسب رغبتك')
 
     def test_two_step_booking_and_source(self):
         import json
@@ -1712,6 +1726,8 @@ class BookingAndPricingTests(TestCase):
         b.refresh_from_db()
         self.assertTrue(b.is_complete)
         self.assertEqual(b.gender, 'female')
+        self.assertEqual(b.price_currency, 'USD')  # زائر من غير بلد معروف: السعر بالدولار
+        self.assertTrue(b.price_quote.startswith('دولار أمريكي: الحصة 4 '))
         # الحقل المخفي (بوت) بيترفض
         self.assertEqual(self.client.post(reverse('booking_start'), {'name': 'x', 'phone': '0100000000', 'website': 'y'}).status_code, 400)
 
@@ -2004,34 +2020,43 @@ class GeoPricingTests(TestCase):
         self.assertEqual(self.get('/online-quran/saudi-arabia/', 'EG')['Location'], '/online-quran/egypt/')
         self.assertEqual(self.get('/online-quran/egypt/', 'EG').status_code, 200)
 
-    def test_unlisted_country_sees_dollars_only(self):
-        r = self.get('/online-quran/egypt/', 'IQ')
+    def test_booking_saves_the_visitors_country_price(self):
+        from unittest import mock
+        from accounts.models import TrialBooking
+        with mock.patch('core.geo._lookup', return_value='SA'):
+            r = self.client.post(reverse('booking_start'), {'name': 'أم يوسف', 'phone': '+966511111111'},
+                                 HTTP_USER_AGENT=self.UA, HTTP_X_FORWARDED_FOR='1.2.3.4')
         self.assertEqual(r.status_code, 200)
-        self.assertNotContains(r, '>200<')  # مش أسعار مصر
-        self.assertContains(r, '>12<')  # 4 حصص بالدولار
-        r = self.get('/pricing/', 'MA')
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'دولار')
-        self.assertNotContains(r, 'جنيه مصري')
+        b = TrialBooking.objects.get(phone='+966511111111')
+        self.assertEqual((b.price_currency, b.price_quote), ('SAR', 'ريال سعودي: الحصة 15 · 4 حصص 60 · 8 حصص 120 · 12 حصة 180'))
+        # كمّل الحجز من بلد تاني (VPN مثلًا): بيفضل بسعر أول خطوة
+        with mock.patch('core.geo._lookup', return_value='EG'):
+            self.client.post(reverse('contact'), {'name': 'أم يوسف', 'phone': '+966511111111', 'country': 'السعودية',
+                                                  'gender': 'male', 'booking_token': r.json()['token']},
+                             HTTP_USER_AGENT=self.UA, HTTP_X_FORWARDED_FOR='1.2.3.4')
+        b.refresh_from_db()
+        self.assertTrue(b.is_complete)
+        self.assertEqual(b.price_currency, 'SAR')
+        with mock.patch('core.geo._lookup', return_value='EG'):
+            self.client.post(reverse('booking_start'), {'name': 'أم علي', 'phone': '+201000000001'},
+                             HTTP_USER_AGENT=self.UA, HTTP_X_FORWARDED_FOR='1.2.3.4')
+        self.assertTrue(TrialBooking.objects.get(phone='+201000000001').price_quote.startswith('جنيه مصري: الحصة 50 · 4 حصص 200'))
 
     def test_jordan_oman_bahrain_local_currency(self):
         from core.pricing import package_price
-        self.assertEqual(package_price('JOD', 4), 9)
-        self.assertEqual(package_price('JOD', 4, 60), 14)
+        self.assertEqual(package_price('JOD', 4), 12)       # 4 دولار = 2.8 دينار -> 3 للحصة
+        self.assertEqual(package_price('KWD', 4), 4)
         self.assertEqual(self.get('/pricing/', 'JO')['Location'], '/online-quran/jordan/#prices')
         self.assertEqual(self.get('/online-quran/egypt/', 'OM')['Location'], '/online-quran/oman/')
         r = self.get('/online-quran/bahrain/', 'BH')
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'دينار بحريني')
-        r = self.get('/online-quran/jordan/', 'JO')
-        self.assertContains(r, 'دينار أردني')
-        self.assertNotContains(r, 'دولار أمريكي')
+        self.assertNotContains(r, 'دينار بحريني')
 
     def test_bots_are_not_redirected(self):
         googlebot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
         r = self.get('/online-quran/egypt/', 'US', ua=googlebot)
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, '>200<')
+        self.assertNotContains(r, '>200<')
         self.assertEqual(self.get('/pricing/', 'US', ua=googlebot).status_code, 200)
 
     def test_real_lookup(self):

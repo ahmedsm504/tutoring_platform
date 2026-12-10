@@ -1,7 +1,7 @@
 """محتوى الصفحات العامة في مكان واحد: الرئيسية والباقات والـ structured data
 بيقروا من هنا، فلو عدّلتي باقة أو سؤال بيتغير في كل مكان مرة واحدة."""
 
-# الأسعار نفسها في core/pricing.py
+# الأسعار في core/pricing.py (مش بتتعرض على الموقع؛ بتتسجل مع كل حجز)
 STANDARD_SCHEDULE = [('4 حصص', '40 أو 60 دقيقة'), ('8 حصص', '40 أو 60 دقيقة'), ('12 حصة', '40 أو 60 دقيقة')]
 
 PROGRAMS = [
@@ -175,12 +175,8 @@ def faq_schema():
 
 
 def _offer(p, currency):
-    """سعر أرخص باقة (4 حصص، أقصر حصة) من core/pricing.py؛ الدورات من غير سعر"""
-    o = {'@type': 'Offer', 'category': 'Paid', 'availability': 'https://schema.org/InStock'}
-    if p.get('schedule') is STANDARD_SCHEDULE:
-        from core.pricing import package_price
-        o.update({'price': str(package_price(currency, 4)), 'priceCurrency': currency})
-    return o
+    """عرض مدفوع من غير سعر: الأسعار مش بتتعرض على الموقع (المشرف بيقولها بعد الحلقة التجريبية)"""
+    return {'@type': 'Offer', 'category': 'Paid', 'availability': 'https://schema.org/InStock'}
 
 
 def courses_schema(site_url):
