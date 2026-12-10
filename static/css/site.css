@@ -769,8 +769,15 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
   .menu-btn { width: 42px; height: 42px; flex: none; }
   .menu-btn span:nth-child(1) { top: 13px; } .menu-btn span:nth-child(2) { top: 20px; } .menu-btn span:nth-child(3) { top: 27px; }
 }
+/* أندرويد 360 (أشهر مقاس): الهيدر كان أعرض من الشاشة بـ 10px فالصفحة بتتحرك يمين وشمال */
+@media (max-width: 380px) {
+  .site-header .container { padding-inline: 10px; }
+  .brand-name { font-size: .95rem; }
+  .header-actions .btn { padding: 7px 8px; }
+  .lang-switch { padding: 6px 6px; }
+}
 @media (max-width: 350px) {
-  .brand-name { display: none; }
+  .brand-name, .brand .brand-name-mobile { display: none; }
   .header-actions .btn { padding: 7px 8px; font-size: .74rem; }
 }
 
