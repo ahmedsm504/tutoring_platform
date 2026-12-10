@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from accounts import views as accounts_views
 from core.push_status import push_status
 from core.seo_opportunities import seo_opportunities
+from core.traffic import traffic
 
 from .robots_view import llms_txt, robots_txt
 from .sitemaps import (CoursesSitemap, KidsExtrasSitemap, BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
@@ -91,6 +92,7 @@ urlpatterns = [
     path('ads.txt', ads_txt),
     path('admin/push-status/', push_status, name='push_status'),
     path('admin/seo-opportunities/', seo_opportunities, name='seo_opportunities'),
+    path('admin/traffic/', traffic, name='admin_traffic'),
     path('admin/', admin.site.urls),
     path('sitemap.xml', sitemap_view, name='django.contrib.sitemaps.views.sitemap'),
     path('sitemap-index.xml', sitemap_index_view, name='sitemap_index'),

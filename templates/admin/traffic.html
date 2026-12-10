@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load humanize %}
+{% block content %}
+<div style="max-width:1100px;line-height:1.8">
+  <p>عدد المشاهدات من أول ما الموقع اشتغل (رقم تراكمي، مش آخر شهر). من 10 ديسمبر 2026 زيارات جوجل وبينج وأدوات القياس مابقتش بتتحسب، فالزيادة من بعده = زوار حقيقيين.
+  لأرقام بحث جوجل (ظهور ونقرات آخر 28 يوم): <a href="/admin/core/gscpageperformance/">أداء الصفحات في بحث جوجل</a>.</p>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0">
+    <div style="flex:1;min-width:180px;background:#eef4ff;border:1px solid #c9d8f5;border-radius:12px;padding:14px">
+      <div style="font-size:13px;color:#445">إجمالي المشاهدات</div><div style="font-size:28px;font-weight:700">{{ total|intcomma }}</div></div>
+    <div style="flex:1;min-width:180px;background:#f4f8f6;border:1px solid #cfe3d8;border-radius:12px;padding:14px">
+      <div style="font-size:13px;color:#445">مشاهدات المقالات</div><div style="font-size:28px;font-weight:700">{{ post_views|intcomma }}</div>
+      <div style="font-size:12px;color:#667">{{ n_posts|intcomma }} مقال منشور · متوسط {{ avg_post|intcomma }} للمقال · {{ zero_posts|intcomma }} من غير مشاهدات</div></div>
+    <div style="flex:1;min-width:180px;background:#fff8ec;border:1px solid #f0dcb4;border-radius:12px;padding:14px">
+      <div style="font-size:13px;color:#445">مشاهدات الأسئلة</div><div style="font-size:28px;font-weight:700">{{ q_views|intcomma }}</div>
+      <div style="font-size:12px;color:#667">{{ n_q|intcomma }} سؤال منشور · متوسط {{ avg_q|intcomma }} للسؤال</div></div>
+  </div>
+
+  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+    <div style="flex:1;min-width:320px">
+      <h2 style="font-size:16px">أكتر 30 مقال مشاهدة</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#eef3f0"><th style="text-align:right;padding:6px">المقال</th><th>المشاهدات</th></tr></thead>
+        <tbody>{% for p in top_posts %}<tr style="border-top:1px solid #e3e8e5">
+          <td style="padding:6px"><a href="{% url 'blog_detail' p.slug %}" target="_blank" rel="noopener">{{ p.title|truncatechars:70 }}</a></td>
+          <td style="text-align:center"><strong>{{ p.views_count|intcomma }}</strong></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div style="flex:1;min-width:320px">
+      <h2 style="font-size:16px">أكتر 30 سؤال مشاهدة</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#fdf3e1"><th style="text-align:right;padding:6px">السؤال</th><th>المشاهدات</th></tr></thead>
+        <tbody>{% for q in top_questions %}<tr style="border-top:1px solid #eee5d3">
+          <td style="padding:6px"><a href="{{ q.get_absolute_url }}" target="_blank" rel="noopener">{{ q.title|truncatechars:70 }}</a></td>
+          <td style="text-align:center"><strong>{{ q.view_count|intcomma }}</strong></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 style="font-size:16px;margin-top:18px">المشاهدات حسب تصنيف المقالات</h2>
+  <table style="width:100%;max-width:600px;border-collapse:collapse;font-size:13px">
+    <thead><tr style="background:#eef3f0"><th style="text-align:right;padding:6px">التصنيف</th><th>مقالات</th><th>مشاهدات</th></tr></thead>
+    <tbody>{% for c in cats %}<tr style="border-top:1px solid #e3e8e5"><td style="padding:6px">{{ c.name }}</td><td style="text-align:center">{{ c.n|intcomma }}</td><td style="text-align:center"><strong>{{ c.views|default:0|intcomma }}</strong></td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

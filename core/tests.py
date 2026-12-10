@@ -383,11 +383,13 @@ class Wave3Tests(TestCase):
         r = self.client.get('/blog/')
         self.assertContains(r, 'class="stats-band"')
         self.assertContains(r, 'مقال منشور')
-        self.assertNotIn('total_views', r.context)
+        self.assertContains(r, 'قراءة')
+        self.assertIn('total_views', r.context)
         r = self.client.get(reverse('qna:question_list'))
         self.assertContains(r, 'class="stats-band"')
         self.assertContains(r, 'سؤال مُجاب')
-        self.assertNotIn('total_views', r.context)  # مفيش أرقام مشاهدات حقيقية معروضة
+        self.assertContains(r, 'مشاهدة')
+        self.assertIn('total_views', r.context)
 
     def test_wave3_content_seeded(self):
         self.assertTrue(Post.objects.filter(slug=live_slug('quran-revision-games-kids-english'), status='published').exists())
@@ -2809,3 +2811,37 @@ class GscJumpLinkMergeTests(TestCase):
         self.assertEqual((p.url, p.impressions, p.clicks), (base, 500, 4))
         self.assertEqual(p.position, 7.8)
         self.assertTrue(p.top_queries.startswith('انواع المدود (400)، المدود (100)'))
+
+
+class ViewCountsTests(TestCase):
+    def _post(self):
+        from accounts.models import User
+        from blog.models import Category, Post
+        u = User.objects.create(username='vc')
+        c = Category.objects.create(name='مشاهدات', slug='vc-cat')
+        return Post.objects.create(title='مقال المشاهدات', slug='vc-post', author=u, category=c,
+                                   content='كلام ' * 400, status='published')
+
+    def test_real_visit_counts_bot_does_not(self):
+        p = self._post()
+        ua = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'
+        self.client.get(p.get_absolute_url() if hasattr(p, 'get_absolute_url') else f'/blog/{p.slug}/', HTTP_USER_AGENT=ua)
+        self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
+        self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT='')
+        p.refresh_from_db()
+        self.assertEqual(p.views_count, 1)
+        r = self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT=ua)
+        self.assertContains(r, '2 قراءة')
+
+    def test_traffic_admin_page(self):
+        from accounts.models import User
+        p = self._post()
+        type(p).objects.filter(pk=p.pk).update(views_count=1234)
+        self.assertEqual(self.client.get('/admin/traffic/').status_code, 302)  # للأدمن بس
+        admin = User.objects.create_superuser('boss', 'b@x.com', 'pw-test-123')
+        self.client.force_login(admin)
+        r = self.client.get('/admin/traffic/')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '>1234<')
+        self.assertContains(r, 'مقال المشاهدات')
+        self.assertContains(self.client.get('/admin/blog/post/'), '/admin/traffic/')

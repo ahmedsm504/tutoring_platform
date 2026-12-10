@@ -91,6 +91,7 @@ def blog_list(request):
         'current_category': category_slug,
         'current_sort': sort_by,
         'recent_videos': recent_videos,
+        'total_views': Post.objects.indexable().aggregate(total=Sum('views_count'))['total'] or 0,
     }
     
     return render(request, 'blog/blog_list.html', context)
@@ -168,8 +169,10 @@ def blog_detail(request, slug):
                 return redirect('blog_detail', slug=matches[0], permanent=True)
         raise Http404
     
-    # زيادة عدد المشاهدات
-    post.increment_views()
+    # زيادة عدد المشاهدات (الزحافات زي جوجل وبينج مابتتحسبش)
+    from core.traffic import is_bot
+    if not is_bot(request):
+        post.increment_views()
     
     # التعليقات المعتمدة فقط
     comments = post.comments.filter(is_approved=True).order_by('-created_at')
