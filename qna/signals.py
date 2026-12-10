@@ -126,3 +126,24 @@ def on_answer_saved(sender, instance, created, **kwargs):
             )
     except Exception:
         logger.exception('فشل تجهيز إشعار الإجابة %s', instance.pk)
+
+
+@receiver(post_save, sender=PublicQuestion)
+def purge_edge_cache_question(sender, instance, **kwargs):
+    """السؤال اتعدّل/اتنشر: نمسح صفحته وقايمة الأسئلة من كاش Cloudflare (لو الكاش شغال)"""
+    try:
+        from django.utils.encoding import iri_to_uri
+        from core.edge_cache import purge_in_background
+        purge_in_background([iri_to_uri(f'/questions/question/{instance.slug}/'), '/questions/'])
+    except Exception:
+        pass
+
+
+@receiver(post_save, sender=QuestionAnswer)
+def purge_edge_cache_answer(sender, instance, **kwargs):
+    try:
+        from django.utils.encoding import iri_to_uri
+        from core.edge_cache import purge_in_background
+        purge_in_background([iri_to_uri(f'/questions/question/{instance.question.slug}/')])
+    except Exception:
+        pass

@@ -2823,15 +2823,23 @@ class ViewCountsTests(TestCase):
                                    content='كلام ' * 400, status='published')
 
     def test_real_visit_counts_bot_does_not(self):
+        from django.core.cache import cache
+        cache.clear()
         p = self._post()
         ua = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'
-        self.client.get(p.get_absolute_url() if hasattr(p, 'get_absolute_url') else f'/blog/{p.slug}/', HTTP_USER_AGENT=ua)
-        self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
-        self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT='')
+        r = self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT=ua)
+        self.assertContains(r, f"/hit/p/{p.pk}/")  # العدّ من المتصفح
+        p.refresh_from_db()
+        self.assertEqual(p.views_count, 0)  # فتح الصفحة لوحده مابيعدّش (عشان كاش Cloudflare)
+        self.assertEqual(self.client.post(f'/hit/p/{p.pk}/', HTTP_USER_AGENT=ua).status_code, 204)
+        self.client.post(f'/hit/p/{p.pk}/', HTTP_USER_AGENT=ua)  # نفس الزائر في نص ساعة: مرة واحدة
+        self.client.post(f'/hit/p/{p.pk}/', HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1)')
+        self.client.post(f'/hit/p/{p.pk}/', HTTP_USER_AGENT='')
         p.refresh_from_db()
         self.assertEqual(p.views_count, 1)
+        self.assertEqual(self.client.get(f'/hit/p/{p.pk}/', HTTP_USER_AGENT=ua).status_code, 405)
         r = self.client.get(f'/blog/{p.slug}/', HTTP_USER_AGENT=ua)
-        self.assertContains(r, '2 قراءة')
+        self.assertContains(r, '1 قراءة')
 
     def test_traffic_admin_page(self):
         from accounts.models import User
@@ -2966,3 +2974,60 @@ class LessonReminderTests(TestCase):
         self.client.post('/save-fcm-token/', data=_json.dumps({'token': 'mine'}), content_type='application/json',
                          HTTP_ORIGIN='http://testserver', HTTP_SEC_FETCH_SITE='same-origin')
         self.assertEqual(FCMToken.objects.get(token='mine').user, self.s_user)
+
+
+@override_settings(EDGE_CACHE_FORCE=True)
+class EdgeCacheTests(TestCase):
+    UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'
+
+    def _post(self):
+        from blog.models import Category, Post
+        u = User.objects.create_user('ec-author', password='x')
+        c = Category.objects.create(name='كاش', slug='ec-cat')
+        return Post.objects.create(title='مقال الكاش', slug='ec-post', author=u, category=c,
+                                   content='كلام ' * 400, status='published', allow_comments=True)
+
+    def test_public_pages_are_cacheable_without_cookies(self):
+        p = self._post()
+        for url in ('/quran/2/255/', f'/blog/{p.slug}/', '/adhkar/morning/', '/'):
+            r = self.client.get(url, HTTP_USER_AGENT=self.UA)
+            self.assertEqual(r.status_code, 200, url)
+            self.assertFalse(r.cookies, url)
+            self.assertIn('public', r.get('Cache-Control', ''), url)
+            self.assertIn('s-maxage=', r['Cache-Control'], url)
+        html = self.client.get(f'/blog/{p.slug}/').content.decode()
+        self.assertIn('data-csrf-lazy', html)
+        self.assertIn('js/csrf.', html)
+
+    def test_private_cases_are_not_cached(self):
+        self._post()
+        self.assertNotIn('public', self.client.get('/contact/').get('Cache-Control', ''))
+        self.assertNotIn('public', self.client.get('/admin/login/').get('Cache-Control', ''))
+        self.assertNotIn('public', self.client.get('/pricing/', HTTP_USER_AGENT=self.UA).get('Cache-Control', ''))
+        self.client.cookies['sessionid'] = 'x'
+        self.assertNotIn('public', self.client.get('/quran/2/255/').get('Cache-Control', ''))
+        del self.client.cookies['sessionid']
+        self.client.force_login(User.objects.create_user('ec-user', password='x'))
+        self.assertNotIn('public', self.client.get('/quran/2/255/').get('Cache-Control', ''))
+
+    @override_settings(EDGE_CACHE_FORCE=False)
+    def test_off_without_cloudflare_token(self):
+        self.assertNotIn('public', self.client.get('/quran/2/255/').get('Cache-Control', ''))
+
+    def test_csrf_endpoint_gives_token_for_lazy_forms(self):
+        r = self.client.get('/csrf/')
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()['token'])
+        self.assertIn('csrftoken', r.cookies)
+        self.assertIn('no-cache', r['Cache-Control'])
+
+    def test_purge_once_per_deploy(self):
+        from unittest import mock
+        from core import edge_cache
+        from core.indexnow_scheduler import _claim
+        env = {'CLOUDFLARE_API_TOKEN': 't', 'CLOUDFLARE_ZONE_ID': 'z', 'RAILWAY_GIT_COMMIT_SHA': 'abc123'}
+        with mock.patch.dict('os.environ', env), mock.patch.object(edge_cache, '_purge', return_value=True) as purge:
+            self.assertTrue(edge_cache.purge_after_deploy(_claim))
+            self.assertFalse(edge_cache.purge_after_deploy(_claim))
+            self.assertEqual(purge.call_count, 1)
+            self.assertEqual(purge.call_args[0][0], {'purge_everything': True})

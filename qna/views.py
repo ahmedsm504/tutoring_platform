@@ -192,14 +192,7 @@ class QuestionDetailView(DetailView):
     def get_object(self, queryset=None):
         slug = self.kwargs.get('slug')
         obj = get_object_or_404(PublicQuestion, slug=slug, status='approved')
-
-        from core.traffic import is_bot
-        if self.request.method == 'GET' and not is_bot(self.request):
-            PublicQuestion.objects.filter(pk=obj.pk).update(
-                view_count=F('view_count') + 1
-            )
-            obj.refresh_from_db()
-
+        # عدد المشاهدات بيتسجل من المتصفح (/hit/q/<id>/) عشان الصفحة تتخزن في كاش Cloudflare
         return obj
 
     def post(self, request, *args, **kwargs):

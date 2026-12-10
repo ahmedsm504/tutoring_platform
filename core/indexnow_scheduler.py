@@ -69,6 +69,11 @@ def _run():
     except Exception:
         logger.exception('تحديث الترجمة الإنجليزي من QuranEnc فشل')
     try:
+        from core.edge_cache import purge_after_deploy
+        purge_after_deploy(_claim)  # نشر جديد: نمسح كاش Cloudflare (الصفحات القديمة بتشاور على CSS/JS قديم)
+    except Exception:
+        logger.exception('مسح كاش Cloudflare بعد النشر فشل')
+    try:
         if _claim('__scheduler__/lesson-reminders', timedelta(minutes=3)):
             from core.lesson_reminders import send_due
             send_due()  # تذكير الطلاب بحلقاتهم: قبلها بساعة وقبلها بدقايق

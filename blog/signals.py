@@ -57,3 +57,13 @@ def on_post_saved(sender, instance, created, **kwargs):
     # IndexNow (دالة send_indexnow نفسها مابترميش أخطاء) - للمقالات المفهرسة بس
     if instance.is_indexable:
         send_indexnow(f'https://alagme.com/blog/{instance.slug}/')
+
+
+@receiver(post_save, sender=Post)
+def purge_edge_cache_post(sender, instance, **kwargs):
+    """المقال اتعدّل/اتنشر: نمسح صفحته وقايمة المدونة من كاش Cloudflare (لو الكاش شغال)"""
+    try:
+        from core.edge_cache import purge_in_background
+        purge_in_background([f'/blog/{instance.slug}/', '/blog/', '/'])
+    except Exception:
+        pass

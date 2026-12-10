@@ -120,6 +120,8 @@ MIDDLEWARE = [
     'config.middleware.CanonicalHostMiddleware',  # الأول: http://www -> https://alagme.com في خطوة واحدة
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    # كاش Cloudflare للصفحات العامة (core/edge_cache.py): لازم يبقى بره Session/Csrf عشان يشوف كوكيز الرد
+    'core.edge_cache.EdgeCacheMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.gzip.GZipMiddleware',
