@@ -2585,7 +2585,7 @@ class FrenchPagesTests(TestCase):
             self.assertContains(r, 'content="index, follow')
             for other in (ar, en):
                 self.assertContains(self.client.get(other), f'hreflang="fr" href="https://alagme.com{fr}"')
-        self.assertContains(self.client.get('/fr/programmes/'), 'Cours / mois')
+        self.assertContains(self.client.get('/fr/programmes/'), '4, 8 ou 12 cours par mois')  # sans prix
 
     @mock.patch('accounts.booking_alerts.notify_new')
     def test_booking(self, notify):
