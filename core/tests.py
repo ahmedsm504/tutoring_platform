@@ -2649,3 +2649,18 @@ class InternalLinksMoreTests(TestCase):
         html = self.client.get('/en/quran/2/').content.decode()
         self.assertIn('/en/quran/juz/1/', html)
         self.assertIn('/en/quran/topics/', html)
+
+
+class GscInstantSubmitTests(TestCase):
+    def test_stamp_and_submit_all(self):
+        from unittest import mock
+        from core import gsc
+        a = gsc.content_stamp()
+        with mock.patch.dict('os.environ', {'RAILWAY_GIT_COMMIT_SHA': 'abcdef1234567890'}):
+            self.assertNotEqual(gsc.content_stamp(), a)
+        s = mock.Mock()
+        s.put.return_value.status_code = 200
+        gsc.submit_all(s)
+        urls = [c.args[0] for c in s.put.call_args_list]
+        self.assertEqual(len(urls), 2)
+        self.assertTrue(any('sitemap-index.xml' in u for u in urls))

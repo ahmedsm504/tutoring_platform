@@ -73,6 +73,35 @@ def submit_sitemap(s, sitemap_url):
     return True
 
 
+SITEMAPS = ('/sitemap.xml', '/sitemap-index.xml')
+
+
+def submit_all(s=None):
+    """إرسال الخريطة الكاملة + فهرس الأقسام لجوجل"""
+    s = s or session()
+    base = getattr(settings, 'CANONICAL_URL', 'https://alagme.com').rstrip('/')
+    for path in SITEMAPS:
+        submit_sitemap(s, base + path)
+    return True
+
+
+def content_stamp():
+    """بصمة المحتوى: آخر تعديل في المقالات والأسئلة + الـ commit المنشور على Railway.
+    لما تتغير (مقال جديد، عنوان اتحسّن، نشر جديد من GitHub) بنبعت السايت ماب لجوجل على طول."""
+    from blog.models import Post
+    parts = [os.environ.get('RAILWAY_GIT_COMMIT_SHA', '')[:12]]
+    last = Post.objects.order_by('-updated_at').values_list('updated_at', flat=True).first()
+    parts.append(last.isoformat() if last else '')
+    try:
+        from qna.models import Question
+        f = 'updated_at' if any(x.name == 'updated_at' for x in Question._meta.fields) else 'pk'
+        v = Question.objects.order_by('-' + f).values_list(f, flat=True).first()
+        parts.append(str(v or ''))
+    except Exception:
+        pass
+    return '|'.join(parts)
+
+
 def inspect(s, url):
     r = s.post('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
                json={'inspectionUrl': url, 'siteUrl': SITE, 'languageCode': 'en-US'}, timeout=30)
@@ -211,7 +240,7 @@ def run(limit=None, submit=True, report=True, stdout=None):
     s = session()
     base = getattr(settings, 'CANONICAL_URL', 'https://alagme.com').rstrip('/')
     if submit:
-        submit_sitemap(s, base + '/sitemap.xml')
+        submit_all(s)
         write('GSC: السايت ماب اتبعت لجوجل')
     try:
         sync_performance(s, write=write)
