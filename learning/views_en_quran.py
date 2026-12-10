@@ -9,7 +9,7 @@ from django.shortcuts import render
 from core.en_content import SURAH_EN
 
 from . import ayah, mushaf, quran
-from .topics import topics_for
+from .topics import topics_for, topics_for_surah, BY_SLUG
 
 NAMES_EN = {
     (2, 255): 'Ayat al-Kursi', (2, 285): 'Last two verses of Al-Baqarah', (2, 286): 'Last two verses of Al-Baqarah',
@@ -49,6 +49,7 @@ def en_surah(request, n):
         'juz': ayah.juz_of(n, 1), 'page': ayah.page_of(n, 1),
         'prev': surah_en(n - 1) if n > 1 else None, 'next': surah_en(n + 1) if n < 114 else None,
         'ALT_URL': f'/quran/{n}/', 'basmala': n not in (1, 9),
+        'topics': [(sl, BY_SLUG[sl][2], c) for sl, _, c in topics_for_surah(n)],
     })
 
 

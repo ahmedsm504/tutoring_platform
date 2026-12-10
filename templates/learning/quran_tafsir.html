@@ -42,6 +42,7 @@
     {% if hifz_url %}<a class="btn" href="{{ hifz_url }}">📅 طريقة حفظ السورة</a>{% endif %}
     <a class="btn" href="{% url 'quran_tasmee' %}?s={{ meta.id }}">🎙️ سمّع السورة من حفظك</a>
   </div>
+  <p style="margin:0 0 16px;line-height:2.1;">📚 <a href="{% url 'quran_juz' surah_more.juz %}">الجزء {{ surah_more.juz }}</a> · 📄 <a href="{% url 'quran_page' surah_more.page %}">صفحة {{ surah_more.page }} في المصحف</a> · 🌐 <a href="{% url 'en_quran_surah' meta.id %}" hreflang="en" lang="en">English translation</a>{% for slug, name, c in surah_more.topics %} · 🗂️ <a href="{% url 'quran_topic' slug %}">آيات عن {{ name }}</a>{% endfor %}</p>
   {% if blog %}<aside class="related-learn" style="margin:0 0 18px;"><h2 style="font-size:1.1rem;">مقالات عن سورة {{ meta.name }}</h2><ul>{% for u, t in blog %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
   {% if meta.id != 1 and meta.id != 9 %}<p class="tf-basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}
   <ol class="tf-list">

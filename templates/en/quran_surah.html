@@ -20,7 +20,8 @@
   <ul class="eq-facts"><li>Surah {{ s.id }}</li><li>{{ s.count }} verses</li><li>{% if s.type == 'meccan' %}Meccan{% else %}Medinan{% endif %}</li><li>Starts in Juz {{ juz }}, page {{ page }}</li></ul>
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
-  <p class="eq-tools"><a class="btn btn-primary" href="{% url 'quran_surah' s.id %}" hreflang="ar">🎧 Full player with verse repeat</a> <a class="btn" href="{% url 'en_quran_tasmee' %}">🎙️ Test your memorisation</a> <a class="btn" href="{% url 'en_quran_juz_index' %}">📚 The 30 Juz</a></p>
+  <p class="eq-tools"><a class="btn btn-primary" href="{% url 'quran_surah' s.id %}" hreflang="ar">🎧 Full player with verse repeat</a> <a class="btn" href="{% url 'en_quran_tasmee' %}">🎙️ Test your memorisation</a> <a class="btn" href="{% url 'en_quran_juz' juz %}">📚 Juz {{ juz }}</a></p>
+  {% if topics %}<p style="margin:0 0 16px;">🗂️ Topics in this surah: {% for slug, name, c in topics %}<a href="{% url 'en_quran_topic' slug %}">{{ name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   {% if basmala %}<p class="eq-basmala" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>{% endif %}
   <ol class="eq-list">
     {% for r in rows %}<li class="eq" id="v{{ r.a }}">
