@@ -158,8 +158,8 @@
       <section class="form-card" aria-labelledby="form-title" style="margin-top:28px;">
         <h2 id="form-title" style="font-size:1.25rem;">شارك بإجابتك</h2>
         {% if user.is_authenticated %}<p style="color:var(--muted);">هتتنشر باسم: <strong>{{ user.get_full_name|default:user.username }}</strong></p>{% endif %}
-        <form method="post" id="answerForm">
-          {% csrf_token %}
+        <form method="post" id="answerForm" data-csrf-lazy>
+          <input type="hidden" name="csrfmiddlewaretoken" value="">
           {% if not user.is_authenticated %}
           <div class="field-row">
             <div class="field"><label for="visitor_name">اسمك<span class="req" aria-hidden="true">*</span></label><input type="text" id="visitor_name" name="visitor_name" required minlength="2" maxlength="50" value="{{ form.visitor_name.value|default:'' }}" autocomplete="name">{% for e in form.visitor_name.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
@@ -219,10 +219,13 @@
 {% endwith %}{% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/csrf.js' %}" defer></script>
+<script>try{navigator.sendBeacon('/hit/q/{{ question.pk }}/')}catch(e){}</script>
 <script>
 (function(){
-  function csrf(){ var i = document.querySelector('[name=csrfmiddlewaretoken]'); if(i) return i.value; var m = document.cookie.match(/csrftoken=([^;]+)/); return m ? m[1] : ''; }
-  function post(url){ return fetch(url, {method:'POST', credentials:'same-origin', headers:{'X-CSRFToken': csrf(), 'X-Requested-With':'XMLHttpRequest'}}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
+  // الصفحة ممكن تكون من كاش Cloudflare من غير توكن: نجيبه وقت التصويت (static/js/csrf.js)
+  function token(){ return window.alagmeCsrf ? window.alagmeCsrf() : Promise.resolve(''); }
+  function post(url){ return token().then(function(t){ return fetch(url, {method:'POST', credentials:'same-origin', headers:{'X-CSRFToken': t, 'X-Requested-With':'XMLHttpRequest'}}); }).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
   function stored(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   document.querySelectorAll('.vote').forEach(function(b){
     if(stored(b.dataset.key)) b.classList.add('voted');

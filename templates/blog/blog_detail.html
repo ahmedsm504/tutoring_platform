@@ -280,8 +280,8 @@
           <p style="color:var(--muted);">{% if en %}No comments yet. Share your thoughts.{% else %}لسه مفيش تعليقات. شاركنا رأيك.{% endif %}</p>
         {% endfor %}
         {% if post.allow_comments %}
-        <form method="post" class="form-card" style="margin-top:28px;">
-          {% csrf_token %}
+        <form method="post" class="form-card" style="margin-top:28px;" data-csrf-lazy>
+          <input type="hidden" name="csrfmiddlewaretoken" value="">
           <h3 style="margin-top:0;">{% if en %}Leave a comment{% else %}اكتب تعليقك{% endif %}</h3>
           <div class="field-row">
             <div class="field"><label for="author_name">{% if en %}Name{% else %}الاسم{% endif %}<span class="req" aria-hidden="true">*</span></label><input type="text" id="author_name" name="author_name" required autocomplete="name"></div>
@@ -332,6 +332,8 @@
 {% endwith %}{% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/csrf.js' %}" defer></script>
+<script>try{navigator.sendBeacon('/hit/p/{{ post.pk }}/')}catch(e){}</script>
 <script src="{% static 'js/ayah-audio.js' %}" defer></script>
 {% if quran_surah %}<script src="{% static 'js/surah-listen.js' %}" defer></script>
 <script src="{% static 'js/hifz-quiz.js' %}" defer></script>{% endif %}
