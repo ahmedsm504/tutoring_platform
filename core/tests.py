@@ -3105,3 +3105,58 @@ class AdminAlertsTests(TestCase):
         js = open(finders.find('js/push.js'), encoding='utf-8').read()
         self.assertIn('askEveryone', js)
         self.assertIn('تحب يوصلك إشعار بكل مقال وسؤال جديد؟', js)
+
+
+class IndexNowFingerprintTests(TestCase):
+    """صفحات الكود (مالهاش lastmod): نبلّغ IndexNow لما محتواها يتغير بس"""
+
+    def setUp(self):
+        from core.models import IndexNowPing
+        self.Ping = IndexNowPing
+
+    def test_page_text_uses_title_description_and_main_only(self):
+        from core.indexnow_fingerprint import page_text
+        html = ('<html><head><title>عنوان</title><meta name="description" content="وصف">'
+                '<link rel="stylesheet" href="/static/site.abc123.css"></head><body><nav>قائمة</nav>'
+                '<main id="main"><h1>محتوى</h1><script>var x=1</script><p>فقرة &amp; نص</p></main>'
+                '<footer>فوتر</footer></body></html>')
+        self.assertEqual(page_text(html), 'عنوان وصف محتوى فقرة & نص')
+
+    def test_pings_new_and_changed_pages_only(self):
+        from core import indexnow_fingerprint as f
+        with mock.patch('core.indexnow.send_indexnow_batch', return_value=True) as send:
+            self.assertEqual(f.run(['/about/']), 1)
+            url = send.call_args[0][0][0]
+            self.assertEqual(url, 'https://alagme.com/about/')
+            row = self.Ping.objects.get(url=url)
+            self.assertEqual(len(row.content_hash), 40)
+            send.reset_mock()
+            self.assertEqual(f.run(['/about/']), 0)       # نفس المحتوى: مفيش تبليغ
+            send.assert_not_called()
+            self.Ping.objects.filter(url=url).update(content_hash='0' * 40, pinged_at=timezone.now() - timezone.timedelta(days=4))
+            self.assertEqual(f.run(['/about/']), 1)       # المحتوى اتغير: نبلّغ
+            self.Ping.objects.filter(url=url).update(content_hash='0' * 40, pinged_at=timezone.now())
+            send.reset_mock()
+            self.assertEqual(f.run(['/about/']), 0)       # اتبلّغ بيها النهارده: نستنى
+            send.assert_not_called()
+
+    def test_failed_send_keeps_old_state(self):
+        from core import indexnow_fingerprint as f
+        with mock.patch('core.indexnow.send_indexnow_batch', return_value=False):
+            self.assertEqual(f.run(['/about/']), 0)
+        self.assertFalse(self.Ping.objects.filter(url='https://alagme.com/about/').exists())
+
+    def test_runs_once_per_deploy(self):
+        from core import indexnow_fingerprint as f
+        from core.indexnow_scheduler import _claim
+        with mock.patch.dict('os.environ', {'RAILWAY_GIT_COMMIT_SHA': 'abc123'}), \
+                mock.patch.object(f, 'run', return_value=2) as run:
+            self.assertEqual(f.run_if_due(_claim), 2)
+            self.assertIsNone(f.run_if_due(_claim))
+            self.assertEqual(run.call_count, 1)
+
+    def test_sections_cover_code_pages(self):
+        from core.indexnow_fingerprint import section_paths
+        paths = section_paths()
+        self.assertIn('/quran/hifz-plan/', paths)
+        self.assertNotIn('/quran/2/255/', paths)

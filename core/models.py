@@ -813,6 +813,8 @@ class IndexNowPing(models.Model):
     """آخر مرة بلّغنا فيها محركات البحث (IndexNow) برابط معين - عشان منبلّغش بنفس الرابط كل نشر"""
     url = models.CharField(max_length=500, unique=True)
     pinged_at = models.DateTimeField(default=timezone.now)
+    # بصمة نص الصفحة وقت آخر تبليغ (للصفحات اللي مالهاش lastmod: core/indexnow_fingerprint.py)
+    content_hash = models.CharField(max_length=40, blank=True, default='')
 
     class Meta:
         verbose_name = "تبليغ IndexNow"
