@@ -214,13 +214,11 @@ WHITENOISE_MAX_AGE = 60 * 60 * 24 * 7
 # ولو ملف ناقص منطلعش 500، نرجع للاسم العادي.
 WHITENOISE_MANIFEST_STRICT = False
 
-# ⚠️ مفاتيح Cloudinary كانت مكتوبة في الكود (ومتشافة لأي حد معاه نسخة منه).
-# انقليها لمتغيرات البيئة على Railway واعملي Regenerate للـ API Secret من لوحة Cloudinary،
-# وبعدها امسحي القيم الاحتياطية دي. (سايبينها مؤقتًا عشان رفع صور المدونة ميقفش)
+# مفاتيح Cloudinary من متغيرات البيئة على Railway بس (الريبو public، فممنوع أي مفتاح سري هنا).
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME', 'dxunjx7wa'),
-    'API_KEY': os.environ.get('CLOUDINARY_API_KEY', '183271731539698'),
-    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET', 'WjhFhczJET7-wAWu1fUs35PQW88'),
+    'API_KEY': os.environ.get('CLOUDINARY_API_KEY', ''),
+    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET', ''),
 }
 if CLOUDINARY_STORAGE['CLOUD_NAME']:
     import cloudinary

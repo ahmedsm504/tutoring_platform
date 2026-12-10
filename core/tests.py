@@ -2679,3 +2679,22 @@ class WeeklyContent20261210Tests(TestCase):
         from qna.views import question_redirects
         self.assertEqual(question_redirects().get('كيف-أقرأ-القرآن-بصوت-جميل-وأحسن-صوتي-في-التلاوة'),
                          'improve-voice-quran-recitation')
+
+
+class GscPickUrlsTests(TestCase):
+    def test_bulk_quran_pages_after_articles_and_questions(self):
+        from core import gsc
+        from core.models import GscUrlStatus
+        now = timezone.now()
+        found = {f'https://alagme.com/quran/2/{a}/': None for a in range(1, 50)}
+        found.update({'https://alagme.com/quran/page/5/': None, 'https://alagme.com/en/quran/1/1/': None,
+                      'https://alagme.com/blog/old-post/': None, 'https://alagme.com/questions/question/q1/': now,
+                      'https://alagme.com/quran/2/': None})
+        GscUrlStatus.objects.create(url='https://alagme.com/blog/old-post/', verdict='NEUTRAL',
+                                    checked_at=now - timezone.timedelta(days=5))
+        picked = gsc.pick_urls(found, 4)
+        self.assertEqual(picked[:3], ['https://alagme.com/questions/question/q1/', 'https://alagme.com/quran/2/',
+                                      'https://alagme.com/blog/old-post/'])
+        self.assertTrue(gsc.is_bulk(picked[3]))
+        self.assertFalse(gsc.is_bulk('https://alagme.com/quran/2/'))
+        self.assertTrue(gsc.is_bulk('https://alagme.com/en/quran/1/1/'))

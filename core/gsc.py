@@ -11,6 +11,7 @@ Search Console للموقع، و Search Console API مفعّل في مشروع G
 """
 import logging
 import os
+import re
 from datetime import timedelta
 from urllib.parse import quote
 
@@ -146,8 +147,18 @@ def sitemap_urls():
     return found
 
 
+# صفحات الآيات والمصحف كتير جدًا (آلاف) فلو اتفحصت الأول بتاكل الحصة اليومية كلها لأسابيع
+# والمقالات والأسئلة الجديدة متتفحصش. نخليها بعد الصفحات المهمة.
+BULK_RE = re.compile(r'/(?:en/)?quran/(?:\d+/\d+|page/\d+)/$')
+
+
+def is_bulk(url):
+    return bool(BULK_RE.search(url))
+
+
 def pick_urls(found, limit):
-    """الأولوية: اللي عمره ما اتفحص (الأحدث أولًا) ← غير المفهرس من أكتر من 3 أيام ← المفهرس من أكتر من 30 يوم"""
+    """الأولوية: الصفحات المهمة (مقالات/أسئلة/صفحات): اللي عمره ما اتفحص (الأحدث أولًا) ← اللي اتعدّل
+    ← غير المفهرس من أكتر من 3 أيام؛ بعدها صفحات الآيات والمصحف بنفس الترتيب ← المفهرس من أكتر من 30 يوم"""
     from core.models import GscUrlStatus
     now = timezone.now()
     done = {g.url: g for g in GscUrlStatus.objects.filter(url__in=list(found))}
@@ -170,8 +181,10 @@ def pick_urls(found, limit):
     changed = [u for u, g in done.items() if g.indexed and newer(u, g)]
     stale_ok = sorted((u for u, g in done.items() if g.indexed and g.checked_at < now - timedelta(days=30)),
                       key=lambda u: done[u].checked_at)
+    main = lambda urls: [u for u in urls if not is_bulk(u)]
+    bulk = lambda urls: [u for u in urls if is_bulk(u)]
     out = []
-    for u in never + changed + stale_bad + stale_ok:
+    for u in main(never) + main(changed) + main(stale_bad) + bulk(never) + bulk(changed) + bulk(stale_bad) + stale_ok:
         if u not in out:
             out.append(u)
         if len(out) >= limit:
