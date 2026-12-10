@@ -70,7 +70,7 @@
   if(!('Notification' in window) || !('serviceWorker' in navigator)) return;
   async function register(ask){
     if(ask && Notification.permission !== 'granted'){
-      if(await Notification.requestPermission() !== 'granted'){ btn.style.display = 'none'; return; }
+      if(await Notification.requestPermission() !== 'granted'){ btn.style.display = 'none'; showCards(); return; }
     }
     btn.style.display = 'none';
     try {
@@ -91,14 +91,27 @@
       if(token){
         await fetch('/save-fcm-token/', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'X-CSRFToken': CSRF}, body: JSON.stringify({token})});
         set('lv_push_{{ request.user.pk }}', '1');
+        showCards();
       }
     } catch(e){
       try { fetch('/save-fcm-token/', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'X-CSRFToken': CSRF}, body: JSON.stringify({client_error: String((e && (e.code || e.name)) || '') + ': ' + String((e && e.message) || e).slice(0, 300), page: location.pathname})}); } catch(x){}
     }
   }
+  // كارت «فعّل تذكير الحلقات» في الصفحة الرئيسية لبوابة الطالب بيستخدم نفس التسجيل (نفس التوكن للشات والتذكير)
+  function showCards(){
+    var p = Notification.permission;
+    document.querySelectorAll('[data-push-card]').forEach(function(c){ c.hidden = p !== 'default'; });
+    document.querySelectorAll('[data-push-on]').forEach(function(c){ c.hidden = p !== 'granted'; });
+    document.querySelectorAll('[data-push-blocked]').forEach(function(c){ c.hidden = p !== 'denied'; });
+  }
+  var cards = document.querySelectorAll('[data-push-card]');
+  if(cards.length){
+    showCards();
+    document.querySelectorAll('[data-push-enable]').forEach(function(b){ b.addEventListener('click', function(){ register(true); }); });
+  }
   if(Notification.permission === 'granted'){
     if(!sessionStorage.getItem('lv_reg')){ try { sessionStorage.setItem('lv_reg', '1'); } catch(e){} setTimeout(function(){ register(false); }, 2500); }
-  } else if(Notification.permission === 'default' && !get('lv_dismiss_{{ request.user.pk }}')){
+  } else if(Notification.permission === 'default' && !cards.length && !get('lv_dismiss_{{ request.user.pk }}')){
     btn.style.display = 'block';
     btn.addEventListener('click', function(e){
       if(e.target.id === 'lv-x'){ set('lv_dismiss_{{ request.user.pk }}', '1'); btn.style.display = 'none'; return; }

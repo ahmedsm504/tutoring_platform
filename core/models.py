@@ -488,6 +488,8 @@ class Lesson(models.Model):
     started_at = models.DateTimeField(null=True, blank=True, verbose_name="وقت بدء الحلقة فعليًا")
     auto_flagged = models.BooleanField(default=False, verbose_name="اتحسبت غياب تلقائيًا من غير ما تتسجل")
     was_late = models.BooleanField(default=False, verbose_name="اتأخرت المعلمة في الحضور")
+    # تذكير الطالب بالإشعارات (core/lesson_reminders.py): 0 لسه، 1 قبلها بساعة، 2 قربت تبدأ
+    reminder_stage = models.PositiveSmallIntegerField(default=0, verbose_name="تذكير الطالب")
 
     # مين أضاف الحلقة ومين سجل حالتها (للمتابعة والتدقيق)
     CREATOR_CHOICES = [('admin', 'الإدارة / المشرفة'), ('teacher', 'المعلمة')]

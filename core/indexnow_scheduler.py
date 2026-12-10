@@ -69,6 +69,12 @@ def _run():
     except Exception:
         logger.exception('تحديث الترجمة الإنجليزي من QuranEnc فشل')
     try:
+        if _claim('__scheduler__/lesson-reminders', timedelta(minutes=3)):
+            from core.lesson_reminders import send_due
+            send_due()  # تذكير الطلاب بحلقاتهم: قبلها بساعة وقبلها بدقايق
+    except Exception:
+        logger.exception('تذكير الحلقات فشل')
+    try:
         if _claim('__scheduler__/reminders', timedelta(minutes=9)):
             from reminders.dispatch import run as send_reminders
             send_reminders()  # تذكير يومي (الكورس والتسميع والمسابقة) بتوقيت كل زائر
@@ -119,7 +125,7 @@ def maybe_run():
     with _guard:
         if t < _next_check:
             return
-        _next_check = t + 600  # كل worker بيبص على القفل مرة كل 10 دقايق بالكتير
+        _next_check = t + 300  # كل worker بيبص على الأقفال مرة كل 5 دقايق بالكتير (تذكير الحلقات محتاج دقة)
     threading.Thread(target=_run, name='indexnow-scheduler', daemon=True).start()
 
 
