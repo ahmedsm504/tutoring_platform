@@ -45,6 +45,13 @@ def _run():
     except Exception:
         logger.exception('IndexNow scheduler فشل')
     try:
+        # الصفحات اللي من الكود (أدوات، صفحات هبوط، ركن الأطفال) مالهاش lastmod: بعد كل نشر بنقارن
+        # بصمة محتواها ونبلّغ IndexNow باللي اتغير بس (Bing كان بيعلّم عليها «مااتبعتتش بـ IndexNow»)
+        from core.indexnow_fingerprint import run_if_due
+        run_if_due(_claim)
+    except Exception:
+        logger.exception('IndexNow للصفحات المتعدّلة فشل')
+    try:
         # التفسير الميسر من QuranEnc: أول تحميل + التحديث لآخر إصدار (من شروطهم)، كل يوم
         if _claim(TAFSIR_LOCK_URL, TAFSIR_INTERVAL):
             try:
