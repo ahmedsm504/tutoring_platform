@@ -171,7 +171,7 @@
         </a>
         {% with u=request.resolver_match.url_name ns=request.resolver_match.namespace %}
         <nav class="nav" id="site-nav" aria-label="القائمة الرئيسية">
-          <a href="{% url 'home' %}" {% if u == 'home' %}aria-current="page"{% endif %}>الرئيسية</a>
+          <a href="{% url 'home' %}" {% if u == 'home' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🏠</span>الرئيسية</a>
           <div class="nav-drop">
             <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools">🎁 أدوات مجانية <span class="nav-new">جديد</span></button>
             <div class="nav-drop-panel" id="nav-tools">
@@ -180,20 +180,20 @@
               <a class="nav-drop-all" href="{{ FREE_TOOLS_URL }}">كل الأدوات المجانية ←</a>
             </div>
           </div>
-          <a href="{% url 'pricing' %}" {% if u == 'pricing' %}aria-current="page"{% endif %}>الباقات</a>
-          <a href="{% url 'about' %}" {% if u == 'about' %}aria-current="page"{% endif %}>من نحن</a>
-          <a href="{% url 'blog_list' %}" {% if '/blog/' in request.path %}aria-current="page"{% endif %}>المدونة</a>
-          <a href="{% url 'video_list' %}" {% if '/videos/' in request.path %}aria-current="page"{% endif %}>الفيديوهات</a>
-          <a href="{% url 'qna:question_list' %}" {% if ns == 'qna' %}aria-current="page"{% endif %}>أسئلة وأجوبة</a>
-          <a href="{% url 'careers:list' %}" {% if '/jobs/' in request.path %}aria-current="page"{% endif %}>وظائف</a>
-          <a href="{% url 'contact' %}" {% if u == 'contact' %}aria-current="page"{% endif %}>تواصل معنا</a>
+          <a href="{% url 'pricing' %}" {% if u == 'pricing' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🎒</span>الباقات</a>
+          <a href="{% url 'about' %}" {% if u == 'about' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🕌</span>من نحن</a>
+          <a href="{% url 'blog_list' %}" {% if '/blog/' in request.path %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">📰</span>المدونة</a>
+          <a href="{% url 'video_list' %}" {% if '/videos/' in request.path %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🎬</span>الفيديوهات</a>
+          <a href="{% url 'qna:question_list' %}" {% if ns == 'qna' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">💬</span>أسئلة وأجوبة</a>
+          <a href="{% url 'careers:list' %}" {% if '/jobs/' in request.path %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">💼</span>وظائف</a>
+          <a href="{% url 'contact' %}" {% if u == 'contact' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">📞</span>تواصل معنا</a>
           {% if user.is_authenticated %}
-            {% if user.core_student %}<a href="{% url 'student_portal_home' %}">بوابة الطالب</a>
-            {% elif user.teacher_profile %}<a href="{% url 'teacher_portal_home' %}">بورتال المعلمة</a>
-            {% elif user.is_staff %}<a href="{% url 'dashboard_home' %}">لوحة التحكم</a>{% endif %}
-            <a href="{% url 'logout' %}">تسجيل الخروج</a>
+            {% if user.core_student %}<a href="{% url 'student_portal_home' %}"><span class="nav-ico" aria-hidden="true">🎓</span>بوابة الطالب</a>
+            {% elif user.teacher_profile %}<a href="{% url 'teacher_portal_home' %}"><span class="nav-ico" aria-hidden="true">👩‍🏫</span>بورتال المعلمة</a>
+            {% elif user.is_staff %}<a href="{% url 'dashboard_home' %}"><span class="nav-ico" aria-hidden="true">⚙️</span>لوحة التحكم</a>{% endif %}
+            <a href="{% url 'logout' %}"><span class="nav-ico" aria-hidden="true">🚪</span>تسجيل الخروج</a>
           {% else %}
-            <a href="{% url 'student_login' %}">دخول الطلاب</a>
+            <a href="{% url 'student_login' %}"><span class="nav-ico" aria-hidden="true">🎓</span>دخول الطلاب</a>
           {% endif %}
         </nav>
         {% endwith %}

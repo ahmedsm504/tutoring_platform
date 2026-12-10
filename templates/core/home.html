@@ -24,7 +24,7 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero-inner">
     <div>
-      <h1 id="hero-title">تحفيظ القرآن الكريم أونلاين، مع معلمة متقنة لطفلك أو لك</h1>
+      <h1 id="hero-title">تحفيظ القرآن الكريم أونلاين، مع معلمة متقنة <span class="hl">لطفلك</span> أو لك</h1>
       <p class="hero-lead">حصص فردية بالتجويد والتلقين الصحيح، في المواعيد اللي تناسبك، ومتابعة شهرية مكتوبة لمستوى الطالب. أول حلقة مجانية.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="{% url 'contact' %}">احجز حلقة تجريبية مجانية</a>
@@ -55,6 +55,8 @@
       </div>
     </figure>
   </div>
+  <div class="hero-deco" aria-hidden="true"><span>⭐</span><span>🌙</span><span>✨</span><span>📖</span><span>🌟</span><span>✨</span></div>
+  <svg class="hero-clouds" aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 90V58c40-16 86-16 118 4 22-30 74-38 104-10 30-34 94-34 122 2 26-22 70-22 92 4 34-36 104-38 134 2 28-26 78-24 100 4 30-30 88-30 112 4 26-20 66-18 86 8 32-34 96-34 126 0 26-24 72-22 94 6 30-28 84-26 108 6 24-16 52-14 70 2 20-12 46-10 62 6V90z"/></svg>
 </section>
 
 <section class="section" aria-labelledby="steps-title">
@@ -66,6 +68,7 @@
     <ol class="steps">
       {% for title, text in steps %}
       <li>
+        <span class="step-emoji" aria-hidden="true">{% cycle '📝' '👩‍🏫' '🚀' %}</span>
         <span class="step-num" aria-hidden="true">{{ forloop.counter }}</span>
         <h3>{{ title }}</h3>
         <p>{{ text }}</p>
@@ -84,8 +87,9 @@
     <ul class="programs">
       {% for p in programs %}
       <li>
-        <span class="prog-kind">{{ p.kind }}</span>
+        <span class="prog-emoji" aria-hidden="true">{{ p.emoji }}</span>
         <div>
+          <span class="prog-kind">{{ p.kind }}</span>
           <h3><a href="{% url 'pricing' %}#{{ p.slug }}">{{ p.name }}</a></h3>
           <p class="prog-aud">{{ p.audience }}</p>
         </div>
@@ -106,7 +110,7 @@
     </div>
     <ul class="features">
       {% for title, text in features %}
-      <li><h3>{{ title }}</h3><p>{{ text }}</p></li>
+      <li><span class="feat-ico" aria-hidden="true">{% cycle '👩‍🏫' '🎓' '🌍' '⏰' '📊' '👨‍👩‍👧' '🧩' '🏅' %}</span><h3>{{ title }}</h3><p>{{ text }}</p></li>
       {% endfor %}
     </ul>
   </div>

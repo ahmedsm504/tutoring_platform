@@ -7,11 +7,11 @@
         </a>
         {% with u=request.resolver_match.url_name %}
         <nav class="nav" id="site-nav" aria-label="Menu principal">
-          <a href="{% url 'fr_home' %}" {% if u == 'fr_home' %}aria-current="page"{% endif %}>Accueil</a>
-          <a href="{% url 'fr_pricing' %}" {% if u == 'fr_pricing' %}aria-current="page"{% endif %}>Programmes</a>
-          <a href="{% url 'fr_about' %}" {% if u == 'fr_about' %}aria-current="page"{% endif %}>À propos</a>
-          <a href="{% url 'fr_contact' %}" {% if u == 'fr_contact' %}aria-current="page"{% endif %}>Contact</a>
-          <a href="{{ EN_URL|default:'/en/' }}" hreflang="en" lang="en">English</a>
+          <a href="{% url 'fr_home' %}" {% if u == 'fr_home' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🏠</span>Accueil</a>
+          <a href="{% url 'fr_pricing' %}" {% if u == 'fr_pricing' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🎒</span>Programmes</a>
+          <a href="{% url 'fr_about' %}" {% if u == 'fr_about' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🕌</span>À propos</a>
+          <a href="{% url 'fr_contact' %}" {% if u == 'fr_contact' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">📞</span>Contact</a>
+          <a href="{{ EN_URL|default:'/en/' }}" hreflang="en" lang="en"><span class="nav-ico" aria-hidden="true">🌍</span>English</a>
         </nav>
         {% endwith %}
         <div class="header-actions">

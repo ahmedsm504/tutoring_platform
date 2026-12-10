@@ -77,6 +77,7 @@
     <ol class="steps">
       {% for title, text in steps %}
       <li>
+        <span class="step-emoji" aria-hidden="true">{% cycle '📝' '👩‍🏫' '🚀' %}</span>
         <span class="step-num" aria-hidden="true">{{ forloop.counter }}</span>
         <h3>{{ title }}</h3>
         <p>{{ text }}</p>
@@ -95,8 +96,9 @@
     <ul class="programs">
       {% for p in programs %}
       <li>
-        <span class="prog-kind">{{ p.kind }}</span>
+        <span class="prog-emoji" aria-hidden="true">{{ p.emoji }}</span>
         <div>
+          <span class="prog-kind">{{ p.kind }}</span>
           <h3><a href="{% url 'en_pricing' %}#{{ p.slug }}">{{ p.name }}</a></h3>
           <p class="prog-aud">{{ p.audience }}</p>
         </div>
@@ -117,7 +119,7 @@
     </div>
     <ul class="features">
       {% for title, text in features %}
-      <li><h3>{{ title }}</h3><p>{{ text }}</p></li>
+      <li><span class="feat-ico" aria-hidden="true">{% cycle '👩‍🏫' '🎓' '🌍' '⏰' '📊' '👨‍👩‍👧' '🧩' '🏅' %}</span><h3>{{ title }}</h3><p>{{ text }}</p></li>
       {% endfor %}
     </ul>
   </div>

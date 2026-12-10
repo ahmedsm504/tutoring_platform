@@ -7,7 +7,7 @@
         </a>
         {% with u=request.resolver_match.url_name %}
         <nav class="nav" id="site-nav" aria-label="Main menu">
-          <a href="{% url 'en_home' %}" {% if u == 'en_home' %}aria-current="page"{% endif %}>Home</a>
+          <a href="{% url 'en_home' %}" {% if u == 'en_home' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🏠</span>Home</a>
           <div class="nav-drop">
             <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools">🎁 Free tools <span class="nav-new">New</span></button>
             <div class="nav-drop-panel" id="nav-tools">
@@ -16,18 +16,18 @@
               <a class="nav-drop-all" href="{{ FREE_TOOLS_URL }}">All free tools →</a>
             </div>
           </div>
-          <a href="{% url 'en_pricing' %}" {% if u == 'en_pricing' %}aria-current="page"{% endif %}>Programmes</a>
-          <a href="{% url 'en_about' %}" {% if u == 'en_about' %}aria-current="page"{% endif %}>About us</a>
-          <a href="{% url 'en_blog_list' %}" {% if u == 'en_blog_list' or u == 'blog_detail' %}aria-current="page"{% endif %}>Articles</a>
-          <a href="{% url 'video_list' %}" {% if u == 'video_detail' or u == 'video_list' %}aria-current="page"{% endif %}>Videos</a>
-          <a href="{% url 'en_contact' %}" {% if u == 'en_contact' %}aria-current="page"{% endif %}>Contact</a>
+          <a href="{% url 'en_pricing' %}" {% if u == 'en_pricing' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🎒</span>Programmes</a>
+          <a href="{% url 'en_about' %}" {% if u == 'en_about' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🕌</span>About us</a>
+          <a href="{% url 'en_blog_list' %}" {% if u == 'en_blog_list' or u == 'blog_detail' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">📰</span>Articles</a>
+          <a href="{% url 'video_list' %}" {% if u == 'video_detail' or u == 'video_list' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">🎬</span>Videos</a>
+          <a href="{% url 'en_contact' %}" {% if u == 'en_contact' %}aria-current="page"{% endif %}><span class="nav-ico" aria-hidden="true">📞</span>Contact</a>
           {% if user.is_authenticated %}
-            {% if user.core_student %}<a href="{% url 'student_portal_home' %}">Student portal</a>
-            {% elif user.teacher_profile %}<a href="{% url 'teacher_portal_home' %}">Teacher portal</a>
-            {% elif user.is_staff %}<a href="{% url 'dashboard_home' %}">Dashboard</a>{% endif %}
-            <a href="{% url 'logout' %}">Log out</a>
+            {% if user.core_student %}<a href="{% url 'student_portal_home' %}"><span class="nav-ico" aria-hidden="true">🎓</span>Student portal</a>
+            {% elif user.teacher_profile %}<a href="{% url 'teacher_portal_home' %}"><span class="nav-ico" aria-hidden="true">👩‍🏫</span>Teacher portal</a>
+            {% elif user.is_staff %}<a href="{% url 'dashboard_home' %}"><span class="nav-ico" aria-hidden="true">⚙️</span>Dashboard</a>{% endif %}
+            <a href="{% url 'logout' %}"><span class="nav-ico" aria-hidden="true">🚪</span>Log out</a>
           {% else %}
-            <a href="{% url 'student_login' %}">Student login</a>
+            <a href="{% url 'student_login' %}"><span class="nav-ico" aria-hidden="true">🎓</span>Student login</a>
           {% endif %}
         </nav>
         {% endwith %}
