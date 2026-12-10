@@ -1,0 +1,7 @@
+{# سطر ملخص الخبرة والإجازة والورق #}
+<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:.78rem;">
+    {% if person.level %}<span style="padding:3px 10px; border-radius:999px; background:#eee9fa; color:#4a1a8a; font-weight:700;">{{ person.get_level_display }}</span>{% endif %}
+    {% if person.experience_years is not None %}<span style="padding:3px 10px; border-radius:999px; background:#e5f2ff; color:#1f3fc4; font-weight:700;">خبرة {{ person.experience_years }} سنة</span>{% endif %}
+    {% if person.has_ijaza %}<span style="padding:3px 10px; border-radius:999px; background:#e5f7ee; color:#1d9a63; font-weight:700;">✅ مجازة{% if person.ijaza_details %}: {{ person.ijaza_details }}{% endif %}</span>{% else %}<span style="padding:3px 10px; border-radius:999px; background:#fcf3dc; color:#b87f16; font-weight:700;">غير مجازة</span>{% endif %}
+    {% with n=person.documents.count %}<span style="padding:3px 10px; border-radius:999px; background:{% if n %}#f7f5fc{% else %}#fdebec{% endif %}; color:{% if n %}#4a1a8a{% else %}#dc3545{% endif %}; font-weight:700;">🪪 {% if n %}الورق: {{ n }} من 3{% else %}مفيش ورق مرفوع{% endif %}</span>{% endwith %}
+</div>

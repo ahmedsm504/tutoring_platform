@@ -6,7 +6,7 @@
     <p class="text-center" style="margin-top:8px;">
         <a href="{% url 'salaries_list' %}" class="btn btn-outline btn-sm"><i class="fas fa-sack-dollar"></i> تعديل نسبتها أو راتبها من صفحة الرواتب</a>
     </p>
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px;">
             <div style="grid-column: span 2;"><label style="font-weight:600; color:#4a1a8a;">الاسم *</label><input type="text" name="name" value="{{ teacher.name }}" required style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;"></div>
@@ -15,11 +15,13 @@
             <div><label style="font-weight:600; color:#4a1a8a;">رقم الهاتف</label><input type="text" name="phone" value="{{ teacher.phone|default_if_none:'' }}" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;"></div>
             <div><label style="font-weight:600; color:#4a1a8a;">واتساب</label><input type="text" name="whatsapp" value="{{ teacher.whatsapp|default_if_none:'' }}" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;"></div>
             <div><label style="font-weight:600; color:#4a1a8a;">تاريخ بداية العمل</label><input type="date" name="hire_date" value="{{ teacher.hire_date|date:'Y-m-d' }}" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;"></div>
+            {% include 'core/_staff_profile_fields.html' %}
         </div>
         <div style="text-align:center; margin-top:25px;">
             <button type="submit" class="btn btn-primary">تحديث</button>
             <a href="{% url 'teachers_list' %}" class="btn btn-outline">إلغاء</a>
         </div>
     </form>
+    {% include 'core/_staff_docs_delete.html' %}
 </div>
 {% endblock %}

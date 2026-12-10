@@ -117,6 +117,9 @@ urlpatterns = [
     # إدارة المشرفات (من لوحة الأدمن)
     path('supervisors/', views.supervisors_list, name='supervisors_list'),
     path('supervisors/add/', views.add_supervisor, name='add_supervisor'),
+    path('supervisor/<int:supervisor_id>/edit/', views.edit_supervisor, name='edit_supervisor'),
+    path('staff-document/<int:doc_id>/', views.staff_document, name='staff_document'),
+    path('staff-document/<int:doc_id>/delete/', views.delete_staff_document, name='delete_staff_document'),
     path('supervisor/<int:supervisor_id>/create-login/', views.create_supervisor_login, name='create_supervisor_login'),
     path('supervisor/<int:supervisor_id>/reset-login-password/', views.reset_supervisor_login_password, name='reset_supervisor_login_password'),
     path('supervisor/<int:supervisor_id>/revoke-login/', views.revoke_supervisor_login, name='revoke_supervisor_login'),

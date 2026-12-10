@@ -1,9 +1,9 @@
 {% extends 'core/base.html' %}
 {% block title %}إضافة مشرفة{% endblock %}
 {% block content %}
-<div style="max-width: 550px; margin: 30px auto; background: white; padding: 35px; border-radius: 24px; border: 1px solid #ede9fe;">
+<div style="max-width: 600px; margin: 30px auto; background: white; padding: 35px; border-radius: 24px; border: 1px solid #ede9fe;">
     <h2 style="color: #4a1a8a; text-align: center;">➕ إضافة مشرفة جديدة</h2>
-    <form method="POST" style="margin-top:20px;">
+    <form method="POST" enctype="multipart/form-data" style="margin-top:20px;">
         {% csrf_token %}
         <div class="field">
             <label>اسم المشرفة</label>
@@ -12,6 +12,9 @@
         <div class="field">
             <label>رقم الهاتف (اختياري)</label>
             <input type="text" name="phone" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:12px;">
+            {% include 'core/_staff_profile_fields.html' %}
         </div>
         <div style="text-align:center; margin-top:20px;">
             <button type="submit" class="btn btn-primary">إضافة</button>

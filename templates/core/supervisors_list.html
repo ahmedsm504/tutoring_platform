@@ -16,8 +16,10 @@
                 {% if s.user_id %} &nbsp;|&nbsp; <span style="color:#1D9A63;">✅ حساب دخول: {{ s.user.username|default:s.user.email }}</span>
                 {% else %} &nbsp;|&nbsp; <span style="color:#B87F16;">لا يوجد حساب دخول</span>{% endif %}
             </div>
+            {% include 'core/_staff_profile_line.html' with person=s %}
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="{% url 'edit_supervisor' s.id %}" class="btn btn-outline"><i class="fas fa-pen"></i> الملف والورق</a>
             {% if s.user_id %}
             <a href="{% url 'reset_supervisor_login_password' s.id %}" class="btn btn-outline" style="color:#B87F16; border-color:#B87F16;">تغيير كلمة السر</a>
             <form method="POST" action="{% url 'revoke_supervisor_login' s.id %}" style="display:inline;" onsubmit="return confirm('تأكيد إلغاء حساب الدخول؟');">{% csrf_token %}<button class="btn btn-danger">إلغاء الحساب</button></form>

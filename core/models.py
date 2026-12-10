@@ -24,6 +24,9 @@ class Country(models.Model):
         return self.name
 
 
+STAFF_LEVEL_CHOICES = [('beginner', 'مبتدئة'), ('intermediate', 'متوسطة'), ('advanced', 'متقدمة')]
+
+
 class Teacher(models.Model):
     name = models.CharField(max_length=255, verbose_name="اسم المعلمة")
     age = models.PositiveIntegerField(null=True, blank=True, verbose_name="السن")
@@ -31,6 +34,12 @@ class Teacher(models.Model):
     whatsapp = models.CharField(max_length=20, blank=True, null=True, verbose_name="واتساب")
     governorate = models.CharField(max_length=100, blank=True, null=True, verbose_name="المحافظة")
     hire_date = models.DateField(null=True, blank=True, verbose_name="تاريخ بداية العمل")
+
+    # ملف المعلمة المهني (الإدارة بتملاه): المستوى والخبرة والإجازة
+    level = models.CharField(max_length=12, choices=STAFF_LEVEL_CHOICES, blank=True, default='', verbose_name="المستوى")
+    experience_years = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name="سنين الخبرة")
+    has_ijaza = models.BooleanField(default=False, verbose_name="مجازة")
+    ijaza_details = models.CharField(max_length=255, blank=True, default='', verbose_name="تفاصيل الإجازة (في إيه ومن مين)")
 
     # حساب دخول المعلمة نفسها (مش أدمن، صلاحياته محدودة على بياناتها هي بس)
     user = models.OneToOneField(
@@ -207,6 +216,12 @@ class Supervisor(models.Model):
     name = models.CharField(max_length=255, verbose_name="اسم المشرفة")
     phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="رقم الهاتف")
 
+    # ملف المشرفة المهني (الإدارة بتملاه): المستوى والخبرة والإجازة
+    level = models.CharField(max_length=12, choices=STAFF_LEVEL_CHOICES, blank=True, default='', verbose_name="المستوى")
+    experience_years = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name="سنين الخبرة")
+    has_ijaza = models.BooleanField(default=False, verbose_name="مجازة")
+    ijaza_details = models.CharField(max_length=255, blank=True, default='', verbose_name="تفاصيل الإجازة (في إيه ومن مين)")
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, null=True, blank=True,
         on_delete=models.SET_NULL, related_name='supervisor_profile',
@@ -229,6 +244,39 @@ class Supervisor(models.Model):
     def today_lessons(self):
         today = timezone.localdate()
         return Lesson.objects.filter(teacher__supervisor=self, scheduled_at__date=today).order_by('scheduled_at')
+
+
+class StaffDocument(models.Model):
+    """ورق المعلمة أو المشرفة (البطاقة وش وضهر، والإجازة).
+    بيتحفظ جوه قاعدة البيانات نفسها مش كملف ليه لينك عام، وبيتعرض بس
+    للإدارة من صفحة محمية (core.views.staff_document)، عشان محدش يوصله
+    حتى لو عرف رقمه."""
+    KIND_CHOICES = [('id_front', 'البطاقة (وش)'), ('id_back', 'البطاقة (ضهر)'), ('ijaza', 'الإجازة')]
+
+    teacher = models.ForeignKey(Teacher, null=True, blank=True, on_delete=models.CASCADE, related_name='documents', verbose_name="المعلمة")
+    supervisor = models.ForeignKey(Supervisor, null=True, blank=True, on_delete=models.CASCADE, related_name='documents', verbose_name="المشرفة")
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, verbose_name="النوع")
+    content = models.BinaryField(verbose_name="المحتوى")
+    content_type = models.CharField(max_length=40, verbose_name="نوع الملف")
+    size = models.PositiveIntegerField(default=0, verbose_name="الحجم (بايت)")
+    uploaded_at = models.DateTimeField(auto_now=True, verbose_name="آخر رفع")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+', verbose_name="رفعه")
+
+    class Meta:
+        verbose_name = "ورق معلمة/مشرفة"
+        verbose_name_plural = "ورق المعلمات والمشرفات"
+        constraints = [
+            models.UniqueConstraint(fields=['teacher', 'kind'], condition=models.Q(teacher__isnull=False), name='one_doc_kind_per_teacher'),
+            models.UniqueConstraint(fields=['supervisor', 'kind'], condition=models.Q(supervisor__isnull=False), name='one_doc_kind_per_supervisor'),
+        ]
+
+    def __str__(self):
+        owner = self.teacher or self.supervisor
+        return f"{self.get_kind_display()} - {owner}"
+
+    @property
+    def is_pdf(self):
+        return self.content_type == 'application/pdf'
 
 
 class CurriculumDocument(models.Model):

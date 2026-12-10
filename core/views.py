@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 from django.utils import timezone
@@ -21,7 +21,9 @@ import calendar
 from .models import (
     Teacher, Student, Country, StudentNote, Expense, Payment, TeacherSalaryRecord, MonthlyEvaluation,
     Lesson, ScheduleRequest, TeacherComplaint, Supervisor, CurriculumDocument, TeacherActivity,
+    StaffDocument, STAFF_LEVEL_CHOICES,
 )
+from . import staff_files
 
 
 def teacher_login_required(view_func):
@@ -687,6 +689,7 @@ def teacher_detail(request, teacher_id):
         'stat_years_range': sorted({now.year - 1, now.year, now.year + 1}, reverse=True),
         'upcoming_lessons': teacher.lessons.filter(status='scheduled', scheduled_at__gte=now).order_by('scheduled_at')[:15],
         'recent_complaints': teacher.complaints.all()[:5],
+        'docs': staff_files.documents_by_kind(teacher),
     }
     return render(request, 'core/teacher_detail.html', context)
 
@@ -698,7 +701,7 @@ def add_teacher(request):
         if not name:
             messages.error(request, 'من فضلك أدخلي اسم المعلمة.')
         else:
-            Teacher.objects.create(
+            teacher = Teacher(
                 name=name,
                 age=_to_int_or_none(request.POST.get('age')),
                 phone=_or_none(request.POST.get('phone')),
@@ -706,10 +709,14 @@ def add_teacher(request):
                 governorate=_or_none(request.POST.get('governorate')),
                 hire_date=_or_none(request.POST.get('hire_date')),
             )
+            staff_files.save_profile_fields(teacher, request.POST)
+            teacher.save()
+            for err in staff_files.save_documents(teacher, request.FILES, request.user):
+                messages.error(request, err)
             messages.success(request, 'تم إضافة المعلمة بنجاح. تقدري تظبطي نسبتها أو راتبها المثبت من صفحة "قائمة الرواتب".')
-            return redirect('teachers_list')
+            return redirect('teacher_detail', teacher_id=teacher.id)
 
-    return render(request, 'core/add_teacher.html')
+    return render(request, 'core/add_teacher.html', {'level_choices': STAFF_LEVEL_CHOICES, 'docs': staff_files.documents_by_kind_empty()})
 
 
 @staff_member_required
@@ -723,12 +730,19 @@ def edit_teacher(request, teacher_id):
         teacher.whatsapp = _or_none(request.POST.get('whatsapp'))
         teacher.governorate = _or_none(request.POST.get('governorate'))
         teacher.hire_date = _or_none(request.POST.get('hire_date'))
+        staff_files.save_profile_fields(teacher, request.POST)
         teacher.save()
+        errors = staff_files.save_documents(teacher, request.FILES, request.user)
+        for err in errors:
+            messages.error(request, err)
 
         messages.success(request, 'تم تحديث بيانات المعلمة.')
-        return redirect('teachers_list')
+        return redirect('edit_teacher' if errors else 'teacher_detail', teacher_id=teacher.id)
 
-    return render(request, 'core/edit_teacher.html', {'teacher': teacher})
+    return render(request, 'core/edit_teacher.html', {
+        'teacher': teacher, 'person': teacher, 'level_choices': STAFF_LEVEL_CHOICES,
+        'docs': staff_files.documents_by_kind(teacher),
+    })
 
 
 @staff_member_required
@@ -2077,10 +2091,64 @@ def add_supervisor(request):
         if not name:
             messages.error(request, 'من فضلك أدخلي اسم المشرفة.')
         else:
-            Supervisor.objects.create(name=name, phone=_or_none(request.POST.get('phone')))
+            supervisor = Supervisor(name=name, phone=_or_none(request.POST.get('phone')))
+            staff_files.save_profile_fields(supervisor, request.POST)
+            supervisor.save()
+            for err in staff_files.save_documents(supervisor, request.FILES, request.user):
+                messages.error(request, err)
             messages.success(request, 'تم إضافة المشرفة بنجاح.')
             return redirect('supervisors_list')
-    return render(request, 'core/add_supervisor.html')
+    return render(request, 'core/add_supervisor.html', {'level_choices': STAFF_LEVEL_CHOICES, 'docs': staff_files.documents_by_kind_empty()})
+
+
+@staff_member_required
+def edit_supervisor(request, supervisor_id):
+    supervisor = get_object_or_404(Supervisor, pk=supervisor_id)
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        if not name:
+            messages.error(request, 'من فضلك أدخلي اسم المشرفة.')
+        else:
+            supervisor.name = name
+            supervisor.phone = _or_none(request.POST.get('phone'))
+            staff_files.save_profile_fields(supervisor, request.POST)
+            supervisor.save()
+            errors = staff_files.save_documents(supervisor, request.FILES, request.user)
+            for err in errors:
+                messages.error(request, err)
+            messages.success(request, f'تم تحديث بيانات "{supervisor.name}".')
+            if not errors:
+                return redirect('supervisors_list')
+        return redirect('edit_supervisor', supervisor_id=supervisor.id)
+    return render(request, 'core/edit_supervisor.html', {
+        'supervisor': supervisor, 'person': supervisor, 'level_choices': STAFF_LEVEL_CHOICES,
+        'docs': staff_files.documents_by_kind(supervisor),
+    })
+
+
+@staff_member_required
+def staff_document(request, doc_id):
+    """صورة البطاقة أو الإجازة: بتتعرض للإدارة بس، ومن غير كاش في أي مكان."""
+    doc = get_object_or_404(StaffDocument, pk=doc_id)
+    resp = HttpResponse(bytes(doc.content), content_type=doc.content_type)
+    ext = 'pdf' if doc.is_pdf else 'jpg'
+    resp['Content-Disposition'] = f'inline; filename="{doc.kind}-{doc.id}.{ext}"'
+    resp['Cache-Control'] = 'private, no-store'
+    resp['X-Content-Type-Options'] = 'nosniff'
+    resp['X-Robots-Tag'] = 'noindex, nofollow'
+    return resp
+
+
+@staff_member_required
+def delete_staff_document(request, doc_id):
+    doc = get_object_or_404(StaffDocument.objects.defer('content'), pk=doc_id)
+    back = (reverse('edit_teacher', args=[doc.teacher_id]) if doc.teacher_id
+            else reverse('edit_supervisor', args=[doc.supervisor_id]))
+    if request.method == 'POST':
+        label = doc.get_kind_display()
+        doc.delete()
+        messages.success(request, f'اتمسحت صورة {label}.')
+    return redirect(back)
 
 
 @staff_member_required

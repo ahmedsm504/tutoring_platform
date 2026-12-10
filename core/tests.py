@@ -3187,3 +3187,107 @@ class IndexNowFingerprintTests(TestCase):
         paths = section_paths()
         self.assertIn('/quran/hifz-plan/', paths)
         self.assertNotIn('/quran/2/255/', paths)
+
+
+class StaffFilesTests(TestCase):
+    """ملف المعلمة/المشرفة: الخبرة والإجازة، وورق البطاقة اللي محدش يشوفه غير الإدارة"""
+
+    @staticmethod
+    def _png(color=(200, 30, 30)):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf = BytesIO()
+        Image.new('RGB', (2600, 1600), color).save(buf, 'PNG')
+        return SimpleUploadedFile('id.png', buf.getvalue(), content_type='image/png')
+
+    def setUp(self):
+        U = get_user_model()
+        self.admin = U.objects.create_superuser('staffadm', 'sa@example.com', 'x-Pass-12345')
+        self.client.force_login(self.admin)
+
+    def test_add_teacher_with_profile_and_id_card(self):
+        from core.models import StaffDocument
+        r = self.client.post(reverse('add_teacher'), {
+            'name': 'أ. منى', 'level': 'advanced', 'experience_years': '7', 'has_ijaza': '1',
+            'ijaza_details': 'حفص عن عاصم', 'doc_id_front': self._png(),
+        })
+        t = Teacher.objects.get(name='أ. منى')
+        self.assertRedirects(r, reverse('teacher_detail', args=[t.id]), fetch_redirect_response=False)
+        self.assertEqual((t.level, t.experience_years, t.has_ijaza, t.ijaza_details), ('advanced', 7, True, 'حفص عن عاصم'))
+        doc = StaffDocument.objects.get(teacher=t, kind='id_front')
+        self.assertEqual(doc.content_type, 'image/jpeg')
+        from io import BytesIO
+        from PIL import Image
+        self.assertLessEqual(max(Image.open(BytesIO(bytes(doc.content))).size), 2000)
+        page = self.client.get(reverse('teacher_detail', args=[t.id])).content.decode()
+        self.assertIn('متقدمة', page)
+        self.assertIn(reverse('staff_document', args=[doc.id]), page)
+
+    def test_documents_are_admin_only_and_not_cached(self):
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. سارة')
+        self.client.post(reverse('edit_teacher', args=[t.id]), {'name': 'أ. سارة', 'doc_id_back': self._png()})
+        doc = StaffDocument.objects.get(teacher=t, kind='id_back')
+        url = reverse('staff_document', args=[doc.id])
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'image/jpeg')
+        self.assertIn('no-store', r['Cache-Control'])
+        # المعلمة نفسها والمشرفة والزائر مايشوفوهاش
+        U = get_user_model()
+        teacher_user = U.objects.create_user('t_sara', password='x-Pass-12345')
+        t.user = teacher_user
+        t.save()
+        for user in (teacher_user, None):
+            self.client.logout()
+            if user:
+                self.client.force_login(user)
+            r = self.client.get(url)
+            self.assertNotEqual(r.status_code, 200)
+            self.assertNotEqual(r.get('Content-Type'), 'image/jpeg')
+
+    def test_replacing_and_deleting_a_document(self):
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. هدى')
+        self.client.post(reverse('edit_teacher', args=[t.id]), {'name': 'أ. هدى', 'doc_ijaza': self._png()})
+        self.client.post(reverse('edit_teacher', args=[t.id]), {'name': 'أ. هدى', 'doc_ijaza': self._png((0, 90, 200))})
+        self.assertEqual(StaffDocument.objects.filter(teacher=t, kind='ijaza').count(), 1)
+        doc = StaffDocument.objects.get(teacher=t)
+        self.client.post(reverse('delete_staff_document', args=[doc.id]))
+        self.assertFalse(StaffDocument.objects.filter(teacher=t).exists())
+
+    def test_bad_file_is_rejected(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. ريم')
+        r = self.client.post(reverse('edit_teacher', args=[t.id]), {
+            'name': 'أ. ريم', 'doc_id_front': SimpleUploadedFile('x.exe', b'MZ\x90\x00binary', content_type='application/octet-stream'),
+        }, follow=True)
+        self.assertFalse(StaffDocument.objects.filter(teacher=t).exists())
+        self.assertContains(r, 'صورة (JPG أو PNG) أو PDF')
+
+    def test_pdf_is_kept_as_pdf(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. نور')
+        self.client.post(reverse('edit_teacher', args=[t.id]), {
+            'name': 'أ. نور', 'doc_ijaza': SimpleUploadedFile('ijaza.pdf', b'%PDF-1.4\n%fake\n', content_type='application/pdf'),
+        })
+        doc = StaffDocument.objects.get(teacher=t)
+        self.assertTrue(doc.is_pdf)
+
+    def test_supervisor_profile_and_documents(self):
+        from core.models import StaffDocument
+        r = self.client.post(reverse('add_supervisor'), {'name': 'أ. فاطمة', 'level': 'intermediate', 'experience_years': '4'})
+        sup = Supervisor.objects.get(name='أ. فاطمة')
+        self.assertEqual((sup.level, sup.experience_years, sup.has_ijaza), ('intermediate', 4, False))
+        self.client.post(reverse('edit_supervisor', args=[sup.id]), {
+            'name': 'أ. فاطمة', 'level': 'advanced', 'has_ijaza': 'on', 'ijaza_details': 'ورش', 'doc_id_front': self._png(),
+        })
+        sup.refresh_from_db()
+        self.assertEqual((sup.level, sup.has_ijaza, sup.ijaza_details), ('advanced', True, 'ورش'))
+        self.assertTrue(StaffDocument.objects.filter(supervisor=sup, kind='id_front').exists())
+        page = self.client.get(reverse('supervisors_list')).content.decode()
+        self.assertIn('مجازة: ورش', page)
+        self.assertIn(reverse('edit_supervisor', args=[sup.id]), page)
