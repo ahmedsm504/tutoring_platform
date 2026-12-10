@@ -344,6 +344,13 @@ def quran_review(request):
     return render(request, 'learning/quran_review.html', {'units': units, 'surahs': quran.index()})
 
 
+def _surah_more(n):
+    """روابط داخلية لصفحة السورة: الجزء، صفحة المصحف، النسخة الإنجليزي، والمواضيع"""
+    from . import ayah
+    from .topics import topics_for_surah
+    return {'juz': ayah.juz_of(n, 1), 'page': ayah.page_of(n, 1), 'topics': topics_for_surah(n)}
+
+
 def quran_surah(request, n):
     if not 1 <= n <= 114:
         raise Http404
@@ -365,6 +372,7 @@ def quran_surah(request, n):
     related = [(_live_blog_url(u), t) for u, t in related]
     return render(request, 'learning/quran_surah.html', _player_ctx({
         'surah': s, 'meta': meta, 'verses': list(enumerate(s['verses'], start=1)), 'ALT_URL': f'/en/quran/{n}/',
+        'surah_more': _surah_more(n),
         'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
         'reciter_name': quran.RECITER_NAMES.get(rec or '', quran.RECITER_NAMES[quran.DEFAULT_RECITER]),
         'audio_first': quran.audio_url(quran.DEFAULT_RECITER, n, 1), 'related': related,
@@ -407,7 +415,7 @@ def quran_surah_tafsir(request, n):
         'has_tafsir': bool(ayah.tafsir(n, 1)),
         'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
         'blog': quran.surah_articles(n, limit=4), 'cited': ayah.articles_for_surah(n, limit=6),
-        'hifz_url': _hifz_url(n),
+        'hifz_url': _hifz_url(n), 'surah_more': _surah_more(n), 'ALT_URL': f'/en/quran/{n}/',
     })
 
 

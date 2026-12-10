@@ -509,3 +509,42 @@ def ayah_links(html):
         linked.add((s, a))
         return f'[<a class="ayah-ref" href="/quran/{s}/{a}/" title="تفسير الآية">{m.group(0)[1:-1]}</a>]'
     return mark_safe(rx_ar.sub(ar, str(html)))
+
+
+_SURAH_RX = None
+
+
+@register.filter
+def surah_links(html, limit=8):
+    """أول ذكر لـ «سورة البقرة» (مثلًا) في النص يبقى لينك لصفحة السورة. مش جوه لينك أو عنوان أو سكريبت،
+    ومرة واحدة لكل سورة، وبحد أقصى limit لينك في الصفحة."""
+    import re
+    from learning import quran
+    global _SURAH_RX
+    if _SURAH_RX is None:
+        names = {m['name']: m['id'] for m in quran.index()}
+        alt = '|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+        _SURAH_RX = (names, re.compile(r'سورة\s+(' + alt + r')(?![ء-ي])'))
+    names, rx = _SURAH_RX
+    parts = re.split(r'(<[^>]+>)', str(html))
+    skip, done, count = 0, set(), 0
+    for i, part in enumerate(parts):
+        if part.startswith('<'):
+            tag = re.match(r'<\s*(/?)\s*([a-zA-Z0-9]+)', part)
+            if tag and tag.group(2).lower() in ('a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'script', 'style', 'button'):
+                skip += -1 if tag.group(1) else 1
+                skip = max(skip, 0)
+            continue
+        if skip or count >= limit or 'سورة' not in part:
+            continue
+
+        def rep(m):
+            nonlocal count
+            n = names[m.group(1)]
+            if n in done or count >= limit:
+                return m.group(0)
+            done.add(n)
+            count += 1
+            return f'<a class="surah-ref" href="/quran/{n}/">{m.group(0)}</a>'
+        parts[i] = rx.sub(rep, part)
+    return mark_safe(''.join(parts))

@@ -129,6 +129,12 @@ def topics_for(s, a):
     return _by_ayah().get((s, a), [])
 
 
+def topics_for_surah(n, limit=4):
+    """أكتر المواضيع اللي ليها آيات في السورة: [(slug، الاسم، عدد الآيات)]"""
+    out = [(t[0], t[1], sum(1 for s, _ in ayat(t[0]) if s == n)) for t in TOPICS]
+    return sorted([x for x in out if x[2]], key=lambda x: -x[2])[:limit]
+
+
 DAILY_POOL = ('hope', 'mercy', 'patience', 'gratitude', 'tawakkul', 'istighfar', 'parents', 'ihsan')
 
 

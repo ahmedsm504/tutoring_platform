@@ -2623,3 +2623,29 @@ class VerseOfDayTests(TestCase):
         self.assertIn('آية اليوم', html)
         self.assertIn(f'href="/quran/{v["s"]}/{v["a"]}/"', html)
         self.assertEqual(self.client.get('/en/').status_code, 200)
+
+
+class InternalLinksTests(TestCase):
+    """روابط داخلية: ذكر السور في المحتوى + روابط صفحة السورة"""
+
+    def test_surah_links_filter(self):
+        from core.templatetags.content_tags import surah_links
+        html = surah_links('<h2>سورة الكهف</h2><p>اقرأ سورة الكهف ثم سورة الكهف و<a href="/x">سورة يس</a></p>')
+        self.assertEqual(html.count('href="/quran/18/"'), 1)
+        self.assertIn('<h2>سورة الكهف</h2>', html)
+        self.assertNotIn('/quran/36/', html)
+
+    def test_surah_page_links(self):
+        html = self.client.get('/quran/2/').content.decode()
+        for u in ('/quran/juz/1/', '/quran/page/2/', '/en/quran/2/', '/quran/topics/'):
+            self.assertIn(u, html)
+
+
+class InternalLinksMoreTests(TestCase):
+    def test_tafsir_and_en_surah(self):
+        html = self.client.get('/quran/2/tafsir/').content.decode()
+        for u in ('/quran/juz/1/', '/quran/page/2/', '/en/quran/2/', '/quran/topics/'):
+            self.assertIn(u, html)
+        html = self.client.get('/en/quran/2/').content.decode()
+        self.assertIn('/en/quran/juz/1/', html)
+        self.assertIn('/en/quran/topics/', html)
