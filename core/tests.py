@@ -2752,3 +2752,60 @@ class PostImageUploadTests(TestCase):
         self.assertEqual(seen['uploaded'], len(data))
         self.assertEqual(seen['stored'], len(data))
         self.assertEqual(p.cloud_url, 'https://res.cloudinary.com/demo/image/upload/t.png')
+
+
+class CtrTitlePunctuationTests(TestCase):
+    def test_arabic_punctuation_does_not_stick_to_query(self):
+        from core.ctr_optimizer import build_title, _words
+        t = 'كيف تختم مراجعة القرآن كل شهر؟ خطة عملية للمراجعة اليومية'
+        self.assertNotIn('شهر؟', _words(t))
+        self.assertEqual(build_title('جدول مراجعة القرآن الكريم في شهر', t),
+                         'جدول مراجعة القرآن الكريم في شهر | مؤسسة العجمي')
+        self.assertIn('أَحْكَامُ', _words('أَحْكَامُ النُّونِ، والميم'))
+
+    def test_migration_cleans_running_test_title(self):
+        import importlib
+        from django.apps import apps
+        from accounts.models import User
+        from blog.models import Category, Post
+        from core.models import SerpTitleTest
+        mig = importlib.import_module('core.migrations.0022_fix_ctr_title_punctuation')
+        u = User.objects.create(username='ctrp')
+        c = Category.objects.create(name='ت', slug='ctrp-cat')
+        bad = 'جدول مراجعة القرآن الكريم في شهر؟ | مؤسسة العجمي'
+        p = Post.objects.create(title='x', slug='ctrp', author=u, category=c, content='x', status='draft', serp_title=bad)
+        t = SerpTitleTest.objects.create(post=p, query='q', old_title='o', new_title=bad)
+        mig.fix(apps, None)
+        p.refresh_from_db(); t.refresh_from_db()
+        self.assertEqual(t.new_title, 'جدول مراجعة القرآن الكريم في شهر | مؤسسة العجمي')
+        self.assertEqual(p.serp_title, t.new_title)
+
+
+class GscJumpLinkMergeTests(TestCase):
+    def test_fragment_and_query_variants_merge_into_one_page(self):
+        from core import gsc
+        from core.models import GscPagePerformance
+        base = 'https://alagme.com/blog/madd-types-tajweed/'
+        rows = [
+            {'keys': [base, 'انواع المدود'], 'clicks': 3, 'impressions': 300, 'position': 7.0},
+            {'keys': [base + '#المد-الطبيعي', 'انواع المدود'], 'clicks': 0, 'impressions': 100, 'position': 9.0},
+            {'keys': [base + '#المد-اللازم', 'المدود'], 'clicks': 1, 'impressions': 100, 'position': 9.0},
+            {'keys': [base + '?utm_source=x', 'المدود'], 'clicks': 0, 'impressions': 0, 'position': 0},
+        ]
+
+        class R:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {'rows': rows}
+
+        class S:
+            def post(self, *a, **k):
+                return R()
+
+        self.assertEqual(gsc.sync_performance(S()), 1)
+        p = GscPagePerformance.objects.get()
+        self.assertEqual((p.url, p.impressions, p.clicks), (base, 500, 4))
+        self.assertEqual(p.position, 7.8)
+        self.assertTrue(p.top_queries.startswith('انواع المدود (400)، المدود (100)'))
