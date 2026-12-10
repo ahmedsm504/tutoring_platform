@@ -656,9 +656,31 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 .currency-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }
 .currency-picker label { font-weight: 600; }
 .currency-picker select { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink, #1b2559); min-width: 160px; }
-.price-ask { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
-.price-ask p { margin: 0 0 6px; }
-.price-ask p:last-child { margin: 0; color: var(--ink-soft); }
+/* الباقة من غير سعر: 3 بطاقات (عدد الحصص، المدة، فردية) + شريط «أول حلقة مجانية» */
+.pkg { display: grid; gap: 12px; }
+.pkg:not(:last-child) { margin-bottom: 12px; }
+.pkg-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pkg-facts li { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 12px; text-align: center; border-radius: 16px; background: linear-gradient(180deg, var(--green-tint), #fff); border: 1px solid var(--line); }
+.pkg-ico { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 4px; border-radius: 13px; color: #1b2b28; background: linear-gradient(145deg, #ffd86b, var(--gold)); box-shadow: 0 8px 18px -8px rgba(245, 165, 36, .8), inset 0 1px 0 rgba(255,255,255,.5); }
+.pkg-ico svg { width: 22px; height: 22px; }
+.pkg-facts b { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.15; color: var(--green-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pkg-facts small { font-size: .78rem; line-height: 1.35; color: var(--muted); }
+.pkg-free { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, var(--green), var(--green-deep)); box-shadow: 0 14px 30px -18px rgba(21, 42, 143, .9); }
+.pkg-gift { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #ffd86b; background: rgba(255,255,255,.14); }
+.pkg-gift svg { width: 24px; height: 24px; }
+.pkg-free b { display: block; font-size: 1.02rem; color: #fff; }
+.pkg-free small { display: block; margin-top: 2px; font-size: .84rem; line-height: 1.5; color: #d6e0ff; }
+/* مواعيد الحصص: على حسب رغبة الطالب */
+.prose .time-cards { list-style: none; margin: 18px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.prose .time-cards li { position: relative; overflow: hidden; margin: 0; padding: 20px 18px 18px; display: flex; flex-direction: column; gap: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 14px 34px -24px rgba(19, 32, 74, .55); }
+.prose .time-cards li::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #3d63ff, #ffc83d); }
+.tc-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; border-radius: 14px; color: var(--green); background: var(--green-tint); }
+.tc-ico svg { width: 24px; height: 24px; }
+.prose .time-cards b { font-family: var(--font-display); font-size: 1.12rem; color: var(--ink); }
+.prose .time-cards span:not(.tc-ico) { font-size: .93rem; line-height: 1.6; color: var(--ink-soft); }
+.prose .tc-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--gold-soft); color: #5c4200; font-size: .93rem; }
+.tc-note svg { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--gold); }
+@media (max-width: 760px) { .prose .time-cards { grid-template-columns: 1fr; gap: 10px; } .prose .time-cards li { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; padding: 16px; } .prose .time-cards li span:not(.tc-ico) { flex-basis: 100%; } .tc-ico { margin: 0; } }
 .price-table td[data-p] { font-weight: 700; font-variant-numeric: tabular-nums; }
 .price-table th, .price-table td { text-align: start; }
 [dir="ltr"] .plan-side caption, [dir="ltr"] .plan-side th { text-align: left; }
