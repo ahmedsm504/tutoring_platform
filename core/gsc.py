@@ -201,6 +201,12 @@ def expected_ctr(position):
     return EXPECTED_CTR.get(p, 1.0 if p <= 20 else 0.3)
 
 
+def page_key(url):
+    """جوجل بيعدّ روابط «انتقل إلى» داخل المقال (#قسم) والروابط بباراميترات كصفحات منفصلة،
+    فالمقال الواحد كان بيظهر 7-8 مرات في «أداء الصفحات» وأرقامه متقسمة. نجمعها على الصفحة نفسها."""
+    return url.split('#', 1)[0].split('?', 1)[0]
+
+
 def sync_performance(s, days=28, write=None):
     """يسحب أداء الصفحات والكلمات من Search Analytics ويحسب «النقرات الضايعة» لكل صفحة"""
     from collections import defaultdict
@@ -219,20 +225,20 @@ def sync_performance(s, days=28, write=None):
         if len(batch) < 25000 or start_row > 100000:
             break
         start_row += 25000
-    pages = defaultdict(lambda: {'clicks': 0, 'impr': 0, 'pos_w': 0.0, 'queries': []})
+    pages = defaultdict(lambda: {'clicks': 0, 'impr': 0, 'pos_w': 0.0, 'queries': defaultdict(int)})
     for row in rows:
         page, query = row['keys']
-        d = pages[page]
+        d = pages[page_key(page)]
         d['clicks'] += row.get('clicks', 0)
         d['impr'] += row.get('impressions', 0)
         d['pos_w'] += row.get('position', 0) * row.get('impressions', 0)
-        d['queries'].append((row.get('impressions', 0), query))
+        d['queries'][query] += row.get('impressions', 0)
     now = timezone.now()
     for page, d in pages.items():
         pos = d['pos_w'] / d['impr'] if d['impr'] else 0
         ctr = 100.0 * d['clicks'] / d['impr'] if d['impr'] else 0
         missed = max(0.0, d['impr'] * expected_ctr(pos) / 100 - d['clicks'])
-        top = '، '.join(f'{q} ({n})' for n, q in sorted(d['queries'], reverse=True)[:6])
+        top = '، '.join(f'{q} ({n})' for q, n in sorted(d['queries'].items(), key=lambda x: -x[1])[:6])
         GscPagePerformance.objects.update_or_create(url=page[:500], defaults={
             'clicks': d['clicks'], 'impressions': d['impr'], 'ctr': round(ctr, 2), 'position': round(pos, 1),
             'opportunity': round(missed, 1), 'top_queries': top, 'updated_at': now})
