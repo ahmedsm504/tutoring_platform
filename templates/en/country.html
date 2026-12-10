@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Online Quran Classes in {{ c.title_name }}: Times in Your Time Zone &amp; Prices in {{ price_name }} | Al-Agmi{% endblock %}
-{% block meta_description %}One-to-one online Quran and Tajweed classes for {{ c.people }}: class times in your local time, prices in {{ price_name }}, and tips that fit school there. First class free.{% endblock %}
+{% block title %}Online Quran Classes in {{ c.title_name }}: One-to-One, at Times That Suit You | Al-Agmi{% endblock %}
+{% block meta_description %}One-to-one online Quran and Tajweed classes for {{ c.people }} at times that suit you, with programmes and tips that fit school there. First class free.{% endblock %}
 {% block og_title %}Online Quran Classes in {{ c.title_name }} - Al-Agmi{% endblock %}
 {% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}
 {% block extra_ldjson %}
@@ -22,28 +22,18 @@
     <p>{{ c.intro }}</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{% url 'en_contact' %}?ref=country-en-{{ country.slug }}">Book a free trial class</a>
-      <a class="btn btn-ghost" href="#prices">Prices in {{ price_name }}</a>
+      <a class="btn btn-ghost" href="#prices">Packages</a>
     </div>
   </div>
 </header>
 <section class="section">
   <div class="container prose">
-    <h2 id="times">Class times in {{ c.name }}</h2>
-    <p>Our teachers work Saturday to Thursday, 9 am to midnight Cairo time; Friday is their day off. That means these times are open for you:</p>
-    <table>
-      <thead><tr>{% if not times.same_all_year %}<th scope="col">Season</th>{% endif %}<th scope="col">Time difference</th><th scope="col">Available times in your time zone</th></tr></thead>
-      <tbody>{% for r in times.rows %}<tr>{% if not times.same_all_year %}<td>{{ r.season }}</td>{% endif %}<td>{{ r.offset }}</td><td>{{ r.window }}</td></tr>{% endfor %}</tbody>
-    </table>
-    {% for z in extra_times %}<p><strong>{{ z.name }}:</strong> {% for r in z.rows %}{{ r.offset }}; available {{ r.window }}{% if not forloop.last %} — {% endif %}{% endfor %}.</p>{% endfor %}
-    <h3>Common times: are they available?</h3>
-    <table>
-      <thead><tr><th scope="col">Your time</th><th scope="col">Teacher's time (Cairo)</th><th scope="col">Available?</th></tr></thead>
-      <tbody>{% for x in slots %}<tr><td>{{ x.label }} ({{ x.local }})</td><td>{{ x.cairo }}</td><td>{% if x.ok %}✓ Yes{% else %}✗ Outside teaching hours{% endif %}</td></tr>{% endfor %}</tbody>
-    </table>
+    <h2 id="times">Class times</h2>
+    <p>You choose the days and times that suit you and your child, and the teacher fits the class to {{ c.name }} time.</p>
     <p>Weekend in {{ c.name }}: {{ c.weekend }}. We fix your class in your own time zone, and the teacher handles the difference.</p>
 
-    <h2 id="prices">Prices in {{ price_name }}</h2>
-    <p>All packages are one-to-one classes, paid monthly. Classes are 40 or 60 minutes.</p>
+    <h2 id="prices">Packages</h2>
+    <p>All packages are one-to-one classes, paid monthly.</p>
     <div class="plan-side" style="position:static; max-width:520px;">
       {% include 'includes/price_table.html' with en=True %}
       <p class="plan-note">The first class is free; you choose a package afterwards. Details of each programme are on the <a href="{% url 'en_pricing' %}">programmes page</a>.</p>

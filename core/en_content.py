@@ -2,7 +2,7 @@
 Same programmes and facts as core/site_content.py (the Arabic source of truth), translated.
 If you change a programme in site_content.py, update its English twin here too."""
 
-# prices live in core/pricing.py
+# prices live in core/pricing.py (not shown on the site; saved with each booking)
 STANDARD_SCHEDULE = [('4 classes', '40 or 60 minutes'), ('8 classes', '40 or 60 minutes'), ('12 classes', '40 or 60 minutes')]
 
 PROGRAMS = [
@@ -175,12 +175,8 @@ def faq_schema():
 
 
 def _offer(p, currency):
-    """سعر أرخص باقة (4 حصص، أقصر حصة) من core/pricing.py؛ الدورات من غير سعر"""
-    o = {'@type': 'Offer', 'category': 'Paid', 'availability': 'https://schema.org/InStock'}
-    if p.get('schedule') is STANDARD_SCHEDULE:
-        from core.pricing import package_price
-        o.update({'price': str(package_price(currency, 4)), 'priceCurrency': currency})
-    return o
+    """Paid offer without a price: prices are not shown on the site (the supervisor shares them after the trial)"""
+    return {'@type': 'Offer', 'category': 'Paid', 'availability': 'https://schema.org/InStock'}
 
 
 def courses_schema(site_url):

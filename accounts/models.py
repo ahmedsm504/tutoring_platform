@@ -321,6 +321,9 @@ class TrialBooking(models.Model):
     cta = models.CharField('الزرار اللي داس عليه', max_length=60, blank=True, default='')
     program = models.CharField('البرنامج', max_length=30, blank=True, default='')
     alert_sent = models.BooleanField('اتبعت تنبيه «مكملش الحجز»', default=False)
+    # السعر المناسب لبلده وقت الحجز (الأسعار مش بتتعرض على الموقع؛ المشرف يقول الرقم ده)
+    price_currency = models.CharField('العملة', max_length=3, blank=True, default='')
+    price_quote = models.CharField('السعر المناسب لبلده وقت الحجز', max_length=200, blank=True, default='')
 
     class Meta:
         verbose_name = "حجز تجربة"

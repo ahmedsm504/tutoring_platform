@@ -19,8 +19,12 @@ def _admin_url(b):
 def notify_new(booking):
     from .notifications import send_admin_notification, send_in_background
     where = f' · {booking.country}' if booking.country else ''
+    price = ''
+    if ': الحصة ' in (booking.price_quote or ''):
+        name, rest = booking.price_quote.split(': الحصة ', 1)
+        price = f" · الحصة {rest.split(' ·')[0]} {name}"
     send_in_background(send_admin_notification, 'حجز حلقة تجريبية جديد ✅',
-                       f'{booking.name} · {booking.phone}{where}', _admin_url(booking))
+                       f'{booking.name} · {booking.phone}{where}{price}', _admin_url(booking))
 
 
 def notify_abandoned():

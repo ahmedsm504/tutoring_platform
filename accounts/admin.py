@@ -185,7 +185,7 @@ class MessageAdmin(admin.ModelAdmin):
 # ==========================================
 @admin.register(TrialBooking)
 class TrialBookingAdmin(admin.ModelAdmin):
-    list_display = ('name', 'phone', 'gender', 'country', 'complete_badge', 'source_label', 'from_page', 'is_contacted', 'created_at')
+    list_display = ('name', 'phone', 'gender', 'country', 'complete_badge', 'price_short', 'source_label', 'from_page', 'is_contacted', 'created_at')
     list_filter = ('is_complete', 'is_contacted', 'source', 'program', 'cta', 'gender', 'country', 'created_at')
     search_fields = ('name', 'phone', 'email', 'country', 'from_page', 'campaign')
     ordering = ('-created_at',)
@@ -202,16 +202,29 @@ class TrialBookingAdmin(admin.ModelAdmin):
         ('الحالة', {
             'fields': ('is_complete', 'is_contacted', 'created_at'),
         }),
+        ('السعر', {
+            'fields': ('price_quote',),
+            'description': 'السعر المناسب لبلد الحاجز وقت الحجز (حصة 40 دقيقة). الأسعار مش بتتعرض على الموقع، فده الرقم اللي يتقاله.',
+        }),
         ('مصدر الحجز', {
             'fields': ('source', 'from_page', 'cta', 'landing_page', 'referrer', 'campaign'),
         }),
     )
 
-    readonly_fields = ('created_at', 'source', 'from_page', 'cta', 'landing_page', 'referrer', 'campaign')
+    readonly_fields = ('created_at', 'source', 'from_page', 'cta', 'landing_page', 'referrer', 'campaign', 'price_quote')
 
     @admin.display(description='الحالة', ordering='is_complete')
     def complete_badge(self, obj):
         return 'مكتمل' if obj.is_complete else '⚠ الخطوة الأولى بس (كلمه)'
+
+    @admin.display(description='السعر (الحصة)', ordering='price_currency')
+    def price_short(self, obj):
+        # «ريال سعودي: الحصة 15 · …» -> «15 ريال سعودي»
+        q = obj.price_quote or ''
+        if ': الحصة ' not in q:
+            return '—'
+        name, rest = q.split(': الحصة ', 1)
+        return f"{rest.split(' ·')[0]} {name}"
 
     @admin.display(description='المصدر', ordering='source')
     def source_label(self, obj):

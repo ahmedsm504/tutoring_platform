@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}تحفيظ القرآن أونلاين {{ country.in }}: المواعيد بتوقيتك والأسعار بـ{{ price_name }} | مؤسسة العجمي{% endblock %}
-{% block meta_description %}حصص قرآن وتجويد فردية أونلاين لـ{{ country.people }}: مواعيد الحصص بتوقيت {{ country.name }}، والأسعار بـ{{ price_name }}، ونصائح تناسب الدراسة هناك. أول حلقة مجانية.{% endblock %}
+{% block title %}تحفيظ القرآن أونلاين {{ country.in }}: حصص فردية في الوقت اللي يناسبك | مؤسسة العجمي{% endblock %}
+{% block meta_description %}حصص قرآن وتجويد فردية أونلاين لـ{{ country.people }}، في المواعيد اللي تناسبكم، ونصائح تناسب الدراسة هناك. أول حلقة مجانية.{% endblock %}
 {% block og_title %}تحفيظ القرآن أونلاين {{ country.in }} - مؤسسة العجمي{% endblock %}
 {% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}
 {% block extra_ldjson %}
@@ -24,31 +24,19 @@
     <p>{{ country.intro }}</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{% url 'contact' %}?ref=country-{{ country.slug }}">احجز حلقة تجريبية مجانية</a>
-      <a class="btn btn-ghost" href="#prices">الأسعار بـ{{ price_name }}</a>
+      <a class="btn btn-ghost" href="#prices">الباقات</a>
     </div>
   </div>
 </header>
 
 <section class="section">
   <div class="container prose">
-    <h2 id="times">مواعيد الحصص بتوقيت {{ country.name }}</h2>
-    <p>المعلمات بيشتغلوا {{ teacher_days }} من 9 الصبح لـ 12 بالليل بتوقيت القاهرة، والجمعة إجازة. يعني المواعيد المتاحة عندك:</p>
-    <table>
-      <thead><tr>{% if not times.same_all_year %}<th scope="col">الفترة</th>{% endif %}<th scope="col">فرق التوقيت</th><th scope="col">المواعيد المتاحة بتوقيتك</th></tr></thead>
-      <tbody>{% for r in times.rows %}<tr>{% if not times.same_all_year %}<td>{{ r.season }}</td>{% endif %}<td>{{ r.offset }}</td><td>{{ r.window }}</td></tr>{% endfor %}</tbody>
-    </table>
-    {% for z in extra_times %}
-    <p><strong>{{ z.name }}:</strong> {% for r in z.rows %}{{ r.offset }}، والمواعيد المتاحة {{ r.window }}{% if not forloop.last %} — {% endif %}{% endfor %}.</p>
-    {% endfor %}
-    <h3>مواعيد شائعة عندك، متاحة ولا لأ؟</h3>
-    <table>
-      <thead><tr><th scope="col">الوقت عندك</th><th scope="col">الساعة عند المعلمة (القاهرة)</th><th scope="col">متاح؟</th></tr></thead>
-      <tbody>{% for x in slots %}<tr><td>{{ x.label }} ({{ x.local }})</td><td>{{ x.cairo }}</td><td>{% if x.ok %}✓ متاح{% else %}✗ برا مواعيد المعلمات{% endif %}</td></tr>{% endfor %}</tbody>
-    </table>
+    <h2 id="times">مواعيد الحصص</h2>
+    <p>المواعيد على حسب رغبتك: بتختار الأيام والساعة اللي تناسبك وتناسب الطالب، والمعلمة بتظبط الحصة على توقيت {{ country.name }}.</p>
     <p>الإجازة الأسبوعية {{ country.in }}: {{ country.weekend }}. وبنثبت معاك موعد الحصة على توقيت بلدك، والمعلمة هي اللي بتحسب الفرق.</p>
 
-    <h2 id="prices">الأسعار بـ{{ price_name }}</h2>
-    <p>كل الباقات حصص فردية (طالب واحد مع معلمة)، والسعر شهري. الحصة 40 دقيقة أو ساعة.</p>
+    <h2 id="prices">الباقات</h2>
+    <p>كل الباقات حصص فردية (طالب واحد مع معلمة)، والدفع شهري.</p>
     <div class="plan-side" style="position:static; max-width:520px;">
       {% include 'includes/price_table.html' %}
       <p class="plan-note">أول حلقة مجانية، وبعدها بتختار الباقة اللي تناسبك. تفاصيل كل باقة في <a href="{% url 'pricing' %}">صفحة الباقات</a>.</p>

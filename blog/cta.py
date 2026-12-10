@@ -44,9 +44,9 @@ TOPICS = {
     'general': {
         'program': '',
         'ar': ('عايز تفهم القرآن وتحفظه مع معلمة متقنة أونلاين؟ أول حلقة مجانية، والمواعيد على توقيت بلدك.',
-               'احجز حلقة تجريبية مجانية', 'شوف الباقات والأسعار'),
+               'احجز حلقة تجريبية مجانية', 'شوف الباقات'),
         'en': ('Want to understand and memorise the Quran with a qualified teacher online? Your first class is free, scheduled in your time zone.',
-               'Book a free trial class', 'See programmes and prices'),
+               'Book a free trial class', 'See programmes'),
     },
 }
 

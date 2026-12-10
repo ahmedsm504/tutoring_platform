@@ -6,7 +6,7 @@
 {% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}
 {% block extra_ldjson %}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الباقات","item":"{{ SITE_URL }}{% url 'pricing' %}"},{"@type":"ListItem","position":3,"name":"{{ page.h1|escapejs }}","item":"{{ canonical_url }}"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"{{ page.h1|escapejs }} - باقة {{ prog.name|escapejs }}","description":"{{ page.meta|escapejs }}","inLanguage":"ar","provider":{"@id":"{{ SITE_URL }}/#organization"},"offers":{"@type":"Offer","category":"Paid","price":"{{ price_rows.0.1 }}","priceCurrency":"{{ price_currency }}","availability":"https://schema.org/InStock","url":"{{ canonical_url }}"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT40M"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"{{ page.h1|escapejs }} - باقة {{ prog.name|escapejs }}","description":"{{ page.meta|escapejs }}","inLanguage":"ar","provider":{"@id":"{{ SITE_URL }}/#organization"},"offers":{"@type":"Offer","category":"Paid","availability":"https://schema.org/InStock","url":"{{ canonical_url }}"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT40M"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for q, a in page.faq %}{"@type":"Question","name":"{{ q|escapejs }}","acceptedAnswer":{"@type":"Answer","text":"{{ a|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>
 {% endblock %}
 {% block content %}
@@ -17,7 +17,7 @@
     <p>{{ page.lead }}</p>
     <div class="hero-actions">
       <a class="btn btn-gold" href="{% url 'contact' %}?program={{ prog.slug }}&amp;ref=program-{{ prog.slug }}">احجز حلقة تجريبية مجانية</a>
-      <a class="btn btn-light" href="#prices">الأسعار بعملة بلدك</a>
+      <a class="btn btn-light" href="#prices">عدد الحصص</a>
     </div>
   </div>
 </header>
@@ -34,7 +34,7 @@
     <ul class="checklist">{% for i in items %}<li>{{ i }}</li>{% endfor %}</ul>
     {% endfor %}
 
-    <h2 id="prices">الأسعار</h2>
+    <h2 id="prices">عدد الحصص ومدتها</h2>
     <p>حصص فردية، والدفع شهري، والحلقة الأولى مجانية. {{ prog.tip }}.</p>
     {% include 'includes/currency_picker.html' %}
     <div class="plan-side" style="position:static;max-width:520px">{% include 'includes/price_table.html' %}</div>

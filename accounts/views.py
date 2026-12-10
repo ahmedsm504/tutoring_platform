@@ -178,6 +178,19 @@ def _recent_complete(phone, hours=24):
     return next((b for b in recent.order_by('-created_at') if _digits(b.phone) == d), None)
 
 
+def set_price_quote(booking, request, keep=None):
+    """بنسجل مع الحجز السعر المناسب لبلد الزائر وقتها (حصة 40 دقيقة بعملته)، عشان المشرف يقول نفس الرقم
+    حتى لو الأسعار اتغيرت بعدين. حجز الخطوة الأولى بيحتفظ بسعره."""
+    if keep is not None and keep.price_quote:
+        booking.price_currency, booking.price_quote = keep.price_currency, keep.price_quote
+        return
+    from core import geo
+    from core.pricing import quote, CURRENCIES, DEFAULT_EN
+    code = geo.visitor_currency(request)
+    code = code if code in CURRENCIES else DEFAULT_EN
+    booking.price_currency, booking.price_quote = code, quote(code)
+
+
 def save_booking(request, form, en=False):
     """يحفظ الحجز الكامل: يكمّل حجز الخطوة الأولى لو موجود، ويسجل المصدر.
     لو نفس الرقم حجز في آخر 24 ساعة بيتحدث حجزه القديم بدل حجز جديد، ومن غير تنبيه تاني للإدارة."""
@@ -193,7 +206,7 @@ def save_booking(request, form, en=False):
         old_notes, new_notes = (previous.notes or '').strip(), (booking.notes or '').strip()
         booking.notes = old_notes if new_notes in old_notes else '\n'.join(x for x in (old_notes, new_notes) if x)
         booking.is_complete = booking.alert_sent = True
-        for f in ('source', 'from_page', 'landing_page', 'referrer', 'campaign', 'cta', 'program'):
+        for f in ('source', 'from_page', 'landing_page', 'referrer', 'campaign', 'cta', 'program', 'price_currency', 'price_quote'):
             setattr(booking, f, getattr(previous, f))  # المصدر الأصلي للحجز الأول
         booking.save()
         return booking
@@ -201,6 +214,7 @@ def save_booking(request, form, en=False):
     if en:
         booking.notes = ('[EN site] ' + (booking.notes or '').strip()).strip()
     tracking.apply(booking, request.POST, request.GET)
+    set_price_quote(booking, request, keep=partial)
     booking.alert_sent = True  # اكتمل، فمفيش تنبيه «مكملش»
     booking.save()
     from .booking_alerts import notify_new
@@ -251,6 +265,7 @@ def booking_start(request):
         return JsonResponse({'ok': True, 'token': ''})  # حجز بالفعل النهارده: متعملش حجز ناقص جديد
     booking = partial or TrialBooking(is_complete=False)
     booking.name, booking.phone = name, phone
+    set_price_quote(booking, request, keep=partial)
     if request.POST.get('lang') == 'en' and not booking.notes:
         booking.notes = '[EN site]'
     tracking.apply(booking, request.POST)
