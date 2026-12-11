@@ -8,6 +8,29 @@ DEFAULT_LESSON_RATE = 20
 
 # المعلمة تقدر تغيّر تسجيلها (تمت/غياب...) بنفسها لمدة كام دقيقة بعد ما تسجل - بعدها بيتقفل ويفضل للمشرفة/الإدارة
 TEACHER_REMARK_WINDOW_MINUTES = 60
+# المعلمة مبقتش بتسجل حالة حلقاتها (تمت/غياب...): المشرفة هي اللي بتسجل كل حلقة.
+TEACHER_CAN_MARK_LESSONS = False
+# المعلمة تعتبر متأخرة لو دخلت الحلقة بعد ميعادها بأكتر من كده
+LATE_AFTER_MINUTES = 5
+# زرار "ادخل الحلقة" بيظهر قبل الميعاد بالمدة دي ولحد ما الحلقة تخلص
+JOIN_OPENS_MINUTES_BEFORE = 15
+
+
+def is_meeting_link(url):
+    """لينك الحلقة لازم يكون Google Meet أو Zoom بس (https)."""
+    from urllib.parse import urlparse
+    try:
+        u = urlparse((url or '').strip())
+    except ValueError:
+        return False
+    host = (u.hostname or '').lower()
+    if u.scheme != 'https' or not host or u.username or u.password:
+        return False
+    if host == 'meet.google.com':
+        return len(u.path.strip('/')) >= 3
+    if host == 'zoom.us' or host.endswith('.zoom.us'):
+        return u.path.startswith(('/j/', '/my/', '/w/', '/s/'))
+    return False
 
 
 class Country(models.Model):
@@ -24,6 +47,16 @@ class Country(models.Model):
         return self.name
 
 
+STAFF_LEVEL_CHOICES = [('beginner', 'مبتدئة'), ('intermediate', 'متوسطة'), ('advanced', 'متقدمة')]
+WEEK_DAYS = [('sat', 'السبت'), ('sun', 'الأحد'), ('mon', 'الاثنين'), ('tue', 'الثلاثاء'),
+             ('wed', 'الأربعاء'), ('thu', 'الخميس'), ('fri', 'الجمعة')]
+
+
+def _ampm(t):
+    h = t.hour % 12 or 12
+    return f"{h}:{t.minute:02d} {'ص' if t.hour < 12 else 'م'}"
+
+
 class Teacher(models.Model):
     name = models.CharField(max_length=255, verbose_name="اسم المعلمة")
     age = models.PositiveIntegerField(null=True, blank=True, verbose_name="السن")
@@ -31,6 +64,12 @@ class Teacher(models.Model):
     whatsapp = models.CharField(max_length=20, blank=True, null=True, verbose_name="واتساب")
     governorate = models.CharField(max_length=100, blank=True, null=True, verbose_name="المحافظة")
     hire_date = models.DateField(null=True, blank=True, verbose_name="تاريخ بداية العمل")
+
+    # ملف المعلمة المهني (الإدارة بتملاه): المستوى والخبرة والإجازة
+    level = models.CharField(max_length=12, choices=STAFF_LEVEL_CHOICES, blank=True, default='', verbose_name="المستوى")
+    experience_years = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name="سنين الخبرة")
+    has_ijaza = models.BooleanField(default=False, verbose_name="مجازة")
+    ijaza_details = models.CharField(max_length=255, blank=True, default='', verbose_name="تفاصيل الإجازة (في إيه ومن مين)")
 
     # حساب دخول المعلمة نفسها (مش أدمن، صلاحياته محدودة على بياناتها هي بس)
     user = models.OneToOneField(
@@ -57,6 +96,10 @@ class Teacher(models.Model):
     supervisor = models.ForeignKey(
         'Supervisor', null=True, blank=True, on_delete=models.SET_NULL,
         related_name='teachers', verbose_name="المشرفة المسؤولة"
+    )
+    meeting_link = models.URLField(
+        max_length=300, blank=True, default='',
+        verbose_name="لينك الحلقات (Google Meet أو Zoom)"
     )
 
     class Meta:
@@ -152,6 +195,7 @@ class Teacher(models.Model):
         qs = self.lessons_for_period(year, month)
         total = qs.count()
         completed = student_absent = teacher_absent = cancelled = late = excused = 0
+        late_minutes_total = 0
         unrecorded = 0  # عدد الحلقات اللي محدش سجلها يدويًا (اتحسبت غياب تلقائي) - رقم فرعي داخل student_absent
 
         for lesson in qs:
@@ -170,6 +214,7 @@ class Teacher(models.Model):
                 excused += 1
             if lesson.was_late:
                 late += 1
+                late_minutes_total += lesson.late_minutes() or 0
 
         countable = total - cancelled  # الملغاة مش بتتحاسب في نسبة الالتزام
         commitment_rate = round((completed / countable * 100), 1) if countable else 100.0
@@ -188,7 +233,7 @@ class Teacher(models.Model):
             'deductions_count': ded['count'], 'deductions_total': ded['total'],
             'total': total, 'completed': completed, 'student_absent': student_absent,
             'teacher_absent': teacher_absent, 'cancelled': cancelled, 'unregistered': unrecorded,
-            'late': late, 'complaints': self.complaints_count(year, month),
+            'late': late, 'late_minutes_total': late_minutes_total, 'complaints': self.complaints_count(year, month),
             'commitment_rate': commitment_rate, 'attendance_rate': attendance_rate,
             'recording_rate': recording_rate, 'overall_rating': overall_rating,
         }
@@ -206,6 +251,12 @@ class Supervisor(models.Model):
     """مشرفة مسؤولة عن مجموعة معلمات (بحد أقصى مقترح 5) - بتتابع حلقاتهم وطلابهم يوميًا"""
     name = models.CharField(max_length=255, verbose_name="اسم المشرفة")
     phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="رقم الهاتف")
+
+    # ملف المشرفة المهني (الإدارة بتملاه): المستوى والخبرة والإجازة
+    level = models.CharField(max_length=12, choices=STAFF_LEVEL_CHOICES, blank=True, default='', verbose_name="المستوى")
+    experience_years = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name="سنين الخبرة")
+    has_ijaza = models.BooleanField(default=False, verbose_name="مجازة")
+    ijaza_details = models.CharField(max_length=255, blank=True, default='', verbose_name="تفاصيل الإجازة (في إيه ومن مين)")
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, null=True, blank=True,
@@ -229,6 +280,39 @@ class Supervisor(models.Model):
     def today_lessons(self):
         today = timezone.localdate()
         return Lesson.objects.filter(teacher__supervisor=self, scheduled_at__date=today).order_by('scheduled_at')
+
+
+class StaffDocument(models.Model):
+    """ورق المعلمة أو المشرفة (البطاقة وش وضهر، والإجازة).
+    بيتحفظ جوه قاعدة البيانات نفسها مش كملف ليه لينك عام، وبيتعرض بس
+    للإدارة من صفحة محمية (core.views.staff_document)، عشان محدش يوصله
+    حتى لو عرف رقمه."""
+    KIND_CHOICES = [('id_front', 'البطاقة (وش)'), ('id_back', 'البطاقة (ضهر)'), ('ijaza', 'الإجازة')]
+
+    teacher = models.ForeignKey(Teacher, null=True, blank=True, on_delete=models.CASCADE, related_name='documents', verbose_name="المعلمة")
+    supervisor = models.ForeignKey(Supervisor, null=True, blank=True, on_delete=models.CASCADE, related_name='documents', verbose_name="المشرفة")
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, verbose_name="النوع")
+    content = models.BinaryField(verbose_name="المحتوى")
+    content_type = models.CharField(max_length=40, verbose_name="نوع الملف")
+    size = models.PositiveIntegerField(default=0, verbose_name="الحجم (بايت)")
+    uploaded_at = models.DateTimeField(auto_now=True, verbose_name="آخر رفع")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+', verbose_name="رفعه")
+
+    class Meta:
+        verbose_name = "ورق معلمة/مشرفة"
+        verbose_name_plural = "ورق المعلمات والمشرفات"
+        constraints = [
+            models.UniqueConstraint(fields=['teacher', 'kind'], condition=models.Q(teacher__isnull=False), name='one_doc_kind_per_teacher'),
+            models.UniqueConstraint(fields=['supervisor', 'kind'], condition=models.Q(supervisor__isnull=False), name='one_doc_kind_per_supervisor'),
+        ]
+
+    def __str__(self):
+        owner = self.teacher or self.supervisor
+        return f"{self.get_kind_display()} - {owner}"
+
+    @property
+    def is_pdf(self):
+        return self.content_type == 'application/pdf'
 
 
 class CurriculumDocument(models.Model):
@@ -276,7 +360,7 @@ class TeacherSalaryRecord(models.Model):
 
 
 class Student(models.Model):
-    STATUS_CHOICES = [('active', 'مقيد'), ('inactive', 'غير مقيد')]
+    STATUS_CHOICES = [('active', 'مقيد'), ('inactive', 'غير مقيد'), ('new', 'جديد (سجّل من الموقع)')]
     PAYMENT_STATUS_CHOICES = [('paid', 'مدفوع'), ('pending', 'مستحق'), ('overdue', 'متأخر')]
     ENROLLMENT_TYPE_CHOICES = [('new', 'طالب جديد'), ('existing', 'طالب مسجل من قبل')]
     SOURCE_CHOICES = [
@@ -325,6 +409,13 @@ class Student(models.Model):
         verbose_name="مصدر الطالب (لو جديد)"
     )
 
+    # المواعيد اللي الطالب اختارها وهو بيسجل (الإدارة تقدر تغيرها)
+    preferred_days = models.CharField(max_length=40, blank=True, default='', verbose_name="الأيام المناسبة")
+    preferred_time = models.TimeField(null=True, blank=True, verbose_name="الساعة المناسبة (بتوقيته)")
+    time_zone = models.CharField(max_length=64, blank=True, default='', verbose_name="توقيت الطالب")
+    lesson_minutes = models.PositiveSmallIntegerField(default=40, verbose_name="مدة الحلقة (دقيقة)")
+    trial_booking_id = models.PositiveIntegerField(null=True, blank=True, db_index=True, verbose_name="رقم حجز التجربة")
+
     class Meta:
         verbose_name = "طالب"
         verbose_name_plural = "الطلاب"
@@ -356,6 +447,48 @@ class Student(models.Model):
     def lessons_completed_count(self):
         """كام حلقة اتعملت فعلًا للطالب ده من كل حلقاته المسجلة في السيستم"""
         return self.lessons.filter(status='completed').count()
+
+    # ---------- المواعيد المفضلة ----------
+    def preferred_day_keys(self):
+        keys = {k for k, _ in WEEK_DAYS}
+        return [d for d in (self.preferred_days or '').split(',') if d in keys]
+
+    def preferred_days_label(self):
+        names = dict(WEEK_DAYS)
+        return '، '.join(names[d] for d in self.preferred_day_keys())
+
+    def _tz(self):
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            return ZoneInfo(self.time_zone) if self.time_zone else None
+        except (ZoneInfoNotFoundError, ValueError):
+            return None
+
+    def preferred_time_label(self):
+        return _ampm(self.preferred_time) if self.preferred_time else ''
+
+    def preferred_time_cairo(self):
+        """نفس الساعة بتوقيت القاهرة (للإدارة والمعلمة). فاضي لو نفس التوقيت أو مش معروف."""
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        tz = self._tz()
+        if not (tz and self.preferred_time):
+            return ''
+        cairo = ZoneInfo('Africa/Cairo')
+        now = timezone.now()
+        local = datetime.combine(now.astimezone(tz).date(), self.preferred_time, tzinfo=tz)
+        there = local.astimezone(cairo)
+        if there.utcoffset() == local.utcoffset():
+            return ''
+        return _ampm(there.time())
+
+    def preferred_schedule_label(self):
+        days, t = self.preferred_days_label(), self.preferred_time_label()
+        if not (days or t):
+            return ''
+        out = ' · '.join(x for x in (days, f'الساعة {t}' if t else '') if x)
+        cairo = self.preferred_time_cairo()
+        return out + (f' (= {cairo} بتوقيت مصر)' if cairo else '')
 
     def lessons_progress_label(self):
         """عدد الحلقات المطلوبة (من الباقة) مقابل اللي تمت فعلًا - '3 من 8' مثلًا"""
@@ -485,7 +618,8 @@ class Lesson(models.Model):
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled', verbose_name="الحالة")
     status_recorded_at = models.DateTimeField(null=True, blank=True, verbose_name="وقت تسجيل الحالة")
-    started_at = models.DateTimeField(null=True, blank=True, verbose_name="وقت بدء الحلقة فعليًا")
+    started_at = models.DateTimeField(null=True, blank=True, verbose_name="وقت دخول المعلمة الحلقة")
+    student_joined_at = models.DateTimeField(null=True, blank=True, verbose_name="وقت دخول الطالب الحلقة")
     auto_flagged = models.BooleanField(default=False, verbose_name="اتحسبت غياب تلقائيًا من غير ما تتسجل")
     was_late = models.BooleanField(default=False, verbose_name="اتأخرت المعلمة في الحضور")
     # تذكير الطالب بالإشعارات (core/lesson_reminders.py): 0 لسه، 1 قبلها بساعة، 2 قربت تبدأ
@@ -560,16 +694,48 @@ class Lesson(models.Model):
         return self.get_status_display()
 
     def mark_started(self):
-        """المعلمة بتضغط "بدء الحلقة" الساعة اللي بتبدأ فيها فعليًا"""
+        """المعلمة دخلت الحلقة (زرار "ادخلي الحلقة"). أول دخول بس هو اللي بيتسجل،
+        والتأخير بيتحسب منه أوتوماتيك."""
+        if self.started_at:
+            return
         self.started_at = timezone.now()
-        self.save(update_fields=['started_at'])
+        self.was_late = self.auto_late()
+        self.save(update_fields=['started_at', 'was_late'])
 
-    def mark(self, new_status, was_late=False, by=''):
-        """تسجيل حالة الحلقة + وقت التسجيل + مين سجلها (teacher / supervisor / admin)"""
+    def mark_student_joined(self):
+        if self.student_joined_at:
+            return
+        self.student_joined_at = timezone.now()
+        self.save(update_fields=['student_joined_at'])
+
+    def join_is_open(self, now=None):
+        """زرار الدخول متاح من قبل الميعاد بربع ساعة لحد آخر الحلقة"""
+        now = now or timezone.now()
+        return (self.status == 'scheduled'
+                and self.scheduled_at - timezone.timedelta(minutes=JOIN_OPENS_MINUTES_BEFORE) <= now <= self.end_time())
+
+    def late_minutes(self):
+        """المعلمة دخلت بعد الميعاد بكام دقيقة (0 لو في الميعاد، None لو مدخلتش)"""
+        if not self.started_at:
+            return None
+        return max(0, int((self.started_at - self.scheduled_at).total_seconds() // 60))
+
+    def auto_late(self):
+        m = self.late_minutes()
+        return m is not None and m > LATE_AFTER_MINUTES
+
+    def student_late_minutes(self):
+        if not self.student_joined_at:
+            return None
+        return max(0, int((self.student_joined_at - self.scheduled_at).total_seconds() // 60))
+
+    def mark(self, new_status, was_late=None, by=''):
+        """تسجيل حالة الحلقة + وقت التسجيل + مين سجلها (teacher / supervisor / admin).
+        was_late=None يعني سيبي التأخير زي ما اتحسب من وقت دخول المعلمة."""
         self.status = new_status
         self.status_recorded_at = timezone.now()
         self.auto_flagged = False
-        self.was_late = was_late
+        self.was_late = self.auto_late() if was_late is None else was_late
         self.recorded_by = by
         self.save(update_fields=['status', 'status_recorded_at', 'auto_flagged', 'was_late', 'recorded_by'])
 
@@ -587,6 +753,8 @@ class Lesson(models.Model):
         - 'تمت' و'الطالب غاب' مينفعوش قبل موعد بداية الحلقة (عشان متسجلش حلقة لسه ما حصلتش).
         - 'عذر' و'مؤجلة' مسموحين في أي وقت.
         - لو المشرفة أو الإدارة سجلت الحالة بتتقفل على المعلمة."""
+        if not TEACHER_CAN_MARK_LESSONS:
+            return []
         now = now or timezone.now()
         recent_own = (
             self.recorded_by == 'teacher' and self.status_recorded_at
@@ -724,6 +892,8 @@ class TeacherActivity(models.Model):
         ('marked', 'سجّلت حالة حلقة'),
         ('removed', 'حذفت حلقة'),
         ('chat_flag', 'تنبيه في الشات'),
+        ('joined', 'دخلت الحلقة'),
+        ('link', 'غيّرت لينك الحلقات'),
     ]
     STATUS_WORDS = {
         'completed': '✅ تمت',
@@ -753,12 +923,12 @@ class TeacherActivity(models.Model):
     @classmethod
     def log(cls, teacher, kind, lesson, status='', count=1):
         delay = None
-        if kind == 'marked' and lesson.scheduled_at:
+        if kind in ('marked', 'joined') and lesson and lesson.scheduled_at:
             delay = int((timezone.now() - lesson.scheduled_at).total_seconds() // 60)
         return cls.objects.create(
             teacher=teacher, kind=kind, status=status, count=count, delay_minutes=delay,
             lesson=None if kind == 'removed' else lesson,
-            student_name=lesson.student.name, lesson_at=lesson.scheduled_at,
+            student_name=lesson.student.name if lesson else '', lesson_at=lesson.scheduled_at if lesson else None,
         )
 
     def lesson_when(self):
@@ -794,6 +964,13 @@ class TeacherActivity(models.Model):
             return f"أضافت حلقة مع {self.student_name} يوم {when}"
         if self.kind == 'removed':
             return f"حذفت حلقة {self.student_name} ({when})"
+        if self.kind == 'link':
+            return "غيّرت لينك الحلقات بتاعها"
+        if self.kind == 'joined':
+            late = self.delay_minutes or 0
+            if late > LATE_AFTER_MINUTES:
+                return f"دخلت حلقة {self.student_name} ({when}) متأخرة {late} دقيقة"
+            return f"دخلت حلقة {self.student_name} ({when}) في الميعاد"
         s = f"سجّلت حلقة {self.student_name} ({when}): {self.STATUS_WORDS.get(self.status, self.status)}"
         late = self.delay_label()
         return f"{s} · {late}" if late else s
@@ -803,6 +980,8 @@ class TeacherActivity(models.Model):
             return 'bad'
         if self.kind == 'marked':
             return {'completed': 'ok', 'student_absent': 'bad'}.get(self.status, 'warn')
+        if self.kind == 'joined':
+            return 'warn' if (self.delay_minutes or 0) > LATE_AFTER_MINUTES else 'ok'
         return 'info'
 
     def short_time(self):

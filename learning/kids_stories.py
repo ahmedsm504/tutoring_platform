@@ -606,7 +606,7 @@ STORIES_EN = [
               ["Be gentle and kind to them", "Leave them to play alone", "Only help them on Eid"],
               "Yes! Allah tells us never to be harsh with orphans, and to be gentle and kind to them instead."),
          ]),
-    dict(id='ash-sharh', article='surah-ash-sharh-for-kids-english', heading='', title='Surah Ash-Sharh', emoji='🌈',
+    dict(id='ash-sharh', article='surah-ash-sharh-for-kids-english', heading='', title='Surah Ash-Sharh', emoji='🌅',
          teaser="A double promise from Allah for every hard day",
          quiz=[
              ("Which promise does Allah say twice in this surah?",

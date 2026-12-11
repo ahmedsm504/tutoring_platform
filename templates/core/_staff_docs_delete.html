@@ -1,0 +1,10 @@
+{# مسح صورة من الورق (فورم منفصلة عن فورم التعديل) #}
+{% if docs %}{% with has=docs|length %}
+<div style="margin-top:22px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+    {% for kind, label, doc in docs %}{% if doc %}
+    <form method="POST" action="{% url 'delete_staff_document' doc.id %}" onsubmit="return confirm('تمسحي صورة {{ label }}؟');">{% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm" style="color:#DC3545; border-color:#DC3545;">🗑️ مسح {{ label }}</button>
+    </form>
+    {% endif %}{% endfor %}
+</div>
+{% endwith %}{% endif %}

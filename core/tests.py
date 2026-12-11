@@ -3187,3 +3187,377 @@ class IndexNowFingerprintTests(TestCase):
         paths = section_paths()
         self.assertIn('/quran/hifz-plan/', paths)
         self.assertNotIn('/quran/2/255/', paths)
+
+
+class StaffFilesTests(TestCase):
+    """ملف المعلمة/المشرفة: الخبرة والإجازة، وورق البطاقة اللي محدش يشوفه غير الإدارة"""
+
+    @staticmethod
+    def _png(color=(200, 30, 30)):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf = BytesIO()
+        Image.new('RGB', (2600, 1600), color).save(buf, 'PNG')
+        return SimpleUploadedFile('id.png', buf.getvalue(), content_type='image/png')
+
+    def setUp(self):
+        U = get_user_model()
+        self.admin = U.objects.create_superuser('staffadm', 'sa@example.com', 'x-Pass-12345')
+        self.client.force_login(self.admin)
+
+    def test_add_teacher_with_profile_and_id_card(self):
+        from core.models import StaffDocument
+        r = self.client.post(reverse('add_teacher'), {
+            'name': 'أ. منى', 'level': 'advanced', 'experience_years': '7', 'has_ijaza': '1',
+            'ijaza_details': 'حفص عن عاصم', 'doc_id_front': self._png(),
+        })
+        t = Teacher.objects.get(name='أ. منى')
+        self.assertRedirects(r, reverse('teacher_detail', args=[t.id]), fetch_redirect_response=False)
+        self.assertEqual((t.level, t.experience_years, t.has_ijaza, t.ijaza_details), ('advanced', 7, True, 'حفص عن عاصم'))
+        doc = StaffDocument.objects.get(teacher=t, kind='id_front')
+        self.assertEqual(doc.content_type, 'image/jpeg')
+        from io import BytesIO
+        from PIL import Image
+        self.assertLessEqual(max(Image.open(BytesIO(bytes(doc.content))).size), 2000)
+        page = self.client.get(reverse('teacher_detail', args=[t.id])).content.decode()
+        self.assertIn('متقدمة', page)
+        self.assertIn(reverse('staff_document', args=[doc.id]), page)
+
+    def test_documents_are_admin_only_and_not_cached(self):
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. سارة')
+        self.client.post(reverse('edit_teacher', args=[t.id]), {'name': 'أ. سارة', 'doc_id_back': self._png()})
+        doc = StaffDocument.objects.get(teacher=t, kind='id_back')
+        url = reverse('staff_document', args=[doc.id])
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'image/jpeg')
+        self.assertIn('no-store', r['Cache-Control'])
+        # المعلمة نفسها والمشرفة والزائر مايشوفوهاش
+        U = get_user_model()
+        teacher_user = U.objects.create_user('t_sara', password='x-Pass-12345')
+        t.user = teacher_user
+        t.save()
+        for user in (teacher_user, None):
+            self.client.logout()
+            if user:
+                self.client.force_login(user)
+            r = self.client.get(url)
+            self.assertNotEqual(r.status_code, 200)
+            self.assertNotEqual(r.get('Content-Type'), 'image/jpeg')
+
+    def test_replacing_and_deleting_a_document(self):
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. هدى')
+        self.client.post(reverse('edit_teacher', args=[t.id]), {'name': 'أ. هدى', 'doc_ijaza': self._png()})
+        self.client.post(reverse('edit_teacher', args=[t.id]), {'name': 'أ. هدى', 'doc_ijaza': self._png((0, 90, 200))})
+        self.assertEqual(StaffDocument.objects.filter(teacher=t, kind='ijaza').count(), 1)
+        doc = StaffDocument.objects.get(teacher=t)
+        self.client.post(reverse('delete_staff_document', args=[doc.id]))
+        self.assertFalse(StaffDocument.objects.filter(teacher=t).exists())
+
+    def test_bad_file_is_rejected(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. ريم')
+        r = self.client.post(reverse('edit_teacher', args=[t.id]), {
+            'name': 'أ. ريم', 'doc_id_front': SimpleUploadedFile('x.exe', b'MZ\x90\x00binary', content_type='application/octet-stream'),
+        }, follow=True)
+        self.assertFalse(StaffDocument.objects.filter(teacher=t).exists())
+        self.assertContains(r, 'صورة (JPG أو PNG) أو PDF')
+
+    def test_pdf_is_kept_as_pdf(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.models import StaffDocument
+        t = Teacher.objects.create(name='أ. نور')
+        self.client.post(reverse('edit_teacher', args=[t.id]), {
+            'name': 'أ. نور', 'doc_ijaza': SimpleUploadedFile('ijaza.pdf', b'%PDF-1.4\n%fake\n', content_type='application/pdf'),
+        })
+        doc = StaffDocument.objects.get(teacher=t)
+        self.assertTrue(doc.is_pdf)
+
+    def test_supervisor_profile_and_documents(self):
+        from core.models import StaffDocument
+        r = self.client.post(reverse('add_supervisor'), {'name': 'أ. فاطمة', 'level': 'intermediate', 'experience_years': '4'})
+        sup = Supervisor.objects.get(name='أ. فاطمة')
+        self.assertEqual((sup.level, sup.experience_years, sup.has_ijaza), ('intermediate', 4, False))
+        self.client.post(reverse('edit_supervisor', args=[sup.id]), {
+            'name': 'أ. فاطمة', 'level': 'advanced', 'has_ijaza': 'on', 'ijaza_details': 'ورش', 'doc_id_front': self._png(),
+        })
+        sup.refresh_from_db()
+        self.assertEqual((sup.level, sup.has_ijaza, sup.ijaza_details), ('advanced', True, 'ورش'))
+        self.assertTrue(StaffDocument.objects.filter(supervisor=sup, kind='id_front').exists())
+        page = self.client.get(reverse('supervisors_list')).content.decode()
+        self.assertIn('مجازة: ورش', page)
+        self.assertIn(reverse('edit_supervisor', args=[sup.id]), page)
+
+
+class UnifiedLoginTests(TestCase):
+    """صفحة دخول واحدة: كل حساب بيروح على بوابته، والصفحات القديمة بتحوّل عليها"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        U = get_user_model()
+        self.country = Country.objects.create(name='مصر-دخول')
+        self.t_user = U.objects.create_user('t_login', password='x-Pass-12345')
+        self.teacher = Teacher.objects.create(name='أ. دخول', user=self.t_user)
+        self.s_user = U.objects.create_user('s_login', password='x-Pass-12345')
+        self.student = Student.objects.create(country=self.country, teacher=self.teacher, name='طالب دخول', month='x', user=self.s_user)
+        self.sup_user = U.objects.create_user('sup_login', password='x-Pass-12345')
+        self.sup = Supervisor.objects.create(name='مشرفة دخول', user=self.sup_user)
+        self.admin = U.objects.create_superuser('adm_login', 'al@example.com', 'x-Pass-12345')
+
+    def _login(self, username, role='student', **extra):
+        return self.client.post(reverse('portal_login'), {'username': username, 'password': 'x-Pass-12345', 'as': role, **extra})
+
+    def test_each_account_goes_to_its_own_portal(self):
+        for username, home in (('s_login', 'student_portal_home'), ('t_login', 'teacher_portal_home'),
+                               ('sup_login', 'supervisor_portal_home'), ('adm_login', 'dashboard_home')):
+            self.client.logout()
+            # الدور اللي اتختار فوق مايفرقش: التوجيه من الحساب نفسه
+            r = self._login(username, role='teacher')
+            self.assertEqual(r['Location'], reverse(home), username)
+
+    def test_page_and_menu(self):
+        r = self.client.get(reverse('portal_login') + '?as=supervisor')
+        self.assertContains(r, 'تسجيل الدخول')
+        self.assertContains(r, 'value="supervisor" checked')
+        self.assertContains(r, 'noindex')
+        home = self.client.get('/').content.decode()
+        self.assertIn(reverse('portal_login'), home)
+        self.assertNotIn('دخول الطلاب', home)
+
+    def test_old_login_pages_redirect_to_the_single_page(self):
+        for name, role in (('student_login', 'student'), ('teacher_login', 'teacher'), ('supervisor_login', 'supervisor')):
+            r = self.client.get(reverse(name))
+            self.assertEqual(r['Location'], reverse('portal_login') + f'?as={role}')
+        self.assertEqual(self.client.get('/accounts/login/')['Location'], reverse('portal_login') + '?as=student')
+        # حساب طالب بيحاول يفتح بورتال المعلمة -> بيرجع لبوابته هو
+        self.client.force_login(self.s_user)
+        r = self.client.get(reverse('teacher_portal_home'), follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse('student_portal_home'))
+
+    def test_wrong_password_and_lockout(self):
+        r = self.client.post(reverse('portal_login'), {'username': 's_login', 'password': 'nope'})
+        self.assertContains(r, 'اسم المستخدم أو كلمة السر غلط')
+        for _ in range(10):
+            self.client.post(reverse('portal_login'), {'username': 's_login', 'password': 'nope'})
+        r = self._login('s_login')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'محاولات غلط كتير')
+        self.assertFalse('_auth_user_id' in self.client.session)
+
+    def test_safe_next_only(self):
+        r = self._login('s_login', next=reverse('student_chat'))
+        self.assertEqual(r['Location'], reverse('student_chat'))
+        self.client.logout()
+        r = self._login('s_login', next='https://evil.example/')
+        self.assertEqual(r['Location'], reverse('student_portal_home'))
+
+
+class ClassJoinAndLatenessTests(TestCase):
+    """المشرفة بتسجل الحلقة، والمعلمة والطالب بيدخلوا من زرار على الموقع (والتأخير بيتحسب لوحده)"""
+
+    def setUp(self):
+        from datetime import timedelta
+        U = get_user_model()
+        self.country = Country.objects.create(name='مصر-حلقات')
+        self.sup_user = U.objects.create_user('sup_cls', password='x-Pass-12345')
+        self.sup = Supervisor.objects.create(name='مشرفة حلقات', user=self.sup_user)
+        self.t_user = U.objects.create_user('t_cls', password='x-Pass-12345')
+        self.teacher = Teacher.objects.create(name='أ. حلقات', user=self.t_user, supervisor=self.sup,
+                                              meeting_link='https://meet.google.com/abc-defg-hij')
+        self.s_user = U.objects.create_user('s_cls', password='x-Pass-12345')
+        self.student = Student.objects.create(country=self.country, teacher=self.teacher, name='طالب حلقات', month='x', user=self.s_user)
+        self.lesson = Lesson.objects.create(student=self.student, teacher=self.teacher,
+                                            scheduled_at=timezone.now() - timedelta(minutes=12), duration_minutes=40)
+
+    def test_meeting_link_validation(self):
+        from core.models import is_meeting_link
+        for ok in ('https://meet.google.com/abc-defg-hij', 'https://us05web.zoom.us/j/81234567890?pwd=x', 'https://zoom.us/my/teacher.name'):
+            self.assertTrue(is_meeting_link(ok), ok)
+        for bad in ('http://meet.google.com/abc-defg-hij', 'https://meet.google.com.evil.com/x', 'https://zoom.us.fake.net/j/1',
+                    'https://wa.me/201012345678', 'https://meet.google.com/', 'https://user:pw@zoom.us/j/1', 'javascript:alert(1)'):
+            self.assertFalse(is_meeting_link(bad), bad)
+        self.client.force_login(self.t_user)
+        self.client.post(reverse('teacher_meeting_link'), {'meeting_link': 'https://t.me/someone'})
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.meeting_link, 'https://meet.google.com/abc-defg-hij')
+        self.client.post(reverse('teacher_meeting_link'), {'meeting_link': 'https://us05web.zoom.us/j/81234567890?pwd=x'})
+        self.teacher.refresh_from_db()
+        self.assertEqual(self.teacher.meeting_link, 'https://us05web.zoom.us/j/81234567890?pwd=x')
+
+    def test_teacher_join_records_lateness_and_opens_link(self):
+        self.client.force_login(self.t_user)
+        page = self.client.get(reverse('teacher_portal_home')).content.decode()
+        self.assertIn('ادخلي الحلقة', page)
+        r = self.client.post(reverse('teacher_mark_lesson_started', args=[self.lesson.id]))
+        self.assertEqual(r['Location'], 'https://meet.google.com/abc-defg-hij')
+        self.lesson.refresh_from_db()
+        self.assertTrue(self.lesson.was_late)
+        self.assertGreaterEqual(self.lesson.late_minutes(), 11)
+        first = self.lesson.started_at
+        self.client.post(reverse('teacher_mark_lesson_started', args=[self.lesson.id]))
+        self.lesson.refresh_from_db()
+        self.assertEqual(self.lesson.started_at, first)  # أول دخول بس
+        from core.models import TeacherActivity
+        self.assertIn('متأخرة', TeacherActivity.objects.get(kind='joined').text())
+
+    def test_join_only_near_class_time(self):
+        from datetime import timedelta
+        later = Lesson.objects.create(student=self.student, teacher=self.teacher, scheduled_at=timezone.now() + timedelta(hours=3))
+        self.client.force_login(self.t_user)
+        self.client.post(reverse('teacher_mark_lesson_started', args=[later.id]))
+        later.refresh_from_db()
+        self.assertIsNone(later.started_at)
+
+    def test_teacher_can_no_longer_mark_status(self):
+        self.client.force_login(self.t_user)
+        self.client.post(reverse('teacher_mark_lesson', args=[self.lesson.id]), {'status': 'completed'})
+        self.lesson.refresh_from_db()
+        self.assertEqual(self.lesson.status, 'scheduled')
+        page = self.client.get(reverse('teacher_lessons_table')).content.decode()
+        self.assertNotIn('✅ تمت</button>', page)
+
+    def test_supervisor_marks_and_lateness_is_kept(self):
+        self.lesson.mark_started()
+        self.client.force_login(self.sup_user)
+        page = self.client.get(reverse('supervisor_portal_home')).content.decode()
+        self.assertIn('متأخرة', page)
+        self.client.post(reverse('supervisor_mark_lesson', args=[self.lesson.id]), {'status': 'completed'})
+        self.lesson.refresh_from_db()
+        self.assertEqual((self.lesson.status, self.lesson.recorded_by, self.lesson.was_late), ('completed', 'supervisor', True))
+        stats = self.teacher.monthly_lesson_stats()
+        self.assertEqual(stats['late'], 1)
+        self.assertGreaterEqual(stats['late_minutes_total'], 11)
+        page = self.client.get(reverse('supervisor_teacher_detail', args=[self.teacher.id])).content.decode()
+        self.assertIn('تأخيرات الشهر', page)
+
+    def test_student_join_button(self):
+        self.client.force_login(self.s_user)
+        page = self.client.get(reverse('student_portal_home')).content.decode()
+        self.assertIn('ادخل الحلقة', page)
+        r = self.client.post(reverse('student_join_lesson', args=[self.lesson.id]))
+        self.assertEqual(r['Location'], 'https://meet.google.com/abc-defg-hij')
+        self.lesson.refresh_from_db()
+        self.assertIsNotNone(self.lesson.student_joined_at)
+        # طالب تاني مايقدرش يدخل حلقة مش بتاعته
+        U = get_user_model()
+        other = U.objects.create_user('s_cls2', password='x-Pass-12345')
+        Student.objects.create(country=self.country, teacher=self.teacher, name='تاني', month='x', user=other)
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(reverse('student_join_lesson', args=[self.lesson.id])).status_code, 404)
+
+    def test_chat_allows_meet_and_zoom_only(self):
+        from chat import filters
+        self.assertFalse(filters.scan('لينك الحلقة https://us05web.zoom.us/j/81234567890?pwd=AbC').is_strong)
+        self.assertFalse(filters.scan('https://meet.google.com/abc-defg-hij').is_strong)
+        self.assertTrue(filters.scan('https://meet.google.com.evil.com/x').is_strong)
+        self.assertTrue(filters.scan('https://bit.ly/x').is_strong)
+        self.assertTrue(filters.scan('رقمي 01012345678 و https://zoom.us/j/81234567890').is_strong)
+
+
+class StudentSignupAfterBookingTests(TestCase):
+    """الحجز القصير وبعده تكملة التسجيل: الحساب بيتفتح علطول ومربوط بالحجز ده بس"""
+
+    def _book(self, phone='+966501234567'):
+        r = self.client.post(reverse('contact'), {
+            'name': 'أم يوسف', 'country': 'السعودية', 'gender': 'male', 'phone': phone, 'notes': '',
+        })
+        self.assertRedirects(r, reverse('thank_you'), fetch_redirect_response=False)
+        from accounts.models import TrialBooking
+        return TrialBooking.objects.latest('id')
+
+    def _form(self, **over):
+        data = {'student_name': 'يوسف', 'age': '9', 'days': ['sat', 'mon'], 'time': '18:30', 'lessons': '8',
+                'minutes': '40', 'program': 'nourania', 'password': 'yusuf-2026', 'password2': 'yusuf-2026',
+                'tz': 'Asia/Riyadh', 'notes': 'بيحفظ جزء عم'}
+        data.update(over)
+        return data
+
+    def test_signup_opens_the_portal_right_away(self):
+        booking = self._book()
+        page = self.client.get(reverse('thank_you')).content.decode()
+        self.assertIn(reverse('student_signup'), page)
+        r = self.client.post(reverse('student_signup'), self._form())
+        self.assertRedirects(r, reverse('student_portal_home'), fetch_redirect_response=False)
+        st = Student.objects.get(trial_booking_id=booking.pk)
+        self.assertEqual((st.name, st.age, st.status, st.lessons_count, st.lesson_minutes), ('يوسف', 9, 'new', 8, 40))
+        self.assertEqual(st.preferred_day_keys(), ['sat', 'mon'])
+        self.assertEqual(st.time_zone, 'Asia/Riyadh')
+        self.assertIsNone(st.teacher)
+        self.assertEqual(st.user.username, '966501234567')
+        self.assertEqual(st.guardian_phone, '+966501234567')
+        self.assertEqual(st.country.name, 'السعودية')
+        # التوقيت: 6:30 م الرياض = 5:30 م مصر
+        self.assertIn('السبت، الاثنين', st.preferred_schedule_label())
+        self.assertIn('6:30 م', st.preferred_schedule_label())
+        self.assertIn('5:30 م بتوقيت مصر', st.preferred_schedule_label())
+        portal = self.client.get(reverse('student_portal_home')).content.decode()
+        self.assertIn('966501234567', portal)   # اسم المستخدم بيظهرله أول مرة
+        self.assertIn('السبت، الاثنين', portal)
+        booking.refresh_from_db()
+        self.assertIn('فتح حساب على الموقع', booking.notes)
+
+    def test_needs_a_booking_from_this_browser(self):
+        r = self.client.get(reverse('student_signup'))
+        self.assertRedirects(r, reverse('contact'), fetch_redirect_response=False)
+        self._book()
+        other = self.client_class()
+        self.assertEqual(other.get(reverse('student_signup'))['Location'], reverse('contact'))
+
+    def test_one_account_per_booking_submission(self):
+        self._book()
+        self.client.post(reverse('student_signup'), self._form())
+        # نفس المتصفح بيبعت تاني من غير حجز جديد: مفيش حساب تاني
+        r = self.client.post(reverse('student_signup'), self._form(student_name='تاني'))
+        self.assertEqual(r['Location'], reverse('student_portal_home'))
+        self.client.logout()
+        r = self.client.post(reverse('student_signup'), self._form(student_name='تالت'))
+        self.assertEqual(r['Location'], reverse('contact'))
+        self.assertEqual(Student.objects.filter(status='new').count(), 1)
+
+    def test_validation(self):
+        self._book()
+        r = self.client.post(reverse('student_signup'), self._form(days=[], age='abc', password2='other-pass'))
+        self.assertEqual(r.status_code, 200)
+        for msg in ('اختار يوم واحد على الأقل', 'اكتب سن الطالب', 'كلمتين السر مش زي بعض'):
+            self.assertContains(r, msg)
+        self.assertFalse(Student.objects.filter(status='new').exists())
+        # التوقيت الغلط بيتساب فاضي من غير ما يوقف التسجيل
+        self.client.post(reverse('student_signup'), self._form(tz='Mars/Base'))
+        self.assertEqual(Student.objects.get(status='new').time_zone, '')
+
+    def test_siblings_on_the_same_number_get_different_usernames(self):
+        self._book('01012345678')
+        self.client.post(reverse('student_signup'), self._form())
+        self.client.logout()
+        self._book('01012345678')
+        self.client.post(reverse('student_signup'), self._form(student_name='أخوه'))
+        names = sorted(Student.objects.filter(status='new').values_list('user__username', flat=True))
+        self.assertEqual(names, ['01012345678', '01012345678-2'])
+
+    def test_admin_sees_and_edits_the_schedule_and_teacher_sees_name_only(self):
+        self._book()
+        self.client.post(reverse('student_signup'), self._form())
+        st = Student.objects.get(status='new')
+        U = get_user_model()
+        admin = U.objects.create_superuser('adm_su', 'as@example.com', 'x-Pass-12345')
+        self.client.force_login(admin)
+        page = self.client.get(reverse('student_detail', args=[st.id])).content.decode()
+        self.assertIn('السبت، الاثنين', page)
+        t_user = U.objects.create_user('t_su', password='x-Pass-12345')
+        teacher = Teacher.objects.create(name='أ. تسجيل', user=t_user)
+        data = {'country': st.country_id, 'teacher': teacher.id, 'name': st.name, 'age': '9', 'guardian_phone': st.guardian_phone,
+                'lessons_count': '8', 'subscription_fee': '0', 'month': st.month, 'payment_status': 'pending',
+                'status': 'active', 'enrollment_type': 'new', 'acquisition_source': 'website', 'notes': '',
+                'preferred_days': ['sun', 'tue'], 'preferred_time': '19:00', 'time_zone': 'Asia/Riyadh', 'lesson_minutes': '60'}
+        self.client.post(reverse('edit_student', args=[st.id]), data)
+        st.refresh_from_db()
+        self.assertEqual((st.teacher_id, st.status, st.preferred_day_keys(), st.lesson_minutes), (teacher.id, 'active', ['sun', 'tue'], 60))
+        self.client.force_login(t_user)
+        page = self.client.get(reverse('teacher_portal_home')).content.decode()
+        self.assertIn('يوسف', page)
+        self.assertNotIn('966501234567', page)

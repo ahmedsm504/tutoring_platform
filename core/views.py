@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 from django.utils import timezone
@@ -21,7 +21,9 @@ import calendar
 from .models import (
     Teacher, Student, Country, StudentNote, Expense, Payment, TeacherSalaryRecord, MonthlyEvaluation,
     Lesson, ScheduleRequest, TeacherComplaint, Supervisor, CurriculumDocument, TeacherActivity,
+    StaffDocument, STAFF_LEVEL_CHOICES, WEEK_DAYS, TEACHER_CAN_MARK_LESSONS, JOIN_OPENS_MINUTES_BEFORE, is_meeting_link,
 )
+from . import staff_files
 
 
 def teacher_login_required(view_func):
@@ -557,15 +559,31 @@ def edit_student(request, student_id):
         student.enrollment_type = enrollment_type
         acquisition_source = request.POST.get('acquisition_source') or None
         student.acquisition_source = acquisition_source if enrollment_type == 'new' else None
+        if 'preferred_time' in request.POST:  # المواعيد اللي اختارها (الإدارة تقدر تغيرها)
+            from datetime import datetime as _dt
+            from .signup_views import _valid_zone, MINUTES_CHOICES
+            day_keys = dict(WEEK_DAYS)
+            student.preferred_days = ','.join(d for d in request.POST.getlist('preferred_days') if d in day_keys)
+            try:
+                student.preferred_time = _dt.strptime(request.POST.get('preferred_time', ''), '%H:%M').time()
+            except ValueError:
+                student.preferred_time = None
+            student.time_zone = _valid_zone(request.POST.get('time_zone', '').strip())
+            minutes = _to_int_or_none(request.POST.get('lesson_minutes'))
+            student.lesson_minutes = minutes if minutes in MINUTES_CHOICES else student.lesson_minutes
         student.save()
 
         messages.success(request, 'تم تحديث بيانات الطالب.')
         return redirect('student_detail', student_id=student.id)
 
+    from .signup_views import MINUTES_CHOICES
     context = {
         'student': student,
         'countries': countries,
         'teachers': teachers,
+        'week_days': WEEK_DAYS,
+        'chosen_days': student.preferred_day_keys(),
+        'minutes_choices': MINUTES_CHOICES,
     }
     return render(request, 'core/edit_student.html', context)
 
@@ -687,6 +705,7 @@ def teacher_detail(request, teacher_id):
         'stat_years_range': sorted({now.year - 1, now.year, now.year + 1}, reverse=True),
         'upcoming_lessons': teacher.lessons.filter(status='scheduled', scheduled_at__gte=now).order_by('scheduled_at')[:15],
         'recent_complaints': teacher.complaints.all()[:5],
+        'docs': staff_files.documents_by_kind(teacher),
     }
     return render(request, 'core/teacher_detail.html', context)
 
@@ -698,7 +717,7 @@ def add_teacher(request):
         if not name:
             messages.error(request, 'من فضلك أدخلي اسم المعلمة.')
         else:
-            Teacher.objects.create(
+            teacher = Teacher(
                 name=name,
                 age=_to_int_or_none(request.POST.get('age')),
                 phone=_or_none(request.POST.get('phone')),
@@ -706,10 +725,14 @@ def add_teacher(request):
                 governorate=_or_none(request.POST.get('governorate')),
                 hire_date=_or_none(request.POST.get('hire_date')),
             )
+            staff_files.save_profile_fields(teacher, request.POST)
+            teacher.save()
+            for err in staff_files.save_documents(teacher, request.FILES, request.user):
+                messages.error(request, err)
             messages.success(request, 'تم إضافة المعلمة بنجاح. تقدري تظبطي نسبتها أو راتبها المثبت من صفحة "قائمة الرواتب".')
-            return redirect('teachers_list')
+            return redirect('teacher_detail', teacher_id=teacher.id)
 
-    return render(request, 'core/add_teacher.html')
+    return render(request, 'core/add_teacher.html', {'level_choices': STAFF_LEVEL_CHOICES, 'docs': staff_files.documents_by_kind_empty()})
 
 
 @staff_member_required
@@ -723,12 +746,24 @@ def edit_teacher(request, teacher_id):
         teacher.whatsapp = _or_none(request.POST.get('whatsapp'))
         teacher.governorate = _or_none(request.POST.get('governorate'))
         teacher.hire_date = _or_none(request.POST.get('hire_date'))
+        link = request.POST.get('meeting_link', '').strip()
+        if not link or is_meeting_link(link):
+            teacher.meeting_link = link
+        else:
+            messages.error(request, 'لينك الحلقات لازم يكون Google Meet أو Zoom، فاتساب زي ما كان.')
+        staff_files.save_profile_fields(teacher, request.POST)
         teacher.save()
+        errors = staff_files.save_documents(teacher, request.FILES, request.user)
+        for err in errors:
+            messages.error(request, err)
 
         messages.success(request, 'تم تحديث بيانات المعلمة.')
-        return redirect('teachers_list')
+        return redirect('edit_teacher' if errors else 'teacher_detail', teacher_id=teacher.id)
 
-    return render(request, 'core/edit_teacher.html', {'teacher': teacher})
+    return render(request, 'core/edit_teacher.html', {
+        'teacher': teacher, 'person': teacher, 'level_choices': STAFF_LEVEL_CHOICES,
+        'docs': staff_files.documents_by_kind(teacher),
+    })
 
 
 @staff_member_required
@@ -1403,7 +1438,7 @@ def mark_lesson(request, lesson_id):
 
     if request.method == 'POST':
         new_status = request.POST.get('status')
-        was_late = request.POST.get('was_late') == 'on'
+        was_late = True if request.POST.get('was_late') == 'on' else None  # None = من وقت دخول المعلمة
         valid_statuses = dict(Lesson.STATUS_CHOICES)
         if new_status not in valid_statuses or new_status == 'unregistered':
             messages.error(request, 'حالة غير صحيحة.')
@@ -1608,6 +1643,9 @@ def revoke_teacher_login(request, teacher_id):
 def teacher_login(request):
     if request.user.is_authenticated and hasattr(request.user, 'teacher_profile'):
         return redirect('teacher_portal_home')
+    if request.method != 'POST':
+        from .login_views import login_redirect
+        return login_redirect('teacher')(request)
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
@@ -1641,9 +1679,10 @@ def teacher_portal_home(request):
     stat_year = _to_int_or_none(request.GET.get('year')) or now.year
     stat_month = _to_int_or_none(request.GET.get('month')) or now.month
 
-    due_lessons = [l for l in teacher.lessons.filter(status='scheduled') if l.is_ongoing_or_due()]
+    due_lessons = [l for l in teacher.lessons.filter(status='scheduled').select_related('student') if l.join_is_open()]
     upcoming = teacher.lessons.filter(status='scheduled', scheduled_at__gte=now).order_by('scheduled_at')[:10]
-    overdue_unrecorded = [l for l in teacher.lessons.filter(status='scheduled') if l.is_overdue_unrecorded()]
+    # المعلمة مبقتش بتسجل حالة الحلقات، فمفيش داعي لتنبيه "حلقات مسجلتيهاش"
+    overdue_unrecorded = [l for l in teacher.lessons.filter(status='scheduled') if l.is_overdue_unrecorded()] if TEACHER_CAN_MARK_LESSONS else []
 
     students_progress = [
         {'student': s, 'progress': s.lessons_progress_label()}
@@ -1712,13 +1751,40 @@ def teacher_lessons_table(request):
 
 @teacher_login_required
 def teacher_mark_lesson_started(request, lesson_id):
-    """المعلمة تضغط "بدء الحلقة" الساعة اللي بتبدأ فيها فعليًا"""
+    """زرار "ادخلي الحلقة": بيسجل وقت دخول المعلمة (ومنه التأخير أوتوماتيك)
+    وبيفتح لينك الحلقة بتاعها (Meet أو Zoom)."""
     teacher = request.user.teacher_profile
     lesson = get_object_or_404(Lesson, pk=lesson_id, teacher=teacher)
-    if request.method == 'POST':
+    if request.method != 'POST':
+        return redirect('teacher_portal_home')
+    if not lesson.started_at and not lesson.join_is_open():
+        messages.error(request, f'زرار الدخول بيتفتح قبل الحلقة بـ{JOIN_OPENS_MINUTES_BEFORE} دقيقة.')
+        return redirect('teacher_portal_home')
+    if not lesson.started_at:
         lesson.mark_started()
-        messages.success(request, f'تم تسجيل بدء حلقة {lesson.student.name}.')
-    return redirect('teacher_portal_home')
+        TeacherActivity.log(teacher, 'joined', lesson)
+    if is_meeting_link(teacher.meeting_link):
+        return redirect(teacher.meeting_link)
+    messages.warning(request, 'اتسجل دخولك، بس لسه محطيتيش لينك الحلقة. حطيه هنا عشان الطالب يقدر يدخل.')
+    return redirect('teacher_meeting_link')
+
+
+@teacher_login_required
+def teacher_meeting_link(request):
+    """المعلمة بتحط لينك حلقاتها (Google Meet أو Zoom بس)"""
+    teacher = request.user.teacher_profile
+    if request.method == 'POST':
+        link = request.POST.get('meeting_link', '').strip()
+        if link and not is_meeting_link(link):
+            messages.error(request, 'اللينك لازم يكون Google Meet (https://meet.google.com/...) أو Zoom (https://zoom.us/j/...).')
+        else:
+            if link != teacher.meeting_link:
+                teacher.meeting_link = link
+                teacher.save(update_fields=['meeting_link'])
+                TeacherActivity.log(teacher, 'link', None)
+            messages.success(request, 'اتحفظ لينك الحلقات.' if link else 'اتشال لينك الحلقات.')
+            return redirect('teacher_portal_home')
+    return render(request, 'core/teacher_meeting_link.html', {'teacher': teacher})
 
 
 @teacher_login_required
@@ -1728,6 +1794,9 @@ def teacher_mark_lesson(request, lesson_id):
     teacher = request.user.teacher_profile
     lesson = get_object_or_404(Lesson, pk=lesson_id, teacher=teacher)
 
+    if request.method == 'POST' and not TEACHER_CAN_MARK_LESSONS:
+        messages.error(request, 'تسجيل حالة الحلقة (تمت / غياب) بقى من المشرفة. لو عايزة تأجلي حلقة ابعتي طلب تأجيل.')
+        return redirect(_safe_next(request, 'teacher_lessons_table'))
     if request.method == 'POST':
         new_status = request.POST.get('status')
         if new_status not in lesson.teacher_mark_options():
@@ -2077,10 +2146,64 @@ def add_supervisor(request):
         if not name:
             messages.error(request, 'من فضلك أدخلي اسم المشرفة.')
         else:
-            Supervisor.objects.create(name=name, phone=_or_none(request.POST.get('phone')))
+            supervisor = Supervisor(name=name, phone=_or_none(request.POST.get('phone')))
+            staff_files.save_profile_fields(supervisor, request.POST)
+            supervisor.save()
+            for err in staff_files.save_documents(supervisor, request.FILES, request.user):
+                messages.error(request, err)
             messages.success(request, 'تم إضافة المشرفة بنجاح.')
             return redirect('supervisors_list')
-    return render(request, 'core/add_supervisor.html')
+    return render(request, 'core/add_supervisor.html', {'level_choices': STAFF_LEVEL_CHOICES, 'docs': staff_files.documents_by_kind_empty()})
+
+
+@staff_member_required
+def edit_supervisor(request, supervisor_id):
+    supervisor = get_object_or_404(Supervisor, pk=supervisor_id)
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        if not name:
+            messages.error(request, 'من فضلك أدخلي اسم المشرفة.')
+        else:
+            supervisor.name = name
+            supervisor.phone = _or_none(request.POST.get('phone'))
+            staff_files.save_profile_fields(supervisor, request.POST)
+            supervisor.save()
+            errors = staff_files.save_documents(supervisor, request.FILES, request.user)
+            for err in errors:
+                messages.error(request, err)
+            messages.success(request, f'تم تحديث بيانات "{supervisor.name}".')
+            if not errors:
+                return redirect('supervisors_list')
+        return redirect('edit_supervisor', supervisor_id=supervisor.id)
+    return render(request, 'core/edit_supervisor.html', {
+        'supervisor': supervisor, 'person': supervisor, 'level_choices': STAFF_LEVEL_CHOICES,
+        'docs': staff_files.documents_by_kind(supervisor),
+    })
+
+
+@staff_member_required
+def staff_document(request, doc_id):
+    """صورة البطاقة أو الإجازة: بتتعرض للإدارة بس، ومن غير كاش في أي مكان."""
+    doc = get_object_or_404(StaffDocument, pk=doc_id)
+    resp = HttpResponse(bytes(doc.content), content_type=doc.content_type)
+    ext = 'pdf' if doc.is_pdf else 'jpg'
+    resp['Content-Disposition'] = f'inline; filename="{doc.kind}-{doc.id}.{ext}"'
+    resp['Cache-Control'] = 'private, no-store'
+    resp['X-Content-Type-Options'] = 'nosniff'
+    resp['X-Robots-Tag'] = 'noindex, nofollow'
+    return resp
+
+
+@staff_member_required
+def delete_staff_document(request, doc_id):
+    doc = get_object_or_404(StaffDocument.objects.defer('content'), pk=doc_id)
+    back = (reverse('edit_teacher', args=[doc.teacher_id]) if doc.teacher_id
+            else reverse('edit_supervisor', args=[doc.supervisor_id]))
+    if request.method == 'POST':
+        label = doc.get_kind_display()
+        doc.delete()
+        messages.success(request, f'اتمسحت صورة {label}.')
+    return redirect(back)
 
 
 @staff_member_required
@@ -2183,6 +2306,9 @@ def revoke_supervisor_login(request, supervisor_id):
 def supervisor_login(request):
     if request.user.is_authenticated and hasattr(request.user, 'supervisor_profile'):
         return redirect('supervisor_portal_home')
+    if request.method != 'POST':
+        from .login_views import login_redirect
+        return login_redirect('supervisor')(request)
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
@@ -2325,6 +2451,7 @@ def supervisor_teacher_detail(request, teacher_id):
         'lessons': lessons,
         'status_choices': Lesson.STATUS_CHOICES,
         'attendance_stats': attendance_stats,
+        'month_stats': teacher.monthly_lesson_stats(),
     }
     return render(request, 'core/supervisor_teacher_detail.html', context)
 

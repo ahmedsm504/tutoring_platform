@@ -5,6 +5,33 @@
     <h2 style="color:var(--violet-700); margin:0;">أهلًا بيكِ، {{ teacher.name }} 👋</h2>
 </div>
 
+{% if not teacher.meeting_link %}
+<div class="card" style="border-right:5px solid var(--amber); background:var(--amber-soft);">
+    <strong>🔗 لسه محطيتيش لينك حلقاتك</strong>
+    <p style="margin:6px 0 10px; font-size:.88rem;">حطي لينك Google Meet أو Zoom بتاعك عشان الطالب يدخل منه الحلقة من الموقع.</p>
+    <a href="{% url 'teacher_meeting_link' %}" class="btn btn-primary">حطي اللينك</a>
+</div>
+{% endif %}
+
+{% if due_lessons %}
+<div class="card" style="border-right:5px solid var(--red); background:var(--red-soft);">
+    <strong>🔔 عندك حلقة دلوقتي!</strong>
+    {% for l in due_lessons %}
+    <div style="margin-top:10px; padding:12px; background:var(--surface); border-radius:12px;">
+        <div style="font-weight:700;">الحلقة مع {{ l.student.name }} - {{ l.scheduled_at|date:"H:i" }}</div>
+        <form method="POST" action="{% url 'teacher_mark_lesson_started' l.id %}" style="margin-top:10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" style="font-size:1rem; padding:12px 22px;">▶️ ادخلي الحلقة</button>
+        </form>
+        <div style="margin-top:8px; font-size:0.8rem; color:var(--ink-muted);">
+            {% if l.started_at %}دخلتي الساعة {{ l.started_at|date:"H:i" }}{% if l.was_late %} · <span style="color:var(--red); font-weight:700;">متأخرة {{ l.late_minutes }} دقيقة</span>{% endif %}.{% else %}ادخلي من الزرار ده عشان وقت دخولك يتسجل. المشرفة هي اللي بتسجل الحلقة تمت ولا لا.{% endif %}
+            {% if l.student_joined_at %} الطالب دخل الساعة {{ l.student_joined_at|date:"H:i" }}.{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:16px 0;">
     <a href="{% url 'teacher_whiteboard' %}" class="quick-action-card" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);">
         <span style="font-size:1.8rem;">🖍️</span>
@@ -32,25 +59,6 @@
     </a>
 </div>
 
-{% if due_lessons %}
-<div class="card" style="border-right:5px solid var(--red); background:var(--red-soft);">
-    <strong>🔔 حان موعد حلقتك دلوقتي!</strong>
-    {% for l in due_lessons %}
-    <div style="margin-top:10px; padding:12px; background:var(--surface); border-radius:12px;">
-        <div style="font-weight:700;">حان موعد الحلقة مع {{ l.student.name }} - {{ l.scheduled_at|date:"H:i" }}</div>
-        {% if not l.started_at %}
-        <form method="POST" action="{% url 'teacher_mark_lesson_started' l.id %}" style="margin-top:10px;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">▶️ بدء الحلقة</button>
-        </form>
-        {% else %}
-        <div style="margin-top:8px; font-size:0.8rem; color:var(--ink-muted);">بدأت الساعة {{ l.started_at|date:"H:i" }}.</div>
-        {% endif %}
-        {% include 'core/_teacher_mark_buttons.html' with lesson=l next_url=request.get_full_path %}
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
 
 {% if overdue_unrecorded %}
 <div class="card dismissible-alert" id="overdue-banner" data-key="overdue-{% for l in overdue_unrecorded %}{{ l.id }}-{% endfor %}" style="border-right:5px solid var(--amber); background:var(--amber-soft); position:relative; display:none;">

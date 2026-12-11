@@ -38,6 +38,26 @@
     </div>
 </div>
 
+<div style="background:white; padding:22px 25px; border-radius:18px; border:1px solid #ede9fe; margin:0 0 20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0; color:#4a1a8a; font-size:1.05rem;">🎓 الخبرة والإجازة والورق</h3>
+        <a href="{% url 'edit_teacher' teacher.id %}" class="btn btn-outline btn-sm">تعديل / رفع ورق</a>
+    </div>
+    {% include 'core/_staff_profile_line.html' with person=teacher %}
+    <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:14px;">
+        {% for kind, label, doc in docs %}
+        <div style="text-align:center; font-size:.8rem; color:#746a93;">
+            {% if doc %}
+            <a href="{% url 'staff_document' doc.id %}" target="_blank" rel="noopener">{% if doc.is_pdf %}<span style="display:grid; place-items:center; width:140px; height:92px; border-radius:12px; background:#f7f5fc; font-size:2rem;">📄</span>{% else %}<img src="{% url 'staff_document' doc.id %}" alt="{{ label }}" loading="lazy" style="width:140px; height:92px; object-fit:cover; border-radius:12px; border:1px solid #ede9fe;">{% endif %}</a>
+            {% else %}
+            <span style="display:grid; place-items:center; width:140px; height:92px; border-radius:12px; border:2px dashed #e7e1f5;">لسه مترفعتش</span>
+            {% endif %}
+            <div style="margin-top:4px;">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
 <div class="stats-row">
     <div class="stat-box" style="border-right-color:#22c55e;"><div class="number">{{ current_students }}</div><div class="label">🟢 طلاب مقيدين</div></div>
     <div class="stat-box" style="border-right-color:#ef4444;"><div class="number">{{ previous_students }}</div><div class="label">🔴 طلاب غير مقيدين</div></div>

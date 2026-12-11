@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block adsense %}{% endblock %}
+{% block title %}كمّل تسجيلك وافتح حسابك | مؤسسة العجمي{% endblock %}
+{% block meta_description %}كمّل بيانات الطالب واختار المواعيد اللي تناسبك، وحسابك في بوابة الطالب هيتفتح علطول.{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="container">
+    <h1>كمّل تسجيلك وافتح حسابك 🎓</h1>
+    <p>حجزك وصل يا {{ booking.name }}. كمّل البيانات دي وحسابك هيتفتح علطول.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container" style="max-width:640px;">
+    <form method="post" class="form-card signup-card" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="tz" id="su-tz" value="{{ data.tz }}">
+      {% if errors %}<div class="notice notice-error" role="alert">راجع الحاجات اللي عليها ملاحظة تحت.</div>{% endif %}
+
+      <h2 class="su-h">👦 بيانات الطالب</h2>
+      <div class="su-row">
+        <div class="field">
+          <label for="su-name">اسم الطالب <span class="req">*</span></label>
+          <input id="su-name" name="student_name" value="{{ data.student_name|default:booking.name }}" required maxlength="255">
+          {% if errors.student_name %}<div class="err">{{ errors.student_name }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="su-age">السن <span class="req">*</span></label>
+          <input id="su-age" name="age" type="number" inputmode="numeric" min="3" max="90" value="{{ data.age }}" required>
+          {% if errors.age %}<div class="err">{{ errors.age }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="field">
+        <label for="su-prog">البرنامج (لو مش متأكد سيبه)</label>
+        <select id="su-prog" name="program">
+          <option value="">المعلمة تحدده بعد الحلقة التجريبية</option>
+          {% for p in programs %}<option value="{{ p.slug }}"{% if data.program == p.slug %} selected{% endif %}>{{ p.emoji }} {{ p.name }} ({{ p.audience }})</option>{% endfor %}
+        </select>
+      </div>
+
+      <h2 class="su-h">📅 المواعيد اللي تناسبك</h2>
+      <fieldset class="field su-fs">
+        <legend>الأيام <span class="req">*</span></legend>
+        <div class="su-chips">
+          {% for key, label in week_days %}
+          <label class="su-chip"><input type="checkbox" name="days" value="{{ key }}"{% if key in chosen_days %} checked{% endif %}><span>{{ label }}</span></label>
+          {% endfor %}
+        </div>
+        {% if errors.days %}<div class="err">{{ errors.days }}</div>{% endif %}
+      </fieldset>
+      <div class="field">
+        <label for="su-time">الساعة (بتوقيت بلدك) <span class="req">*</span></label>
+        <input id="su-time" name="time" type="time" value="{{ data.time }}" required>
+        <small class="su-tz-note" id="su-tz-note"></small>
+        {% if errors.time %}<div class="err">{{ errors.time }}</div>{% endif %}
+      </div>
+      <fieldset class="field su-fs">
+        <legend>عدد الحلقات في الشهر <span class="req">*</span></legend>
+        <div class="su-chips">
+          {% for n in lessons_choices %}<label class="su-chip"><input type="radio" name="lessons" value="{{ n }}"{% if data.lessons == n|stringformat:'s' %} checked{% endif %}><span>{{ n }} حلقات</span></label>{% endfor %}
+        </div>
+        {% if errors.lessons %}<div class="err">{{ errors.lessons }}</div>{% endif %}
+      </fieldset>
+      <fieldset class="field su-fs">
+        <legend>مدة الحلقة <span class="req">*</span></legend>
+        <div class="su-chips">
+          {% for m in minutes_choices %}<label class="su-chip"><input type="radio" name="minutes" value="{{ m }}"{% if data.minutes == m|stringformat:'s' or not data and m == 40 %} checked{% endif %}><span>{{ m }} دقيقة</span></label>{% endfor %}
+        </div>
+        {% if errors.minutes %}<div class="err">{{ errors.minutes }}</div>{% endif %}
+      </fieldset>
+      <div class="field">
+        <label for="su-notes">ملاحظات (اختياري)</label>
+        <textarea id="su-notes" name="notes" maxlength="500" rows="2" placeholder="مثلًا: بيحفظ جزء عم، أو محتاج معلمة صبورة">{{ data.notes }}</textarea>
+      </div>
+
+      <h2 class="su-h">🔒 كلمة السر</h2>
+      <p class="su-help">هتدخل بيها إنت وولي الأمر. اسم المستخدم هيبقى رقم الواتساب اللي حجزت بيه، وهيظهرلك بعد التسجيل.</p>
+      <div class="su-row">
+        <div class="field">
+          <label for="su-pw">كلمة السر <span class="req">*</span></label>
+          <input id="su-pw" name="password" type="password" autocomplete="new-password" minlength="6" required dir="ltr">
+          {% if errors.password %}<div class="err">{{ errors.password }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="su-pw2">اكتبها تاني <span class="req">*</span></label>
+          <input id="su-pw2" name="password2" type="password" autocomplete="new-password" required dir="ltr">
+          {% if errors.password2 %}<div class="err">{{ errors.password2 }}</div>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">افتح حسابي 🎉</button>
+      <p class="su-help" style="text-align:center; margin-top:12px;">رقمك مش بيظهر للمعلمة. كل التواصل بيبقى من شات الموقع.</p>
+    </form>
+  </div>
+</section>
+<script>
+(function () {
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var input = document.getElementById('su-tz');
+  if (!input.value) input.value = tz;
+  if (tz) document.getElementById('su-tz-note').textContent = 'توقيتك: ' + tz;
+})();
+</script>
+{% endblock %}

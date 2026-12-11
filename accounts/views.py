@@ -103,6 +103,9 @@ def _home_for(user):
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(_home_for(request.user))
+    if request.method != 'POST':
+        from core.login_views import login_redirect
+        return login_redirect('student')(request)
 
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -209,6 +212,7 @@ def save_booking(request, form, en=False):
         for f in ('source', 'from_page', 'landing_page', 'referrer', 'campaign', 'cta', 'program', 'price_currency', 'price_quote'):
             setattr(booking, f, getattr(previous, f))  # المصدر الأصلي للحجز الأول
         booking.save()
+        _remember_for_signup(request, booking)
         return booking
     booking.is_complete = True
     if en:
@@ -219,7 +223,14 @@ def save_booking(request, form, en=False):
     booking.save()
     from .booking_alerts import notify_new
     notify_new(booking)
+    _remember_for_signup(request, booking)
     return booking
+
+
+def _remember_for_signup(request, booking):
+    """بعد الحجز الزائر يقدر يكمّل تسجيله ويفتح حسابه (core.signup_views)"""
+    from core.signup_views import remember_booking
+    remember_booking(request, booking)
 
 
 def contact_view(request):

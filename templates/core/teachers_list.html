@@ -17,7 +17,7 @@
         <tbody>
             {% for teacher in teachers %}
             <tr>
-                <td><a href="{% url 'teacher_detail' teacher.id %}" style="color:#6d28d9; font-weight:600;">{{ teacher.name }}</a></td>
+                <td><a href="{% url 'teacher_detail' teacher.id %}" style="color:#6d28d9; font-weight:600;">{{ teacher.name }}</a>{% if teacher.level or teacher.has_ijaza %}<div style="font-size:.72rem; color:#746a93; margin-top:2px;">{{ teacher.get_level_display }}{% if teacher.level and teacher.has_ijaza %} · {% endif %}{% if teacher.has_ijaza %}✅ مجازة{% endif %}</div>{% endif %}</td>
                 <td>{{ teacher.age|default:"-" }}</td>
                 <td>{{ teacher.governorate|default:"-" }}</td>
                 <td>{{ teacher.phone|default:"-" }}</td>

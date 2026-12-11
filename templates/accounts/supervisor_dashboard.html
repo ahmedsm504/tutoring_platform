@@ -667,7 +667,7 @@
                     <span><i class="fas fa-envelope"></i>{{ student.user.email }}</span>
                     <span><i class="fas fa-gift"></i>{{ student.package_name }}</span>
                     <span><i class="fas fa-globe"></i>{{ student.country }}</span>
-                    <span><i class="fas fa-phone"></i>{{ student.phone }}</span>
+                    {% if request.user.is_staff %}<span><i class="fas fa-phone"></i>{{ student.phone }}</span>{% endif %}{# رقم الطالب للإدارة بس، مش للمشرفات #}
                 </div>
             </div>
         </div>

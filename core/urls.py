@@ -1,8 +1,10 @@
 from django.urls import path
-from . import student_views, views
+from . import login_views, signup_views, student_views, views
 from accounts.views import booking_start
 
 urlpatterns = [
+    path('login/', login_views.portal_login, name='portal_login'),
+    path('register/complete/', signup_views.signup_page, name='student_signup'),
     # الصفحات العامة
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
@@ -95,6 +97,7 @@ urlpatterns = [
     path('teacher-portal/lessons/<int:lesson_id>/delete/', views.teacher_delete_lesson, name='teacher_delete_lesson'),
     path('teacher-portal/lessons/<int:lesson_id>/mark/', views.teacher_mark_lesson, name='teacher_mark_lesson'),
     path('teacher-portal/lessons/<int:lesson_id>/mark-started/', views.teacher_mark_lesson_started, name='teacher_mark_lesson_started'),
+    path('teacher-portal/meeting-link/', views.teacher_meeting_link, name='teacher_meeting_link'),
     path('teacher-portal/schedule-requests/', views.teacher_schedule_requests, name='teacher_schedule_requests'),
     path('teacher-portal/evaluations/', views.teacher_evaluations_list, name='teacher_evaluations_list'),
     path('teacher-portal/evaluations/<int:evaluation_id>/', views.teacher_evaluation_detail, name='teacher_evaluation_detail'),
@@ -113,10 +116,14 @@ urlpatterns = [
     path('student-portal/login/', student_views.student_login, name='student_login'),
     path('student-portal/logout/', student_views.student_logout, name='student_logout'),
     path('student-portal/', student_views.student_portal_home, name='student_portal_home'),
+    path('student-portal/lessons/<int:lesson_id>/join/', student_views.student_join_lesson, name='student_join_lesson'),
 
     # إدارة المشرفات (من لوحة الأدمن)
     path('supervisors/', views.supervisors_list, name='supervisors_list'),
     path('supervisors/add/', views.add_supervisor, name='add_supervisor'),
+    path('supervisor/<int:supervisor_id>/edit/', views.edit_supervisor, name='edit_supervisor'),
+    path('staff-document/<int:doc_id>/', views.staff_document, name='staff_document'),
+    path('staff-document/<int:doc_id>/delete/', views.delete_staff_document, name='delete_staff_document'),
     path('supervisor/<int:supervisor_id>/create-login/', views.create_supervisor_login, name='create_supervisor_login'),
     path('supervisor/<int:supervisor_id>/reset-login-password/', views.reset_supervisor_login_password, name='reset_supervisor_login_password'),
     path('supervisor/<int:supervisor_id>/revoke-login/', views.revoke_supervisor_login, name='revoke_supervisor_login'),

@@ -1,0 +1,36 @@
+{# ملف المعلمة/المشرفة: المستوى والخبرة والإجازة والورق. محتاج الفورم يبقى enctype="multipart/form-data" #}
+<div style="grid-column: span 2; margin-top: 8px; padding-top: 16px; border-top: 2px dashed #ede9fe;">
+    <h3 style="color:#4a1a8a; font-size:1.05rem; margin:0 0 4px;">🎓 الخبرة والإجازة</h3>
+</div>
+<div><label style="font-weight:600; color:#4a1a8a;">المستوى</label>
+    <select name="level" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe; background:#fff;">
+        <option value="">اختاري</option>
+        {% for v, label in level_choices %}<option value="{{ v }}"{% if person.level == v %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+</div>
+<div><label style="font-weight:600; color:#4a1a8a;">سنين الخبرة</label><input type="number" min="0" max="79" name="experience_years" value="{{ person.experience_years|default_if_none:'' }}" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;"></div>
+<div style="grid-column: span 2;">
+    <label style="font-weight:600; color:#4a1a8a; display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" name="has_ijaza" value="1"{% if person.has_ijaza %} checked{% endif %} style="width:20px; height:20px;"> مجازة
+    </label>
+</div>
+<div style="grid-column: span 2;"><label style="font-weight:600; color:#4a1a8a;">تفاصيل الإجازة (في إيه ومن مين)</label><input type="text" name="ijaza_details" maxlength="255" value="{{ person.ijaza_details|default:'' }}" placeholder="مثلًا: حفص عن عاصم، من الشيخ فلان" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;"></div>
+
+<div style="grid-column: span 2; margin-top: 8px; padding-top: 16px; border-top: 2px dashed #ede9fe;">
+    <h3 style="color:#4a1a8a; font-size:1.05rem; margin:0 0 4px;">🪪 الورق</h3>
+    <p style="margin:0; font-size:.85rem; color:#746a93;">صورة أو PDF لحد 10 ميجا. الورق ده بيتحفظ مقفول ومحدش بيشوفه غير الإدارة.</p>
+</div>
+{% for kind, label, doc in docs %}
+<div style="grid-column: span 2; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px; border:2px solid #ede9fe; border-radius:14px;">
+    <div style="flex:1; min-width:180px;">
+        <label style="font-weight:600; color:#4a1a8a; display:block; margin-bottom:6px;">{{ label }}</label>
+        <input type="file" name="doc_{{ kind }}" accept="image/*,application/pdf">
+    </div>
+    {% if doc %}
+    <a href="{% url 'staff_document' doc.id %}" target="_blank" rel="noopener" style="display:block; text-align:center; font-size:.8rem;">
+        {% if doc.is_pdf %}<span style="display:grid; place-items:center; width:96px; height:64px; border-radius:10px; background:#f7f5fc; font-size:1.6rem;">📄</span>{% else %}<img src="{% url 'staff_document' doc.id %}" alt="{{ label }}" style="width:96px; height:64px; object-fit:cover; border-radius:10px; border:1px solid #ede9fe;">{% endif %}
+        فتح
+    </a>
+    {% endif %}
+</div>
+{% endfor %}

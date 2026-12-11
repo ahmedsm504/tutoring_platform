@@ -1,0 +1,22 @@
+{% extends 'core/teacher_portal_base.html' %}
+{% block title %}لينك الحلقات{% endblock %}
+{% block content %}
+<h2 style="color:var(--violet-700);">🔗 لينك حلقاتك</h2>
+<div class="card" style="max-width:640px;">
+    <p style="margin-top:0; color:var(--ink-muted); line-height:1.8;">
+        حطي لينك <strong>Google Meet</strong> أو <strong>Zoom</strong> الثابت بتاعك. الطالب هيدخل منه من زرار
+        «ادخل الحلقة» في بوابته، وإنتِ تدخلي من زرار «ادخلي الحلقة» عندك عشان وقت دخولك يتسجل.
+        أي لينك تاني غير Meet أو Zoom مش مقبول.
+    </p>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="field">
+            <label for="ml">لينك الحلقات</label>
+            <input id="ml" type="url" name="meeting_link" value="{{ teacher.meeting_link }}" dir="ltr" placeholder="https://meet.google.com/abc-defg-hij" inputmode="url" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ</button>
+        <a href="{% url 'teacher_portal_home' %}" class="btn btn-outline">رجوع</a>
+    </form>
+    <p style="font-size:.82rem; color:var(--ink-muted); margin-bottom:0;">أمثلة: <span dir="ltr">https://meet.google.com/abc-defg-hij</span> أو <span dir="ltr">https://us05web.zoom.us/j/81234567890?pwd=...</span></p>
+</div>
+{% endblock %}
