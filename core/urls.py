@@ -1,9 +1,10 @@
 from django.urls import path
-from . import login_views, student_views, views
+from . import login_views, signup_views, student_views, views
 from accounts.views import booking_start
 
 urlpatterns = [
     path('login/', login_views.portal_login, name='portal_login'),
+    path('register/complete/', signup_views.signup_page, name='student_signup'),
     # الصفحات العامة
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),

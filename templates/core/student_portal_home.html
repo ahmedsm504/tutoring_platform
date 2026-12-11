@@ -31,6 +31,10 @@ html[data-theme="dark"] .sp-push{background:var(--surface); color:inherit;}
 <style>
 .sp-join{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; border:3px solid #ffc83d !important; background:#fff7dc !important; box-shadow:0 6px 0 #f0b400 !important;}
 .sp-join small{display:block; color:var(--ink-muted); margin-top:4px;}
+.sp-welcome{border:3px solid #7fd4b0 !important; background:#eafaf2 !important; box-shadow:0 6px 0 #7fd4b0 !important;}
+.sp-welcome p,.sp-pref p{margin:6px 0 0;}
+.sp-pref{border:3px solid #a9c4ff !important; box-shadow:0 6px 0 #a9c4ff !important;}
+.sp-pref small{display:block; color:var(--ink-muted); margin-top:6px;}
 .sp-join-btn{font-size:1.05rem; padding:12px 22px;}
 </style>
 <div class="sp-hero">
@@ -60,6 +64,20 @@ html[data-theme="dark"] .sp-push{background:var(--surface); color:inherit;}
   <span class="ic" aria-hidden="true">🔕</span>
   <p><strong>الإشعارات مقفولة في المتصفح</strong><small>عشان يوصلك تذكير الحلقات: افتح إعدادات الموقع من علامة القفل جنب العنوان وخلّي الإشعارات «سماح».</small></p>
 </div>
+
+{% if new_username %}
+<div class="card sp-welcome">
+  <strong>🎉 حسابك اتفتح!</strong>
+  <p>اسم المستخدم بتاعك: <b dir="ltr">{{ new_username }}</b> — احفظه إنت وكلمة السر عشان تدخل بيهم بعد كده من «تسجيل الدخول».</p>
+</div>
+{% endif %}
+{% if student.preferred_schedule_label %}
+<div class="card sp-pref">
+  <strong>📅 المواعيد اللي اخترتها</strong>
+  <p>{{ student.preferred_days_label }} · الساعة {{ student.preferred_time_label }} · حلقة {{ student.lesson_minutes }} دقيقة</p>
+  {% if student.status == 'new' %}<small>الإدارة هتختارلك معلمة وتأكد معاك المواعيد دي قريب إن شاء الله.</small>{% endif %}
+</div>
+{% endif %}
 
 {% for l in join_now %}
 <div class="card sp-join">

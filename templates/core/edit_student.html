@@ -70,8 +70,21 @@
                 <select name="status" style="width:100%; padding:12px; border-radius:12px; border:2px solid #ede9fe;">
                     <option value="active" {% if student.status == 'active' %}selected{% endif %}>مقيد</option>
                     <option value="inactive" {% if student.status == 'inactive' %}selected{% endif %}>غير مقيد</option>
+                    <option value="new" {% if student.status == 'new' %}selected{% endif %}>جديد (سجّل من الموقع)</option>
                 </select>
             </div>
+        </div>
+        <div style="margin-top:20px; padding:16px; border:2px dashed #ede9fe; border-radius:14px;">
+            <label style="font-weight:600; color:#4a1a8a; display:block; margin-bottom:8px;">📅 مواعيد الطالب (بتوقيته)</label>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                {% for key, label in week_days %}<label style="display:inline-flex; align-items:center; gap:4px; padding:6px 12px; border:2px solid #ede9fe; border-radius:999px; cursor:pointer;"><input type="checkbox" name="preferred_days" value="{{ key }}"{% if key in chosen_days %} checked{% endif %}> {{ label }}</label>{% endfor %}
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px;">
+                <div><label style="font-size:.85rem; color:#4a1a8a;">الساعة</label><input type="time" name="preferred_time" value="{{ student.preferred_time|time:'H:i' }}" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;"></div>
+                <div><label style="font-size:.85rem; color:#4a1a8a;">التوقيت</label><input type="text" name="time_zone" dir="ltr" value="{{ student.time_zone }}" placeholder="Asia/Riyadh" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;"></div>
+                <div><label style="font-size:.85rem; color:#4a1a8a;">مدة الحلقة</label><select name="lesson_minutes" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;">{% for m in minutes_choices %}<option value="{{ m }}"{% if student.lesson_minutes == m %} selected{% endif %}>{{ m }} دقيقة</option>{% endfor %}</select></div>
+            </div>
+            {% if student.preferred_time_cairo %}<small style="display:block; margin-top:8px; color:#746a93;">= {{ student.preferred_time_cairo }} بتوقيت مصر</small>{% endif %}
         </div>
         <div style="margin-top:20px;">
             <label style="font-weight:600; color:#4a1a8a;">ملاحظات عامة</label>

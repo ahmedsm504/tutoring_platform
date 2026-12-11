@@ -63,8 +63,9 @@
     <div><strong>بداية الاشتراك:</strong> {{ student.start_date|date:"Y/m/d" }}</div>
     <div><strong>نهاية الاشتراك:</strong> {{ student.end_date|date:"Y/m/d"|default:"-" }}</div>
     <div><strong>الحالة:</strong>
-        {% if student.status == 'active' %}<span class="status-active">مقيد</span>{% else %}<span class="status-inactive">غير مقيد</span>{% endif %}
+        {% if student.status == 'active' %}<span class="status-active">مقيد</span>{% elif student.status == 'new' %}<span class="badge-neutral" style="background:#fff7dc; color:#8a5a00;">🆕 جديد من الموقع: اختاري له معلمة</span>{% else %}<span class="status-inactive">غير مقيد</span>{% endif %}
     </div>
+    <div style="grid-column:1/-1;"><strong>📅 المواعيد اللي اختارها:</strong> {{ student.preferred_schedule_label|default:"-" }}{% if student.time_zone %} <small style="color:#746a93;">(توقيته {{ student.time_zone }})</small>{% endif %} · مدة الحلقة {{ student.lesson_minutes }} دقيقة <a href="{% url 'edit_student' student.id %}" style="font-size:.82rem;">تعديل</a></div>
     <div><strong>نوع التسجيل:</strong>
         {% if student.enrollment_type == 'new' %}
             <span class="badge-neutral">طالب جديد</span>

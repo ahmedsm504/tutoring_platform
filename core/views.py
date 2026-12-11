@@ -21,7 +21,7 @@ import calendar
 from .models import (
     Teacher, Student, Country, StudentNote, Expense, Payment, TeacherSalaryRecord, MonthlyEvaluation,
     Lesson, ScheduleRequest, TeacherComplaint, Supervisor, CurriculumDocument, TeacherActivity,
-    StaffDocument, STAFF_LEVEL_CHOICES, TEACHER_CAN_MARK_LESSONS, JOIN_OPENS_MINUTES_BEFORE, is_meeting_link,
+    StaffDocument, STAFF_LEVEL_CHOICES, WEEK_DAYS, TEACHER_CAN_MARK_LESSONS, JOIN_OPENS_MINUTES_BEFORE, is_meeting_link,
 )
 from . import staff_files
 
@@ -559,15 +559,31 @@ def edit_student(request, student_id):
         student.enrollment_type = enrollment_type
         acquisition_source = request.POST.get('acquisition_source') or None
         student.acquisition_source = acquisition_source if enrollment_type == 'new' else None
+        if 'preferred_time' in request.POST:  # المواعيد اللي اختارها (الإدارة تقدر تغيرها)
+            from datetime import datetime as _dt
+            from .signup_views import _valid_zone, MINUTES_CHOICES
+            day_keys = dict(WEEK_DAYS)
+            student.preferred_days = ','.join(d for d in request.POST.getlist('preferred_days') if d in day_keys)
+            try:
+                student.preferred_time = _dt.strptime(request.POST.get('preferred_time', ''), '%H:%M').time()
+            except ValueError:
+                student.preferred_time = None
+            student.time_zone = _valid_zone(request.POST.get('time_zone', '').strip())
+            minutes = _to_int_or_none(request.POST.get('lesson_minutes'))
+            student.lesson_minutes = minutes if minutes in MINUTES_CHOICES else student.lesson_minutes
         student.save()
 
         messages.success(request, 'تم تحديث بيانات الطالب.')
         return redirect('student_detail', student_id=student.id)
 
+    from .signup_views import MINUTES_CHOICES
     context = {
         'student': student,
         'countries': countries,
         'teachers': teachers,
+        'week_days': WEEK_DAYS,
+        'chosen_days': student.preferred_day_keys(),
+        'minutes_choices': MINUTES_CHOICES,
     }
     return render(request, 'core/edit_student.html', context)
 

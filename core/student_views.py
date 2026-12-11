@@ -57,6 +57,7 @@ def student_portal_home(request):
             status='scheduled', scheduled_at__lte=now + timedelta(minutes=JOIN_OPENS_MINUTES_BEFORE),
             scheduled_at__gte=now - timedelta(hours=4)).select_related('teacher').order_by('scheduled_at') if l.join_is_open(now)],
         'now': now,
+        'new_username': request.session.pop('signup_username', ''),
         'completed_month': completed_month,
         'month_total': month_lessons.count(),
         'completed_all': completed_all,

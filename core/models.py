@@ -48,6 +48,13 @@ class Country(models.Model):
 
 
 STAFF_LEVEL_CHOICES = [('beginner', 'مبتدئة'), ('intermediate', 'متوسطة'), ('advanced', 'متقدمة')]
+WEEK_DAYS = [('sat', 'السبت'), ('sun', 'الأحد'), ('mon', 'الاثنين'), ('tue', 'الثلاثاء'),
+             ('wed', 'الأربعاء'), ('thu', 'الخميس'), ('fri', 'الجمعة')]
+
+
+def _ampm(t):
+    h = t.hour % 12 or 12
+    return f"{h}:{t.minute:02d} {'ص' if t.hour < 12 else 'م'}"
 
 
 class Teacher(models.Model):
@@ -353,7 +360,7 @@ class TeacherSalaryRecord(models.Model):
 
 
 class Student(models.Model):
-    STATUS_CHOICES = [('active', 'مقيد'), ('inactive', 'غير مقيد')]
+    STATUS_CHOICES = [('active', 'مقيد'), ('inactive', 'غير مقيد'), ('new', 'جديد (سجّل من الموقع)')]
     PAYMENT_STATUS_CHOICES = [('paid', 'مدفوع'), ('pending', 'مستحق'), ('overdue', 'متأخر')]
     ENROLLMENT_TYPE_CHOICES = [('new', 'طالب جديد'), ('existing', 'طالب مسجل من قبل')]
     SOURCE_CHOICES = [
@@ -402,6 +409,13 @@ class Student(models.Model):
         verbose_name="مصدر الطالب (لو جديد)"
     )
 
+    # المواعيد اللي الطالب اختارها وهو بيسجل (الإدارة تقدر تغيرها)
+    preferred_days = models.CharField(max_length=40, blank=True, default='', verbose_name="الأيام المناسبة")
+    preferred_time = models.TimeField(null=True, blank=True, verbose_name="الساعة المناسبة (بتوقيته)")
+    time_zone = models.CharField(max_length=64, blank=True, default='', verbose_name="توقيت الطالب")
+    lesson_minutes = models.PositiveSmallIntegerField(default=40, verbose_name="مدة الحلقة (دقيقة)")
+    trial_booking_id = models.PositiveIntegerField(null=True, blank=True, db_index=True, verbose_name="رقم حجز التجربة")
+
     class Meta:
         verbose_name = "طالب"
         verbose_name_plural = "الطلاب"
@@ -433,6 +447,48 @@ class Student(models.Model):
     def lessons_completed_count(self):
         """كام حلقة اتعملت فعلًا للطالب ده من كل حلقاته المسجلة في السيستم"""
         return self.lessons.filter(status='completed').count()
+
+    # ---------- المواعيد المفضلة ----------
+    def preferred_day_keys(self):
+        keys = {k for k, _ in WEEK_DAYS}
+        return [d for d in (self.preferred_days or '').split(',') if d in keys]
+
+    def preferred_days_label(self):
+        names = dict(WEEK_DAYS)
+        return '، '.join(names[d] for d in self.preferred_day_keys())
+
+    def _tz(self):
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            return ZoneInfo(self.time_zone) if self.time_zone else None
+        except (ZoneInfoNotFoundError, ValueError):
+            return None
+
+    def preferred_time_label(self):
+        return _ampm(self.preferred_time) if self.preferred_time else ''
+
+    def preferred_time_cairo(self):
+        """نفس الساعة بتوقيت القاهرة (للإدارة والمعلمة). فاضي لو نفس التوقيت أو مش معروف."""
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        tz = self._tz()
+        if not (tz and self.preferred_time):
+            return ''
+        cairo = ZoneInfo('Africa/Cairo')
+        now = timezone.now()
+        local = datetime.combine(now.astimezone(tz).date(), self.preferred_time, tzinfo=tz)
+        there = local.astimezone(cairo)
+        if there.utcoffset() == local.utcoffset():
+            return ''
+        return _ampm(there.time())
+
+    def preferred_schedule_label(self):
+        days, t = self.preferred_days_label(), self.preferred_time_label()
+        if not (days or t):
+            return ''
+        out = ' · '.join(x for x in (days, f'الساعة {t}' if t else '') if x)
+        cairo = self.preferred_time_cairo()
+        return out + (f' (= {cairo} بتوقيت مصر)' if cairo else '')
 
     def lessons_progress_label(self):
         """عدد الحلقات المطلوبة (من الباقة) مقابل اللي تمت فعلًا - '3 من 8' مثلًا"""

@@ -3457,3 +3457,107 @@ class ClassJoinAndLatenessTests(TestCase):
         self.assertTrue(filters.scan('https://meet.google.com.evil.com/x').is_strong)
         self.assertTrue(filters.scan('https://bit.ly/x').is_strong)
         self.assertTrue(filters.scan('رقمي 01012345678 و https://zoom.us/j/81234567890').is_strong)
+
+
+class StudentSignupAfterBookingTests(TestCase):
+    """الحجز القصير وبعده تكملة التسجيل: الحساب بيتفتح علطول ومربوط بالحجز ده بس"""
+
+    def _book(self, phone='+966501234567'):
+        r = self.client.post(reverse('contact'), {
+            'name': 'أم يوسف', 'country': 'السعودية', 'gender': 'male', 'phone': phone, 'notes': '',
+        })
+        self.assertRedirects(r, reverse('thank_you'), fetch_redirect_response=False)
+        from accounts.models import TrialBooking
+        return TrialBooking.objects.latest('id')
+
+    def _form(self, **over):
+        data = {'student_name': 'يوسف', 'age': '9', 'days': ['sat', 'mon'], 'time': '18:30', 'lessons': '8',
+                'minutes': '40', 'program': 'nourania', 'password': 'yusuf-2026', 'password2': 'yusuf-2026',
+                'tz': 'Asia/Riyadh', 'notes': 'بيحفظ جزء عم'}
+        data.update(over)
+        return data
+
+    def test_signup_opens_the_portal_right_away(self):
+        booking = self._book()
+        page = self.client.get(reverse('thank_you')).content.decode()
+        self.assertIn(reverse('student_signup'), page)
+        r = self.client.post(reverse('student_signup'), self._form())
+        self.assertRedirects(r, reverse('student_portal_home'), fetch_redirect_response=False)
+        st = Student.objects.get(trial_booking_id=booking.pk)
+        self.assertEqual((st.name, st.age, st.status, st.lessons_count, st.lesson_minutes), ('يوسف', 9, 'new', 8, 40))
+        self.assertEqual(st.preferred_day_keys(), ['sat', 'mon'])
+        self.assertEqual(st.time_zone, 'Asia/Riyadh')
+        self.assertIsNone(st.teacher)
+        self.assertEqual(st.user.username, '966501234567')
+        self.assertEqual(st.guardian_phone, '+966501234567')
+        self.assertEqual(st.country.name, 'السعودية')
+        # التوقيت: 6:30 م الرياض = 5:30 م مصر
+        self.assertIn('السبت، الاثنين', st.preferred_schedule_label())
+        self.assertIn('6:30 م', st.preferred_schedule_label())
+        self.assertIn('5:30 م بتوقيت مصر', st.preferred_schedule_label())
+        portal = self.client.get(reverse('student_portal_home')).content.decode()
+        self.assertIn('966501234567', portal)   # اسم المستخدم بيظهرله أول مرة
+        self.assertIn('السبت، الاثنين', portal)
+        booking.refresh_from_db()
+        self.assertIn('فتح حساب على الموقع', booking.notes)
+
+    def test_needs_a_booking_from_this_browser(self):
+        r = self.client.get(reverse('student_signup'))
+        self.assertRedirects(r, reverse('contact'), fetch_redirect_response=False)
+        self._book()
+        other = self.client_class()
+        self.assertEqual(other.get(reverse('student_signup'))['Location'], reverse('contact'))
+
+    def test_one_account_per_booking_submission(self):
+        self._book()
+        self.client.post(reverse('student_signup'), self._form())
+        # نفس المتصفح بيبعت تاني من غير حجز جديد: مفيش حساب تاني
+        r = self.client.post(reverse('student_signup'), self._form(student_name='تاني'))
+        self.assertEqual(r['Location'], reverse('student_portal_home'))
+        self.client.logout()
+        r = self.client.post(reverse('student_signup'), self._form(student_name='تالت'))
+        self.assertEqual(r['Location'], reverse('contact'))
+        self.assertEqual(Student.objects.filter(status='new').count(), 1)
+
+    def test_validation(self):
+        self._book()
+        r = self.client.post(reverse('student_signup'), self._form(days=[], age='abc', password2='other-pass'))
+        self.assertEqual(r.status_code, 200)
+        for msg in ('اختار يوم واحد على الأقل', 'اكتب سن الطالب', 'كلمتين السر مش زي بعض'):
+            self.assertContains(r, msg)
+        self.assertFalse(Student.objects.filter(status='new').exists())
+        # التوقيت الغلط بيتساب فاضي من غير ما يوقف التسجيل
+        self.client.post(reverse('student_signup'), self._form(tz='Mars/Base'))
+        self.assertEqual(Student.objects.get(status='new').time_zone, '')
+
+    def test_siblings_on_the_same_number_get_different_usernames(self):
+        self._book('01012345678')
+        self.client.post(reverse('student_signup'), self._form())
+        self.client.logout()
+        self._book('01012345678')
+        self.client.post(reverse('student_signup'), self._form(student_name='أخوه'))
+        names = sorted(Student.objects.filter(status='new').values_list('user__username', flat=True))
+        self.assertEqual(names, ['01012345678', '01012345678-2'])
+
+    def test_admin_sees_and_edits_the_schedule_and_teacher_sees_name_only(self):
+        self._book()
+        self.client.post(reverse('student_signup'), self._form())
+        st = Student.objects.get(status='new')
+        U = get_user_model()
+        admin = U.objects.create_superuser('adm_su', 'as@example.com', 'x-Pass-12345')
+        self.client.force_login(admin)
+        page = self.client.get(reverse('student_detail', args=[st.id])).content.decode()
+        self.assertIn('السبت، الاثنين', page)
+        t_user = U.objects.create_user('t_su', password='x-Pass-12345')
+        teacher = Teacher.objects.create(name='أ. تسجيل', user=t_user)
+        data = {'country': st.country_id, 'teacher': teacher.id, 'name': st.name, 'age': '9', 'guardian_phone': st.guardian_phone,
+                'lessons_count': '8', 'subscription_fee': '0', 'month': st.month, 'payment_status': 'pending',
+                'status': 'active', 'enrollment_type': 'new', 'acquisition_source': 'website', 'notes': '',
+                'preferred_days': ['sun', 'tue'], 'preferred_time': '19:00', 'time_zone': 'Asia/Riyadh', 'lesson_minutes': '60'}
+        self.client.post(reverse('edit_student', args=[st.id]), data)
+        st.refresh_from_db()
+        self.assertEqual((st.teacher_id, st.status, st.preferred_day_keys(), st.lesson_minutes), (teacher.id, 'active', ['sun', 'tue'], 60))
+        self.client.force_login(t_user)
+        page = self.client.get(reverse('teacher_portal_home')).content.decode()
+        self.assertIn('يوسف', page)
+        self.assertNotIn('966501234567', page)

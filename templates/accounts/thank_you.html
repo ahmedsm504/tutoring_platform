@@ -16,6 +16,16 @@
     <div class="step-num" style="width:76px; height:76px; font-size:2rem;" aria-hidden="true">✓</div>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);">وصلنا طلب الحجز</h1>
     <p style="color:var(--muted); font-size:1.1rem;">شكرًا لتسجيلك في مؤسسة العجمي لتحفيظ القرآن الكريم. هنتواصل معاك قريب بإذن الله.</p>
+    {% if request.session.signup_booking and not user.is_authenticated %}
+    <div class="signup-cta">
+      <span class="signup-cta-ico" aria-hidden="true">🎓</span>
+      <div>
+        <h2>كمّل تسجيلك وافتح حسابك دلوقتي</h2>
+        <p>دقيقة واحدة: بيانات الطالب والأيام والساعة اللي تناسبك. حسابك هيتفتح علطول وتتابع منه حلقاتك وتكلم معلمتك.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}">كمّل التسجيل ←</a>
+    </div>
+    {% endif %}
     <ol class="steps" style="text-align:right; margin:40px 0;">
       <li><span class="step-num" aria-hidden="true">1</span><h3>بنراجع بياناتك</h3><p>استلمنا طلبك.</p></li>
       <li><span class="step-num" aria-hidden="true">2</span><h3>مشرف هيكلمك</h3><p>خلال 24 ساعة.</p></li>
