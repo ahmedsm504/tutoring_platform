@@ -4,6 +4,8 @@ import mimetypes
 import os
 import threading
 
+from django.utils import translation
+from django.utils.translation import gettext
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Q
@@ -55,10 +57,10 @@ def _clean_upload(upload):
         guessed = ALIASES.get(mimetypes.guess_type(upload.name or '')[0] or '', mimetypes.guess_type(upload.name or '')[0] or '')
         mime = guessed
     if mime not in ALLOWED or (ext and ext not in SAFE_EXT):
-        raise SendRefused('نوع الملف ده مش مسموح. المسموح: صور، رسائل صوتية، فيديو قصير، أو PDF.')
+        raise SendRefused(gettext('نوع الملف ده مش مسموح. المسموح: صور، رسائل صوتية، فيديو قصير، أو PDF.'))
     kind, max_mb = ALLOWED[mime]
     if upload.size > max_mb * 1024 * 1024:
-        raise SendRefused(f'حجم الملف أكبر من {max_mb} ميجا.')
+        raise SendRefused(gettext('حجم الملف أكبر من %(mb)s ميجا.') % {'mb': max_mb})
     if not ext:
         upload.name = f"{kind}{mimetypes.guess_extension(mime) or ''}"
     return mime, kind
@@ -68,13 +70,13 @@ def send_message(conv, *, role, user, text='', upload=None):
     """role = student / teacher / admin. بيرجع ChatMessage (ممكن تكون اتمنعت)."""
     text = (text or '').strip()
     if not text and not upload:
-        raise SendRefused('اكتب رسالة أو اختار ملف.')
+        raise SendRefused(gettext('اكتب رسالة أو اختار ملف.'))
     if len(text) > 4000:
-        raise SendRefused('الرسالة طويلة جدًا.')
+        raise SendRefused(gettext('الرسالة طويلة جدًا.'))
     if conv.is_locked and role != 'admin':
-        raise SendRefused('المحادثة دي مقفولة مؤقتًا من الإدارة.')
+        raise SendRefused(gettext('المحادثة دي مقفولة مؤقتًا من الإدارة.'))
     if role in ('student', 'teacher') and not conv.student.teacher_id:
-        raise SendRefused('الطالب لسه ملوش معلمة.')
+        raise SendRefused(gettext('الطالب لسه ملوش معلمة.'))
 
     mime = kind = None
     if upload:
@@ -160,22 +162,26 @@ def _push(conv, msg):
     """إشعار للطرف التاني حتى لو المتصفح مقفول (Firebase) - في الخلفية عشان الإرسال يفضل لحظي"""
     student, teacher = conv.student, conv.student.teacher
     base = settings.CANONICAL_URL.rstrip('/')
-    preview = msg.preview()[:120]
+    with translation.override('ar'):  # المعلمة والإدارة بالعربي حتى لو الطالب بيبعت من بوابة إنجليزي
+        preview = msg.preview()[:120]
     targets = []
     if msg.sender_type in ('student',) and teacher and teacher.user_id:
-        targets.append((teacher.user, f'💬 {student.name}', base + reverse('chat_teacher_thread', args=[student.pk])))
+        targets.append((teacher.user, f'💬 {student.name}', preview, base + reverse('chat_teacher_thread', args=[student.pk])))
     if msg.sender_type in ('teacher', 'admin') and student.user_id:
-        title = f"💬 {'المعلمة ' + teacher.name if msg.sender_type == 'teacher' and teacher else 'إدارة المنصة'}"
-        targets.append((student.user, title, base + reverse('student_chat')))
+        # إشعار الطالب بلغة بوابته (عربي/إنجليزي/فرنساوي)
+        with translation.override(getattr(student, 'portal_language', '') or 'ar'):
+            who = (gettext('المعلمة %(name)s') % {'name': teacher.name} if msg.sender_type == 'teacher' and teacher
+                   else gettext('إدارة المنصة'))
+            targets.append((student.user, f'💬 {who}', msg.preview()[:120], base + reverse('student_chat')))
     if msg.sender_type == 'admin' and teacher and teacher.user_id:
-        targets.append((teacher.user, f'🏢 الإدارة - {student.name}', base + reverse('chat_teacher_thread', args=[student.pk])))
+        targets.append((teacher.user, f'🏢 الإدارة - {student.name}', preview, base + reverse('chat_teacher_thread', args=[student.pk])))
     if not targets:
         return
 
     def job():
         from accounts.notifications import send_user_notification
-        for user, title, url in targets:
-            send_user_notification([user], title, preview, url=url, tag=f'chat-{conv.pk}')
+        for user, title, text, url in targets:
+            send_user_notification([user], title, text, url=url, tag=f'chat-{conv.pk}')
     _background(job)
 
 
@@ -205,7 +211,8 @@ def unread_summary(user):
                                            read_at__isnull=True).order_by('-id').first() if conv else None)
         url = reverse('student_chat')
         if last:
-            who = 'الإدارة' if last.sender_type == 'admin' else (f'المعلمة {last.teacher.name}' if last.teacher else 'المعلمة')
+            who = gettext('الإدارة') if last.sender_type == 'admin' else (
+                gettext('المعلمة %(name)s') % {'name': last.teacher.name} if last.teacher else gettext('المعلمة'))
             q = {'id': last.id, 'title': who, 'text': last.preview()[:120], 'url': url}
         return {'count': count, 'latest': q}
     if hasattr(user, 'teacher_profile'):

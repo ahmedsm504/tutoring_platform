@@ -1,9 +1,9 @@
 <div class="card lvl">
   <div class="lvl-badge">⭐</div>
   <div style="flex:1; min-width:200px;">
-    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"><strong style="font-size:1.1rem;">{{ st.level.name }}</strong><span><b class="js-total">{{ st.points }}</b> نجمة</span></div>
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">{% load i18n %}<strong style="font-size:1.1rem;">{% translate st.level.name %}</strong><span><b class="js-total">{{ st.points }}</b> {% translate "نجمة" %}</span></div>
     <div class="lvl-bar"><i style="width:{{ st.level.pct }}%"></i></div>
-    <small style="color:var(--ink-muted);">{% if st.level.next_at %}فاضلك {{ st.level.to_next }} نجمة وتبقى «{{ st.level.next_name }}»{% else %}وصلت لأعلى مستوى، ما شاء الله! 👑{% endif %}</small>
+    <small style="color:var(--ink-muted);">{% if st.level.next_at %}{% translate st.level.next_name as next_name %}{% blocktranslate with n=st.level.to_next %}فاضلك {{ n }} نجمة وتبقى «{{ next_name }}»{% endblocktranslate %}{% else %}{% translate "وصلت لأعلى مستوى، ما شاء الله! 👑" %}{% endif %}</small>
   </div>
-  <div class="chips"><span class="chip">🔥 {{ st.streak }} يوم ورا بعض</span><span class="chip">🏅 {{ st.badges_won }} وسام</span></div>
+  <div class="chips"><span class="chip">🔥 {% blocktranslate with n=st.streak %}{{ n }} يوم ورا بعض{% endblocktranslate %}</span><span class="chip">🏅 {% blocktranslate with n=st.badges_won %}{{ n }} وسام{% endblocktranslate %}</span></div>
 </div>

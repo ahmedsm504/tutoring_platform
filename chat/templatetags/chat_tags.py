@@ -1,4 +1,5 @@
 from django import template
+from django.utils.translation import gettext
 
 register = template.Library()
 
@@ -6,11 +7,11 @@ register = template.Library()
 @register.simple_tag
 def sender_label(m, role):
     if m.sender_type == 'admin':
-        return '🏢 الإدارة'
+        return '🏢 ' + gettext('الإدارة')
     if m.sender_type == role:
-        return 'أنت' if role == 'student' else 'أنتِ'
+        return gettext('أنت') if role == 'student' else 'أنتِ'
     if m.sender_type == 'teacher':
-        return f"👩‍🏫 {m.teacher.name}" if m.teacher_id else '👩‍🏫 المعلمة'
+        return f"👩‍🏫 {m.teacher.name}" if m.teacher_id else '👩‍🏫 ' + gettext('المعلمة')
     return f"🎓 {m.conversation.student.name}"
 
 

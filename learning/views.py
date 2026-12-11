@@ -10,6 +10,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import get_language, gettext
 from django.views.decorators.http import require_POST
 
 from chat.views import student_login_required
@@ -20,9 +21,15 @@ from . import quran, services
 from .models import Homework, StudentActivity, Submission
 
 
+def _reciters():
+    # أسماء القرّاء بلغة الصفحة (بوابة الطالب ممكن تبقى إنجليزي/فرنساوي)
+    from django.utils.translation import gettext
+    return [(k, gettext(name)) for k, name in quran.RECITERS]
+
+
 def _player_ctx(extra=None):
-    ctx = {'reciters': quran.RECITERS, 'default_reciter': quran.DEFAULT_RECITER,
-           'quran_index': quran.index()}
+    ctx = {'reciters': _reciters(), 'default_reciter': quran.DEFAULT_RECITER,
+           'quran_index': quran.display_index()}
     ctx.update(extra or {})
     return ctx
 
@@ -182,7 +189,7 @@ def student_homework(request, pk):
         else:
             if request.headers.get('x-requested-with') == 'fetch':
                 return JsonResponse({'ok': True, 'points': services.POINTS_SUBMIT})
-            messages.success(request, 'برافو! الواجب وصل لمعلمتك 🎉')
+            messages.success(request, gettext('برافو! الواجب وصل لمعلمتك 🎉'))
         return redirect('learning_student_homework', hw.pk)
     if not hw.seen_at:
         Homework.objects.filter(pk=hw.pk).update(seen_at=timezone.now())
@@ -210,12 +217,13 @@ def student_games(request):
     mine = list(Homework.objects.filter(student=student, surah__isnull=False)
                 .values_list('surah', flat=True).distinct()[:30])
     pool = sorted(set(mine) | set(range(78, 115)) | {1})
-    idx = quran.index()
     cfg = {'pool': pool, 'all_short': list(range(93, 115)), 'score_url': reverse('learning_api_score'),
            'reciter': quran.DEFAULT_RECITER}
+    if get_language()[:2] in ('en', 'fr'):  # أسماء السور بحروف لاتيني في الألعاب
+        cfg['names'] = {n: quran.display_name(n) for n in sorted(set(pool) | set(cfg['all_short']))}
     return render(request, 'learning/student_games.html', {
-        'student': student, 'pool': [(n, idx[n - 1]['name']) for n in pool], 'mine': mine,
-        'st': services.stats(student), 'cfg': cfg, 'reciters': quran.RECITERS})
+        'student': student, 'pool': [(n, quran.display_name(n)) for n in pool], 'mine': mine,
+        'st': services.stats(student), 'cfg': cfg, 'reciters': _reciters()})
 
 
 @student_login_required

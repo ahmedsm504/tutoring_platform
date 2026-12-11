@@ -569,6 +569,8 @@ def edit_student(request, student_id):
             student.time_zone = _valid_zone(request.POST.get('time_zone', '').strip())
             minutes = _to_int_or_none(request.POST.get('lesson_minutes'))
             student.lesson_minutes = minutes if minutes in MINUTES_CHOICES else student.lesson_minutes
+        if request.POST.get('portal_language') in ('ar', 'en', 'fr'):
+            student.portal_language = request.POST['portal_language']
         student.save()
 
         messages.success(request, 'تم تحديث بيانات الطالب.')

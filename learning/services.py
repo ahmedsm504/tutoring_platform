@@ -4,6 +4,7 @@ import mimetypes
 import os
 from datetime import datetime, time
 
+from django.utils.translation import gettext
 from django.conf import settings
 from django.db.models import Count, Q, Sum
 from django.urls import reverse
@@ -42,11 +43,11 @@ def clean_text(text, *, who, student, field='الرسالة'):
     if not text:
         return ''
     if len(text) > 3000:
-        raise Refused(f'{field} طويلة جدًا.')
+        raise Refused(gettext('%(field)s طويلة جدًا.') % {'field': gettext(field)})
     res = scan(text)
     if res.is_strong:
         _alert(student, who)
-        raise Refused('ممنوع كتابة أرقام تليفونات أو روابط أو حسابات تواصل. كل التواصل جوه المنصة بس.')
+        raise Refused(gettext('ممنوع كتابة أرقام تليفونات أو روابط أو حسابات تواصل. كل التواصل جوه المنصة بس.'))
     return text
 
 
@@ -62,18 +63,18 @@ def _alert(student, who):
 def clean_audio(upload, required=False):
     if not upload:
         if required:
-            raise Refused('سجّل صوتك الأول قبل التسليم 🎙️')
+            raise Refused(gettext('سجّل صوتك الأول قبل التسليم 🎙️'))
         return None, ''
     mime = (getattr(upload, 'content_type', '') or '').split(';')[0].strip().lower()
     ext = os.path.splitext(upload.name or '')[1].lower()
     if mime not in AUDIO_MIMES:
         mime = (mimetypes.guess_type(upload.name or '')[0] or '').lower()
     if mime not in AUDIO_MIMES or (ext and ext not in AUDIO_EXT):
-        raise Refused('الملف لازم يكون تسجيل صوتي.')
+        raise Refused(gettext('الملف لازم يكون تسجيل صوتي.'))
     if upload.size > MAX_AUDIO_MB * 1024 * 1024:
-        raise Refused(f'التسجيل أكبر من {MAX_AUDIO_MB} ميجا. سجّل جزء أقصر.')
+        raise Refused(gettext('التسجيل أكبر من %(mb)s ميجا. سجّل جزء أقصر.') % {'mb': MAX_AUDIO_MB})
     if upload.size < 800:
-        raise Refused('التسجيل فاضي أو قصير جدًا. جرّب تاني.')
+        raise Refused(gettext('التسجيل فاضي أو قصير جدًا. جرّب تاني.'))
     if not ext:
         upload.name = 'recording' + (mimetypes.guess_extension(mime) or '.webm')
     if mime == 'video/webm':
@@ -105,7 +106,7 @@ def create_homework(*, teacher, students, data, teacher_audio=None):
 
 def submit(hw, *, audio, note, user):
     if hw.status() in ('submitted', 'approved'):
-        raise Refused('الواجب ده اتسلّم خلاص.' if hw.status() == 'approved' else 'التسليم مستني المعلمة تسمعه.')
+        raise Refused(gettext('الواجب ده اتسلّم خلاص.') if hw.status() == 'approved' else gettext('التسليم مستني المعلمة تسمعه.'))
     upload, mime = clean_audio(audio, required=True)
     note = clean_text(note, who='student', student=hw.student, field='الملاحظة')
     first = not hw.submissions.exists()

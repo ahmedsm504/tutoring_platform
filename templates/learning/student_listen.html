@@ -1,20 +1,20 @@
 {% extends 'core/student_portal_base.html' %}
-{% load static %}
-{% block title %}استمع للقرآن{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "استمع للقرآن" %}{% endblock %}
 {% block content %}
-<div class="l-head"><div><h1>🎧 استمع للقرآن</h1><p>اختار السورة والآيات والشيخ اللي تحبه، وكرر لحد ما تحفظ.</p></div></div>
+<div class="l-head"><div><h1>🎧 {% translate "استمع للقرآن" %}</h1><p>{% translate "اختار السورة والآيات والشيخ اللي تحبه، وكرر لحد ما تحفظ." %}</p></div></div>
 <div class="card">
   <form class="listen-pick" id="pick" onsubmit="return false;">
-    <label>السورة<select id="ls"></select></label>
-    <label>من آية<input id="la" type="number" min="1" value="1"></label>
-    <label>إلى آية<input id="lb" type="number" min="1"></label>
-    <button class="btn btn-primary" id="lgo" type="submit" style="height:42px;">عرض</button>
+    <label>{% translate "السورة" %}<select id="ls"></select></label>
+    <label>{% translate "من آية" %}<input id="la" type="number" min="1" value="1"></label>
+    <label>{% translate "إلى آية" %}<input id="lb" type="number" min="1"></label>
+    <button class="btn btn-primary" id="lgo" type="submit" style="height:42px;">{% translate "عرض" %}</button>
   </form>
   <div class="surah-chips" id="quick">
     {% for s in quran_index %}{% if s.id == 1 or s.id >= 108 or s.id == 36 or s.id == 67 or s.id == 18 %}<button type="button" data-s="{{ s.id }}">{{ s.name }}</button>{% endif %}{% endfor %}
   </div>
   <div class="qp" id="lp" data-surah="{{ start_surah|default:1 }}" data-from="1"><div class="qp-text"></div>
-    <p class="qp-credit">التلاوة من EveryAyah · نص المصحف: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" target="_blank" rel="noopener license">CC BY-SA 4.0</a>)</p></div>
+    <p class="qp-credit">{% translate "التلاوة من EveryAyah · نص المصحف: موسوعة القرآن الكريم QuranEnc" %} (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" target="_blank" rel="noopener license">CC BY-SA 4.0</a>)</p></div>
 </div>
 {% csrf_token %}
 {{ reciters|json_script:"qp-reciters" }}

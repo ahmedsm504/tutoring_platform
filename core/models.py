@@ -50,6 +50,12 @@ class Country(models.Model):
 STAFF_LEVEL_CHOICES = [('beginner', 'مبتدئة'), ('intermediate', 'متوسطة'), ('advanced', 'متقدمة')]
 WEEK_DAYS = [('sat', 'السبت'), ('sun', 'الأحد'), ('mon', 'الاثنين'), ('tue', 'الثلاثاء'),
              ('wed', 'الأربعاء'), ('thu', 'الخميس'), ('fri', 'الجمعة')]
+WEEK_DAY_NAMES = {
+    'en': {'sat': 'Saturday', 'sun': 'Sunday', 'mon': 'Monday', 'tue': 'Tuesday',
+           'wed': 'Wednesday', 'thu': 'Thursday', 'fri': 'Friday'},
+    'fr': {'sat': 'samedi', 'sun': 'dimanche', 'mon': 'lundi', 'tue': 'mardi',
+           'wed': 'mercredi', 'thu': 'jeudi', 'fri': 'vendredi'},
+}
 
 
 def _ampm(t):
@@ -415,6 +421,9 @@ class Student(models.Model):
     time_zone = models.CharField(max_length=64, blank=True, default='', verbose_name="توقيت الطالب")
     lesson_minutes = models.PositiveSmallIntegerField(default=40, verbose_name="مدة الحلقة (دقيقة)")
     trial_booking_id = models.PositiveIntegerField(null=True, blank=True, db_index=True, verbose_name="رقم حجز التجربة")
+    PORTAL_LANGUAGE_CHOICES = [('ar', 'العربية'), ('en', 'English'), ('fr', 'Français')]
+    portal_language = models.CharField(max_length=2, default='ar', choices=PORTAL_LANGUAGE_CHOICES,
+                                       verbose_name="لغة بوابة الطالب")
 
     class Meta:
         verbose_name = "طالب"
@@ -454,8 +463,12 @@ class Student(models.Model):
         return [d for d in (self.preferred_days or '').split(',') if d in keys]
 
     def preferred_days_label(self):
-        names = dict(WEEK_DAYS)
-        return '، '.join(names[d] for d in self.preferred_day_keys())
+        # بلغة الصفحة: بوابة الطالب الإنجليزي/الفرنساوي بتعرض الأيام بلغته، والباقي عربي
+        from django.utils.translation import get_language
+        lang = (get_language() or 'ar')[:2]
+        names = WEEK_DAY_NAMES.get(lang) or dict(WEEK_DAYS)
+        sep = '، ' if lang == 'ar' or lang not in WEEK_DAY_NAMES else ', '
+        return sep.join(names[d] for d in self.preferred_day_keys())
 
     def _tz(self):
         from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -465,7 +478,16 @@ class Student(models.Model):
             return None
 
     def preferred_time_label(self):
-        return _ampm(self.preferred_time) if self.preferred_time else ''
+        if not self.preferred_time:
+            return ''
+        from django.utils.translation import get_language
+        lang = (get_language() or 'ar')[:2]
+        t = self.preferred_time
+        if lang == 'en':
+            return f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+        if lang == 'fr':
+            return f"{t.hour}h{t.minute:02d}"
+        return _ampm(t)
 
     def preferred_time_cairo(self):
         """نفس الساعة بتوقيت القاهرة (للإدارة والمعلمة). فاضي لو نفس التوقيت أو مش معروف."""

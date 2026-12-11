@@ -1,5 +1,6 @@
 import os
 
+from django.utils.translation import gettext
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
@@ -23,7 +24,7 @@ def student_login_required(view_func):
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
         if not request.user.is_authenticated or not hasattr(request.user, 'core_student'):
-            messages.error(request, 'من فضلك سجّل الدخول بحساب الطالب.')
+            messages.error(request, gettext('من فضلك سجّل الدخول بحساب الطالب.'))
             return redirect('student_login')
         return view_func(request, *args, **kwargs)
     return _wrapped
@@ -103,7 +104,7 @@ def api_send(request, conv_id):
     role = role_for(request.user, conv)
     ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
     if role not in ('teacher', 'student', 'admin'):
-        return JsonResponse({'error': 'مش مسموح.'}, status=403) if ajax else redirect('home')
+        return JsonResponse({'error': gettext('مش مسموح.')}, status=403) if ajax else redirect('home')
     try:
         msg = services.send_message(conv, role=role, user=request.user,
                                     text=request.POST.get('text', ''), upload=request.FILES.get('file'))
@@ -114,7 +115,7 @@ def api_send(request, conv_id):
         return redirect(_thread_url(conv, role))
     warning = ''
     if msg.is_blocked:
-        warning = '⛔ الرسالة متبعتتش: ممنوع تبادل أرقام أو روابط أو حسابات تواصل خاصة. الكلام بيكون هنا على المنصة بس، والإدارة اتبلغت.'
+        warning = gettext('⛔ الرسالة متبعتتش: ممنوع تبادل أرقام أو روابط أو حسابات تواصل خاصة. الكلام بيكون هنا على المنصة بس، والإدارة اتبلغت.')
     if ajax:
         return JsonResponse({'html': _bubbles(request, [msg], role), 'id': msg.id, 'warning': warning})
     if warning:

@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from .models import JOIN_OPENS_MINUTES_BEFORE, Lesson, is_meeting_link
 
@@ -31,8 +32,11 @@ def student_login(request):
 
 
 def student_logout(request):
+    from .portal_lang import student_language
+    lang = student_language(request.user)
     auth_logout(request)
-    return redirect('student_login')
+    # الطالب الإنجليزي/الفرنساوي يرجع لصفحة الدخول بلغته
+    return redirect({'en': 'en_portal_login', 'fr': 'fr_portal_login'}.get(lang, 'student_login'))
 
 
 @student_login_required
@@ -82,7 +86,7 @@ def _learning_ctx(student):
     s, a = pool[(day * 7919) % len(pool)]
     return {
         'hw_todo': todo[:3], 'hw_todo_count': len(todo), 'st': services.stats(student),
-        'daily': {'surah': s, 'ayah': a, 'name': quran.surah_name(s), 'text': quran.verses(s, a, a)[0][1],
+        'daily': {'surah': s, 'ayah': a, 'name': quran.display_name(s), 'text': quran.verses(s, a, a)[0][1],
                   'audio': quran.audio_url(quran.DEFAULT_RECITER, s, a)},
     }
 
@@ -95,11 +99,11 @@ def student_join_lesson(request, lesson_id):
     if request.method != 'POST':
         return redirect('student_portal_home')
     if not lesson.join_is_open():
-        messages.error(request, f'زرار الدخول بيتفتح قبل الحلقة بـ{JOIN_OPENS_MINUTES_BEFORE} دقيقة.')
+        messages.error(request, gettext('زرار الدخول بيتفتح قبل الحلقة بـ%(n)s دقيقة.') % {'n': JOIN_OPENS_MINUTES_BEFORE})
         return redirect('student_portal_home')
     lesson.mark_student_joined()
     link = lesson.teacher.meeting_link
     if is_meeting_link(link):
         return redirect(link)
-    messages.info(request, 'المعلمة هتبعتلك لينك الحلقة في الشات.')
+    messages.info(request, gettext('المعلمة هتبعتلك لينك الحلقة في الشات.'))
     return redirect('student_chat')

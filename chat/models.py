@@ -4,6 +4,7 @@
 - مفيش أي رقم تليفون بيظهر لأي طرف، وأي محاولة لتبادل وسيلة تواصل خاصة بتتمنع.
 - الإدارة شايفة كل حاجة (حتى الرسايل اللي اتمنعت)، والمشرفة بتتابع معلماتها.
 """
+from django.utils.translation import gettext
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -116,4 +117,5 @@ class ChatMessage(models.Model):
     def preview(self):
         if self.body:
             return self.body
-        return {'image': '📷 صورة', 'audio': '🎙️ رسالة صوتية', 'video': '🎬 فيديو', 'file': '📄 ملف'}.get(self.attachment_kind, '')
+        return {'image': '📷 ' + gettext('صورة'), 'audio': '🎙️ ' + gettext('رسالة صوتية'), 'video': '🎬 ' + gettext('فيديو'),
+                'file': '📄 ' + gettext('ملف')}.get(self.attachment_kind, '')

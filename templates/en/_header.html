@@ -28,7 +28,7 @@
             {% elif user.is_staff %}<a href="{% url 'dashboard_home' %}"><span class="nav-ico" aria-hidden="true">⚙️</span>Dashboard</a>{% endif %}
             <a href="{% url 'logout' %}"><span class="nav-ico" aria-hidden="true">🚪</span>Log out</a>
           {% else %}
-            <a href="{% url 'portal_login' %}"><span class="nav-ico" aria-hidden="true">🔑</span>Log in</a>
+            <a href="{% url 'en_portal_login' %}"><span class="nav-ico" aria-hidden="true">🔑</span>Log in</a>
           {% endif %}
         </nav>
         {% endwith %}

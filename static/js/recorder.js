@@ -2,6 +2,7 @@
    فالفورم يتبعت عادي. لو المتصفح مش بيدعم التسجيل، الطالب يرفع ملف من الموبايل. */
 (function () {
   'use strict';
+  var gettext = window.gettext || function (t) { return t; };
   function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function pickMime() {
     var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/aac'];
@@ -26,7 +27,7 @@
 
     if (!supported) {
       box.classList.add('rec-fallback');
-      if (hint) hint.textContent = 'المتصفح ده مش بيسجّل مباشرة — اضغط واختار تسجيل من موبايلك 🎙️';
+      if (hint) hint.textContent = gettext('المتصفح ده مش بيسجّل مباشرة — اضغط واختار تسجيل من موبايلك 🎙️');
       return;
     }
 
@@ -60,7 +61,7 @@
           setFile(blob, type);
           preview.src = URL.createObjectURL(blob);
           box.classList.remove('rec-on'); box.classList.add('rec-done');
-          if (hint) hint.textContent = 'اسمع تسجيلك ✓ لو تمام ابعته، أو سجّل تاني';
+          if (hint) hint.textContent = gettext('اسمع تسجيلك ✓ لو تمام ابعته، أو سجّل تاني');
           stream.getTracks().forEach(function (t) { t.stop(); });
           cancelAnimationFrame(raf); clearInterval(tick);
         };
@@ -70,13 +71,13 @@
         } catch (e) {}
         rec.start(1000); t0 = Date.now();
         box.classList.add('rec-on'); box.classList.remove('rec-done');
-        if (hint) hint.textContent = 'بيسجّل الآن… اقرأ بهدوء، واضغط ⏹ لما تخلص';
+        if (hint) hint.textContent = gettext('بيسجّل الآن… اقرأ بهدوء، واضغط ⏹ لما تخلص');
         tick = setInterval(function () {
           var s = (Date.now() - t0) / 1000; timer.textContent = fmt(s);
           if (s >= max) stop();
         }, 250);
       }).catch(function () {
-        if (hint) hint.textContent = 'لازم تسمح للموقع يستخدم المايك 🎤 (من علامة القفل جنب العنوان)';
+        if (hint) hint.textContent = gettext('لازم تسمح للموقع يستخدم المايك 🎤 (من علامة القفل جنب العنوان)');
         box.classList.add('rec-fallback');
       });
     }
@@ -85,12 +86,12 @@
     btn.addEventListener('click', function () { if (rec && rec.state === 'recording') stop(); else start(); });
     if (redo) redo.addEventListener('click', function () {
       input.value = ''; preview.removeAttribute('src'); box.classList.remove('rec-done'); timer.textContent = '0:00';
-      if (hint) hint.textContent = 'اضغط على المايك وابدأ التسجيل';
+      if (hint) hint.textContent = gettext('اضغط على المايك وابدأ التسجيل');
     });
     input.addEventListener('change', function () {
       if (input.files[0] && !box.classList.contains('rec-done')) {
         preview.src = URL.createObjectURL(input.files[0]); box.classList.add('rec-done');
-        if (hint) hint.textContent = 'تم اختيار الملف ✓';
+        if (hint) hint.textContent = gettext('تم اختيار الملف ✓');
       }
     });
   }

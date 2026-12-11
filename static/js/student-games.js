@@ -3,7 +3,15 @@
   'use strict';
   var Q = window.QuranPlayer;
   var cfg = JSON.parse(document.getElementById('games-cfg').textContent);
+  // الترجمة: بوابة الطالب الإنجليزي/الفرنساوي بتحمّل ترجمات Django (gettext)، والعربي بيفضل زي ما هو
+  var gettext = window.gettext || function (t) { return t; };
+  var AR = (document.documentElement.lang || 'ar').slice(0, 2) === 'ar';
+  function fmt(t, args) { var i = 0; return t.replace(/%s/g, function () { return args[i++]; }); }
+  function num(n) { return AR ? Q.arNum(n) : String(n); }
+  function sname(d) { return (cfg.names && cfg.names[d.id]) || d.name; }
   var ROUNDS = 6;
+  // أسماء الحروف بحروف لاتيني لبوابة الإنجليزي/الفرنساوي (نفس ترتيب القائمة في لعبة الحروف)
+  var LATIN_LETTERS = ['Ba', 'Ta', 'Tha', 'Jim', 'Ḥa', 'Kha', 'Dal', 'Dhal', 'Ra', 'Zay', 'Sin', 'Shin', 'Ṣad', 'Ḍad', 'Ṭa', 'Ẓa', 'ʿAyn', 'Ghayn', 'Fa', 'Qaf', 'Kaf', 'Lam', 'Mim', 'Nun', 'Ha', 'Waw', 'Ya'];
   var names = {};
   var AC = window.AudioContext || window.webkitAudioContext, actx = null;
 
@@ -66,38 +74,38 @@
   function nextRound() {
     if (state.round >= ROUNDS) return end();
     state.round++; state.locked = false;
-    roundEl.textContent = 'جولة ' + Q.arNum(state.round) + ' / ' + Q.arNum(ROUNDS);
-    scoreEl.textContent = '⭐ ' + Q.arNum(state.score);
+    roundEl.textContent = fmt(gettext('جولة %s / %s'), [num(state.round), num(ROUNDS)]);
+    scoreEl.textContent = '⭐ ' + num(state.score);
     // كل جولة في div جديد: لو جولة قديمة اتأخرت في التحميل بتكتب في حاجة مش ظاهرة
     var box = document.createElement('div'); box.innerHTML = '<p class="g-msg">⏳</p>';
     body.replaceChildren(box);
     var cur = state;
-    state.game.round(box).catch(function () { if (state === cur) box.innerHTML = '<p class="g-msg">تعذّر التحميل، تأكد من الإنترنت.</p>'; });
+    state.game.round(box).catch(function () { if (state === cur) box.innerHTML = '<p class="g-msg">' + gettext('تعذّر التحميل، تأكد من الإنترنت.') + '</p>'; });
   }
   function result(ok, msgEl, extra) {
     if (state.locked) return; state.locked = true;
     if (ok) { state.score++; sfx.right(); if (window.fireConfetti) window.fireConfetti({ particleCount: 35, spread: 55 }); }
     else sfx.wrong();
-    scoreEl.textContent = '⭐ ' + Q.arNum(state.score);
-    if (msgEl) msgEl.innerHTML = (ok ? pick(['برافو! 🌟', 'ممتاز! 👏', 'ما شاء الله! 🎉', 'شاطر جدًا! ⭐']) : 'معلش، الإجابة الصح باللون الأخضر 💚') + (extra || '');
+    scoreEl.textContent = '⭐ ' + num(state.score);
+    if (msgEl) msgEl.innerHTML = (ok ? pick([gettext('برافو! 🌟'), gettext('ممتاز! 👏'), gettext('ما شاء الله! 🎉'), gettext('شاطر جدًا! ⭐')]) : gettext('معلش، الإجابة الصح باللون الأخضر 💚')) + (extra || '');
     var cur = state;
     setTimeout(function () { if (state === cur) nextRound(); }, ok ? 1100 : 2200);
   }
   function end() {
     var pts = Math.min(10, state.score * 2), stars = state.score >= ROUNDS ? 3 : state.score >= ROUNDS * .6 ? 2 : state.score > 0 ? 1 : 0;
     body.innerHTML = '<div class="g-end"><div class="big">' + (['😅', '⭐', '⭐⭐', '⭐⭐⭐'][stars]) + '</div>' +
-      '<h2>' + (stars === 3 ? 'عبقري! كل الإجابات صح' : stars === 2 ? 'شغل جميل جدًا!' : stars === 1 ? 'كويس، جرّب تاني وهتبقى أحسن' : 'ولا يهمك، جرّب تاني!') + '</h2>' +
-      '<p>' + Q.arNum(state.score) + ' من ' + Q.arNum(ROUNDS) + ' إجابات صح</p><p class="g-msg" id="g-award"></p>' +
-      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary btn-big" id="g-again">العب تاني 🔁</button>' +
-      '<button class="btn btn-outline btn-big" id="g-back">ألعاب تانية 🎮</button></div></div>';
+      '<h2>' + (stars === 3 ? gettext('عبقري! كل الإجابات صح') : stars === 2 ? gettext('شغل جميل جدًا!') : stars === 1 ? gettext('كويس، جرّب تاني وهتبقى أحسن') : gettext('ولا يهمك، جرّب تاني!')) + '</h2>' +
+      '<p>' + fmt(gettext('%s من %s إجابات صح'), [num(state.score), num(ROUNDS)]) + '</p><p class="g-msg" id="g-award"></p>' +
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary btn-big" id="g-again">' + gettext('العب تاني 🔁') + '</button>' +
+      '<button class="btn btn-outline btn-big" id="g-back">' + gettext('ألعاب تانية 🎮') + '</button></div></div>';
     if (stars >= 2) { sfx.win(); if (window.fireConfetti) { window.fireConfetti({ particleCount: 140, spread: 100 }); } }
     var g = state.game;
     document.getElementById('g-again').onclick = function () { start(g); };
     document.getElementById('g-back').onclick = back;
     if (pts > 0) award(pts, g.id).then(function (r) {
       var el = document.getElementById('g-award');
-      if (el) el.textContent = r.added ? ('+' + Q.arNum(r.added) + ' نجمة اتضافت لرصيدك ✨') : 'وصلت لأقصى نجوم ألعاب النهارده، كمّل بكرة 🌙';
-      var tot = document.querySelector('.js-total'); if (tot && r.total != null) tot.textContent = Q.arNum(r.total);
+      if (el) el.textContent = r.added ? fmt(gettext('+%s نجمة اتضافت لرصيدك ✨'), [num(r.added)]) : gettext('وصلت لأقصى نجوم ألعاب النهارده، كمّل بكرة 🌙');
+      var tot = document.querySelector('.js-total'); if (tot && r.total != null) tot.textContent = num(r.total);
     });
   }
   function back() { state = null; stage.classList.remove('on'); hub.style.display = ''; var a = document.querySelector('audio.g-audio'); if (a) a.pause(); }
@@ -119,15 +127,15 @@
     box.appendChild(wrap);
   }
   function msg(box) { var m = document.createElement('p'); m.className = 'g-msg'; box.appendChild(m); return m; }
-  function ref(x) { return ' <small style="display:block;font-weight:600;color:var(--ink-muted)">سورة ' + x.data.name + ' · آية ' + Q.arNum(x.a) + '</small>'; }
+  function ref(x) { return ' <small style="display:block;font-weight:600;color:var(--ink-muted)">' + fmt(gettext('سورة %s · آية %s'), [sname(x.data), num(x.a)]) + '</small>'; }
 
   // -------- الألعاب
   var GAMES = {
-    arrange: { id: 'arrange', title: '🧩 رتّب كلمات الآية', round: function (box) {
+    arrange: { id: 'arrange', title: '🧩 ' + gettext('رتّب كلمات الآية'), round: function (box) {
       return randomAyah(3, 8).then(function (x) {
         var w = words(x.text), order = shuffle(w.map(function (_, i) { return i; }));
         if (order.every(function (v, i) { return v === i; })) order.reverse();
-        box.innerHTML = '<p style="text-align:center;margin:0 0 8px;color:var(--ink-muted);font-weight:700">سورة ' + x.data.name + ' — اضغط على الكلمات بالترتيب الصح</p>';
+        box.innerHTML = '<p style="text-align:center;margin:0 0 8px;color:var(--ink-muted);font-weight:700">' + fmt(gettext('سورة %s — اضغط على الكلمات بالترتيب الصح'), [sname(x.data)]) + '</p>';
         var ans = document.createElement('div'); ans.className = 'g-words g-ans';
         var bank = document.createElement('div'); bank.className = 'g-words';
         var built = [];
@@ -151,7 +159,7 @@
         var m = msg(box);
       });
     } },
-    complete: { id: 'complete', title: '✍️ كمّل الكلمة الناقصة', round: function (box) {
+    complete: { id: 'complete', title: '✍️ ' + gettext('كمّل الكلمة الناقصة'), round: function (box) {
       return randomAyah(3, 14).then(function (x) {
         var w = words(x.text), k = Math.random() < .55 ? w.length - 1 : Math.floor(Math.random() * w.length), correct = w[k];
         var pool = [];
@@ -165,53 +173,53 @@
         m = msg(box);
       });
     } },
-    surah: { id: 'surah', title: '🔎 الآية دي من أي سورة؟', round: function (box) {
-      if (surahPool().length < 2) { return Promise.resolve(box.innerHTML = '<p class="g-msg">اللعبة دي محتاجة "كل السور" من القائمة فوق.</p>'); }
+    surah: { id: 'surah', title: '🔎 ' + gettext('الآية دي من أي سورة؟'), round: function (box) {
+      if (surahPool().length < 2) { return Promise.resolve(box.innerHTML = '<p class="g-msg">' + gettext('اللعبة دي محتاجة "كل السور" من القائمة فوق.') + '</p>'); }
       return randomAyah(2, 30).then(function (x) {
         var others = shuffle(cfg.pool.filter(function (s) { return s !== x.s; })).slice(0, 3);
         return Promise.all(others.map(Q.loadSurah)).then(function (ds) {
-          var opts = shuffle([x.data.name].concat(ds.map(function (d) { return d.name; })));
+          var opts = shuffle([sname(x.data)].concat(ds.map(sname)));
           box.innerHTML = '<div class="g-q">' + x.text + '</div>';
           var m;
-          options(box, opts, x.data.name, 'sans', function (ok) { result(ok, m, ref(x)); });
+          options(box, opts, sname(x.data), 'sans', function (ok) { result(ok, m, ref(x)); });
           m = msg(box);
         });
       });
     } },
-    nextayah: { id: 'nextayah', title: '➡️ إيه الآية اللي بعدها؟', round: function (box) {
+    nextayah: { id: 'nextayah', title: '➡️ ' + gettext('إيه الآية اللي بعدها؟'), round: function (box) {
       return randomAyah(1, 40).then(function (x) {
         if (x.a >= x.data.verses.length) return GAMES.nextayah.round(box);
         var correct = x.data.verses[x.a];
         var pool = x.data.verses.filter(function (v, i) { return i !== x.a && i !== x.a - 1; });
         var opts = shuffle([correct].concat(shuffle(pool).slice(0, 2)));
-        box.innerHTML = '<div class="g-q">' + x.text + ' <span class="ayah-num">' + Q.arNum(x.a) + '</span></div><p style="text-align:center;font-weight:700;margin:0 0 8px">اختار الآية رقم ' + Q.arNum(x.a + 1) + ':</p>';
+        box.innerHTML = '<div class="g-q">' + x.text + ' <span class="ayah-num">' + Q.arNum(x.a) + '</span></div><p style="text-align:center;font-weight:700;margin:0 0 8px">' + fmt(gettext('اختار الآية رقم %s:'), [num(x.a + 1)]) + '</p>';
         var m;
         options(box, opts, correct, '', function (ok) { result(ok, m, ''); });
         m = msg(box);
       });
     } },
-    listen: { id: 'listen', title: '🎧 اسمع وخمّن السورة', round: function (box) {
+    listen: { id: 'listen', title: '🎧 ' + gettext('اسمع وخمّن السورة'), round: function (box) {
       return randomAyah(1, 40).then(function (x) {
         var pool = cfg.pool.length > 1 ? cfg.pool : cfg.all_short;
         var others = shuffle(pool.filter(function (s) { return s !== x.s; })).slice(0, 3);
         return Promise.all(others.map(Q.loadSurah)).then(function (ds) {
-          var opts = shuffle([x.data.name].concat(ds.map(function (d) { return d.name; })));
-          box.innerHTML = '<div style="text-align:center;margin-bottom:12px"><button type="button" class="btn btn-primary btn-big g-playbtn">▶ اسمع الآية</button></div>';
+          var opts = shuffle([sname(x.data)].concat(ds.map(sname)));
+          box.innerHTML = '<div style="text-align:center;margin-bottom:12px"><button type="button" class="btn btn-primary btn-big g-playbtn">▶ ' + gettext('اسمع الآية') + '</button></div>';
           var a = document.querySelector('audio.g-audio') || document.body.appendChild(Object.assign(document.createElement('audio'), { className: 'g-audio' }));
           a.src = Q.audioUrl(cfg.reciter, x.s, x.a);
           var p = a.play(); if (p && p.catch) p.catch(function () {});
           box.querySelector('.g-playbtn').onclick = function () { a.currentTime = 0; a.play(); };
           var m;
-          options(box, opts, x.data.name, 'sans', function (ok) { result(ok, m, '<div class="g-q" style="font-size:1.2rem;margin-top:8px">' + x.text + '</div>'); });
+          options(box, opts, sname(x.data), 'sans', function (ok) { result(ok, m, '<div class="g-q" style="font-size:1.2rem;margin-top:8px">' + x.text + '</div>'); });
           m = msg(box);
         });
       });
     } },
-    letters: { id: 'letters', title: '🔤 ذاكرة الحروف', round: function (box) {
+    letters: { id: 'letters', title: '🔤 ' + gettext('ذاكرة الحروف'), round: function (box) {
       // لعبة ذاكرة: كل حرف مع اسمه. الجولة الواحدة = لوحة كاملة، فبنخلّيها جولة واحدة بس
-      var L = shuffle([['ب', 'باء'], ['ت', 'تاء'], ['ث', 'ثاء'], ['ج', 'جيم'], ['ح', 'حاء'], ['خ', 'خاء'], ['د', 'دال'], ['ذ', 'ذال'], ['ر', 'راء'], ['ز', 'زاي'], ['س', 'سين'], ['ش', 'شين'], ['ص', 'صاد'], ['ض', 'ضاد'], ['ط', 'طاء'], ['ظ', 'ظاء'], ['ع', 'عين'], ['غ', 'غين'], ['ف', 'فاء'], ['ق', 'قاف'], ['ك', 'كاف'], ['ل', 'لام'], ['م', 'ميم'], ['ن', 'نون'], ['هـ', 'هاء'], ['و', 'واو'], ['ي', 'ياء']]).slice(0, 6);
+      var L = shuffle([['ب', 'باء'], ['ت', 'تاء'], ['ث', 'ثاء'], ['ج', 'جيم'], ['ح', 'حاء'], ['خ', 'خاء'], ['د', 'دال'], ['ذ', 'ذال'], ['ر', 'راء'], ['ز', 'زاي'], ['س', 'سين'], ['ش', 'شين'], ['ص', 'صاد'], ['ض', 'ضاد'], ['ط', 'طاء'], ['ظ', 'ظاء'], ['ع', 'عين'], ['غ', 'غين'], ['ف', 'فاء'], ['ق', 'قاف'], ['ك', 'كاف'], ['ل', 'لام'], ['م', 'ميم'], ['ن', 'نون'], ['هـ', 'هاء'], ['و', 'واو'], ['ي', 'ياء']].map(function (p, i) { return AR ? p : [p[0], LATIN_LETTERS[i]]; })).slice(0, 6);
       var cards = shuffle(L.reduce(function (acc, p, i) { acc.push({ t: p[0], k: i }, { t: p[1], k: i }); return acc; }, []));
-      box.innerHTML = '<p style="text-align:center;font-weight:700;margin:0 0 10px">لاقي كل حرف مع اسمه 🧠</p>';
+      box.innerHTML = '<p style="text-align:center;font-weight:700;margin:0 0 10px">' + gettext('لاقي كل حرف مع اسمه 🧠') + '</p>';
       var grid = document.createElement('div'); grid.className = 'g-mem'; box.appendChild(grid);
       var open = [], done = 0, moves = 0, m;
       cards.forEach(function (c) {
@@ -223,14 +231,14 @@
             moves++;
             var A = open[0], B = open[1];
             if (A[1].k === B[1].k) { A[0].classList.add('done'); B[0].classList.add('done'); open = []; done++; sfx.right();
-              if (done === L.length) { state.score = Math.max(1, ROUNDS - Math.max(0, moves - L.length - 2)); state.round = ROUNDS; m.textContent = 'خلصتها في ' + Q.arNum(moves) + ' محاولة 🎉'; var cur = state; setTimeout(function () { if (state === cur) end(); }, 1200); }
+              if (done === L.length) { state.score = Math.max(1, ROUNDS - Math.max(0, moves - L.length - 2)); state.round = ROUNDS; m.textContent = fmt(gettext('خلصتها في %s محاولة 🎉'), [num(moves)]); var cur = state; setTimeout(function () { if (state === cur) end(); }, 1200); }
             } else setTimeout(function () { A[0].classList.remove('open'); B[0].classList.remove('open'); open = []; }, 800);
           }
         };
         grid.appendChild(b);
       });
       m = msg(box);
-      state.round = ROUNDS; roundEl.textContent = 'لوحة واحدة';
+      state.round = ROUNDS; roundEl.textContent = gettext('لوحة واحدة');
       return Promise.resolve();
     } }
   };

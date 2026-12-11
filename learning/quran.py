@@ -57,9 +57,39 @@ def audio_url(reciter, s, a):
     return f"https://everyayah.com/data/{reciter}/{int(s):03d}{int(a):03d}.mp3"
 
 
+def _ui_lang():
+    from django.utils.translation import get_language
+    return (get_language() or 'ar')[:2]
+
+
+def display_name(n):
+    """اسم السورة لصفحات بوابة الطالب: بالعربي، أو بحروف لاتيني لو البوابة بالإنجليزي/الفرنساوي"""
+    if not n:
+        return ''
+    if _ui_lang() in ('en', 'fr'):
+        from core.en_content import SURAH_EN
+        return SURAH_EN[int(n) - 1][0]
+    return surah_name(n)
+
+
+def display_index():
+    """فهرس السور بأسماء display_name (لاختيار السورة في صفحة الاستماع)"""
+    if _ui_lang() not in ('en', 'fr'):
+        return index()
+    return [{**m, 'name': display_name(m['id'])} for m in index()]
+
+
 def range_label(s, a, b):
     if not s:
         return ''
+    lang = _ui_lang()
+    if lang in ('en', 'fr'):
+        name, whole = display_name(s), (not (a and b) or (a, b) == (1, ayah_count(s)))
+        if lang == 'fr':
+            return f"Sourate {name} en entier" if whole else (
+                f"Sourate {name}, versets {a} à {b}" if a != b else f"Sourate {name}, verset {a}")
+        return f"Surah {name} (whole surah)" if whole else (
+            f"Surah {name}, verses {a}–{b}" if a != b else f"Surah {name}, verse {a}")
     name = surah_name(s)
     if a and b and (a, b) != (1, ayah_count(s)):
         return f"سورة {name} من الآية {a} إلى {b}" if a != b else f"سورة {name} الآية {a}"

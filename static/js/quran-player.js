@@ -10,6 +10,19 @@
   var ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
   function arNum(n) { return String(n).replace(/\d/g, function (d) { return ARABIC_DIGITS[d]; }); }
+  // واجهة المشغّل بلغة الصفحة: بوابة الطالب الإنجليزي/الفرنساوي بتحمّل ترجمات Django (gettext)
+  var gettext = window.gettext || function (t) { return t; };
+  var LTR = (document.documentElement.lang || 'ar').slice(0, 2) !== 'ar';
+  function uiNum(n) { return LTR ? String(n) : arNum(n); }
+  function fmt(t, args) { var i = 0; return t.replace(/%s/g, function () { return args[i++]; }); }
+  var latinNames = null;
+  function surahLabel(d) {
+    if (!d) return '';
+    if (LTR && latinNames === null) {
+      try { latinNames = JSON.parse(document.getElementById('qp-surah-names').textContent); } catch (e) { latinNames = []; }
+    }
+    return (LTR && latinNames && latinNames[d.id - 1]) || d.name;
+  }
   function pad(n) { return ('00' + n).slice(-3); }
   function get(key, def) { try { return localStorage.getItem(key) || def; } catch (e) { return def; } }
   function put(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
@@ -39,7 +52,7 @@
     }
     var p = el('p', { class: 'qp-flow', lang: 'ar' });
     for (var i = from; i <= to; i++) {
-      var s = el('span', { class: 'ayah', 'data-a': i, tabindex: '0', role: 'button', 'aria-label': 'تشغيل الآية ' + i });
+      var s = el('span', { class: 'ayah', 'data-a': i, tabindex: '0', role: 'button', 'aria-label': fmt(gettext('تشغيل الآية %s'), [i]) });
       s.textContent = data.verses[i - 1] + ' ';
       var m = el('span', { class: 'ayah-num', 'aria-hidden': 'true' }, arNum(i));
       s.appendChild(m);
@@ -68,7 +81,7 @@
     this.audio.addEventListener('ended', function () { self.advance(); });
     this.audio.addEventListener('error', function () {
       if (!self.playing) return;
-      self.status('تعذّر تحميل صوت الآية، بنجرّب اللي بعدها…');
+      self.status(gettext('تعذّر تحميل صوت الآية، بنجرّب اللي بعدها…'));
       setTimeout(function () { self.advance(true); }, 700);
     });
     this.audio.addEventListener('waiting', function () { self.root.classList.add('qp-loading'); });
@@ -82,17 +95,17 @@
     var bar = el('div', { class: 'qp-bar' });
     bar.innerHTML =
       '<div class="qp-main">' +
-        '<button type="button" class="qp-btn qp-prev" aria-label="الآية السابقة">⏭</button>' +
-        '<button type="button" class="qp-btn qp-play" aria-label="تشغيل">▶</button>' +
-        '<button type="button" class="qp-btn qp-next" aria-label="الآية التالية">⏮</button>' +
-        '<span class="qp-now" aria-live="polite">اضغط ▶ أو اختار أي آية</span>' +
+        '<button type="button" class="qp-btn qp-prev" aria-label="' + gettext('الآية السابقة') + '">' + (LTR ? '⏮' : '⏭') + '</button>' +
+        '<button type="button" class="qp-btn qp-play" aria-label="' + gettext('تشغيل') + '">▶</button>' +
+        '<button type="button" class="qp-btn qp-next" aria-label="' + gettext('الآية التالية') + '">' + (LTR ? '⏭' : '⏮') + '</button>' +
+        '<span class="qp-now" aria-live="polite">' + gettext('اضغط ▶ أو اختار أي آية') + '</span>' +
       '</div>' +
       '<div class="qp-opts">' +
-        '<label class="qp-opt"><span>الشيخ</span><select class="qp-reciter">' + opts + '</select></label>' +
-        '<label class="qp-opt"><span>كرر كل آية</span><select class="qp-repeat"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label>' +
-        '<label class="qp-opt"><span>السرعة</span><select class="qp-rate"><option value="0.75">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select></label>' +
-        '<button type="button" class="qp-chip qp-loop" aria-pressed="false">🔁 كرر المقطع</button>' +
-        '<button type="button" class="qp-chip qp-hide" aria-pressed="false">🙈 اختبر حفظك</button>' +
+        '<label class="qp-opt"><span>' + gettext('الشيخ') + '</span><select class="qp-reciter">' + opts + '</select></label>' +
+        '<label class="qp-opt"><span>' + gettext('كرر كل آية') + '</span><select class="qp-repeat"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label>' +
+        '<label class="qp-opt"><span>' + gettext('السرعة') + '</span><select class="qp-rate"><option value="0.75">' + gettext('بطيء') + '</option><option value="1" selected>' + gettext('عادي') + '</option><option value="1.25">' + gettext('سريع') + '</option></select></label>' +
+        '<button type="button" class="qp-chip qp-loop" aria-pressed="false">🔁 ' + gettext('كرر المقطع') + '</button>' +
+        '<button type="button" class="qp-chip qp-hide" aria-pressed="false">🙈 ' + gettext('اختبر حفظك') + '</button>' +
       '</div>';
     this.root.insertBefore(bar, this.root.firstChild);
     this.bar = bar;
@@ -122,7 +135,7 @@
     var self = this;
     this.stop();
     this.surah = +surah;
-    this.text.innerHTML = '<p class="qp-wait">جاري تحميل الآيات…</p>';
+    this.text.innerHTML = '<p class="qp-wait">' + gettext('جاري تحميل الآيات…') + '</p>';
     return loadSurah(this.surah).then(function (data) {
       self.data = data;
       self.from = Math.max(1, +from || 1);
@@ -130,9 +143,9 @@
       if (self.from > self.to) self.from = self.to;
       renderVerses(self.text, data, self.from, self.to);
       self.bindAyahs();
-      self.status('سورة ' + data.name + ' · اضغط ▶');
+      self.status(fmt(gettext('سورة %s · اضغط ▶'), [surahLabel(data)]));
       self.root.dispatchEvent(new CustomEvent('quran:loaded', { detail: { surah: self.surah, from: self.from, to: self.to } }));
-    }).catch(function () { self.text.innerHTML = '<p class="qp-wait">تعذّر تحميل الآيات. تأكد من الإنترنت.</p>'; });
+    }).catch(function () { self.text.innerHTML = '<p class="qp-wait">' + gettext('تعذّر تحميل الآيات. تأكد من الإنترنت.') + '</p>'; });
   };
 
   Player.prototype.bindAyahs = function () {
@@ -174,8 +187,8 @@
     var nxt = this.queue[this.pos + 1];
     if (nxt) this.next.src = this.url(nxt);
     this.highlight(item[2] ? null : item[1]);
-    this.status(item[2] ? 'البسملة' : ('سورة ' + (this.data ? this.data.name : '') + ' · الآية ' + arNum(item[1]) +
-      (this.repeat > 1 ? ' · مرة ' + arNum(this.rep + 1) + ' من ' + arNum(this.repeat) : '')));
+    this.status(item[2] ? gettext('البسملة') : (fmt(gettext('سورة %s · الآية %s'), [surahLabel(this.data), uiNum(item[1])]) +
+      (this.repeat > 1 ? ' · ' + fmt(gettext('مرة %s من %s'), [uiNum(this.rep + 1), uiNum(this.repeat)]) : '')));
     this.paint();
   };
 
@@ -205,12 +218,12 @@
   };
 
   Player.prototype.stop = function () { this.audio.pause(); this.playing = false; this.queue = []; this.pos = 0; this.highlight(null); if (this.bar) this.paint(); };
-  Player.prototype.finish = function () { this.playing = false; this.highlight(null); this.status('خلصت التلاوة ✓ — اضغط ▶ للإعادة'); this.queue = []; this.paint(); };
+  Player.prototype.finish = function () { this.playing = false; this.highlight(null); this.status(gettext('خلصت التلاوة ✓ — اضغط ▶ للإعادة')); this.queue = []; this.paint(); };
 
   Player.prototype.paint = function () {
     var b = this.$('.qp-play');
     var on = this.playing && !this.audio.paused;
-    b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? 'إيقاف مؤقت' : 'تشغيل');
+    b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? gettext('إيقاف مؤقت') : gettext('تشغيل'));
     this.root.classList.toggle('qp-on', on);
   };
 
