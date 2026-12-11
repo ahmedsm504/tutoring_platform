@@ -36,41 +36,9 @@
   </div>
 </header>
 
-<div class="section">
+<div class="section pk-section">
   <div class="container">
-    {% for p in programs %}
-    <article class="plan" id="{{ p.slug }}" aria-labelledby="{{ p.slug }}-title">
-      <div>
-        <div class="plan-head">
-          <span class="prog-kind">{{ p.kind }}</span>
-          <h2 id="{{ p.slug }}-title">{{ p.kind }} {{ p.name }}</h2>
-        </div>
-        <p class="plan-aud">{{ p.audience }}</p>
-        <p class="plan-sum">{{ p.summary }}{% if p.slug in program_pages %} <a href="{% url 'program_page' p.slug %}">تفاصيل الباقة كاملة ←</a>{% endif %}</p>
-        <div class="plan-cols">
-          {% for title, items in p.sections %}
-          <div>
-            <h3>{{ title }}</h3>
-            <ul class="checklist">{% for it in items %}<li>{{ it }}</li>{% endfor %}</ul>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      <aside class="plan-side" aria-label="مواعيد {{ p.name }}">
-        {% if p.kind == 'دورة' %}
-        <table>
-          <caption>مدة الحلقة</caption>
-          <thead><tr><th scope="col">النوع</th><th scope="col">مدة الحلقة</th></tr></thead>
-          <tbody>{% for count, dur in p.schedule %}<tr><td>{{ count }}</td><td>{{ dur }}</td></tr>{% endfor %}</tbody>
-        </table>
-        <p class="plan-note">السعر حسب عدد الحلقات، والمشرف بيقولهولك بعد الحلقة التجريبية المجانية.</p>
-        {% else %}{% include 'includes/price_table.html' %}{% endif %}
-        {% if p.tip %}<p class="plan-tip">{{ p.tip }}</p>{% endif %}
-        <a class="btn btn-primary btn-block" href="{% url 'contact' %}?program={{ p.slug }}&amp;ref=pricing">احجز حلقة تجريبية مجانية</a>
-        <p class="plan-note">بنحدد معاك المواعيد اللي تناسبك.</p>
-      </aside>
-    </article>
-    {% endfor %}
+    {% include 'includes/program_cards.html' %}
   </div>
 </div>
 

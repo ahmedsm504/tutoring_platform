@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}Online Quran Classes by Country: One-to-One Classes Worldwide | Al-Agmi{% endblock %}
 {% block meta_description %}One-to-one online Quran classes at times that suit you, in every country: USA, Canada, UK, Germany and France. First class free.{% endblock %}
 {% block content %}
@@ -10,13 +11,13 @@
   </div>
 </header>
 <section class="section">
-  <div class="container prose">
+  <div class="container prose">{% filter cardify %}
     <table>
       <thead><tr><th scope="col">Country</th><th scope="col">Currency</th></tr></thead>
       <tbody>{% for slug, e, cur, p in rows %}<tr><td><a href="{% url 'en_country_page' slug %}">Online Quran classes in {{ e.title_name }}</a></td><td>{{ cur }}</td></tr>{% endfor %}</tbody>
     </table>
     <p>Your country isn't listed? The <a href="{% url 'en_pricing' %}">programmes page</a> lists every programme, and we schedule classes at the times you choose.</p>
     <div class="hero-actions" style="margin-top:24px;"><a class="btn btn-primary" href="{% url 'en_contact' %}?ref=countries-en">Book a free trial class</a></div>
-  </div>
+  {% endfilter %}</div>
 </section>
 {% endblock %}

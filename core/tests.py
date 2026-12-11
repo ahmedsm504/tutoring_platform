@@ -3561,3 +3561,38 @@ class StudentSignupAfterBookingTests(TestCase):
         page = self.client.get(reverse('teacher_portal_home')).content.decode()
         self.assertIn('يوسف', page)
         self.assertNotIn('966501234567', page)
+
+
+class CardLayoutTests(TestCase):
+    """كل نص الصفحات جوه كروت، والباقات كارت لكل باقة، ومفيش قوس قزح"""
+
+    def test_cardify_splits_on_top_level_headings_only(self):
+        from core.cardify import cardify
+        html = str(cardify('<p>مقدمة</p><h2 id="a">أ</h2><p>1</p><div><h2>جوه</h2></div><h2>ب</h2><ul><li>2</li></ul>'))
+        self.assertEqual(html.count('<section class="pcard'), 3)
+        self.assertIn('<section class="pcard pcard-intro"><p>مقدمة</p></section>', html)
+        self.assertIn('<div><h2>جوه</h2></div><', html)
+        self.assertEqual(str(cardify('')), '')
+
+    def test_content_pages_use_cards(self):
+        for url in ('/about/', '/online-quran/saudi-arabia/', '/contact/', '/level-test/', '/quality-standards/', '/en/about/'):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            self.assertContains(r, 'class="pcard', msg_prefix=url)
+
+    def test_programme_cards(self):
+        for url in (reverse('pricing'), '/en/pricing/', '/fr/programmes/'):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            body = r.content.decode()
+            self.assertIn('pk-card', body, url)
+            self.assertNotIn('plan-side', body, url)
+            self.assertEqual(body.count('data-price-ask'), 1, url)  # الملخص مرة واحدة فوق بس
+
+    def test_no_rainbow(self):
+        for url in ('/', reverse('pricing'), '/about/'):
+            self.assertNotIn('🌈', self.client.get(url).content.decode(), url)
+        from pathlib import Path
+        from django.conf import settings
+        css = (Path(settings.BASE_DIR) / 'static/css/site.css').read_text(encoding='utf-8')
+        self.assertNotIn('🌈', css)

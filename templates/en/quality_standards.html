@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 
 {% block title %}Our Quality Standards in Quran Teaching | Al-Agmi{% endblock %}
@@ -38,7 +39,7 @@
       <li><a href="#guarantee">Quality guarantee</a></li>
       <li><a href="#rights">Student rights</a></li>
     </ul>
-    <div class="prose">
+    <div class="prose">{% filter cardify %}
       <h2 id="teacher" style="margin-top:0;">The teacher's charter</h2>
       <ul class="checklist">
         <li>Patience and kindness with every student, young and old, in a calm and motivating environment.</li>
@@ -111,7 +112,7 @@
 
       <p class="pullquote">Our quality standards are a promise to our students and their parents: Quran teaching that is refined, professional and safe, worthy of the words of Allah and of those who seek them.</p>
       <a class="btn btn-primary" href="{% url 'en_contact' %}">Book a free trial class</a>
-    </div>
+    {% endfilter %}</div>
   </div>
 </section>
 {% endblock %}

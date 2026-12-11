@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}Ramadan 2027 Quran Plan: Daily Khatam Schedule, Kids' Memorization Plan and Activities | Al-Agmi{% endblock %}
 {% block meta_description %}Get ready for Ramadan 2027: how many pages to read daily to finish the Quran once, twice or three times, a kids' memorization plan, and 30 Ramadan activities.{% endblock %}
 {% block meta_keywords %}ramadan quran plan, how many pages a day to finish quran in ramadan, ramadan khatam schedule, ramadan 2027, ramadan activities for kids, quran goals for ramadan{% endblock %}
@@ -39,7 +40,7 @@
   </div>
 </header>
 <section class="section">
-  <div class="container prose" style="max-width:900px">
+  <div class="container prose" style="max-width:900px">{% filter cardify %}
     <h2 id="khatam">How many pages a day to finish the Quran in Ramadan?</h2>
     <p>The standard Madani mushaf has 604 pages. Divide them over the days of the month and spread your reading across the five daily prayers, and the daily portion becomes surprisingly light:</p>
     <div class="rm-cards">
@@ -139,7 +140,7 @@
     <h3>When should I start preparing for Ramadan?</h3>
     <p>Now, or from Sha'ban: a small daily reading habit, correcting your recitation, and reviewing what you have memorized.</p>
     <p style="margin-top:28px">اقرأ هذه الصفحة بالعربي: <a href="{% url 'ramadan' %}" lang="ar">رمضان مع القرآن</a></p>
-  </div>
+  {% endfilter %}</div>
 </section>
 <script>
 (function(){

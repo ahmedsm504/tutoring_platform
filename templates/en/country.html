@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}Online Quran Classes in {{ c.title_name }}: One-to-One, at Times That Suit You | Al-Agmi{% endblock %}
 {% block meta_description %}One-to-one online Quran and Tajweed classes for {{ c.people }} at times that suit you, with programmes and tips that fit school there. First class free.{% endblock %}
 {% block og_title %}Online Quran Classes in {{ c.title_name }} - Al-Agmi{% endblock %}
@@ -27,7 +28,7 @@
   </div>
 </header>
 <section class="section">
-  <div class="container prose">
+  <div class="container prose">{% filter cardify %}
     <h2 id="times">Class times</h2>
     <ul class="time-cards">
       <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>You choose the days</b><span>Whatever fits school and family life.</span></li>
@@ -70,6 +71,6 @@
     </div>
     <h2 style="font-size:1.2rem; margin-top:40px;">Other countries</h2>
     <p>{% for s, o in others %}<a href="{% url 'en_country_page' s %}">{{ o.title_name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-  </div>
+  {% endfilter %}</div>
 </section>
 {% endblock %}

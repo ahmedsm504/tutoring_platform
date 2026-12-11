@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}تحفيظ القرآن أونلاين {{ country.in }}: حصص فردية في الوقت اللي يناسبك | مؤسسة العجمي{% endblock %}
 {% block meta_description %}حصص قرآن وتجويد فردية أونلاين لـ{{ country.people }}، في المواعيد اللي تناسبكم، ونصائح تناسب الدراسة هناك. أول حلقة مجانية.{% endblock %}
@@ -30,7 +31,7 @@
 </header>
 
 <section class="section">
-  <div class="container prose">
+  <div class="container prose">{% filter cardify %}
     <h2 id="times">مواعيد الحصص</h2>
     <ul class="time-cards">
       <li><span class="tc-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>إنت تختار الأيام</b><span>اللي تناسب الطالب ومدرسته وظروف البيت.</span></li>
@@ -76,6 +77,6 @@
 
     <h2 style="font-size:1.2rem; margin-top:40px;">دول تانية</h2>
     <p>{% for o in others %}<a href="{% url 'country_page' o.slug %}">{{ o.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-  </div>
+  {% endfilter %}</div>
 </section>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 
 {% block adsense %}{% endblock %}
@@ -157,7 +158,7 @@
 </section>
 
 <section class="section" style="padding-top:0;">
-  <div class="container prose">
+  <div class="container prose">{% filter cardify %}
     <h2>طرق تانية للتواصل</h2>
     <ul class="checklist">
       <li><strong>استفسار عن الباقات:</strong> كل التفاصيل في <a href="{% url 'pricing' %}">صفحة الباقات</a>، ولو محتار بين باقتين اكتب عمر الطالب ومستواه في الملاحظات وهنرشحلك.</li>
@@ -169,7 +170,7 @@
     <h2>تابعنا</h2>
     <p><a href="https://www.facebook.com/profile.php?id=61587497605651" target="_blank" rel="me noopener">فيسبوك</a> · <a href="https://www.instagram.com/ala.gme/" target="_blank" rel="me noopener">إنستجرام</a> · <a href="https://youtube.com/@alagme-c5h" target="_blank" rel="me noopener">يوتيوب</a> · <a href="https://www.tiktok.com/@alagme_12" target="_blank" rel="me noopener">تيك توك</a></p>
     <p>مؤسسة العجمي لتحفيظ القرآن الكريم أونلاين، مصر. اعرف أكتر عننا في <a href="{% url 'about' %}">من نحن</a>، واقرأ <a href="{% url 'privacy' %}">سياسة الخصوصية</a> عشان تعرف إزاي بنتعامل مع بياناتك.</p>
-  </div>
+  {% endfilter %}</div>
 </section>
 <script src="{% static 'js/booking.js' %}" defer></script>
 {% endblock %}
