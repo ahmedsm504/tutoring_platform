@@ -47,6 +47,10 @@
     <p>{{ ay.tafsir }}</p>
     <small>المصدر: <a href="{{ tafsir_source.url }}" rel="noopener" target="_blank">{{ tafsir_source.text }}</a>.</small>
   </div>{% endif %}
+  <section class="where-box" aria-labelledby="where-title">
+    <h2 id="where-title">في أي سورة آية «{{ question_text }}»؟</h2>
+    <p>هي الآية {{ ay.a }} من سورة {{ ay.name }} ({% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %})، وترتيب السورة {{ ay.s }} في المصحف، في الجزء {{ ay.juz }} صفحة {{ ay.page }} من مصحف المدينة.{% if where.repeats %} والآية نفسها تتكرر {{ where.times_ar }} في القرآن: {{ where.places|join:" · " }}.{% endif %}</p>
+  </section>
   <nav class="ayah-nav" aria-label="التنقل بين الآيات">
     {% if ay.prev %}<a href="{{ ay.prev.url }}" rel="prev">→ {% if ay.prev.s != ay.s %}سورة {{ ay.prev.name }} {% endif %}الآية {{ ay.prev.a }}</a>{% endif %}
     <a class="mid" href="{% url 'quran_surah' ay.s %}#a{{ ay.a }}">📖 سورة {{ ay.name }} كاملة</a>

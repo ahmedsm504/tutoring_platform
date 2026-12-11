@@ -804,6 +804,8 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 /* ---------- زرار سماع الآية في المقالات ---------- */
 .ayah-play { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-inline-start: 6px; vertical-align: middle; border-radius: 50%; border: 1.5px solid var(--gold); background: #fff; color: var(--green-deep); font-size: .8rem; cursor: pointer; line-height: 1; }
 .ayah-play:hover, .ayah-play.playing { background: var(--gold); color: #fff; }
+.ayah-play.ex { width: 24px; height: 24px; margin-inline-start: 3px; font-size: .62rem; border-width: 1px; opacity: .85; }
+.ayah-play.ex:hover, .ayah-play.ex.playing { opacity: 1; }
 
 /* الشاشات الصغيرة جدًا (آيفون SE وأندرويد 360): كل الهيدر لازم يبان، وزرار المنيو أهمهم */
 @media (max-width: 400px) {
@@ -1149,3 +1151,8 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
 @media (max-width: 600px) { .pk-overview { padding: 18px 16px; border-radius: 22px; } .pk-top { padding: 16px; } .pk-sum, .pk-secs, .pk-chips, .pk-tip { margin-inline: 16px; } .pk-foot { padding: 16px; } }
 /* لو الكارت كله فورم أو كارت جاهز (زي اختبار المستوى) مانحطش كارت جوه كارت */
 .pcard:has(> form:only-child), .pcard:has(> .form-card:only-child), .pcard:has(> .pkg:only-child) { background: none; border: 0; padding: 0; box-shadow: none; }
+
+/* «الآية دي في أنهي سورة؟» في صفحة الآية (عربي وإنجليزي) */
+.where-box { margin: 20px 0 0; padding: 16px 18px; border-radius: 22px; border: 2px solid #dfe7ff; background: #f5f7ff; }
+.where-box h2 { font-size: 1.08rem; margin: 0 0 6px; line-height: 1.7; }
+.where-box p { margin: 0; line-height: 1.9; }

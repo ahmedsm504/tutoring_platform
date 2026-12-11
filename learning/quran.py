@@ -1,6 +1,7 @@
 """نص المصحف (الرسم العثماني - موسوعة القرآن الكريم QuranEnc، رخصة CC BY-SA 4.0)
 محفوظ كملفات JSON في static/quran، وبنقراه هنا مرة واحدة ونخليه في الذاكرة."""
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -171,3 +172,95 @@ def kids_articles():
                     data[hit[0]] = (reverse('blog_detail', args=[slug]) + f'#{sid}', f'سورة {hit[1]} للأطفال')
         cache.set(key, data, 6 * 3600)
     return data
+
+
+# ---------------------------------------------------------------- أمثلة الكلمات في المقالات
+# الأمثلة اللي من غير مرجع زي ﴿نُوحِيهَآ﴾ في مقالات التجويد: بنلاقي أول آية فيها المثال ده بالظبط،
+# عشان زرار ▶ يسمّع الآية اللي فيها المثال (core/templatetags/content_tags.ayah_audio).
+# الكلمة الواحدة لازم تطابق بالتشكيل وعلامات الضبط (عشان «خَوۡفٍۭ» مثال الإقلاب مايتلخبطش مع «خَوۡفٌ عَلَيۡهِمۡ»)،
+# والعبارة اللي فيها كلمتين أو أكتر ممكن تطابق بالحروف بس (اختلاف شكل التنوين مثلًا مش بيغيّر الحكم).
+_WAQF = re.compile('[ۖ-ۜ۞۩]')
+_DIAC = re.compile('[ؐ-ًؚ-ٰٟۖ-ۭـ࣓-ࣿ]')
+_SKEL = (('ٱ', 'ا'), ('أ', 'ا'), ('إ', 'ا'), ('آ', 'ا'), ('ى', 'ي'), ('ة', 'ه'), ('ؤ', 'و'), ('ئ', 'ي'), ('ء', ''))
+
+
+def _exact_form(t):
+    import unicodedata
+    return re.sub(r'\s+', ' ', _WAQF.sub('', unicodedata.normalize('NFD', t))).strip()
+
+
+def _skeleton(t):
+    import unicodedata
+    t = _DIAC.sub('', unicodedata.normalize('NFD', t))
+    for a, b in _SKEL:
+        t = t.replace(a, b)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+@lru_cache(maxsize=1)
+def _corpus():
+    exact, skel, starts_e, starts_s, keys = [], [], [], [], []
+    pe = ps = 0
+    for m in index():
+        for a, text in verses(m['id'], 1, m['count']):
+            e, s = f' {_exact_form(text)} ', f' {_skeleton(text)} '
+            starts_e.append(pe); starts_s.append(ps); keys.append((m['id'], a))
+            exact.append(e); skel.append(s)
+            pe += len(e) + 1; ps += len(s) + 1
+    return '\n'.join(exact), '\n'.join(skel), starts_e, starts_s, keys
+
+
+@lru_cache(maxsize=20000)
+def locate_example(phrase):
+    """(سورة، آية) لأول آية فيها المثال ده، أو None"""
+    import bisect
+    e = _exact_form(phrase or '')
+    if len(_skeleton(e).replace(' ', '')) < 2:
+        return None
+    ce, cs, se, ss, keys = _corpus()
+    for probe in (f' {e} ', f' {e}'):  # كلمة كاملة الأول، وبعدين أول الكلمة
+        i = ce.find(probe)
+        if i >= 0:
+            return keys[bisect.bisect_right(se, i) - 1]
+    s = _skeleton(e)
+    if ' ' in s:  # عبارة من كلمتين أو أكتر: المطابقة بالحروف كفاية
+        i = cs.find(f' {s} ')
+        if i >= 0:
+            return keys[bisect.bisect_right(ss, i) - 1]
+    return None
+
+
+@lru_cache(maxsize=1)
+def _same_text():
+    """{نص الآية من غير علامات الوقف: [(سورة، آية)...]} للآيات اللي بتتكرر بنفس النص"""
+    groups = {}
+    for m in index():
+        for a, text in verses(m['id'], 1, m['count']):
+            groups.setdefault(_exact_form(text), []).append((m['id'], a))
+    return {k: v for k, v in groups.items() if len(v) > 1}
+
+
+def repeats(s, a):
+    """الآيات التانية اللي نصها هو نص الآية دي بالظبط (زي «فبأي آلاء ربكما تكذبان»)، مرتبة بترتيب المصحف"""
+    text = _exact_form(dict(verses(s, a, a))[a])
+    return [x for x in _same_text().get(text, []) if x != (s, a)]
+
+
+def where_label(s, a, lang='ar'):
+    """«الآية دي في أنهي سورة؟»: نص الإجابة + أماكن تكرارها، لصفحة الآية بالعربي والإنجليزي"""
+    rep = repeats(s, a)
+    by_surah = {}
+    for s2, a2 in [(s, a)] + rep:
+        by_surah.setdefault(s2, []).append(a2)
+    parts = []
+    for s2, ayat in sorted(by_surah.items()):
+        ayat = sorted(ayat)
+        if lang == 'en':
+            from core.en_content import SURAH_EN
+            parts.append(f"Surah {SURAH_EN[s2 - 1][0]} ({s2}): verse{'s' if len(ayat) > 1 else ''} "
+                         + ', '.join(map(str, ayat)))
+        else:
+            parts.append(f"سورة {surah_name(s2)}: {'الآيات' if len(ayat) > 1 else 'الآية'} " + '، '.join(map(str, ayat)))
+    n = len(rep) + 1
+    times_ar = 'مرتين' if n == 2 else (f'{n} مرات' if 3 <= n <= 10 else f'{n} مرة')
+    return {'repeats': len(rep), 'total': n, 'times_ar': times_ar, 'places': parts}
