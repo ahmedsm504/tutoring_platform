@@ -11,6 +11,16 @@
     <div class="step-num" style="width:76px; height:76px; font-size:2rem;" aria-hidden="true">✓</div>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);">We have received your booking</h1>
     <p style="color:var(--muted); font-size:1.1rem;">Thank you for registering with Al-Agmi Quran Academy. We will contact you soon, God willing.</p>
+    {% if request.session.signup_booking and not user.is_authenticated %}
+    <div class="signup-cta">
+      <span class="signup-cta-ico" aria-hidden="true">🎓</span>
+      <div>
+        <h2>Complete your registration and open your account now</h2>
+        <p>One minute: the student’s details and the days and time that suit you. Your account opens straight away, so you can follow your classes and message your teacher.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href="{% url 'en_student_signup' %}">Complete registration →</a>
+    </div>
+    {% endif %}
     <ol class="steps" style="text-align:left; margin:40px 0;">
       <li><span class="step-num" aria-hidden="true">1</span><h3>We review your details</h3><p>Your request has arrived.</p></li>
       <li><span class="step-num" aria-hidden="true">2</span><h3>A supervisor contacts you</h3><p>Within 24 hours.</p></li>

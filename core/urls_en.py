@@ -5,6 +5,7 @@ from learning import views as lv
 from learning import views_en_quran as eq
 from learning import views_planner as vp
 
+from . import signup_views
 from . import views_en as v
 
 # النسخة الإنجليزية من الصفحات العامة: /en/...
@@ -16,6 +17,7 @@ urlpatterns = [
     path('online-quran-classes/<slug:slug>/', v.country, name='en_country_page'),
     path('contact/', v.contact, name='en_contact'),
     path('contact/thank-you/', v.thank_you, name='en_thank_you'),
+    path('register/complete/', signup_views.signup_page_en, name='en_student_signup'),
     path('quality-standards/', v.quality_standards, name='en_quality_standards'),
     path('privacy-policy/', v.privacy, name='en_privacy'),
     path('terms/', v.terms, name='en_terms'),
