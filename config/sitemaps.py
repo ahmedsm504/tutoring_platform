@@ -46,6 +46,7 @@ class StaticViewSitemap(Sitemap):
     PAGES = [
         ('home', 1.0, 'daily'),
         ('pricing', 0.9, 'weekly'),
+        ('tajweed_charts', 0.8, 'monthly'),
         ('countries', 0.7, 'monthly'),
         ('level_test', 0.7, 'monthly'),
         ('ramadan', 0.8, 'weekly'),

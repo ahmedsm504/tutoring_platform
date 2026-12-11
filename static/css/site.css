@@ -444,7 +444,7 @@ p { margin: 0 0 1em; }
 .lightbox.open { display: flex; }
 .lightbox img { max-height: 88vh; border-radius: 10px; }
 .lightbox button { position: absolute; top: 18px; left: 18px; }
-.progress { position: fixed; top: 0; right: 0; height: 3px; background: var(--gold); width: 0; z-index: 150; }
+.progress { position: fixed; top: 0; right: 0; height: 3px; background: var(--gold); width: 100%; transform: scaleX(0); transform-origin: right; z-index: 150; pointer-events: none; }
 .inline-cta { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--green-tint); border-radius: var(--radius-lg); padding: 22px 26px; margin: 40px 0; }
 .inline-cta p { margin: 0; font-weight: 600; color: var(--green-deep); font-size: 1.08rem; }
 .qlist { list-style: none; padding: 0; margin: 0; }
@@ -587,7 +587,7 @@ html[dir="ltr"] .field .req { margin-right: 0; margin-left: 3px; }
 html[dir="ltr"] .fab-wa { left: auto; right: 18px; padding: 12px 14px 12px 18px; }
 html[dir="ltr"] .video-facade .play svg { margin-right: 0; margin-left: 4px; }
 html[dir="ltr"] .share strong { margin-left: 0; margin-right: 6px; }
-html[dir="ltr"] .progress { right: auto; left: 0; }
+html[dir="ltr"] .progress { right: auto; left: 0; transform-origin: left; }
 @media (max-width: 1180px) { html[dir="ltr"] .nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); } }
 html[dir="ltr"] .sname-en { font-family: var(--font-body); font-size: 1.05rem; font-weight: 600; display: block; }
 
@@ -878,7 +878,7 @@ body { background: #f6f7ff; }
 .hero h1 .hl::after { content: ""; position: absolute; z-index: -1; inset-inline: -6px; bottom: .1em; height: .42em; border-radius: 999px; background: #ff6b9a; opacity: .85; transform: rotate(-1.5deg); }
 .hero-facts li { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); padding: 6px 14px; border-radius: 999px; }
 .hero-deco { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.hero-deco span { position: absolute; font-size: 28px; filter: drop-shadow(0 6px 10px rgba(10, 18, 60, .25)); animation: joy-float 6s ease-in-out infinite; }
+.hero-deco span { position: absolute; font-size: 28px; filter: drop-shadow(0 6px 10px rgba(10, 18, 60, .25)); animation: joy-float 6s ease-in-out 2; }
 .hero-deco span:nth-child(1) { top: 12%; inset-inline-start: 3%; font-size: 30px; }
 .hero-deco span:nth-child(2) { top: 8%; inset-inline-start: 46%; font-size: 34px; animation-delay: -1.5s; }
 .hero-deco span:nth-child(3) { bottom: 26%; inset-inline-start: 6%; font-size: 22px; animation-delay: -3s; }
@@ -888,7 +888,7 @@ body { background: #f6f7ff; }
 @keyframes joy-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(6deg); } }
 .mushaf-frame { box-shadow: 0 10px 0 rgba(10, 18, 60, .18), 0 30px 60px -20px rgba(10, 18, 60, .5); }
 
-/* ---- عناوين الأقسام: إيموجي + خط متموج بألوان قوس قزح ---- */
+/* ---- عناوين الأقسام: إيموجي + خط متموج بألوان مختلفة ---- */
 .section-head h2::before { content: "⭐"; margin-inline-end: .3em; font-size: .9em; }
 #steps-title::before { content: "🧭"; } #programs-title::before { content: "🎒"; } #features-title::before { content: "💖"; }
 #reviews-title::before { content: "💬"; } #faq-title::before { content: "🤔"; } #videos-title::before, #tools-title::before { content: none; }
@@ -1156,3 +1156,17 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
 .where-box { margin: 20px 0 0; padding: 16px 18px; border-radius: 22px; border: 2px solid #dfe7ff; background: #f5f7ff; }
 .where-box h2 { font-size: 1.08rem; margin: 0 0 6px; line-height: 1.7; }
 .where-box p { margin: 0; line-height: 1.9; }
+
+/* ---- السرعة على الموبايل: الأقسام اللي تحت أول شاشة والفوتر المتصفح مبيرسمهمش لحد ما الزائر يقرب منهم،
+   فالصفحة بتفتح أسرع واللمس بيستجيب أسرع (INP). الطول التقديري بيتحفظ بعد أول رسم (auto). ---- */
+/* بس للأقسام اللي معلّمة cv (الرئيسية) والفوتر: مفيهمش عناصر position: fixed (الاحتواء بيخليها تتحسب من القسم مش من الشاشة) */
+.cv, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+.programs .prog-kw { display: inline-block; margin-top: 6px; font-size: .88rem; font-weight: 700; color: var(--green-deep); text-decoration: underline; text-underline-offset: 3px; }
+/* ---- صفحة جداول التجويد للطباعة ---- */
+.charts-dl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+.charts-dl p { margin: 0; }
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+.chart-card h2 { font-size: 1.2rem; margin: 0 0 12px; }
+.chart-card img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); display: block; }
+.chart-card p { margin: 12px 0 0; }
+.chart-links { font-size: .95rem; }

@@ -339,9 +339,14 @@
 <script src="{% static 'js/hifz-quiz.js' %}" defer></script>{% endif %}
 <script>
 (function(){
-  var bar = document.getElementById('progress');
-  function upd(){ var h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; }
-  addEventListener('scroll', upd, {passive: true}); upd();
+  /* شريط القراءة: طول الصفحة بيتقاس بس لما يتغير (مش مع كل سكرول)، والرسم مرة واحدة في كل فريم بـ transform
+     (قراءة scrollHeight بعد تغيير العرض مع كل سكرول كانت بتجبر المتصفح يعيد حساب الصفحة كلها: forced reflow) */
+  var bar = document.getElementById('progress'), max = 0, ticking = false;
+  function measure(){ max = document.documentElement.scrollHeight - innerHeight; }
+  function paint(){ ticking = false; bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')'; }
+  addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(paint); } }, {passive: true});
+  if('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body); else addEventListener('resize', measure);
+  requestAnimationFrame(function(){ measure(); paint(); });
   document.querySelectorAll('[data-cta]').forEach(function(a){ a.addEventListener('click', function(){ if(window.gtag) gtag('event', 'blog_cta_click', {position: a.dataset.cta, page: location.pathname}); }); });
   var c = document.getElementById('copy-link');
   if(c) c.addEventListener('click', function(){ navigator.clipboard && navigator.clipboard.writeText(c.dataset.url).then(function(){ c.textContent = c.dataset.done; setTimeout(function(){ c.textContent = c.dataset.label; }, 2000); }); });

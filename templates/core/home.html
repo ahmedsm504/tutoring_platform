@@ -78,20 +78,21 @@
   </div>
 </section>
 
-<section class="section band" aria-labelledby="programs-title">
+<section class="cv section band" aria-labelledby="programs-title">
   <div class="container">
     <div class="section-head">
       <h2 id="programs-title">برامج لكل عمر ومستوى</h2>
       <p>كل البرامج حصص فردية أونلاين، وتختار عدد الحصص ومدتها حسب وقتك.</p>
     </div>
     <ul class="programs">
-      {% for p in programs %}
+      {% for p, kw in home_programs %}
       <li>
         <span class="prog-emoji" aria-hidden="true">{{ p.emoji }}</span>
         <div>
           <span class="prog-kind">{{ p.kind }}</span>
-          <h3><a href="{% url 'pricing' %}#{{ p.slug }}">{{ p.name }}</a></h3>
+          <h3><a href="{% if kw %}{% url 'program_page' p.slug %}{% else %}{% url 'pricing' %}#{{ p.slug }}{% endif %}">{{ p.name }}</a></h3>
           <p class="prog-aud">{{ p.audience }}</p>
+          {% if kw %}<a class="prog-kw" href="{% url 'program_page' p.slug %}">{{ kw }} ←</a>{% endif %}
         </div>
       </li>
       {% endfor %}
@@ -103,7 +104,7 @@
   </div>
 </section>
 
-<section class="section" aria-labelledby="features-title">
+<section class="cv section" aria-labelledby="features-title">
   <div class="container">
     <div class="section-head">
       <h2 id="features-title">ليه أولياء الأمور بيختارونا</h2>
@@ -116,7 +117,7 @@
   </div>
 </section>
 
-<section class="section" aria-labelledby="reviews-title">
+<section class="cv section" aria-labelledby="reviews-title">
   <div class="container">
     <div class="row-head">
       <div class="section-head">
@@ -136,7 +137,7 @@
   </div>
 </section>
 
-<section class="container" aria-labelledby="offer-title">
+<section class="cv container" aria-labelledby="offer-title">
   <div class="offer">
     <div class="offer-badge">مجانًا<small>أول حلقة</small></div>
     <div>
@@ -147,7 +148,7 @@
   </div>
 </section>
 
-<section class="section band" aria-labelledby="faq-title">
+<section class="cv section band" aria-labelledby="faq-title">
   <div class="container">
     <div class="section-head center"><h2 id="faq-title">أسئلة بتتكرر</h2></div>
     <div class="faq">
@@ -158,7 +159,7 @@
   </div>
 </section>
 
-<section class="section tools-home" aria-labelledby="tools-title">
+<section class="cv section tools-home" aria-labelledby="tools-title">
   <div class="container">
     <div class="section-head center"><h2 id="tools-title">🎁 أدوات ومسابقات مجانية للعيلة كلها</h2>
       <p>اتعلّم التجويد، وسمّع حفظك بصوتك، وخلّي ولادك يحبوا حكايات القرآن. كله مجاني ومن غير تسجيل.</p></div>
@@ -184,7 +185,7 @@
 </section>
 
 {% if latest_videos %}
-<section class="section band" aria-labelledby="videos-title">
+<section class="cv section band" aria-labelledby="videos-title">
   <div class="container">
     <div class="row-head">
       <div class="section-head"><h2 id="videos-title">🎬 أحدث الفيديوهات</h2><p>دروس ومقاطع قصيرة من معلماتنا، تتفرج عليها مجانًا.</p></div>
@@ -196,7 +197,7 @@
 </section>
 {% endif %}
 
-<section class="section" aria-labelledby="learn-title">
+<section class="cv section" aria-labelledby="learn-title">
   <div class="container">
     <div class="row-head">
       <div class="section-head">
@@ -209,7 +210,7 @@
   </div>
 </section>
 
-<section class="section cta" aria-labelledby="cta-title">
+<section class="cv section cta" aria-labelledby="cta-title">
   <div class="container">
     <h2 id="cta-title">جاهز تبدأ رحلتك مع القرآن؟</h2>
     <p>احجز الحلقة التجريبية المجانية، وهنتواصل معاك خلال 24 ساعة نحدد الموعد.</p>

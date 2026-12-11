@@ -104,7 +104,12 @@ def home(request):
     from blog.models import Post
     latest = (Post.objects.indexable().select_related('category')
               .order_by('-is_featured', '-published_at')[:3])
+    from .program_pages import PAGES
+    # كل كارت برنامج بيشاور على صفحته بكلمة البحث بتاعها («تحفيظ القرآن للأطفال أونلاين»...): الرئيسية أقوى صفحة
+    # في الموقع، والروابط دي بتعرّف جوجل إن صفحات البرامج هي المقصودة بالكلمات دي
+    home_programs = [(p, PAGES[p['slug']]['keyword'] if p['slug'] in PAGES else '') for p in sc.PROGRAMS]
     return render(request, 'core/home.html', _public_ctx(
+        home_programs=home_programs,
         faq_ldjson=json.dumps(sc.faq_schema(), ensure_ascii=False).replace('<', '\\u003c'),
         latest_posts=latest,
         latest_videos=_latest_videos(),
@@ -140,23 +145,20 @@ def contact(request):
 
 
 def pricing(request):
-    from . import geo
     from . import site_content as sc
-    from .pricing import context as pricing_context
-    # الأسعار مش بتتعرض خالص، فصفحة الباقات بقت واحدة للكل (مفيش تحويل لصفحة البلد)
+    # الأسعار مش بتتعرض خالص، فصفحة الباقات واحدة للكل: مبتسألش عن بلد الزائر، فبتتخزن على Cloudflare
+    # وتفتح أسرع (كانت private عشان العملة)
     site = settings.CANONICAL_URL.rstrip('/')
-    return geo.private(render(request, 'core/pricing.html', _public_ctx(
+    return render(request, 'core/pricing.html', _public_ctx(
         courses_ldjson=json.dumps(sc.courses_schema(site), ensure_ascii=False).replace('<', '\\u003c'),
-        **pricing_context(geo.price_code(request)),
         program_pages=list(__import__('core.program_pages', fromlist=['PAGES']).PAGES),
-    )))
+    ))
 
 
 def program_page(request, slug):
     from django.http import Http404
     from . import site_content as sc
     from .program_pages import PAGES
-    from .pricing import context as pricing_context
     page = PAGES.get(slug)
     prog = next((p for p in sc.PROGRAMS if p['slug'] == slug), None)
     if not page or not prog:
@@ -166,9 +168,8 @@ def program_page(request, slug):
     related = [p for p in Post.objects.indexable().select_related('category').order_by('-created_at')[:600]
                if topic_for(p) == page['topic']][:8]
     others = [(s, PAGES[s]['h1']) for s in PAGES if s != slug]
-    from . import geo
-    return geo.private(render(request, 'core/program.html', _public_ctx(
-        page=page, prog=prog, related=related, others=others, **pricing_context(geo.price_code(request)))))
+    # من غير أسعار: الصفحة واحدة لكل الزوار، فبتتخزن على Cloudflare (أهم صفحات الحجز تفتح أسرع)
+    return render(request, 'core/program.html', _public_ctx(page=page, prog=prog, related=related, others=others))
 
 
 def level_test(request):
@@ -2750,6 +2751,23 @@ def revoke_student_login(request, student_id):
         old.save(update_fields=['is_active'])
         messages.success(request, f'تم إلغاء حساب "{student.name}".')
     return redirect('student_detail', student_id=student.id)
+
+
+TAJWEED_CHARTS = [
+    # (ملف، عنوان، وصف قصير، [(رابط الشرح، نصه)])
+    ('madd', 'جدول أنواع المدود وعدد حركاتها', 'كل أنواع المد برواية حفص: الطبيعي والمتصل والمنفصل والعارض واللين واللازم والبدل والفرق والتمكين، مع مثال لكل نوع.',
+     [('/blog/madd-types-tajweed/', 'شرح أنواع المدود بالأمثلة'), ('/blog/madd-al-badal/', 'مد البدل'), ('/blog/madd-farq-and-tamkin/', 'مد الفرق والتمكين')]),
+    ('noon', 'جدول أحكام النون الساكنة والتنوين', 'الإظهار الحلقي، والإدغام بغنة وبغير غنة، والإقلاب، والإخفاء الحقيقي بحروفه الخمسة عشر وبيت «صف ذا ثنا».',
+     [('/blog/noon-sakinah-tanween-rules/', 'شرح أحكام النون الساكنة والتنوين'), ('/blog/idgham-with-and-without-ghunnah/', 'الإدغام بغنة وبغير غنة')]),
+    ('meem', 'جدول الميم الساكنة والقلقلة والتفخيم', 'أحكام الميم الساكنة الثلاثة، ومراتب القلقلة «قطب جد»، وحروف الاستعلاء «خص ضغط قظ».',
+     [('/blog/meem-sakinah-rules/', 'أحكام الميم الساكنة'), ('/blog/qalqalah-rules/', 'مراتب القلقلة'), ('/blog/istila-and-istifal-letters/', 'حروف الاستعلاء والاستفال')]),
+]
+
+
+def tajweed_charts(request):
+    """جداول تجويد جاهزة للطباعة والمشاركة (صور + PDF) عليها اسم الموقع ورابطه: الناس بتشاركها في جروبات التحفيظ
+    والمدارس، وأي موقع ينشرها بيحط رابط للصفحة دي"""
+    return render(request, 'core/tajweed_charts.html', {'charts': TAJWEED_CHARTS})
 
 
 def free_tools(request):

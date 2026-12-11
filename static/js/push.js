@@ -122,9 +122,16 @@ function askEveryone() {
     document.body.appendChild(box);
     requestAnimationFrame(() => box.classList.add('on'));
   }
+  // طول الصفحة بيتقاس مرة وبعدين لما الشاشة تتغير بس، مش مع كل سكرول (قراءته كل مرة بتبطّأ التفاعل على الموبايل)
+  let maxH = 0;
+  const measure = () => { maxH = document.documentElement.scrollHeight - innerHeight; };
+  window.addEventListener('resize', measure, { passive: true });
   function onScroll() {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    if (h > 0 && scrollY / h > 0.35) show();
+    if (!maxH) measure();
+    if (maxH > 0 && scrollY / maxH > 0.35) {
+      window.removeEventListener('scroll', onScroll);
+      show();
+    }
   }
   setTimeout(() => {
     window.addEventListener('scroll', onScroll, { passive: true });

@@ -47,14 +47,11 @@ def _votd():
 
 
 def pricing(request):
-    from core import geo
-    from core.pricing import context as pricing_ctx
-    # No prices on the site any more, so the programmes page is the same for everyone
+    # No prices on the site any more, so the programmes page is the same for everyone (and cached on Cloudflare)
     site = settings.CANONICAL_URL.rstrip('/')
-    return geo.private(render(request, 'en/pricing.html', {
+    return render(request, 'en/pricing.html', {
         'programs': en.PROGRAMS, 'courses_ldjson': _ld(en.courses_schema(site)),
-        **pricing_ctx(geo.price_code(request), en=True),
-    }))
+    })
 
 
 def about(request):

@@ -19,11 +19,10 @@ def home(request):
 
 
 def pricing(request):
-    from core import geo
-    from core.pricing import context as pricing_ctx
+    # Sans prix : la page est la même pour tous, donc mise en cache sur Cloudflare
     site = settings.CANONICAL_URL.rstrip('/')
-    return geo.private(render(request, 'fr/pricing.html', {
-        'programs': fr.PROGRAMS, 'courses_ldjson': _ld(fr.courses_schema(site)), **pricing_ctx(geo.price_code(request), en=True)}))
+    return render(request, 'fr/pricing.html', {
+        'programs': fr.PROGRAMS, 'courses_ldjson': _ld(fr.courses_schema(site))})
 
 
 def about(request):

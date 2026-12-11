@@ -627,7 +627,7 @@ class QuestionBankTests(TestCase):
         for t in qbank.topics():
             self.assertContains(r, t['url'])
             page = self.client.get(t['url'])
-            self.assertContains(page, '"@type":"Quiz"')
+            self.assertNotContains(page, '"@type":"Quiz"')  # جوجل وقف دعم «التمارين التطبيقية»
             self.assertContains(page, 'class="qb-q"', count=t['count'])
             self.assertContains(page, f'href="https://alagme.com{t["url"]}"')
             self.assertIn(f'https://alagme.com{t["url"]}</loc>', sitemap)
@@ -761,7 +761,7 @@ class EnglishQuestionBankTests(TestCase):
         sitemap = self.client.get('/sitemap.xml').content.decode()
         for t in qbank.topics('en'):
             page = self.client.get(t['url'])
-            self.assertContains(page, '"@type":"Quiz"')
+            self.assertNotContains(page, '"@type":"Quiz"')  # جوجل وقف دعم «التمارين التطبيقية»
             self.assertContains(page, 'class="qb-q"', count=t['count'])
             self.assertIn(f'https://alagme.com{t["url"]}</loc>', sitemap)
             if t['slug'] in qbank.by_slug('ar'):

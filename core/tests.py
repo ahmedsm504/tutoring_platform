@@ -3016,7 +3016,8 @@ class EdgeCacheTests(TestCase):
 
     def test_public_pages_are_cacheable_without_cookies(self):
         p = self._post()
-        for url in ('/quran/2/255/', f'/blog/{p.slug}/', '/adhkar/morning/', '/'):
+        for url in ('/quran/2/255/', f'/blog/{p.slug}/', '/adhkar/morning/', '/', '/pricing/', '/programs/nourania/',
+                    '/en/pricing/', '/fr/programmes/', '/online-quran/'):
             r = self.client.get(url, HTTP_USER_AGENT=self.UA)
             self.assertEqual(r.status_code, 200, url)
             self.assertFalse(r.cookies, url)
@@ -3030,7 +3031,8 @@ class EdgeCacheTests(TestCase):
         self._post()
         self.assertNotIn('public', self.client.get('/contact/').get('Cache-Control', ''))
         self.assertNotIn('public', self.client.get('/admin/login/').get('Cache-Control', ''))
-        self.assertNotIn('public', self.client.get('/pricing/', HTTP_USER_AGENT=self.UA).get('Cache-Control', ''))
+        # صفحة البلد بتحوّل الزائر لصفحة بلده: متتخزنش
+        self.assertNotIn('public', self.client.get('/online-quran/egypt/', HTTP_USER_AGENT=self.UA).get('Cache-Control', ''))
         self.client.cookies['sessionid'] = 'x'
         self.assertNotIn('public', self.client.get('/quran/2/255/').get('Cache-Control', ''))
         del self.client.cookies['sessionid']
@@ -3790,3 +3792,38 @@ class SeoAnswersTests(TestCase):
         if q:
             self.assertIn('Which surah repeats the verse', q.content)
             self.assertLessEqual(len(q.meta_description), 160)
+
+
+class TopPagesSeoTests(TestCase):
+    """تقرير «فرص الصفحة الأولى» (ديسمبر 2026): عناوين أقصر، وإجابة مباشرة، وروابط داخلية، وجداول تجويد للمشاركة،
+    وروابط صفحات البرامج بكلمات البحث بتاعتها"""
+
+    def test_short_titles_and_direct_answers(self):
+        from blog.models import Post
+        p = Post.objects.get(slug='madd-types-tajweed')
+        self.assertEqual(p.serp_title, 'أنواع المدود في التجويد بالأمثلة وعدد حركات كل نوع')
+        self.assertTrue(p.content.startswith('> **الجواب المختصر:**'))
+        self.assertIn('/tajweed-charts/#madd', p.content)
+        r = self.client.get('/blog/madd-types-tajweed/')
+        self.assertContains(r, '<title>أنواع المدود في التجويد بالأمثلة وعدد حركات كل نوع</title>', html=False)
+        self.assertContains(r, '<blockquote><strong>الجواب المختصر:</strong>')
+        for slug in ('why-yunus-called-dhun-nun', 'maliyah-halak', 'between-anfal-and-tawbah', 'rawm-ishmam-waqf-guide'):
+            self.assertLessEqual(len(Post.objects.get(slug=slug).serp_title), 62, slug)
+            linked = Post.objects.filter(content__contains=f'/blog/{slug}/').exclude(slug=slug).count()
+            self.assertGreaterEqual(linked, 4, slug)
+
+    def test_tajweed_charts_page(self):
+        r = self.client.get('/tajweed-charts/')
+        self.assertNotIn('X-Robots-Tag', r)
+        self.assertContains(r, 'charts/tajweed-charts-alagme')
+        for k in ('madd', 'noon', 'meem'):
+            self.assertContains(r, f'charts/tajweed-{k}')
+        self.assertIn('https://alagme.com/tajweed-charts/</loc>', self.client.get('/sitemap.xml').content.decode())
+        self.assertContains(self.client.get('/free-tools/'), '/tajweed-charts/')
+
+    def test_program_pages_get_keyword_links(self):
+        r = self.client.get('/')
+        self.assertContains(r, 'href="/programs/nourania/">تحفيظ القرآن للأطفال أونلاين ←</a>')
+        from blog.cta import TOPICS
+        self.assertIn('تحفيظ القرآن للأطفال أونلاين', TOPICS['kids']['ar'][2])
+        self.assertIn('تعليم التجويد أونلاين', TOPICS['tajweed']['ar'][2])
