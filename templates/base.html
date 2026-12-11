@@ -216,94 +216,111 @@
 
     {% if LANG == 'fr' %}{% include 'fr/_footer.html' %}{% elif LANG == 'en' %}{% include 'en/_footer.html' %}{% else %}
     <footer class="site-footer">
-      <div class="container footer-inner">
+      <div class="container footer-top">
         <div class="footer-brand">
           <a class="brand" href="{% url 'home' %}">
             <img src="{% static 'images/logo.jpeg' %}" alt="" width="46" height="46" loading="lazy">
             <span class="brand-name">مؤسسة العجمي<small>لتحفيظ القرآن الكريم أونلاين</small></span>
           </a>
           <p>حصص فردية لتحفيظ القرآن الكريم وتعليم التجويد عن بُعد، لطلاب من كل الدول والأعمار.</p>
-          <div class="socials">
-            <a href="https://www.facebook.com/profile.php?id=61587497605651" target="_blank" rel="me noopener">فيسبوك</a>
-            <a href="https://www.instagram.com/ala.gme/" target="_blank" rel="me noopener">إنستجرام</a>
-            <a href="https://youtube.com/@alagme-c5h" target="_blank" rel="me noopener">يوتيوب</a>
-            <a href="https://www.tiktok.com/@alagme_12" target="_blank" rel="me noopener">تيك توك</a>
-            <a href="https://x.com/alagme_12" target="_blank" rel="me noopener">إكس</a>
-          </div>
         </div>
-        <div>
-          <h2>البرامج</h2>
+        <ul class="footer-contact">
+          <li><a href="tel:+201044568181" dir="ltr">📞 +20 104 456 8181</a></li>
+          <li><a href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">💬 واتساب المنصة</a></li>
+          <li>🕘 السبت – الخميس، 9 صباحًا – 12 منتصف الليل</li>
+        </ul>
+        <div class="socials">
+          <a href="https://www.facebook.com/profile.php?id=61587497605651" target="_blank" rel="me noopener">فيسبوك</a>
+          <a href="https://www.instagram.com/ala.gme/" target="_blank" rel="me noopener">إنستجرام</a>
+          <a href="https://youtube.com/@alagme-c5h" target="_blank" rel="me noopener">يوتيوب</a>
+          <a href="https://www.tiktok.com/@alagme_12" target="_blank" rel="me noopener">تيك توك</a>
+          <a href="https://x.com/alagme_12" target="_blank" rel="me noopener">إكس</a>
+        </div>
+      </div>
+      <nav class="container footer-links" aria-label="روابط الموقع">
+        <details class="fgroup" open>
+          <summary><h2>📚 البرامج</h2></summary>
           <ul>
             <li><a href="{% url 'program_page' 'nourania' %}">تحفيظ القرآن للأطفال</a></li>
             <li><a href="{% url 'program_page' 'himma' %}">تحفيظ القرآن للمراهقين (10–15)</a></li>
             <li><a href="{% url 'program_page' 'sufaraa' %}">تحفيظ القرآن للكبار</a></li>
             <li><a href="{% url 'program_page' 'ghiras' %}">تعليم التجويد وتصحيح التلاوة</a></li>
-            <li><a href="{% url 'tajweed_course' %}">كورس تجويد مجاني في 30 يوم بشهادة</a></li>
-            <li><a href="{% url 'courses_index' %}">كورسات مجانية: نور البيان وحفظ جزء عم والمزيد</a></li>
+            <li><a href="{% url 'pricing' %}#nour-albayan">دورة نور البيان</a></li>
+            <li><a href="{% url 'tajweed_course' %}">كورس تجويد مجاني بشهادة</a></li>
+            <li><a href="{% url 'courses_index' %}">كورسات مجانية: نور البيان وجزء عم</a></li>
             <li><a href="{% url 'countries' %}">تحفيظ القرآن حسب الدولة</a></li>
             <li><a href="{% url 'level_test' %}">اختبار تحديد المستوى</a></li>
-            <li><a href="{% url 'pricing' %}#nour-albayan">دورة نور البيان</a></li>
           </ul>
-        </div>
-        <div>
-          <h2>المنصة</h2>
+        </details>
+        <details class="fgroup" open>
+          <summary><h2>📖 القرآن الكريم</h2></summary>
           <ul>
-            <li><a href="{% url 'about' %}">من نحن</a></li>
-            <li><a href="{% url 'quality_standards' %}">مواثيق الجودة</a></li>
             <li><a href="{% url 'quran_index' %}">القرآن الكريم مكتوب واستماع</a></li>
-            <li><a href="{% url 'quran_search' %}">ابحث عن آية بكلمة وتفسيرها</a></li>
+            <li><a href="{% url 'quran_search' %}">ابحث عن آية بكلمة</a></li>
+            <li><a href="{% url 'quran_pages' %}">المصحف صفحة صفحة</a></li>
             <li><a href="{% url 'quran_juz_index' %}">أجزاء القرآن مكتوبة</a></li>
             <li><a href="{% url 'quran_tafsir_index' %}">تفسير القرآن الميسر</a></li>
             <li><a href="{% url 'quran_topics' %}">آيات حسب الموضوع</a></li>
-            <li><a href="{% url 'quran_pages' %}">المصحف صفحة صفحة</a></li>
-            <li><a href="{% url 'adhkar_index' %}">أذكار الصباح والمساء والنوم 📿</a></li>
-            <li><a href="{% url 'asma_allah' %}">أسماء الله الحسنى ومعانيها</a></li>
-            <li><a href="{% url 'quran_tracker' %}">متابعة حفظ القرآن</a></li>
-            <li><a href="{% url 'quran_review' %}">راجع إيه النهارده؟ ورد المراجعة</a></li>
+            <li><a href="{% url 'adhkar_index' %}">أذكار الصباح والمساء 📿</a></li>
+            <li><a href="{% url 'asma_allah' %}">أسماء الله الحسنى</a></li>
+          </ul>
+        </details>
+        <details class="fgroup" open>
+          <summary><h2>🧠 أدوات الحفظ</h2></summary>
+          <ul>
+            <li><a href="{% url 'free_tools' %}"><strong>🎁 كل الأدوات المجانية</strong></a></li>
             <li><a href="{% url 'quran_tasmee' %}">تسميع القرآن بالصوت</a></li>
+            <li><a href="{% url 'quran_tracker' %}">متابعة حفظ القرآن</a></li>
+            <li><a href="{% url 'quran_review' %}">ورد المراجعة اليومي</a></li>
+            <li><a href="{% url 'hifz_planner' %}">خطة حفظ القرآن</a></li>
+            <li><a href="{% url 'surah_hifz_index' %}">طريقة حفظ كل سورة</a></li>
             <li><a href="{% url 'khatma_planner' %}">حاسبة ختم القرآن</a></li>
+            <li><a href="{% url 'juz_amma_challenge' %}">تحدي جزء عمّ في 30 يوم</a></li>
             <li><a href="{% url 'ramadan' %}">رمضان مع القرآن 🌙</a></li>
             <li><a href="{% url 'ramadan_competition' %}">مسابقة رمضان القرآنية 🏆</a></li>
-            <li><a href="{% url 'juz_amma_challenge' %}">تحدي جزء عمّ في 30 يوم</a></li>
-            <li><a href="{% url 'free_tools' %}"><strong>🎁 كل الأدوات المجانية</strong></a></li>
-            <li><a href="{% url 'kids_corner' %}">ركن الأطفال: حكايات ونجوم ⭐</a></li>
+          </ul>
+        </details>
+        <details class="fgroup" open>
+          <summary><h2>🧒 الأطفال والمعلمين</h2></summary>
+          <ul>
+            <li><a href="{% url 'kids_corner' %}">ركن الأطفال ⭐</a></li>
             <li><a href="{% url 'quran_kids' %}">شرح سور القرآن للأطفال</a></li>
-            <li><a href="{% url 'kids_questions' %}">أسئلة دينية للأطفال مع الإجابات ❓</a></li>
+            <li><a href="{% url 'kids_questions' %}">أسئلة دينية للأطفال ❓</a></li>
             <li><a href="{% url 'kids_nawawi' %}">الأربعون النووية للأطفال 📜</a></li>
-            <li><a href="{% url 'kids_worksheets' %}">أوراق عمل للأطفال للطباعة</a></li>
-            <li><a href="{% url 'quran_certificate' %}">شهادة حفظ للأطفال وشهادات الحلقة</a></li>
+            <li><a href="{% url 'kids_worksheets' %}">أوراق عمل للطباعة</a></li>
+            <li><a href="{% url 'quran_certificate' %}">شهادات حفظ للأطفال</a></li>
             <li><a href="{% url 'halaqa_schedule' %}">جدول الحلقة للمعلم</a></li>
-            <li><a href="{% url 'surah_hifz_index' %}">طريقة حفظ كل سورة</a></li>
-            <li><a href="{% url 'hifz_planner' %}">خطة حفظ القرآن</a></li>
+          </ul>
+        </details>
+        <details class="fgroup" open>
+          <summary><h2>🏫 المؤسسة</h2></summary>
+          <ul>
+            <li><a href="{% url 'about' %}">من نحن</a></li>
+            <li><a href="{% url 'quality_standards' %}">مواثيق الجودة</a></li>
             <li><a href="{% url 'blog_list' %}">المدونة</a></li>
             <li><a href="{% url 'video_list' %}">الفيديوهات</a></li>
             <li><a href="{% url 'qna:question_list' %}">أسئلة وأجوبة</a></li>
-            <li><a href="{% url 'site_index' %}">فهرس كل المقالات والأسئلة</a></li>
-            <li><a href="{% url 'careers:list' %}">وظائف: انضمي لفريق المعلمات والمشرفات</a></li>
-            <li><a href="{% url 'editorial_policy' %}">منهجية المحتوى</a></li>
-            <li><a href="{% url 'privacy' %}">سياسة الخصوصية</a></li>
-            <li><a href="{% url 'terms' %}">الشروط والأحكام</a></li>
-            <li><a href="{% url 'portal_login' %}">تسجيل الدخول</a></li>
-            <li><a href="{% url 'fr_home' %}" hreflang="fr" lang="fr">Version française</a></li>
+            <li><a href="{% url 'site_index' %}">فهرس كل المقالات</a></li>
+            <li><a href="{% url 'careers:list' %}">وظائف المعلمات والمشرفات</a></li>
+            <li><a href="{% url 'portal_login' %}">🔑 تسجيل الدخول</a></li>
           </ul>
-        </div>
-        <div>
-          <h2>تواصل معنا</h2>
-          <ul>
-            <li><a href="tel:+201044568181" dir="ltr">+20 104 456 8181</a></li>
-            <li><a href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">واتساب المنصة</a></li>
-            <li>السبت – الخميس، 9 صباحًا – 12 منتصف الليل</li>
-            <li>جمهورية مصر العربية · التعليم أونلاين لكل الدول</li>
-          </ul>
-          <button type="button" class="push-btn" id="enable-push" hidden>🔔 إشعارات المقالات الجديدة</button>
-        </div>
-      </div>
+        </details>
+      </nav>
       <div class="container footer-bottom">
-        <span>© {% now "Y" %} مؤسسة العجمي لتحفيظ القرآن الكريم</span>
-        <a href="{% url 'contact' %}">احجز حلقتك التجريبية المجانية</a>
+        <span>© {% now "Y" %} مؤسسة العجمي · مصر · التعليم أونلاين لكل الدول</span>
+        <span class="footer-legal">
+          <a href="{% url 'privacy' %}">الخصوصية</a>
+          <a href="{% url 'terms' %}">الشروط</a>
+          <a href="{% url 'editorial_policy' %}">منهجية المحتوى</a>
+          <a href="{% url 'en_home' %}" hreflang="en" lang="en">English</a>
+          <a href="{% url 'fr_home' %}" hreflang="fr" lang="fr">Français</a>
+        </span>
+        <button type="button" class="push-btn" id="enable-push" hidden>🔔 إشعارات المقالات الجديدة</button>
+        <a class="footer-cta" href="{% url 'contact' %}">احجز حلقتك التجريبية المجانية</a>
       </div>
     </footer>
     {% endif %}
+    <script>(function(){var f=document.querySelector('.site-footer');if(!f)return;var g=f.querySelectorAll('.fgroup'),m=window.matchMedia('(max-width: 700px)');function set(){g.forEach(function(d){d.open=!m.matches;});}set();if(m.addEventListener)m.addEventListener('change',set);g.forEach(function(d){d.querySelector('summary').addEventListener('click',function(e){if(!m.matches)e.preventDefault();});});})();</script>
 
     <a class="fab-wa" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener" aria-label="{% if LANG == 'fr' %}Écrivez-nous sur WhatsApp{% elif LANG == 'en' %}Chat with us on WhatsApp{% else %}كلمنا على واتساب{% endif %}">
       <svg aria-hidden="true"><use href="#i-chat"/></svg><span>{% if LANG != 'ar' %}WhatsApp{% else %}واتساب{% endif %}</span>

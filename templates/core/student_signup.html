@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% block adsense %}{% endblock %}
-{% block title %}كمّل تسجيلك وافتح حسابك | مؤسسة العجمي{% endblock %}
-{% block meta_description %}كمّل بيانات الطالب واختار المواعيد اللي تناسبك، وحسابك في بوابة الطالب هيتفتح علطول.{% endblock %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block meta_description %}{{ t.meta }}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <header class="page-head">
   <div class="container">
-    <h1>كمّل تسجيلك وافتح حسابك 🎓</h1>
-    <p>حجزك وصل يا {{ booking.name }}. كمّل البيانات دي وحسابك هيتفتح علطول.</p>
+    <h1>{{ t.h1 }}</h1>
+    <p>{{ lead }}</p>
   </div>
 </header>
 
@@ -17,32 +17,32 @@
     <form method="post" class="form-card signup-card" novalidate>
       {% csrf_token %}
       <input type="hidden" name="tz" id="su-tz" value="{{ data.tz }}">
-      {% if errors %}<div class="notice notice-error" role="alert">راجع الحاجات اللي عليها ملاحظة تحت.</div>{% endif %}
+      {% if errors %}<div class="notice notice-error" role="alert">{{ t.review }}</div>{% endif %}
 
-      <h2 class="su-h">👦 بيانات الطالب</h2>
+      <h2 class="su-h">{{ t.sec_student }}</h2>
       <div class="su-row">
         <div class="field">
-          <label for="su-name">اسم الطالب <span class="req">*</span></label>
+          <label for="su-name">{{ t.name }} <span class="req">*</span></label>
           <input id="su-name" name="student_name" value="{{ data.student_name|default:booking.name }}" required maxlength="255">
           {% if errors.student_name %}<div class="err">{{ errors.student_name }}</div>{% endif %}
         </div>
         <div class="field">
-          <label for="su-age">السن <span class="req">*</span></label>
+          <label for="su-age">{{ t.age }} <span class="req">*</span></label>
           <input id="su-age" name="age" type="number" inputmode="numeric" min="3" max="90" value="{{ data.age }}" required>
           {% if errors.age %}<div class="err">{{ errors.age }}</div>{% endif %}
         </div>
       </div>
       <div class="field">
-        <label for="su-prog">البرنامج (لو مش متأكد سيبه)</label>
+        <label for="su-prog">{{ t.program }}</label>
         <select id="su-prog" name="program">
-          <option value="">المعلمة تحدده بعد الحلقة التجريبية</option>
+          <option value="">{{ t.program_unsure }}</option>
           {% for p in programs %}<option value="{{ p.slug }}"{% if data.program == p.slug %} selected{% endif %}>{{ p.emoji }} {{ p.name }} ({{ p.audience }})</option>{% endfor %}
         </select>
       </div>
 
-      <h2 class="su-h">📅 المواعيد اللي تناسبك</h2>
+      <h2 class="su-h">{{ t.sec_times }}</h2>
       <fieldset class="field su-fs">
-        <legend>الأيام <span class="req">*</span></legend>
+        <legend>{{ t.days }} <span class="req">*</span></legend>
         <div class="su-chips">
           {% for key, label in week_days %}
           <label class="su-chip"><input type="checkbox" name="days" value="{{ key }}"{% if key in chosen_days %} checked{% endif %}><span>{{ label }}</span></label>
@@ -51,46 +51,46 @@
         {% if errors.days %}<div class="err">{{ errors.days }}</div>{% endif %}
       </fieldset>
       <div class="field">
-        <label for="su-time">الساعة (بتوقيت بلدك) <span class="req">*</span></label>
+        <label for="su-time">{{ t.time }} <span class="req">*</span></label>
         <input id="su-time" name="time" type="time" value="{{ data.time }}" required>
-        <small class="su-tz-note" id="su-tz-note"></small>
+        <small class="su-tz-note" id="su-tz-note" data-prefix="{{ t.tz }}"></small>
         {% if errors.time %}<div class="err">{{ errors.time }}</div>{% endif %}
       </div>
       <fieldset class="field su-fs">
-        <legend>عدد الحلقات في الشهر <span class="req">*</span></legend>
+        <legend>{{ t.lessons }} <span class="req">*</span></legend>
         <div class="su-chips">
-          {% for n in lessons_choices %}<label class="su-chip"><input type="radio" name="lessons" value="{{ n }}"{% if data.lessons == n|stringformat:'s' %} checked{% endif %}><span>{{ n }} حلقات</span></label>{% endfor %}
+          {% for n in lessons_choices %}<label class="su-chip"><input type="radio" name="lessons" value="{{ n }}"{% if data.lessons == n|stringformat:'s' %} checked{% endif %}><span>{{ n }} {{ t.lessons_word }}</span></label>{% endfor %}
         </div>
         {% if errors.lessons %}<div class="err">{{ errors.lessons }}</div>{% endif %}
       </fieldset>
       <fieldset class="field su-fs">
-        <legend>مدة الحلقة <span class="req">*</span></legend>
+        <legend>{{ t.minutes }} <span class="req">*</span></legend>
         <div class="su-chips">
-          {% for m in minutes_choices %}<label class="su-chip"><input type="radio" name="minutes" value="{{ m }}"{% if data.minutes == m|stringformat:'s' or not data and m == 40 %} checked{% endif %}><span>{{ m }} دقيقة</span></label>{% endfor %}
+          {% for m in minutes_choices %}<label class="su-chip"><input type="radio" name="minutes" value="{{ m }}"{% if data.minutes == m|stringformat:'s' or not data and m == 40 %} checked{% endif %}><span>{{ m }} {{ t.minutes_word }}</span></label>{% endfor %}
         </div>
         {% if errors.minutes %}<div class="err">{{ errors.minutes }}</div>{% endif %}
       </fieldset>
       <div class="field">
-        <label for="su-notes">ملاحظات (اختياري)</label>
-        <textarea id="su-notes" name="notes" maxlength="500" rows="2" placeholder="مثلًا: بيحفظ جزء عم، أو محتاج معلمة صبورة">{{ data.notes }}</textarea>
+        <label for="su-notes">{{ t.notes }}</label>
+        <textarea id="su-notes" name="notes" maxlength="500" rows="2" placeholder="{{ t.notes_ph }}">{{ data.notes }}</textarea>
       </div>
 
-      <h2 class="su-h">🔒 كلمة السر</h2>
-      <p class="su-help">هتدخل بيها إنت وولي الأمر. اسم المستخدم هيبقى رقم الواتساب اللي حجزت بيه، وهيظهرلك بعد التسجيل.</p>
+      <h2 class="su-h">{{ t.sec_pw }}</h2>
+      <p class="su-help">{{ t.pw_help }}</p>
       <div class="su-row">
         <div class="field">
-          <label for="su-pw">كلمة السر <span class="req">*</span></label>
+          <label for="su-pw">{{ t.pw }} <span class="req">*</span></label>
           <input id="su-pw" name="password" type="password" autocomplete="new-password" minlength="6" required dir="ltr">
           {% if errors.password %}<div class="err">{{ errors.password }}</div>{% endif %}
         </div>
         <div class="field">
-          <label for="su-pw2">اكتبها تاني <span class="req">*</span></label>
+          <label for="su-pw2">{{ t.pw2 }} <span class="req">*</span></label>
           <input id="su-pw2" name="password2" type="password" autocomplete="new-password" required dir="ltr">
           {% if errors.password2 %}<div class="err">{{ errors.password2 }}</div>{% endif %}
         </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">افتح حسابي 🎉</button>
-      <p class="su-help" style="text-align:center; margin-top:12px;">رقمك مش بيظهر للمعلمة. كل التواصل بيبقى من شات الموقع.</p>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">{{ t.submit }}</button>
+      <p class="su-help" style="text-align:center; margin-top:12px;">{{ t.privacy }}</p>
     </form>
   </div>
 </section>
@@ -98,9 +98,9 @@
 (function () {
   var tz = '';
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-  var input = document.getElementById('su-tz');
+  var input = document.getElementById('su-tz'), note = document.getElementById('su-tz-note');
   if (!input.value) input.value = tz;
-  if (tz) document.getElementById('su-tz-note').textContent = 'توقيتك: ' + tz;
+  if (tz) note.textContent = note.getAttribute('data-prefix') + tz;
 })();
 </script>
 {% endblock %}

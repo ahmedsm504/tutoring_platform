@@ -312,25 +312,49 @@ p { margin: 0 0 1em; }
 .side-list strong { display: block; }
 .side-list span, .side-list a { color: var(--muted); }
 
-/* ---------- الفوتر ---------- */
+/* ---------- الفوتر: سطر تعريف + مجموعات روابط قصيرة (بتتقفل على الموبايل) ---------- */
 .site-footer { background: var(--green-deep); color: #b9cfc8; position: relative; overflow: hidden; margin-top: 0; }
-.site-footer::before { content: ""; position: absolute; inset: 0; background-image: var(--lattice); opacity: .08; }
-.footer-inner { position: relative; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 40px; padding-block: 64px 40px; }
-.site-footer h2 { color: #fff; font-size: 1.05rem; font-family: var(--font-body); font-weight: 600; margin-bottom: 14px; }
+.site-footer::before { content: ""; position: absolute; inset: 0; background-image: var(--lattice); opacity: .08; pointer-events: none; }
 .site-footer a { color: #dfe6fb; text-decoration: none; }
 .site-footer a:hover { color: var(--gold); }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
-.site-footer li { padding: 4px 0; }
-.footer-brand p { margin: 14px 0 0; max-width: 30em; font-size: .95rem; }
+.footer-top { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 28px; padding-block: 40px 24px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.footer-brand { flex: 1 1 300px; }
+.footer-brand p { margin: 8px 0 0; max-width: 30em; font-size: .9rem; line-height: 1.7; }
 .footer-brand .brand { color: #fff; }
 .footer-brand .brand-name small { color: #9fbab2; }
-.socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.socials a { padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; font-size: .86rem; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: 8px; }
+.footer-contact li { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: .86rem; }
+.socials { display: flex; flex-wrap: wrap; gap: 8px; }
+.socials a { padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; font-size: .84rem; }
 .socials a:hover { border-color: var(--gold); }
-.footer-bottom { position: relative; border-top: 1px solid rgba(255, 255, 255, .1); padding-block: 18px; font-size: .88rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.push-btn { background: none; border: 1px solid rgba(255, 255, 255, .25); color: #dfe6fb; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-family: inherit; font-size: .88rem; margin-top: 10px; }
-@media (max-width: 960px) { .footer-inner { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .footer-inner { grid-template-columns: 1fr; gap: 28px; padding-block: 48px 28px; } }
+.footer-links { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; padding-block: 26px 28px; }
+.footer-links-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.footer-links-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fgroup summary { list-style: none; cursor: default; }
+.fgroup summary::-webkit-details-marker { display: none; }
+.site-footer .fgroup h2 { color: #fff; font-size: 1rem; font-family: var(--font-body); font-weight: 700; margin: 0 0 8px; }
+.fgroup li { padding: 3px 0; font-size: .88rem; line-height: 1.55; }
+.footer-bottom { position: relative; border-top: 1px solid rgba(255, 255, 255, .1); padding-block: 14px; font-size: .84rem; display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.site-footer .footer-legal a { color: #b9cfc8; }
+.site-footer .footer-legal a:hover { color: var(--gold); }
+.site-footer .footer-cta { font-weight: 700; color: var(--gold); }
+.push-btn { background: none; border: 1px solid rgba(255, 255, 255, .25); color: #dfe6fb; border-radius: 999px; padding: 5px 12px; cursor: pointer; font-family: inherit; font-size: .84rem; }
+@media (max-width: 1100px) { .footer-links, .footer-links-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .footer-top { flex-direction: column; align-items: stretch; gap: 14px; padding-block: 30px 18px; }
+  .footer-brand { flex: none; }
+  .footer-links, .footer-links-4, .footer-links-3 { grid-template-columns: 1fr; gap: 8px; padding-block: 16px; }
+  .fgroup { background: rgba(255, 255, 255, .07); border-radius: 16px; }
+  .fgroup summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; min-height: 48px; box-sizing: border-box; }
+  .fgroup summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid #dfe6fb; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+  .fgroup[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+  .site-footer .fgroup h2 { margin: 0; font-size: .98rem; }
+  .fgroup ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 0 16px 10px; }
+  .fgroup li { padding: 7px 0; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; padding-block: 16px 22px; }
+}
 
 /* ---------- زر واتساب العائم ---------- */
 .fab-wa { position: fixed; left: 18px; bottom: 18px; z-index: 90; display: inline-flex; align-items: center; gap: 10px; background: #1f8f4e; color: #fff; text-decoration: none; border-radius: 999px; padding: 12px 18px 12px 14px; font-weight: 600; box-shadow: 0 10px 24px rgba(0, 0, 0, .22); }
@@ -1056,7 +1080,7 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
 @media (max-width: 380px) { .login-roles { gap: 6px; } .login-role-label { font-size: .82rem; } }
 
 /* ---- تكملة التسجيل بعد الحجز ---- */
-.signup-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 28px 0 8px; padding: 20px 22px; text-align: right; border-radius: 26px; border: 3px solid #ffc83d; background: var(--joy-sun); box-shadow: 0 7px 0 var(--joy-sun-d); }
+.signup-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 28px 0 8px; padding: 20px 22px; text-align: start; border-radius: 26px; border: 3px solid #ffc83d; background: var(--joy-sun); box-shadow: 0 7px 0 var(--joy-sun-d); }
 .signup-cta > div { flex: 1; min-width: 220px; }
 .signup-cta h2 { margin: 0 0 4px; font-size: 1.25rem; }
 .signup-cta p { margin: 0; color: #5c4200; font-size: .95rem; }

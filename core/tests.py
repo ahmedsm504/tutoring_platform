@@ -3563,6 +3563,58 @@ class StudentSignupAfterBookingTests(TestCase):
         self.assertNotIn('966501234567', page)
 
 
+    def _book_in(self, lang, phone):
+        contact, thanks = {'en': ('en_contact', 'en_thank_you'), 'fr': ('fr_contact', 'fr_thank_you')}[lang]
+        r = self.client.post(reverse(contact), {
+            'name': 'Umm Yusuf', 'country': 'United Kingdom', 'gender': 'male', 'phone': phone, 'notes': '',
+        })
+        self.assertRedirects(r, reverse(thanks), fetch_redirect_response=False)
+        from accounts.models import TrialBooking
+        return TrialBooking.objects.latest('id'), reverse(thanks)
+
+    def test_english_and_french_bookings_can_open_an_account(self):
+        for lang, phone, signup, words in (
+            ('en', '+447700900123', 'en_student_signup', ('Complete your registration', 'Saturday', 'Open my account')),
+            ('fr', '+33612345678', 'fr_student_signup', ('Finalisez votre inscription', 'Samedi', 'Ouvrir mon compte')),
+        ):
+            with self.subTest(lang=lang):
+                self.client.logout()
+                booking, thanks = self._book_in(lang, phone)
+                page = self.client.get(thanks).content.decode()
+                self.assertIn(reverse(signup), page)
+                form = self.client.get(reverse(signup))
+                self.assertEqual(form.status_code, 200)
+                for w in words:
+                    self.assertContains(form, w)
+                self.assertNotContains(form, 'اسم الطالب')
+                r = self.client.post(reverse(signup), self._form(days=[], student_name='Yusuf'))
+                self.assertContains(r, {'en': 'Pick at least one day', 'fr': 'Choisissez au moins un jour'}[lang])
+                r = self.client.post(reverse(signup), self._form(student_name='Yusuf', tz='Europe/London'))
+                self.assertRedirects(r, reverse('student_portal_home'), fetch_redirect_response=False)
+                st = Student.objects.get(trial_booking_id=booking.pk)
+                self.assertEqual((st.name, st.status, st.preferred_day_keys()), ('Yusuf', 'new', ['sat', 'mon']))
+                self.assertEqual(st.package_name, 'البداية النورانية')  # اسم البرنامج بالعربي للإدارة
+                booking.refresh_from_db()
+                self.assertIn({'en': 'الموقع الإنجليزي', 'fr': 'الموقع الفرنساوي'}[lang], booking.notes)
+
+    def test_english_signup_without_a_booking_goes_to_the_english_form(self):
+        self.assertEqual(self.client.get(reverse('en_student_signup'))['Location'], reverse('en_contact'))
+        self.assertEqual(self.client.get(reverse('fr_student_signup'))['Location'], reverse('fr_contact'))
+
+
+class FooterTests(TestCase):
+    def test_footer_is_grouped_and_keeps_every_link(self):
+        page = self.client.get(reverse('about')).content.decode()
+        foot = page[page.index('<footer class="site-footer">'):page.index('</footer>')]
+        self.assertEqual(foot.count('class="fgroup"'), 5)
+        for name in ('privacy', 'terms', 'editorial_policy', 'portal_login', 'kids_worksheets', 'quran_tasmee',
+                     'tajweed_course', 'free_tools', 'careers:list', 'site_index', 'fr_home', 'en_home'):
+            self.assertIn(f'href="{reverse(name)}"', foot, name)
+        for url, groups in (('/en/', 4), ('/fr/', 3)):
+            page = self.client.get(url).content.decode()
+            foot = page[page.index('<footer class="site-footer">'):page.index('</footer>')]
+            self.assertEqual(foot.count('class="fgroup"'), groups, url)
+
 class CardLayoutTests(TestCase):
     """كل نص الصفحات جوه كروت، والباقات كارت لكل باقة، ومفيش قوس قزح"""
 
