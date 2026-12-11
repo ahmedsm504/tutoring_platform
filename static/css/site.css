@@ -1076,3 +1076,52 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
 .su-chip input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
 .su-help { color: var(--ink-soft); font-size: .9rem; margin: -4px 0 12px; }
 .su-tz-note { display: block; color: var(--ink-soft); margin-top: 6px; font-size: .85rem; }
+
+/* ---- كل نص الصفحة جوه كروت (core/cardify.py): كل عنوان واللي تحته كارت ---- */
+.section:has(.pcard), .article-wrap:has(.pcard) { background: #f5f7ff; }
+.pcard { position: relative; background: #fff; border: 2px solid #e3e9ff; border-radius: 24px; padding: 22px 24px 20px; margin: 0 0 18px; box-shadow: 0 12px 28px -22px rgba(31, 63, 196, .45); }
+.pcard > :first-child { margin-top: 0; }
+.pcard > :last-child { margin-bottom: 0; }
+.pcard-intro { border-color: #ffe08a; background: #fffbea; }
+.pcard h2 { margin-top: 0; }
+.pcard > ul, .pcard > ol { padding-inline-start: 1.2em; }
+.pcard table { width: 100%; }
+.pcard .table-wrap, .pcard table { margin-bottom: 0; }
+@media (max-width: 600px) { .pcard { padding: 18px 16px 16px; border-radius: 20px; margin-bottom: 14px; } }
+
+/* ---- صفحة الباقات: كارت لكل باقة (includes/program_cards.html) ---- */
+.pk-section { background: #f5f7ff; }
+.pk-overview { background: #fff; border: 2px solid #e3e9ff; border-radius: 28px; padding: 22px 24px; margin-bottom: 26px; box-shadow: 0 12px 28px -22px rgba(31, 63, 196, .45); }
+.pk-overview-title { font-size: 1.2rem; margin: 0 0 14px; }
+.pk-overview .pkg { margin: 0; max-width: none; }
+.pk-grid { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start; }
+@media (min-width: 900px) { .pk-grid { grid-template-columns: 1fr 1fr; } }
+.pk-card { --c: var(--joy-sky); --cd: var(--joy-sky-d); display: flex; flex-direction: column; background: #fff; border: 2px solid var(--cd); border-radius: 28px; overflow: hidden; box-shadow: 0 6px 0 var(--cd); scroll-margin-top: 90px; }
+.pk-c2 { --c: var(--joy-sun); --cd: var(--joy-sun-d); }
+.pk-c3 { --c: var(--joy-pink); --cd: var(--joy-pink-d); }
+.pk-c4 { --c: var(--joy-mint); --cd: var(--joy-mint-d); }
+.pk-c5 { --c: var(--joy-lav); --cd: var(--joy-lav-d); }
+.pk-c6 { --c: var(--joy-peach); --cd: var(--joy-peach-d); }
+.pk-top { display: flex; align-items: center; gap: 14px; padding: 18px 20px; background: var(--c); }
+.pk-emoji { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 20px; background: #fff; font-size: 2rem; box-shadow: 0 4px 0 var(--cd); }
+.pk-titles { min-width: 0; }
+.pk-kind { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .8); font-size: .78rem; font-weight: 700; color: var(--ink-soft); }
+.pk-top h2 { margin: 4px 0 2px; font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.35; }
+.pk-aud { margin: 0; font-weight: 600; color: var(--ink-soft); font-size: .92rem; }
+.pk-sum { margin: 16px 20px 0; color: var(--ink-soft); line-height: 1.85; }
+.pk-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 12px 20px 0; }
+.pk-chips li { padding: 6px 12px; border-radius: 999px; background: var(--c); font-size: .86rem; font-weight: 700; }
+.pk-secs { display: grid; gap: 12px; margin: 16px 20px 0; }
+.pk-sec { background: #f8faff; border: 1px solid #e9eeff; border-radius: 18px; padding: 14px 16px; }
+.pk-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .98rem; }
+.pk-sec h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cd); }
+.pk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pk-list li { position: relative; padding-inline-start: 28px; line-height: 1.75; font-size: .95rem; }
+.pk-list li::before { content: "✓"; position: absolute; inset-inline-start: 0; top: .2em; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--c); color: var(--ink); font-size: .72rem; font-weight: 800; }
+.pk-tip { margin: 12px 20px 0; padding: 10px 14px; border-radius: 14px; background: #fff7dc; color: #5c4200; font-size: .92rem; }
+.pk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: auto; padding: 18px 20px 20px; }
+.pk-foot .btn { flex: 1 1 200px; justify-content: center; }
+.pk-more { font-weight: 700; white-space: nowrap; }
+@media (max-width: 600px) { .pk-overview { padding: 18px 16px; border-radius: 22px; } .pk-top { padding: 16px; } .pk-sum, .pk-secs, .pk-chips, .pk-tip { margin-inline: 16px; } .pk-foot { padding: 16px; } }
+/* لو الكارت كله فورم أو كارت جاهز (زي اختبار المستوى) مانحطش كارت جوه كارت */
+.pcard:has(> form:only-child), .pcard:has(> .form-card:only-child), .pcard:has(> .pkg:only-child) { background: none; border: 0; padding: 0; box-shadow: none; }

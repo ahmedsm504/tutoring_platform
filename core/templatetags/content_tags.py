@@ -548,3 +548,10 @@ def surah_links(html, limit=8):
             return f'<a class="surah-ref" href="/quran/{n}/">{m.group(0)}</a>'
         parts[i] = rx.sub(rep, part)
     return mark_safe(''.join(parts))
+
+
+@register.filter(is_safe=True)
+def cardify(value):
+    """كل عنوان h2 واللي تحته يبقى كارت (core/cardify.py)"""
+    from core.cardify import cardify as _cardify
+    return _cardify(value)

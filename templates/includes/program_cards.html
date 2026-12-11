@@ -1,0 +1,39 @@
+{# كروت الباقات (العربي والإنجليزي والفرنساوي). المتغيرات: programs، و en أو fr، و program_pages (للعربي) #}
+<div class="pk-overview">
+  <h2 class="pk-overview-title">{% if fr %}Comment fonctionnent les programmes{% elif en %}How every programme works{% else %}كل الباقات بتمشي كده{% endif %}</h2>
+  {% include 'includes/price_table.html' %}
+</div>
+
+<div class="pk-grid">
+  {% for p in programs %}
+  <article class="pk-card pk-c{% cycle 1 2 3 4 5 6 %}" id="{{ p.slug }}" aria-labelledby="{{ p.slug }}-title">
+    <header class="pk-top">
+      <span class="pk-emoji" aria-hidden="true">{{ p.emoji|default:'⭐' }}</span>
+      <div class="pk-titles">
+        <span class="pk-kind">{{ p.kind }}</span>
+        <h2 id="{{ p.slug }}-title">{{ p.name }}</h2>
+        <p class="pk-aud">{{ p.audience }}</p>
+      </div>
+    </header>
+    <p class="pk-sum">{{ p.summary }}</p>
+    {% if p.kind == 'دورة' or p.kind == 'Course' or p.kind == 'Cours' %}
+    <ul class="pk-chips" aria-label="{% if fr %}Durée{% elif en %}Class length{% else %}مدة الحلقة{% endif %}">
+      {% for count, dur in p.schedule %}<li>⏱️ {{ count }}: {{ dur }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <div class="pk-secs">
+      {% for title, items in p.sections %}
+      <section class="pk-sec">
+        <h3>{{ title }}</h3>
+        <ul class="pk-list">{% for it in items %}<li>{{ it }}</li>{% endfor %}</ul>
+      </section>
+      {% endfor %}
+    </div>
+    {% if p.tip %}<p class="pk-tip">💡 {{ p.tip }}</p>{% endif %}
+    <footer class="pk-foot">
+      <a class="btn btn-primary" href="{% if fr %}{% url 'fr_contact' %}{% elif en %}{% url 'en_contact' %}{% else %}{% url 'contact' %}{% endif %}?program={{ p.slug }}&amp;ref=pricing{% if fr %}-fr{% endif %}">{% if fr %}Cours d’essai gratuit{% elif en %}Book a free trial{% else %}احجز حلقة مجانية{% endif %}</a>
+      {% if not en and not fr and p.slug in program_pages %}<a class="pk-more" href="{% url 'program_page' p.slug %}">التفاصيل كاملة ←</a>{% endif %}
+    </footer>
+  </article>
+  {% endfor %}
+</div>

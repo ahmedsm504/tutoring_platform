@@ -205,7 +205,7 @@
       </aside>
       {% endif %}
       <article class="article-body">
-        {% if shows_ads %}{{ post.content|rich|ayah_audio|surah_links|mid_cta:mid_cta_html|in_article_ad }}{% else %}{{ post.content|rich|ayah_audio|surah_links|mid_cta:mid_cta_html }}{% endif %}
+        {% if shows_ads %}{{ post.content|rich|ayah_audio|surah_links|mid_cta:mid_cta_html|in_article_ad|cardify }}{% else %}{{ post.content|rich|ayah_audio|surah_links|mid_cta:mid_cta_html|cardify }}{% endif %}
       </article>
       {% if kids_stories %}{% include 'includes/kids_quiz_box.html' %}{% endif %}
       {% if quran_surah %}

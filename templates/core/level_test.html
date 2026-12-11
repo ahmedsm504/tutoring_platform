@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}اختبار تحديد المستوى في القرآن: اعرف البرنامج المناسب ليك أو لطفلك | مؤسسة العجمي{% endblock %}
 {% block meta_description %}5 أسئلة سريعة عن السن والقراءة والحفظ والهدف، وفي الآخر يطلعلك البرنامج المناسب وعدد الحصص ومدة الحصة. مجاني ومن غير تسجيل.{% endblock %}
@@ -13,7 +14,7 @@
 </header>
 
 <section class="section">
-  <div class="container prose">
+  <div class="container prose">{% filter cardify %}
     {% if result %}
     <h2>ليه رشحنالك البرنامج ده؟</h2>
     <ul class="checklist">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
@@ -56,6 +57,6 @@
     <h2>إزاي بنحدد البرنامج؟</h2>
     <p>السن بيحدد طريقة التعليم (الأطفال الصغيرين بالتلقين والتشجيع، والكبار بخطة على قد وقتهم)، ومستوى القراءة بيحدد هل نبدأ بتأسيس القراءة ولا بتصحيح التلاوة ولا بالحفظ مباشرة، وعدد المرات في الأسبوع بيحدد الباقة. والترشيح النهائي بيكون في <a href="{% url 'contact' %}?ref=level-test">الحلقة التجريبية المجانية</a> بعد ما المعلمة تسمع الطالب.</p>
     {% endif %}
-  </div>
+  {% endfilter %}</div>
 </section>
 {% endblock %}

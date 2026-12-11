@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}{{ page.title }} | مؤسسة العجمي{% endblock %}
 {% block meta_description %}{{ page.meta }}{% endblock %}
@@ -22,7 +23,7 @@
   </div>
 </header>
 <section class="section">
-  <div class="container prose" style="max-width:900px">
+  <div class="container prose" style="max-width:900px">{% filter cardify %}
     <h2>الباقة دي مناسبة لمين؟</h2>
     <ul class="checklist">{% for w in page.who %}<li>{{ w }}</li>{% endfor %}</ul>
 
@@ -63,6 +64,6 @@
     {% endif %}
     <h2 style="font-size:1.2rem">باقات تانية</h2>
     <p>{% for s, h in others %}<a href="{% url 'program_page' s %}">{{ h }}</a>{% if not forloop.last %} · {% endif %}{% endfor %} · <a href="{% url 'pricing' %}">كل الباقات</a></p>
-  </div>
+  {% endfilter %}</div>
 </section>
 {% endblock %}

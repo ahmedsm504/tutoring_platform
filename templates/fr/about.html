@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}À propos d’Al-Agmi : une académie de Coran en ligne | Al-Agmi{% endblock %}
 {% block meta_description %}Al-Agmi est une académie de Coran en ligne qui enseigne la récitation, le Tajwid et la mémorisation avec méthode et compréhension, en cours individuels pour tous les âges.{% endblock %}
 {% block og_title %}À propos d’Al-Agmi Quran Academy{% endblock %}
@@ -30,7 +31,7 @@
       <li><a href="#who">Qui sommes-nous</a></li><li><a href="#vision">Notre vision</a></li><li><a href="#mission">Notre mission</a></li>
       <li><a href="#values">Nos valeurs</a></li><li><a href="#why">Pourquoi nous choisir</a></li>
     </ul>
-    <div class="prose">
+    <div class="prose">{% filter cardify %}
       <h2 id="who" style="margin-top:0;">Qui sommes-nous</h2>
       <p>Nous proposons un enseignement du Coran qui allie une transmission fidèle à des explications claires, sans complication ni apprentissage par cœur aride. Nous enseignons la récitation et le Tajwid pas à pas, en respectant le niveau de chaque élève, pour que le Coran vive dans le cœur avant la langue.</p>
       <p>Notre objectif : former des lecteurs qui comprennent ce qu’ils récitent, en connaissent les règles et restent attachés au Coran dans leur caractère et leur comportement.</p>
@@ -51,7 +52,7 @@
         <li>Un suivi continu et une évaluation régulière</li><li>Un cours d’essai gratuit</li><li>Des programmes pour chaque âge et chaque niveau</li>
       </ul>
       <div class="hero-actions" style="margin-top:28px;"><a class="btn btn-primary" href="{% url 'fr_contact' %}">Réserver un cours d’essai gratuit</a></div>
-    </div>
+    {% endfilter %}</div>
   </div>
 </section>
 {% endblock %}

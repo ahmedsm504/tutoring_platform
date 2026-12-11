@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}تحفيظ القرآن أونلاين حسب الدولة: حصص فردية لكل الدول | مؤسسة العجمي{% endblock %}
 {% block meta_description %}حصص تحفيظ قرآن فردية أونلاين في المواعيد اللي تناسبك، من أي دولة: السعودية والإمارات والكويت وقطر ومصر وأمريكا وكندا وبريطانيا وألمانيا وفرنسا.{% endblock %}
 {% block content %}
@@ -10,13 +11,13 @@
   </div>
 </header>
 <section class="section">
-  <div class="container prose">
+  <div class="container prose">{% filter cardify %}
     <table>
       <thead><tr><th scope="col">الدولة</th><th scope="col">العملة</th></tr></thead>
       <tbody>{% for c, cur, p, d in rows %}<tr><td><a href="{% url 'country_page' c.slug %}">تحفيظ القرآن أونلاين {{ c.in }}</a></td><td>{{ cur }}</td></tr>{% endfor %}</tbody>
     </table>
     <p>بلدك مش موجودة؟ <a href="{% url 'pricing' %}">صفحة الباقات</a> فيها كل البرامج، والمواعيد بنحددها معاك على حسب رغبتك.</p>
     <div class="hero-actions" style="margin-top:24px;"><a class="btn btn-primary" href="{% url 'contact' %}?ref=countries">احجز حلقة تجريبية مجانية</a></div>
-  </div>
+  {% endfilter %}</div>
 </section>
 {% endblock %}

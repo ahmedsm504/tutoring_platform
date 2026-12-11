@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}فهرس كل المقالات والأسئلة | مؤسسة العجمي{% endblock %}
 {% block meta_description %}فهرس شامل لمقالات مؤسسة العجمي ({{ posts_count }} مقال) عن حفظ القرآن والتجويد وتربية الأطفال على القرآن، مرتبة حسب التصنيف.{% endblock %}
 {% block extra_ldjson %}
@@ -10,7 +11,7 @@
   <h1>فهرس كل المقالات والأسئلة</h1>
   <p>{{ posts_count }} مقال و{{ questions_count }} سؤال مُجاب عن حفظ القرآن الكريم والتجويد والتربية القرآنية، مرتبة حسب التصنيف.</p>
 </div></header>
-<section class="section"><div class="container"><div class="prose site-index" style="max-width:980px; overflow-wrap:anywhere; overflow-x:clip;"><style>.site-index ul{padding-inline-start:1.2em}.site-index li{min-width:0;max-width:100%}</style>
+<section class="section"><div class="container"><div class="prose site-index" style="max-width:980px; overflow-wrap:anywhere; overflow-x:clip;">{% filter cardify %}<style>.site-index ul{padding-inline-start:1.2em}.site-index li{min-width:0;max-width:100%}</style>
   <nav aria-label="أقسام الفهرس">
     <p><strong>المقالات:</strong>
     <a href="#learn">الكورسات والأدوات</a> · {% for cat, items in blog_groups %}<a href="#blog-{{ cat.slug }}">{{ cat.name }} ({{ items|length }})</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
@@ -61,5 +62,5 @@
   {% endfor %}
   {% endif %}
 
-</div></div></section>
+{% endfilter %}</div></div></section>
 {% endblock %}

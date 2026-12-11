@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 
 {% block title %}About Us | Al-Agmi Online Quran Academy{% endblock %}
@@ -46,7 +47,7 @@
       <li><a href="#team">Our team</a></li>
       <li><a href="#why">Why choose us</a></li>
     </ul>
-    <div class="prose">
+    <div class="prose">{% filter cardify %}
       <h2 id="who" style="margin-top:0;">Who we are</h2>
       <p>We aim to offer Quran teaching that combines sound transmission with clear explanation, without complication or dry rote learning. We teach recitation and Tajweed step by step, respecting each student's level, so the Quran lives in the heart before the tongue.</p>
       <p>Our goal is to build readers who understand what they recite, know its rules, and stay connected to the Quran in their character and conduct.</p>
@@ -88,7 +89,7 @@
         <a class="btn btn-primary" href="{% url 'en_contact' %}">Book a free trial class</a>
         <a class="btn btn-ghost" href="{% url 'en_quality_standards' %}">Read our quality standards</a>
       </div>
-    </div>
+    {% endfilter %}</div>
   </div>
 </section>
 {% endblock %}
