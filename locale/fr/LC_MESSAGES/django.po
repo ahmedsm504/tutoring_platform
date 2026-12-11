@@ -1,0 +1,798 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 09:08+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "صورة"
+msgstr "Image"
+
+msgid "رسالة صوتية"
+msgstr "Message vocal"
+
+msgid "فيديو"
+msgstr "Vidéo"
+
+msgid "ملف"
+msgstr "Fichier"
+
+msgid "نوع الملف ده مش مسموح. المسموح: صور، رسائل صوتية، فيديو قصير، أو PDF."
+msgstr ""
+"Ce type de fichier n’est pas autorisé. Tu peux envoyer des images, des "
+"messages vocaux, de courtes vidéos ou des PDF."
+
+#, python-format
+msgid "حجم الملف أكبر من %(mb)s ميجا."
+msgstr "Le fichier dépasse %(mb)s Mo."
+
+msgid "اكتب رسالة أو اختار ملف."
+msgstr "Écris un message ou choisis un fichier."
+
+msgid "الرسالة طويلة جدًا."
+msgstr "Le message est trop long."
+
+msgid "المحادثة دي مقفولة مؤقتًا من الإدارة."
+msgstr "Cette discussion est suspendue pour le moment par l’académie."
+
+msgid "الطالب لسه ملوش معلمة."
+msgstr "Tu n’as pas encore d’enseignante."
+
+#, python-format
+msgid "المعلمة %(name)s"
+msgstr "Enseignante %(name)s"
+
+msgid "إدارة المنصة"
+msgstr "L’académie"
+
+msgid "الإدارة"
+msgstr "Académie"
+
+msgid "المعلمة"
+msgstr "Ton enseignante"
+
+msgid "أنت"
+msgstr "Toi"
+
+msgid "من فضلك سجّل الدخول بحساب الطالب."
+msgstr "Connecte-toi avec ton compte élève."
+
+msgid "مش مسموح."
+msgstr "Non autorisé."
+
+msgid ""
+"⛔ الرسالة متبعتتش: ممنوع تبادل أرقام أو روابط أو حسابات تواصل خاصة. الكلام "
+"بيكون هنا على المنصة بس، والإدارة اتبلغت."
+msgstr ""
+"⛔ Message non envoyé : il est interdit d’échanger des numéros, des liens ou "
+"des comptes de réseaux sociaux. Tout se passe ici sur la plateforme, et "
+"l’académie a été prévenue."
+
+msgid "محاولات غلط كتير. استنى ربع ساعة وجرّب تاني، أو كلم الإدارة."
+msgstr ""
+"Trop de tentatives incorrectes. Attendez 15 minutes et réessayez, ou "
+"contactez l’académie."
+
+msgid "اسم المستخدم أو كلمة السر غلط."
+msgstr "Identifiant ou mot de passe incorrect."
+
+msgid "الحساب ده متوقف، كلم الإدارة."
+msgstr "Ce compte est suspendu. Contactez l’académie."
+
+msgid "برعم القرآن 🌱"
+msgstr "Pousse du Coran 🌱"
+
+msgid "زهرة القرآن 🌷"
+msgstr "Fleur du Coran 🌷"
+
+msgid "نجم الحلقة ⭐"
+msgstr "Étoile du cours ⭐"
+
+msgid "فارس الحفظ 🏇"
+msgstr "Chevalier de la mémorisation 🏇"
+
+msgid "بطل التلاوة 🏆"
+msgstr "Champion de la récitation 🏆"
+
+msgid "سفير القرآن 🕌"
+msgstr "Ambassadeur du Coran 🕌"
+
+msgid "تاج الوقار 👑"
+msgstr "Couronne de dignité 👑"
+
+msgid "أول تسجيل"
+msgstr "Premier enregistrement"
+
+msgid "سلّمت أول واجب بصوتك"
+msgstr "Tu as rendu ton premier devoir à voix haute"
+
+msgid "مجتهد"
+msgstr "Travailleur"
+
+msgid "5 واجبات مقبولة"
+msgstr "5 devoirs acceptés"
+
+msgid "خمس نجوم"
+msgstr "Cinq étoiles"
+
+msgid "أخدت 5 نجوم من المعلمة"
+msgstr "Tu as eu 5 étoiles de ton enseignante"
+
+msgid "لعّيب"
+msgstr "Joueur"
+
+msgid "لعبت 10 ألعاب"
+msgstr "Tu as joué 10 parties"
+
+msgid "مستمع"
+msgstr "Auditeur"
+
+msgid "سمعت 10 مرات"
+msgstr "Tu as écouté 10 fois"
+
+msgid "مواظب"
+msgstr "Régulier"
+
+msgid "7 أيام ورا بعض"
+msgstr "7 jours de suite"
+
+msgid "بطل"
+msgstr "Champion"
+
+msgid "300 نجمة"
+msgstr "300 étoiles"
+
+msgid "حفظ جديد"
+msgstr "Nouvelle mémorisation"
+
+msgid "مراجعة"
+msgstr "Révision"
+
+msgid "تلاوة وتصحيح"
+msgstr "Récitation et correction"
+
+msgid "نشاط آخر"
+msgstr "Autre activité"
+
+msgid "جديد"
+msgstr "Nouveau"
+
+msgid "مستني تصحيح المعلمة"
+msgstr "En attente de ton enseignante"
+
+msgid "ممتاز ✓"
+msgstr "Excellent ✓"
+
+msgid "محتاج تسجيل تاني"
+msgstr "À réenregistrer"
+
+msgid "محمود خليل الحصري"
+msgstr "Mahmoud Khalil Al-Husary"
+
+msgid "الحصري - المصحف المعلم (للأطفال)"
+msgstr "Al-Husary – Mushaf pédagogique (pour enfants)"
+
+msgid "محمد صديق المنشاوي"
+msgstr "Muhammad Siddiq Al-Minshawi"
+
+msgid "عبد الباسط عبد الصمد"
+msgstr "Abdul Basit Abdul Samad"
+
+msgid "مشاري العفاسي"
+msgstr "Mishary Alafasy"
+
+msgid "عبد الرحمن السديس"
+msgstr "Abdur-Rahman As-Sudais"
+
+msgid "ماهر المعيقلي"
+msgstr "Maher Al-Muaiqly"
+
+msgid "سعد الغامدي"
+msgstr "Saad Al-Ghamdi"
+
+msgid "علي جابر"
+msgstr "Ali Jaber"
+
+msgid "الملاحظة"
+msgstr "La remarque"
+
+msgid "الرسالة"
+msgstr "Le message"
+
+#, python-format
+msgid "زرار الدخول بيتفتح قبل الحلقة بـ%(n)s دقيقة."
+msgstr "Le bouton pour rejoindre s’active %(n)s minutes avant le cours."
+
+msgid "المعلمة هتبعتلك لينك الحلقة في الشات."
+msgstr "Ton enseignante t’enverra le lien du cours dans la discussion."
+
+#, python-format
+msgid "%(field)s طويلة جدًا."
+msgstr "%(field)s : texte trop long."
+
+msgid ""
+"ممنوع كتابة أرقام تليفونات أو روابط أو حسابات تواصل. كل التواصل جوه المنصة "
+"بس."
+msgstr ""
+"Les numéros de téléphone, les liens et les comptes de réseaux sociaux sont "
+"interdits. Tout se passe sur la plateforme."
+
+msgid "سجّل صوتك الأول قبل التسليم 🎙️"
+msgstr "Enregistre ta voix avant de rendre le devoir 🎙️"
+
+msgid "الملف لازم يكون تسجيل صوتي."
+msgstr "Le fichier doit être un enregistrement audio."
+
+#, python-format
+msgid "التسجيل أكبر من %(mb)s ميجا. سجّل جزء أقصر."
+msgstr "L’enregistrement dépasse %(mb)s Mo. Enregistre un passage plus court."
+
+msgid "التسجيل فاضي أو قصير جدًا. جرّب تاني."
+msgstr "L’enregistrement est vide ou trop court. Réessaie."
+
+msgid "الواجب ده اتسلّم خلاص."
+msgstr "Ce devoir est déjà terminé."
+
+msgid "التسليم مستني المعلمة تسمعه."
+msgstr "Ton enregistrement attend que ton enseignante l’écoute."
+
+msgid "برافو! الواجب وصل لمعلمتك 🎉"
+msgstr "Bravo ! Ton devoir est arrivé chez ton enseignante 🎉"
+
+msgid "مرفق مخفي من الإدارة"
+msgstr "Pièce jointe masquée par l’académie"
+
+msgid "متبعتش"
+msgstr "non envoyé"
+
+msgid "اتمنعت ومتبعتتش (فيها وسيلة تواصل خاصة)"
+msgstr "Bloqué et non envoyé (coordonnées privées)"
+
+msgid "اتقرت"
+msgstr "Lu"
+
+msgid "اتبعتت"
+msgstr "Envoyé"
+
+msgid "فعّل إشعارات الرسايل"
+msgstr "Activer les notifications de messages"
+
+msgid "عشان توصلك الرسايل حتى والموقع مقفول"
+msgstr "Pour recevoir les messages même quand le site est fermé"
+
+msgid "مش دلوقتي"
+msgstr "Pas maintenant"
+
+msgid "متصل الآن"
+msgstr "En ligne"
+
+msgid "الرسايل هنا بتوصل للمعلمة والإدارة متابعة"
+msgstr "Les messages vont à ton enseignante, et l’académie suit la discussion"
+
+msgid "رجوع"
+msgstr "Retour"
+
+msgid "المحادثة مقفولة مؤقتًا من الإدارة."
+msgstr "Cette discussion est suspendue pour le moment par l’académie."
+
+msgid "ابدأ المحادثة - اسأل معلمتك عن أي حاجة في الحفظ أو المواعيد"
+msgstr ""
+"Commence la discussion : pose à ton enseignante tes questions sur la "
+"mémorisation ou les horaires"
+
+msgid "رسايل جديدة"
+msgstr "Nouveaux messages"
+
+msgid "إلغاء"
+msgstr "Annuler"
+
+msgid "صورة / ملف / فيديو"
+msgstr "Image / fichier / vidéo"
+
+msgid "اكتب رسالة..."
+msgstr "Écris un message..."
+
+msgid "بيسجل..."
+msgstr "Enregistrement..."
+
+msgid "إرسال"
+msgstr "Envoyer"
+
+msgid ""
+"الرسالة شكلها فيها رقم أو رابط أو حساب، فهتتمنع ومش هتتبعت. الكلام بيكون هنا"
+" على المنصة بس."
+msgstr ""
+"Ce message semble contenir un numéro, un lien ou un compte : il sera bloqué."
+" Tout se passe ici sur la plateforme."
+
+msgid ""
+"المحادثة تحت إشراف الإدارة. ممنوع تبادل أرقام أو روابط أو حسابات تواصل خاصة."
+msgstr ""
+"L’académie supervise cette discussion. Il est interdit d’échanger des "
+"numéros, des liens ou des comptes de réseaux sociaux."
+
+msgid "رسالة جديدة"
+msgstr "Nouveau message"
+
+msgid "بيكتب الآن..."
+msgstr "En train d’écrire..."
+
+msgid "حصلت مشكلة، حاول تاني."
+msgstr "Un problème est survenu. Réessaie."
+
+msgid "مفيش اتصال بالإنترنت، حاول تاني."
+msgstr "Pas de connexion Internet. Réessaie."
+
+msgid "مش قادرين نوصل للمايك - اسمح للمتصفح باستخدامه."
+msgstr "Impossible d’accéder au micro. Autorise le navigateur à l’utiliser."
+
+msgid "الشات مع المعلمة"
+msgstr "Discuter avec l’enseignante"
+
+msgid "بوابة الطالب"
+msgstr "Espace élève"
+
+msgid "تسجيل الدخول"
+msgstr "Connexion"
+
+msgid ""
+"دخول الطلاب وأولياء الأمور والمعلمات والمشرفات على منصة مؤسسة العجمي لتحفيظ "
+"القرآن الكريم."
+msgstr "Connexion des élèves et des parents à Al-Agmi Quran Academy."
+
+msgid "الرئيسية"
+msgstr "Accueil"
+
+msgid "ادخل باسم المستخدم وكلمة السر اللي عملتهم وإنت بتسجّل."
+msgstr ""
+"Connectez-vous avec l’identifiant et le mot de passe créés lors de votre "
+"inscription."
+
+msgid "اسم المستخدم"
+msgstr "Identifiant"
+
+msgid "رقم الواتساب اللي حجزت بيه"
+msgstr "Le numéro WhatsApp utilisé pour la réservation"
+
+msgid "كلمة السر"
+msgstr "Mot de passe"
+
+msgid "إظهار كلمة السر"
+msgstr "Afficher le mot de passe"
+
+msgid "دخول"
+msgstr "Se connecter"
+
+msgid "لسه معندكش حساب؟"
+msgstr "Pas encore de compte ?"
+
+msgid "احجز حلقتك المجانية"
+msgstr "Réservez votre cours gratuit"
+
+msgid "وكمّل تسجيلك، وحسابك هيتفتح علطول."
+msgstr "puis finalisez votre inscription : votre compte s’ouvre aussitôt."
+
+msgid "مؤسسة العجمي لتحفيظ القرآن الكريم"
+msgstr "Al-Agmi Quran Academy"
+
+msgid "الوضع الليلي"
+msgstr "Mode nuit"
+
+msgid "تسجيل الخروج"
+msgstr "Se déconnecter"
+
+msgid "واجباتي"
+msgstr "Mes devoirs"
+
+msgid "استمع للقرآن"
+msgstr "Écouter le Coran"
+
+msgid "ألعاب ومسابقات"
+msgstr "Jeux et quiz"
+
+msgid "نجومي وأوسمتي"
+msgstr "Mes étoiles et badges"
+
+#, python-format
+msgid "أهلاً يا %(name)s 🌿"
+msgstr "Bienvenue, %(name)s 🌿"
+
+msgid "معلمتك:"
+msgstr "Ton enseignante :"
+
+msgid "هيتحددلك معلمة قريب إن شاء الله"
+msgstr "Nous allons bientôt te choisir une enseignante, in châ’ Allah"
+
+msgid "ابعت سؤالك لمعلمتك"
+msgstr "Envoie ta question à ton enseignante"
+
+msgid "فعّل تذكير الحلقات"
+msgstr "Active les rappels de cours"
+
+msgid ""
+"هيوصلك إشعار قبل الحلقة بساعة وقبلها بدقايق، ورسايل معلمتك أول ما توصل."
+msgstr ""
+"Tu recevras une notification une heure avant chaque cours puis quelques "
+"minutes avant, ainsi que les messages de ton enseignante dès leur arrivée."
+
+msgid "فعّل الإشعارات"
+msgstr "Activer les notifications"
+
+msgid "تذكير الحلقات شغال على الجهاز ده"
+msgstr "Les rappels de cours sont activés sur cet appareil"
+
+msgid "هيوصلك إشعار قبل كل حلقة بساعة وقبلها بدقايق."
+msgstr ""
+"Tu recevras une notification une heure avant chaque cours puis quelques "
+"minutes avant."
+
+msgid "الإشعارات مقفولة في المتصفح"
+msgstr "Les notifications sont bloquées dans ton navigateur"
+
+msgid ""
+"عشان يوصلك تذكير الحلقات: افتح إعدادات الموقع من علامة القفل جنب العنوان "
+"وخلّي الإشعارات «سماح»."
+msgstr ""
+"Pour recevoir les rappels, ouvre les paramètres du site depuis le cadenas à "
+"côté de l’adresse et choisis « Autoriser » pour les notifications."
+
+msgid "حسابك اتفتح!"
+msgstr "Ton compte est ouvert !"
+
+msgid "اسم المستخدم بتاعك:"
+msgstr "Ton identifiant :"
+
+msgid "احفظه إنت وكلمة السر عشان تدخل بيهم بعد كده من «تسجيل الدخول»."
+msgstr "Garde-le avec ton mot de passe : tu t’en serviras pour te connecter."
+
+msgid "المواعيد اللي اخترتها"
+msgstr "Les horaires que tu as choisis"
+
+#, python-format
+msgid "الساعة %(t)s"
+msgstr "à %(t)s"
+
+#, python-format
+msgid "حلقة %(m)s دقيقة"
+msgstr "cours de %(m)s minutes"
+
+msgid "الإدارة هتختارلك معلمة وتأكد معاك المواعيد دي قريب إن شاء الله."
+msgstr ""
+"L’académie va te choisir une enseignante et confirmer ces horaires avec toi "
+"très bientôt, in châ’ Allah."
+
+msgid "حلقتك بدأت"
+msgstr "Ton cours a commencé"
+
+#, python-format
+msgid "حلقتك هتبدأ الساعة %(t)s"
+msgstr "Ton cours commence à %(t)s"
+
+msgid "ادخل من الزرار ده عشان المعلمة تعرف إنك دخلت."
+msgstr "Rejoins avec ce bouton pour que ton enseignante sache que tu es là."
+
+msgid "ادخل الحلقة"
+msgstr "Rejoindre le cours"
+
+msgid "افتح الشات"
+msgstr "Ouvrir la discussion"
+
+#, python-format
+msgid "عندك %(n)s واجب"
+msgstr "Tu en as %(n)s à faire"
+
+msgid "مفيش واجبات جديدة"
+msgstr "Pas de nouveau devoir"
+
+msgid "بصوت الحصري والمنشاوي وغيرهم"
+msgstr "Récité par Al-Husary, Al-Minshawi et d’autres"
+
+msgid "العب واكسب نجوم"
+msgstr "Joue et gagne des étoiles"
+
+msgid "نجومي"
+msgstr "Mes étoiles"
+
+#, python-format
+msgid "%(n)s نجمة"
+msgstr "%(n)s étoiles"
+
+msgid "آية اليوم"
+msgstr "Verset du jour"
+
+msgid "اسمعها بصوت الحصري"
+msgstr "Écouter (Al-Husary)"
+
+#, python-format
+msgid "سورة %(name)s · الآية %(n)s"
+msgstr "Sourate %(name)s · verset %(n)s"
+
+msgid "اسمع السورة كلها"
+msgstr "Écouter toute la sourate"
+
+msgid "واجباتك الجاية"
+msgstr "Tes prochains devoirs"
+
+msgid "تقدمك في الباقة"
+msgstr "Ta progression"
+
+#, python-format
+msgid "من %(n)s حلقة"
+msgstr "sur %(n)s cours"
+
+#, python-format
+msgid "الشهر ده: %(n)s حلقة تمت"
+msgstr "Ce mois-ci : %(n)s cours faits"
+
+#, python-format
+msgid "من %(n)s"
+msgstr "sur %(n)s"
+
+msgid "حلقاتك الجاية"
+msgstr "Tes prochains cours"
+
+msgid "مفيش حلقات متسجلة جاية لسه."
+msgstr "Pas encore de cours à venir."
+
+msgid "تقاريرك الشهرية"
+msgstr "Tes bilans mensuels"
+
+msgid "عرض"
+msgstr "Voir"
+
+msgid "لسه مفيش تقارير."
+msgstr "Pas encore de bilan."
+
+msgid "إيقاف"
+msgstr "Arrêter"
+
+msgid "اسمعها تاني"
+msgstr "Réécouter"
+
+#, python-format
+msgid "آخر موعد %(d)s"
+msgstr "À rendre le %(d)s"
+
+msgid "المطلوب"
+msgstr "Ce qu’il faut faire"
+
+msgid "شرح المعلمة بصوتها:"
+msgstr "Explication de ton enseignante (audio) :"
+
+msgid "اضغط على أي آية تسمعها"
+msgstr "touche un verset pour l’écouter"
+
+#, python-format
+msgid "متأخر - كان آخر موعد %(d)s"
+msgstr "En retard : à rendre le %(d)s"
+
+msgid "نجمة"
+msgstr "étoiles"
+
+#, python-format
+msgid "فاضلك %(n)s نجمة وتبقى «%(next_name)s»"
+msgstr "Encore %(n)s étoiles pour devenir « %(next_name)s »"
+
+msgid "وصلت لأعلى مستوى، ما شاء الله! 👑"
+msgstr "Tu as atteint le plus haut niveau, mâ châ’ Allah ! 👑"
+
+#, python-format
+msgid "%(n)s يوم ورا بعض"
+msgstr "%(n)s jours de suite"
+
+#, python-format
+msgid "%(n)s وسام"
+msgstr "%(n)s badges"
+
+msgid "ابدأ / أوقف التسجيل"
+msgstr "Démarrer / arrêter l’enregistrement"
+
+msgid "سجّل بصوتك"
+msgstr "Enregistre ta voix"
+
+msgid "اضغط على المايك وابدأ التسجيل"
+msgstr "Touche le micro pour commencer"
+
+msgid "سجّل تاني"
+msgstr "Réenregistrer"
+
+msgid "أو ارفع ملف صوتي"
+msgstr "ou envoie un fichier audio"
+
+msgid "تسجيلك"
+msgstr "Ton enregistrement"
+
+msgid "مستني التصحيح"
+msgstr "En attente de correction"
+
+msgid "تصحيح المعلمة"
+msgstr "Correction de ton enseignante"
+
+msgid "المعلمة طالبة تسجيل تاني"
+msgstr "Ton enseignante demande un nouvel enregistrement"
+
+msgid "لسه مفيش تسليمات."
+msgstr "Rien de rendu pour l’instant."
+
+msgid "كل واجب ولعبة واستماع بيزودوا نجومك ويرفعوا مستواك."
+msgstr ""
+"Chaque devoir, jeu et écoute te rapporte des étoiles et te fait monter de "
+"niveau."
+
+msgid "الأوسمة"
+msgstr "Badges"
+
+msgid "المستويات"
+msgstr "Niveaux"
+
+msgid "آخر نجوم كسبتها"
+msgstr "Tes dernières étoiles"
+
+msgid "واجب"
+msgstr "Devoir"
+
+msgid "لعبة"
+msgstr "Jeu"
+
+msgid "استماع"
+msgstr "Écoute"
+
+msgid "لسه مفيش — ابدأ بلعبة أو واجب!"
+msgstr "Rien pour l’instant : commence par un jeu ou un devoir !"
+
+msgid "إزاي تكسب نجوم؟"
+msgstr "Comment gagner des étoiles ?"
+
+msgid "سلّم واجب"
+msgstr "Rends un devoir"
+
+msgid "+10، وكل نجمة من المعلمة بـ +4"
+msgstr "+10, et +4 par étoile de ton enseignante"
+
+msgid "العب"
+msgstr "Joue"
+
+msgid "لحد +10 في اللعبة"
+msgstr "jusqu’à +10 par partie"
+
+msgid "اسمع لآخر المقطع"
+msgstr "Écoute un passage jusqu’au bout"
+
+msgid "العب واكسب نجوم — كل الألعاب من آيات السور اللي بتحفظها."
+msgstr ""
+"Joue et gagne des étoiles. Tous les jeux utilisent les versets des sourates "
+"que tu mémorises."
+
+msgid "الأسئلة من:"
+msgstr "Questions sur :"
+
+msgid "كل السور (جزء عم + سور واجباتي)"
+msgstr "Toutes les sourates (Juz Amma + celles de mes devoirs)"
+
+msgid "كل السور (جزء عم)"
+msgstr "Toutes les sourates (Juz Amma)"
+
+#, python-format
+msgid "سورة %(name)s"
+msgstr "Sourate %(name)s"
+
+msgid "رتّب الآية"
+msgstr "Remets le verset en ordre"
+
+msgid "الكلمات اتلخبطت! رتّبها زي ما بتحفظها."
+msgstr "Les mots sont mélangés ! Remets-les comme tu les as appris."
+
+msgid "كمّل الناقص"
+msgstr "Complète"
+
+msgid "في كلمة مستخبية، تعرف هي إيه؟"
+msgstr "Un mot est caché. Tu sais lequel ?"
+
+msgid "اسمع وخمّن"
+msgstr "Écoute et devine"
+
+msgid "اسمع الشيخ وقول الآية دي من أي سورة."
+msgstr "Écoute le récitateur et trouve de quelle sourate vient le verset."
+
+msgid "من أي سورة؟"
+msgstr "Quelle sourate ?"
+
+msgid "اقرأ الآية واختار اسم السورة."
+msgstr "Lis le verset et choisis la sourate."
+
+msgid "الآية الجاية"
+msgstr "Verset suivant"
+
+msgid "تعرف إيه اللي بعدها؟ ده اختبار حفظ حقيقي."
+msgstr "Tu sais ce qui vient après ? Un vrai test de mémorisation."
+
+msgid "ذاكرة الحروف"
+msgstr "Mémoire des lettres"
+
+msgid "اقلب الكروت ولاقي كل حرف مع اسمه."
+msgstr "Retourne les cartes et associe chaque lettre à son nom."
+
+msgid "خروج"
+msgstr "Quitter"
+
+msgid "دورك! سجّل قراءتك"
+msgstr "À toi ! Enregistre ta récitation"
+
+msgid "المعلمة طالبة تسجيل تاني — اسمع تعليقها تحت وجرّب تاني، إنت تقدر 💪"
+msgstr ""
+"Ton enseignante demande un nouvel enregistrement. Écoute sa remarque ci-"
+"dessous et réessaie, tu peux le faire 💪"
+
+msgid "اسمع الآيات من الشيخ مرتين أو تلاتة (تقدر تخلي كل آية تتكرر)."
+msgstr ""
+"Écoute les versets deux ou trois fois (tu peux répéter chaque verset)."
+
+msgid "جرّب «اختبر حفظك» عشان الآيات تستخبى وتسمّع لنفسك."
+msgstr "Essaie « Teste-toi » pour cacher les versets et réciter de mémoire."
+
+msgid "اضغط على المايك وسجّل، واسمع تسجيلك قبل ما تبعته."
+msgstr "Touche le micro et enregistre, puis réécoute avant d’envoyer."
+
+msgid "رسالة لمعلمتك (اختياري)"
+msgstr "Message pour ton enseignante (facultatif)"
+
+msgid "مثال: الآية الأخيرة كانت صعبة شوية"
+msgstr "Par exemple : le dernier verset était un peu difficile"
+
+msgid "ابعت لمعلمتي"
+msgstr "Envoyer à mon enseignante"
+
+msgid "تسليماتك وتصحيح المعلمة"
+msgstr "Tes enregistrements et les corrections"
+
+msgid "سجّل صوتك الأول 🎙️"
+msgstr "Enregistre d’abord ta voix 🎙️"
+
+msgid "جاري الإرسال…"
+msgstr "Envoi…"
+
+msgid "اسمع الآيات بصوت الشيخ، وسجّل قراءتك بصوتك وابعتها لمعلمتك."
+msgstr ""
+"Écoute les versets, enregistre ta récitation et envoie-la à ton enseignante."
+
+msgid "مطلوب منك"
+msgstr "À faire"
+
+msgid "مفيش واجبات مستنياك. تقدر تلعب أو تسمع قرآن!"
+msgstr "Aucun devoir en attente. Tu peux jouer ou écouter le Coran !"
+
+msgid "مستني المعلمة تسمعه"
+msgstr "En attente de ton enseignante"
+
+msgid "خلصته"
+msgstr "Terminé"
+
+msgid "اختار السورة والآيات والشيخ اللي تحبه، وكرر لحد ما تحفظ."
+msgstr ""
+"Choisis la sourate, les versets et le récitateur, et répète jusqu’à le "
+"savoir."
+
+msgid "السورة"
+msgstr "Sourate"
+
+msgid "من آية"
+msgstr "Du verset"
+
+msgid "إلى آية"
+msgstr "Au verset"
+
+msgid "التلاوة من EveryAyah · نص المصحف: موسوعة القرآن الكريم QuranEnc"
+msgstr "Récitation : EveryAyah · Texte du Coran : QuranEnc"

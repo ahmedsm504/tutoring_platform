@@ -83,6 +83,7 @@
                 <div><label style="font-size:.85rem; color:#4a1a8a;">الساعة</label><input type="time" name="preferred_time" value="{{ student.preferred_time|time:'H:i' }}" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;"></div>
                 <div><label style="font-size:.85rem; color:#4a1a8a;">التوقيت</label><input type="text" name="time_zone" dir="ltr" value="{{ student.time_zone }}" placeholder="Asia/Riyadh" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;"></div>
                 <div><label style="font-size:.85rem; color:#4a1a8a;">مدة الحلقة</label><select name="lesson_minutes" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;">{% for m in minutes_choices %}<option value="{{ m }}"{% if student.lesson_minutes == m %} selected{% endif %}>{{ m }} دقيقة</option>{% endfor %}</select></div>
+                <div><label style="font-size:.85rem; color:#4a1a8a;">لغة بوابة الطالب</label><select name="portal_language" style="width:100%; padding:10px; border-radius:12px; border:2px solid #ede9fe;">{% for code, name in student.PORTAL_LANGUAGE_CHOICES %}<option value="{{ code }}"{% if student.portal_language == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
             </div>
             {% if student.preferred_time_cairo %}<small style="display:block; margin-top:8px; color:#746a93;">= {{ student.preferred_time_cairo }} بتوقيت مصر</small>{% endif %}
         </div>

@@ -28,8 +28,32 @@ def _minutes_text(m):
     return f'{m} دقيقة' if m > 10 else f'{m} دقايق'
 
 
+def _minutes_text_latin(m, lang):
+    m = max(1, int(round(m / 5.0)) * 5) if m > 7 else max(1, int(m))
+    if lang == 'fr':
+        return '1 heure' if m >= 55 else ('1 minute' if m == 1 else f'{m} minutes')
+    return '1 hour' if m >= 55 else ('1 minute' if m == 1 else f'{m} minutes')
+
+
+# التذكير بلغة بوابة الطالب (Student.portal_language)
+_LATIN = {
+    'en': (('⏰ Class reminder', 'Your class{with_t} starts in {when}. Get your Mushaf and a quiet place ready 🌿'),
+           ('🔔 Your class is about to start', 'Your class{with_t} starts in {when}. Open the student portal and be ready.'),
+           ' with teacher {name}'),
+    'fr': (('⏰ Rappel de cours', 'Votre cours{with_t} commence dans {when}. Préparez votre Mushaf et un endroit calme 🌿'),
+           ('🔔 Votre cours va commencer', 'Votre cours{with_t} commence dans {when}. Ouvrez l’espace élève et soyez prêt.'),
+           ' avec l’enseignante {name}'),
+}
+
+
 def _message(lesson, stage, minutes):
     teacher = (lesson.teacher.name or '').split()[0] if lesson.teacher_id and lesson.teacher.name else ''
+    lang = getattr(lesson.student, 'portal_language', 'ar') or 'ar'
+    if lang in _LATIN:
+        early, soon, with_tpl = _LATIN[lang]
+        title, body = early if stage == 1 else soon
+        with_t = with_tpl.format(name=teacher) if teacher else ''
+        return title, body.format(with_t=with_t, when=_minutes_text_latin(minutes, lang))
     with_t = f' مع المعلمة {teacher}' if teacher else ''
     if stage == 1:
         return ('⏰ تذكير بالحلقة', f'حلقتك{with_t} بعد {_minutes_text(minutes)}. جهّز المصحف ومكان هادي 🌿')

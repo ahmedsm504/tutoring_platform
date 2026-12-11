@@ -1,0 +1,209 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 09:04+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#, javascript-format
+msgid "تشغيل الآية %s"
+msgstr "Écouter le verset %s"
+
+msgid "تعذّر تحميل صوت الآية، بنجرّب اللي بعدها…"
+msgstr "Impossible de charger l’audio du verset, on passe au suivant…"
+
+msgid "الآية السابقة"
+msgstr "Verset précédent"
+
+msgid "تشغيل"
+msgstr "Lecture"
+
+msgid "الآية التالية"
+msgstr "Verset suivant"
+
+msgid "اضغط ▶ أو اختار أي آية"
+msgstr "Appuie sur ▶ ou choisis un verset"
+
+msgid "الشيخ"
+msgstr "Récitateur"
+
+msgid "كرر كل آية"
+msgstr "Répéter chaque verset"
+
+msgid "السرعة"
+msgstr "Vitesse"
+
+msgid "بطيء"
+msgstr "Lent"
+
+msgid "عادي"
+msgstr "Normal"
+
+msgid "سريع"
+msgstr "Rapide"
+
+msgid "كرر المقطع"
+msgstr "Répéter le passage"
+
+msgid "اختبر حفظك"
+msgstr "Teste-toi"
+
+msgid "جاري تحميل الآيات…"
+msgstr "Chargement des versets…"
+
+#, javascript-format
+msgid "سورة %s · اضغط ▶"
+msgstr "Sourate %s · appuie sur ▶"
+
+msgid "تعذّر تحميل الآيات. تأكد من الإنترنت."
+msgstr "Impossible de charger les versets. Vérifie ta connexion."
+
+msgid "البسملة"
+msgstr "Basmala"
+
+#, javascript-format
+msgid "سورة %s · الآية %s"
+msgstr "Sourate %s · verset %s"
+
+#, javascript-format
+msgid "مرة %s من %s"
+msgstr "fois %s sur %s"
+
+msgid "خلصت التلاوة ✓ — اضغط ▶ للإعادة"
+msgstr "Récitation terminée ✓ Appuie sur ▶ pour recommencer"
+
+msgid "إيقاف مؤقت"
+msgstr "Pause"
+
+msgid "المتصفح ده مش بيسجّل مباشرة — اضغط واختار تسجيل من موبايلك 🎙️"
+msgstr ""
+"Ce navigateur ne peut pas enregistrer directement. Touche et choisis un "
+"enregistrement de ton téléphone 🎙️"
+
+msgid "اسمع تسجيلك ✓ لو تمام ابعته، أو سجّل تاني"
+msgstr "Écoute ton enregistrement ✓ Envoie-le s’il est bon, ou recommence"
+
+msgid "بيسجّل الآن… اقرأ بهدوء، واضغط ⏹ لما تخلص"
+msgstr "Enregistrement… Récite calmement et appuie sur ⏹ à la fin"
+
+msgid "لازم تسمح للموقع يستخدم المايك 🎤 (من علامة القفل جنب العنوان)"
+msgstr ""
+"Autorise le site à utiliser le micro 🎤 (depuis le cadenas à côté de "
+"l’adresse)"
+
+msgid "اضغط على المايك وابدأ التسجيل"
+msgstr "Touche le micro pour commencer"
+
+msgid "تم اختيار الملف ✓"
+msgstr "Fichier choisi ✓"
+
+#, javascript-format
+msgid "جولة %s / %s"
+msgstr "Manche %s / %s"
+
+msgid "تعذّر التحميل، تأكد من الإنترنت."
+msgstr "Chargement impossible. Vérifie ta connexion."
+
+msgid "برافو! 🌟"
+msgstr "Bravo ! 🌟"
+
+msgid "ممتاز! 👏"
+msgstr "Excellent ! 👏"
+
+msgid "ما شاء الله! 🎉"
+msgstr "Mâ châ’ Allah ! 🎉"
+
+msgid "شاطر جدًا! ⭐"
+msgstr "Très fort ! ⭐"
+
+msgid "معلش، الإجابة الصح باللون الأخضر 💚"
+msgstr "Pas grave, la bonne réponse est en vert 💚"
+
+msgid "عبقري! كل الإجابات صح"
+msgstr "Génial ! Tout est juste"
+
+msgid "شغل جميل جدًا!"
+msgstr "Très beau travail !"
+
+msgid "كويس، جرّب تاني وهتبقى أحسن"
+msgstr "Bien. Réessaie et tu feras encore mieux"
+
+msgid "ولا يهمك، جرّب تاني!"
+msgstr "Pas grave, réessaie !"
+
+#, javascript-format
+msgid "%s من %s إجابات صح"
+msgstr "%s bonnes réponses sur %s"
+
+msgid "العب تاني 🔁"
+msgstr "Rejouer 🔁"
+
+msgid "ألعاب تانية 🎮"
+msgstr "Autres jeux 🎮"
+
+#, javascript-format
+msgid "+%s نجمة اتضافت لرصيدك ✨"
+msgstr "+%s étoiles ajoutées ✨"
+
+msgid "وصلت لأقصى نجوم ألعاب النهارده، كمّل بكرة 🌙"
+msgstr ""
+"Tu as atteint la limite d’étoiles de jeux pour aujourd’hui. Reviens demain 🌙"
+
+#, javascript-format
+msgid "سورة %s · آية %s"
+msgstr "Sourate %s · verset %s"
+
+msgid "رتّب كلمات الآية"
+msgstr "Remets le verset en ordre"
+
+#, javascript-format
+msgid "سورة %s — اضغط على الكلمات بالترتيب الصح"
+msgstr "Sourate %s : touche les mots dans le bon ordre"
+
+msgid "كمّل الكلمة الناقصة"
+msgstr "Trouve le mot manquant"
+
+msgid "الآية دي من أي سورة؟"
+msgstr "De quelle sourate vient ce verset ?"
+
+msgid "اللعبة دي محتاجة \"كل السور\" من القائمة فوق."
+msgstr "Ce jeu a besoin de « Toutes les sourates » dans la liste ci-dessus."
+
+msgid "إيه الآية اللي بعدها؟"
+msgstr "Quel est le verset suivant ?"
+
+#, javascript-format
+msgid "اختار الآية رقم %s:"
+msgstr "Choisis le verset %s :"
+
+msgid "اسمع وخمّن السورة"
+msgstr "Écoute et devine la sourate"
+
+msgid "اسمع الآية"
+msgstr "Écouter le verset"
+
+msgid "ذاكرة الحروف"
+msgstr "Mémoire des lettres"
+
+msgid "لاقي كل حرف مع اسمه 🧠"
+msgstr "Associe chaque lettre à son nom 🧠"
+
+#, javascript-format
+msgid "خلصتها في %s محاولة 🎉"
+msgstr "Fini en %s coups 🎉"
+
+msgid "لوحة واحدة"
+msgstr "Un seul plateau"

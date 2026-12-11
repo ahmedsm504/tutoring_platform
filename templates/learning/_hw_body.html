@@ -1,24 +1,24 @@
-{# مشترك بين المعلمة والإدارة والطالب: معلومات الواجب + الآيات + شرح المعلمة #}
+{# مشترك بين المعلمة والإدارة والطالب: معلومات الواجب + الآيات + شرح المعلمة #}{% load i18n %}
 <div class="hw-top">
   <h1>{{ hw.title }}</h1>
   <div class="meta">
-    <span>{{ hw.get_kind_display }}</span>
+    <span>{% translate hw.get_kind_display %}</span>
     {% if role != 'student' %}<span>👦 {{ hw.student.name }}</span>{% endif %}
     {% if role != 'teacher' %}<span>👩‍🏫 {{ hw.teacher.name }}</span>{% endif %}
-    {% if hw.due_date %}<span>⏰ آخر موعد {{ hw.due_date|date:"l j F" }}</span>{% endif %}
-    <span>{{ hw.status_label }}</span>
+    {% if hw.due_date %}<span>⏰ {% blocktranslate with d=hw.due_date|date:"l j F" %}آخر موعد {{ d }}{% endblocktranslate %}</span>{% endif %}
+    <span>{% translate hw.status_label %}</span>
   </div>
 </div>
 {% if hw.instructions or hw.teacher_audio %}
 <div class="card">
-  <h3 class="hw-sec">📌 المطلوب</h3>
+  <h3 class="hw-sec">📌 {% translate "المطلوب" %}</h3>
   {% if hw.instructions %}<p class="hw-note">{{ hw.instructions }}</p>{% endif %}
-  {% if hw.teacher_audio %}<div><strong style="font-size:.88rem;">🎧 شرح المعلمة بصوتها:</strong><br><audio class="hw-audio" controls preload="none" src="{% url 'learning_audio' 'task' hw.pk %}"></audio></div>{% endif %}
+  {% if hw.teacher_audio %}<div><strong style="font-size:.88rem;">🎧 {% translate "شرح المعلمة بصوتها:" %}</strong><br><audio class="hw-audio" controls preload="none" src="{% url 'learning_audio' 'task' hw.pk %}"></audio></div>{% endif %}
 </div>
 {% endif %}
 {% if verses %}
 <div class="card">
-  <h3 class="hw-sec">📖 {{ hw.range_label }} — اضغط على أي آية تسمعها</h3>
+  <h3 class="hw-sec">📖 {{ hw.range_label }} — {% translate "اضغط على أي آية تسمعها" %}</h3>
   {% include 'learning/_player.html' with surah=hw.surah from=hw.ayah_from to=hw.ayah_to %}
 </div>
 {% endif %}

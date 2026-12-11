@@ -1,15 +1,15 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 {% block adsense %}{% endblock %}
-{% block title %}تسجيل الدخول | مؤسسة العجمي{% endblock %}
-{% block meta_description %}دخول الطلاب وأولياء الأمور والمعلمات والمشرفات على منصة مؤسسة العجمي لتحفيظ القرآن الكريم.{% endblock %}
+{% block title %}{% translate "تسجيل الدخول" %} | {% if lang == 'ar' %}مؤسسة العجمي{% else %}Al-Agmi Quran Academy{% endif %}{% endblock %}
+{% block meta_description %}{% translate "دخول الطلاب وأولياء الأمور والمعلمات والمشرفات على منصة مؤسسة العجمي لتحفيظ القرآن الكريم." %}{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 
 {% block content %}
 <header class="page-head">
   <div class="container">
-    <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">تسجيل الدخول</li></ol>
-    <h1>تسجيل الدخول</h1>
-    <p>اختار إنت مين، وادخل باسم المستخدم وكلمة السر.</p>
+    <ol class="crumbs"><li><a href="{{ home_url }}">{% translate "الرئيسية" %}</a></li><li aria-current="page">{% translate "تسجيل الدخول" %}</li></ol>
+    <h1>{% translate "تسجيل الدخول" %}</h1>
+    <p>{% if roles %}اختار إنت مين، وادخل باسم المستخدم وكلمة السر.{% else %}{% translate "ادخل باسم المستخدم وكلمة السر اللي عملتهم وإنت بتسجّل." %}{% endif %}</p>
   </div>
 </header>
 
@@ -20,7 +20,7 @@
       <form method="post" novalidate>
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <fieldset class="login-roles">
+        {% if roles %}<fieldset class="login-roles">
           <legend>أنا</legend>
           {% for key, emoji, label, hint in roles %}
           <label class="login-role">
@@ -30,23 +30,23 @@
           </label>
           {% endfor %}
         </fieldset>
-        <p class="login-hint" id="login-hint">{% for key, emoji, label, hint in roles %}{% if key == role %}{{ hint }}{% endif %}{% endfor %}</p>
+        <p class="login-hint" id="login-hint">{% for key, emoji, label, hint in roles %}{% if key == role %}{{ hint }}{% endif %}{% endfor %}</p>{% else %}<input type="hidden" name="as" value="student">{% endif %}
 
         <div class="field">
-          <label for="id_username">اسم المستخدم</label>
+          <label for="id_username">{% translate "اسم المستخدم" %}</label>{% if not roles %}<small class="su-help" style="display:block;margin:2px 0 6px;">{% translate "رقم الواتساب اللي حجزت بيه" %}</small>{% endif %}
           <input id="id_username" type="text" name="username" value="{{ username }}" required autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto">
         </div>
         <div class="field">
-          <label for="id_password">كلمة السر</label>
+          <label for="id_password">{% translate "كلمة السر" %}</label>
           <div class="login-pass">
             <input id="id_password" type="password" name="password" required autocomplete="current-password" dir="ltr">
-            <button type="button" class="login-eye" aria-label="إظهار كلمة السر" data-eye>👁️</button>
+            <button type="button" class="login-eye" aria-label="{% translate "إظهار كلمة السر" %}" data-eye>👁️</button>
           </div>
         </div>
-        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">دخول</button>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">{% translate "دخول" %}</button>
       </form>
-      <p class="login-foot" data-role-foot="student"{% if role != 'student' %} hidden{% endif %}>لسه معندكش حساب؟ <a href="{% url 'contact' %}">احجز حلقتك المجانية</a> وكمّل تسجيلك، وحسابك هيتفتح علطول.</p>
-      <p class="login-foot" data-role-foot="staff"{% if role == 'student' %} hidden{% endif %}>نسيتي كلمة السر؟ كلمي الإدارة وهتغيرهالك.</p>
+      <p class="login-foot" data-role-foot="student"{% if role != 'student' %} hidden{% endif %}>{% translate "لسه معندكش حساب؟" %} <a href="{{ contact_url }}">{% translate "احجز حلقتك المجانية" %}</a> {% translate "وكمّل تسجيلك، وحسابك هيتفتح علطول." %}</p>
+      {% if roles %}<p class="login-foot" data-role-foot="staff"{% if role == 'student' %} hidden{% endif %}>نسيتي كلمة السر؟ كلمي الإدارة وهتغيرهالك.</p>{% endif %}
     </div>
   </div>
 </section>
@@ -54,7 +54,7 @@
 <script>
 (function () {
   var hint = document.getElementById('login-hint');
-  document.querySelectorAll('.login-role input').forEach(function (r) {
+  if (hint) document.querySelectorAll('.login-role input').forEach(function (r) {
     r.addEventListener('change', function () {
       hint.textContent = r.dataset.hint;
       var student = r.value === 'student';

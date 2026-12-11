@@ -9,7 +9,9 @@ from django.contrib.auth import authenticate, login as auth_login
 from django.core.cache import cache
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext
 
 from .geo import client_ip
 
@@ -59,9 +61,29 @@ def _safe_next(request):
     return ''
 
 
-def portal_login(request):
+# صفحة الدخول بالإنجليزي والفرنساوي (/en/login/ و /fr/login/): للطلاب اللي سجّلوا من الموقع الإنجليزي/الفرنساوي.
+# الكلام بيتترجم من locale/، والمعلمات والمشرفات بيدخلوا من الصفحة العربي.
+LOGIN_URLS = {'ar': ('home', 'contact'), 'en': ('en_home', 'en_contact'), 'fr': ('fr_home', 'fr_contact')}
+
+
+def portal_login_en(request):
+    return portal_login(request, lang='en')
+
+
+def portal_login_fr(request):
+    return portal_login(request, lang='fr')
+
+
+def portal_login(request, lang='ar'):
+    if lang != 'ar':
+        with translation.override(lang):
+            return _portal_login(request, lang)
+    return _portal_login(request, lang)
+
+
+def _portal_login(request, lang):
     role = request.POST.get('as') or request.GET.get('as') or 'student'
-    if role not in ROLE_KEYS:
+    if role not in ROLE_KEYS or lang != 'ar':
         role = 'student'
     if request.user.is_authenticated:
         return redirect(_safe_next(request) or home_url_for(request.user))
@@ -71,21 +93,23 @@ def portal_login(request):
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
         if _blocked(request, username):
-            messages.error(request, 'محاولات غلط كتير. استنى ربع ساعة وجرّب تاني، أو كلم الإدارة.')
+            messages.error(request, gettext('محاولات غلط كتير. استنى ربع ساعة وجرّب تاني، أو كلم الإدارة.'))
         else:
             user = authenticate(request, username=username, password=password)
             if user is None:
                 _note_fail(request, username)
-                messages.error(request, 'اسم المستخدم أو كلمة السر غلط.')
+                messages.error(request, gettext('اسم المستخدم أو كلمة السر غلط.'))
             elif not user.is_active:
-                messages.error(request, 'الحساب ده متوقف، كلم الإدارة.')
+                messages.error(request, gettext('الحساب ده متوقف، كلم الإدارة.'))
             else:
                 _clear_fails(request, username)
                 auth_login(request, user)
                 return redirect(_safe_next(request) or home_url_for(user))
 
+    home, contact = LOGIN_URLS[lang]
     return render(request, 'core/login.html', {
-        'roles': ROLES, 'role': role, 'username': username, 'next': _safe_next(request),
+        'roles': ROLES if lang == 'ar' else [], 'role': role, 'username': username, 'next': _safe_next(request),
+        'home_url': reverse(home), 'contact_url': reverse(contact), 'lang': lang,
     }, status=200)
 
 

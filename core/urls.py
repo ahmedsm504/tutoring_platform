@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.i18n import JavaScriptCatalog
 from . import login_views, signup_views, student_views, views
 from accounts.views import booking_start
 
@@ -117,6 +118,8 @@ urlpatterns = [
     path('student-portal/logout/', student_views.student_logout, name='student_logout'),
     path('student-portal/', student_views.student_portal_home, name='student_portal_home'),
     path('student-portal/lessons/<int:lesson_id>/join/', student_views.student_join_lesson, name='student_join_lesson'),
+    # ترجمات الجافاسكريبت لبوابة الطالب (لغة الطالب بتتفعّل من core/portal_lang.py)
+    path('student-portal/jsi18n/', JavaScriptCatalog.as_view(domain='djangojs'), name='student_portal_jsi18n'),
 
     # إدارة المشرفات (من لوحة الأدمن)
     path('supervisors/', views.supervisors_list, name='supervisors_list'),

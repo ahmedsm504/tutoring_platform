@@ -1,5 +1,5 @@
-{% extends 'core/student_portal_base.html' %}
-{% block title %}بوابة الطالب - {{ student.name }}{% endblock %}
+{% extends 'core/student_portal_base.html' %}{% load i18n %}
+{% block title %}{% translate "بوابة الطالب" %} - {{ student.name }}{% endblock %}
 {% block extra_css %}
 <style>
 .sp-hero{background:linear-gradient(120deg,#7C3AED,#EC4899); color:#fff; border-radius:24px; padding:24px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px; box-shadow:0 12px 30px rgba(124,58,237,.25);}
@@ -39,110 +39,110 @@ html[data-theme="dark"] .sp-push{background:var(--surface); color:inherit;}
 </style>
 <div class="sp-hero">
   <div>
-    <h1>أهلاً يا {{ student.name }} 🌿</h1>
-    <p>{% if teacher %}معلمتك: <strong>{{ teacher.name }}</strong>{% else %}هيتحددلك معلمة قريب إن شاء الله{% endif %}</p>
+    <h1>{% blocktranslate with name=student.name %}أهلاً يا {{ name }} 🌿{% endblocktranslate %}</h1>
+    <p>{% if teacher %}{% translate "معلمتك:" %} <strong>{{ teacher.name }}</strong>{% else %}{% translate "هيتحددلك معلمة قريب إن شاء الله" %}{% endif %}</p>
   </div>
   {% if teacher %}
   <a class="sp-chat" href="{% url 'student_chat' %}">
     <span class="ic">💬</span>
-    <span style="min-width:0;"><strong>الشات مع المعلمة</strong> <span class="js-chat-badge">{% if conv.student_unread %}{{ conv.student_unread }}{% endif %}</span>
-      <small>{% if last_msg %}{{ last_msg.preview|truncatechars:50 }}{% else %}ابعت سؤالك لمعلمتك{% endif %}</small></span>
+    <span style="min-width:0;"><strong>{% translate "الشات مع المعلمة" %}</strong> <span class="js-chat-badge">{% if conv.student_unread %}{{ conv.student_unread }}{% endif %}</span>
+      <small>{% if last_msg %}{{ last_msg.preview|truncatechars:50 }}{% else %}{% translate "ابعت سؤالك لمعلمتك" %}{% endif %}</small></span>
   </a>
   {% endif %}
 </div>
 
 <div class="sp-push" data-push-card data-push-always hidden>
   <span class="ic" aria-hidden="true">🔔</span>
-  <p><strong>فعّل تذكير الحلقات</strong><small>هيوصلك إشعار قبل الحلقة بساعة وقبلها بدقايق، ورسايل معلمتك أول ما توصل.</small></p>
-  <button type="button" data-push-enable>فعّل الإشعارات</button>
+  <p><strong>{% translate "فعّل تذكير الحلقات" %}</strong><small>{% translate "هيوصلك إشعار قبل الحلقة بساعة وقبلها بدقايق، ورسايل معلمتك أول ما توصل." %}</small></p>
+  <button type="button" data-push-enable>{% translate "فعّل الإشعارات" %}</button>
 </div>
 <div class="sp-push" data-push-on hidden style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
   <span class="ic" aria-hidden="true">✅</span>
-  <p><strong>تذكير الحلقات شغال على الجهاز ده</strong><small>هيوصلك إشعار قبل كل حلقة بساعة وقبلها بدقايق.</small></p>
+  <p><strong>{% translate "تذكير الحلقات شغال على الجهاز ده" %}</strong><small>{% translate "هيوصلك إشعار قبل كل حلقة بساعة وقبلها بدقايق." %}</small></p>
 </div>
 <div class="sp-push" data-push-blocked hidden style="background:#FEF2F2;border-color:#FECACA;color:#7F1D1D;">
   <span class="ic" aria-hidden="true">🔕</span>
-  <p><strong>الإشعارات مقفولة في المتصفح</strong><small>عشان يوصلك تذكير الحلقات: افتح إعدادات الموقع من علامة القفل جنب العنوان وخلّي الإشعارات «سماح».</small></p>
+  <p><strong>{% translate "الإشعارات مقفولة في المتصفح" %}</strong><small>{% translate "عشان يوصلك تذكير الحلقات: افتح إعدادات الموقع من علامة القفل جنب العنوان وخلّي الإشعارات «سماح»." %}</small></p>
 </div>
 
 {% if new_username %}
 <div class="card sp-welcome">
-  <strong>🎉 حسابك اتفتح!</strong>
-  <p>اسم المستخدم بتاعك: <b dir="ltr">{{ new_username }}</b> — احفظه إنت وكلمة السر عشان تدخل بيهم بعد كده من «تسجيل الدخول».</p>
+  <strong>🎉 {% translate "حسابك اتفتح!" %}</strong>
+  <p>{% translate "اسم المستخدم بتاعك:" %} <b dir="ltr">{{ new_username }}</b> — {% translate "احفظه إنت وكلمة السر عشان تدخل بيهم بعد كده من «تسجيل الدخول»." %}</p>
 </div>
 {% endif %}
 {% if student.preferred_schedule_label %}
 <div class="card sp-pref">
-  <strong>📅 المواعيد اللي اخترتها</strong>
-  <p>{{ student.preferred_days_label }} · الساعة {{ student.preferred_time_label }} · حلقة {{ student.lesson_minutes }} دقيقة</p>
-  {% if student.status == 'new' %}<small>الإدارة هتختارلك معلمة وتأكد معاك المواعيد دي قريب إن شاء الله.</small>{% endif %}
+  <strong>📅 {% translate "المواعيد اللي اخترتها" %}</strong>
+  <p>{{ student.preferred_days_label }} · {% blocktranslate with t=student.preferred_time_label %}الساعة {{ t }}{% endblocktranslate %} · {% blocktranslate with m=student.lesson_minutes %}حلقة {{ m }} دقيقة{% endblocktranslate %}</p>
+  {% if student.status == 'new' %}<small>{% translate "الإدارة هتختارلك معلمة وتأكد معاك المواعيد دي قريب إن شاء الله." %}</small>{% endif %}
 </div>
 {% endif %}
 
 {% for l in join_now %}
 <div class="card sp-join">
   <div>
-    <strong>🔔 حلقتك {% if l.scheduled_at <= now %}بدأت{% else %}هتبدأ الساعة {{ l.scheduled_at|date:"h:i A" }}{% endif %}</strong>
-    <small>{% if l.teacher.meeting_link %}ادخل من الزرار ده عشان المعلمة تعرف إنك دخلت.{% else %}المعلمة هتبعتلك لينك الحلقة في الشات.{% endif %}</small>
+    <strong>🔔 {% if l.scheduled_at <= now %}{% translate "حلقتك بدأت" %}{% else %}{% blocktranslate with t=l.scheduled_at|date:"h:i A" %}حلقتك هتبدأ الساعة {{ t }}{% endblocktranslate %}{% endif %}</strong>
+    <small>{% if l.teacher.meeting_link %}{% translate "ادخل من الزرار ده عشان المعلمة تعرف إنك دخلت." %}{% else %}{% translate "المعلمة هتبعتلك لينك الحلقة في الشات." %}{% endif %}</small>
   </div>
   {% if l.teacher.meeting_link %}
   <form method="POST" action="{% url 'student_join_lesson' l.id %}">{% csrf_token %}
-    <button type="submit" class="btn btn-primary sp-join-btn">▶️ ادخل الحلقة</button>
+    <button type="submit" class="btn btn-primary sp-join-btn">▶️ {% translate "ادخل الحلقة" %}</button>
   </form>
   {% else %}
-  <a class="btn btn-primary sp-join-btn" href="{% url 'student_chat' %}">💬 افتح الشات</a>
+  <a class="btn btn-primary sp-join-btn" href="{% url 'student_chat' %}">💬 {% translate "افتح الشات" %}</a>
   {% endif %}
 </div>
 {% endfor %}
 
 <div class="tiles">
-  <a class="tile t1" href="{% url 'learning_student_list' %}"><span class="e">🎙️</span><strong>واجباتي</strong><small>{% if hw_todo_count %}عندك {{ hw_todo_count }} واجب{% else %}مفيش واجبات جديدة{% endif %}</small>{% if hw_todo_count %}<span class="cnt">{{ hw_todo_count }}</span>{% endif %}</a>
-  <a class="tile t2" href="{% url 'learning_student_listen' %}"><span class="e">🎧</span><strong>استمع للقرآن</strong><small>بصوت الحصري والمنشاوي وغيرهم</small></a>
-  <a class="tile t3" href="{% url 'learning_student_games' %}"><span class="e">🎮</span><strong>ألعاب ومسابقات</strong><small>العب واكسب نجوم</small></a>
-  <a class="tile t5" href="{% url 'learning_student_achievements' %}"><span class="e">🏅</span><strong>نجومي</strong><small>{{ st.points }} نجمة · {{ st.level.name }}</small></a>
+  <a class="tile t1" href="{% url 'learning_student_list' %}"><span class="e">🎙️</span><strong>{% translate "واجباتي" %}</strong><small>{% if hw_todo_count %}{% blocktranslate with n=hw_todo_count %}عندك {{ n }} واجب{% endblocktranslate %}{% else %}{% translate "مفيش واجبات جديدة" %}{% endif %}</small>{% if hw_todo_count %}<span class="cnt">{{ hw_todo_count }}</span>{% endif %}</a>
+  <a class="tile t2" href="{% url 'learning_student_listen' %}"><span class="e">🎧</span><strong>{% translate "استمع للقرآن" %}</strong><small>{% translate "بصوت الحصري والمنشاوي وغيرهم" %}</small></a>
+  <a class="tile t3" href="{% url 'learning_student_games' %}"><span class="e">🎮</span><strong>{% translate "ألعاب ومسابقات" %}</strong><small>{% translate "العب واكسب نجوم" %}</small></a>
+  <a class="tile t5" href="{% url 'learning_student_achievements' %}"><span class="e">🏅</span><strong>{% translate "نجومي" %}</strong><small>{% blocktranslate with n=st.points %}{{ n }} نجمة{% endblocktranslate %} · {% translate st.level.name %}</small></a>
 </div>
 
 {% if daily %}
 <div class="card daily">
   <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-    <h3 style="margin:0;">🌙 آية اليوم</h3>
-    <button type="button" class="btn btn-primary" id="daily-play">▶ اسمعها بصوت الحصري</button>
+    <h3 style="margin:0;">🌙 {% translate "آية اليوم" %}</h3>
+    <button type="button" class="btn btn-primary" id="daily-play">▶ {% translate "اسمعها بصوت الحصري" %}</button>
   </div>
   <p class="daily-text">{{ daily.text }} <span class="ayah-num">{{ daily.ayah }}</span></p>
-  <small style="color:var(--ink-muted);">سورة {{ daily.name }} · الآية {{ daily.ayah }} — <a href="{% url 'learning_student_listen' %}?s={{ daily.surah }}">اسمع السورة كلها</a></small>
+  <small style="color:var(--ink-muted);">{% blocktranslate with name=daily.name n=daily.ayah %}سورة {{ name }} · الآية {{ n }}{% endblocktranslate %} — <a href="{% url 'learning_student_listen' %}?s={{ daily.surah }}">{% translate "اسمع السورة كلها" %}</a></small>
   <audio id="daily-audio" preload="none" src="{{ daily.audio }}"></audio>
 </div>
 {% endif %}
 
 {% if hw_todo %}
 <div class="card">
-  <h3 style="margin-top:0;">✏️ واجباتك الجاية</h3>
+  <h3 style="margin-top:0;">✏️ {% translate "واجباتك الجاية" %}</h3>
   <div class="hw-list">{% for h in hw_todo %}{% url 'learning_student_homework' h.pk as u %}{% include 'learning/_hw_row.html' with url=u %}{% endfor %}</div>
 </div>
 {% endif %}
 
 <div class="sp-grid">
   <div class="card" style="text-align:center;">
-    <h3 style="margin-top:0;">⭐ تقدمك في الباقة</h3>
-    <div class="sp-ring" style="--p:{{ progress_pct }};"><div>{{ completed_all }}<small>من {{ student.lessons_count }} حلقة</small></div></div>
-    <div style="color:var(--ink-muted); font-size:0.88rem;">الشهر ده: {{ completed_month }} حلقة تمت{% if month_total %} من {{ month_total }}{% endif %}</div>
+    <h3 style="margin-top:0;">⭐ {% translate "تقدمك في الباقة" %}</h3>
+    <div class="sp-ring" style="--p:{{ progress_pct }};"><div>{{ completed_all }}<small>{% blocktranslate with n=student.lessons_count %}من {{ n }} حلقة{% endblocktranslate %}</small></div></div>
+    <div style="color:var(--ink-muted); font-size:0.88rem;">{% blocktranslate with n=completed_month %}الشهر ده: {{ n }} حلقة تمت{% endblocktranslate %}{% if month_total %} {% blocktranslate with n=month_total %}من {{ n }}{% endblocktranslate %}{% endif %}</div>
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;">📅 حلقاتك الجاية</h3>
+    <h3 style="margin-top:0;">📅 {% translate "حلقاتك الجاية" %}</h3>
     {% for l in upcoming %}
       <div class="sp-li"><span>{{ l.scheduled_at|date:"l j F" }}</span><strong>{{ l.scheduled_at|date:"h:i A" }}</strong></div>
     {% empty %}
-      <p style="color:var(--ink-muted);">مفيش حلقات متسجلة جاية لسه.</p>
+      <p style="color:var(--ink-muted);">{% translate "مفيش حلقات متسجلة جاية لسه." %}</p>
     {% endfor %}
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;">📝 تقاريرك الشهرية</h3>
+    <h3 style="margin-top:0;">📝 {% translate "تقاريرك الشهرية" %}</h3>
     {% for e in evaluations %}
-      <div class="sp-li"><span>{{ e.month_label }}</span><a class="btn btn-outline" style="padding:6px 12px;" href="{% url 'public_evaluation' e.public_token %}" target="_blank" rel="noopener">عرض</a></div>
+      <div class="sp-li"><span>{{ e.month_label }}</span><a class="btn btn-outline" style="padding:6px 12px;" href="{% url 'public_evaluation' e.public_token %}" target="_blank" rel="noopener">{% translate "عرض" %}</a></div>
     {% empty %}
-      <p style="color:var(--ink-muted);">لسه مفيش تقارير.</p>
+      <p style="color:var(--ink-muted);">{% translate "لسه مفيش تقارير." %}</p>
     {% endfor %}
   </div>
 </div>
@@ -150,7 +150,8 @@ html[data-theme="dark"] .sp-push{background:var(--surface); color:inherit;}
 {% block extra_js %}
 <script>
 (function(){ var b=document.getElementById('daily-play'), a=document.getElementById('daily-audio'); if(!b) return;
-  b.onclick=function(){ if(a.paused){ a.play(); b.textContent='⏸ إيقاف'; } else { a.pause(); b.textContent='▶ اسمعها بصوت الحصري'; } };
-  a.onended=function(){ b.textContent='▶ اسمعها تاني'; }; })();
+  var T = {stop: '⏸ {{ _("إيقاف")|escapejs }}', play: '▶ {{ _("اسمعها بصوت الحصري")|escapejs }}', again: '▶ {{ _("اسمعها تاني")|escapejs }}'};
+  b.onclick=function(){ if(a.paused){ a.play(); b.textContent=T.stop; } else { a.pause(); b.textContent=T.play; } };
+  a.onended=function(){ b.textContent=T.again; }; })();
 </script>
 {% endblock %}

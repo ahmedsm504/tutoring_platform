@@ -13,7 +13,7 @@
 .js-chat-badge:empty{display:none;}
 </style>
 <div id="lv-toasts" aria-live="polite"></div>
-<button type="button" id="lv-enable">🔔 فعّل إشعارات الرسايل<small>عشان توصلك الرسايل حتى والموقع مقفول</small><span class="x" id="lv-x" title="مش دلوقتي">✕</span></button>
+{% load i18n %}<button type="button" id="lv-enable">🔔 {% translate "فعّل إشعارات الرسايل" %}<small>{% translate "عشان توصلك الرسايل حتى والموقع مقفول" %}</small><span class="x" id="lv-x" title="{% translate "مش دلوقتي" %}">✕</span></button>
 <script>
 (function(){
   var URL_ = "{% url 'chat_unread' %}", KEY = 'lv_last_{{ request.user.pk }}';

@@ -130,6 +130,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # لغة بوابة الطالب (عربي/إنجليزي/فرنساوي) حسب الطالب نفسه
+    'core.portal_lang.StudentPortalLanguageMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'config.middleware.PrivatePagesNoIndexMiddleware',
@@ -182,6 +184,10 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'ar'
 TIME_ZONE = 'Africa/Cairo'
 USE_I18N = True
+# الموقع كله بالعربي (والنسخ /en/ و /fr/ صفحات مكتوبة لوحدها). الترجمة بملفات locale/ مستخدمة في بوابة الطالب بس:
+# الطالب اللي سجّل من الموقع الإنجليزي أو الفرنساوي بيشوف البوابة بلغته (core/portal_lang.py)
+LANGUAGES = [('ar', 'العربية'), ('en', 'English'), ('fr', 'Français')]
+LOCALE_PATHS = [BASE_DIR / 'locale']
 USE_TZ = True
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

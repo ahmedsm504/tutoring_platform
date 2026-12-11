@@ -3594,6 +3594,7 @@ class StudentSignupAfterBookingTests(TestCase):
                 st = Student.objects.get(trial_booking_id=booking.pk)
                 self.assertEqual((st.name, st.status, st.preferred_day_keys()), ('Yusuf', 'new', ['sat', 'mon']))
                 self.assertEqual(st.package_name, 'البداية النورانية')  # اسم البرنامج بالعربي للإدارة
+                self.assertEqual(st.portal_language, lang)
                 booking.refresh_from_db()
                 self.assertIn({'en': 'الموقع الإنجليزي', 'fr': 'الموقع الفرنساوي'}[lang], booking.notes)
 
@@ -3648,3 +3649,96 @@ class CardLayoutTests(TestCase):
         from django.conf import settings
         css = (Path(settings.BASE_DIR) / 'static/css/site.css').read_text(encoding='utf-8')
         self.assertNotIn('🌈', css)
+
+
+class StudentPortalLanguageTests(TestCase):
+    """البوابة بلغة الطالب: اللي سجّل من الموقع الإنجليزي/الفرنساوي بيشوفها بلغته، والباقي عربي زي ما هو"""
+
+    def setUp(self):
+        import datetime
+        U = get_user_model()
+        self.country = Country.objects.create(name='لغات')
+        self.t_user = U.objects.create_user('t_lang', password='x-Pass-12345')
+        self.teacher = Teacher.objects.create(name='أ. لغات', user=self.t_user)
+        self.s_user = U.objects.create_user('s_lang', password='x-Pass-12345')
+        self.student = Student.objects.create(
+            country=self.country, teacher=self.teacher, name='Yusuf', month='x', user=self.s_user,
+            preferred_days='sat,mon', preferred_time=datetime.time(18, 30), lesson_minutes=40)
+
+    def _as(self, lang):
+        self.student.portal_language = lang
+        self.student.save()
+        self.client.force_login(self.s_user)
+
+    def test_arabic_student_sees_the_arabic_portal(self):
+        self._as('ar')
+        page = self.client.get(reverse('student_portal_home')).content.decode()
+        self.assertIn('<html lang="ar" dir="rtl">', page)
+        self.assertIn('واجباتي', page)
+        self.assertIn('السبت، الاثنين', page)
+        self.assertNotIn('jsi18n', page)
+
+    def test_english_student_sees_the_english_portal(self):
+        self._as('en')
+        page = self.client.get(reverse('student_portal_home')).content.decode()
+        self.assertIn('<html lang="en" dir="ltr">', page)
+        for text in ('My homework', 'Welcome, Yusuf', 'Your teacher:', 'Saturday, Monday', 'at 6:30 PM', '40-minute class',
+                     'Quran Sprout', reverse('student_portal_jsi18n')):
+            self.assertIn(text, page, text)
+        self.assertNotIn('واجباتي', page)
+        js = self.client.get(reverse('student_portal_jsi18n')).content.decode()
+        self.assertIn('Round %s / %s', js)
+        for url in (reverse('learning_student_list'), reverse('learning_student_listen'), reverse('learning_student_games'),
+                    reverse('learning_student_achievements'), reverse('student_chat')):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            self.assertContains(r, 'lang="en"')
+        self.assertContains(self.client.get(reverse('learning_student_achievements')), 'First recording')
+        self.assertContains(self.client.get(reverse('student_chat')), 'Write a message...')
+
+    def test_french_student_sees_the_french_portal(self):
+        self._as('fr')
+        page = self.client.get(reverse('student_portal_home')).content.decode()
+        for text in ('lang="fr"', 'Mes devoirs', 'Bienvenue, Yusuf', 'samedi, lundi', 'à 18h30', 'Pousse du Coran'):
+            self.assertIn(text, page, text)
+        self.assertIn('Manche %s / %s', self.client.get(reverse('student_portal_jsi18n')).content.decode())
+
+    def test_language_stays_inside_the_portal(self):
+        self._as('en')
+        # الموقع العام وصفحات المعلمة بيفضلوا عربي حتى لو الطالب الإنجليزي فاتح حسابه
+        self.assertContains(self.client.get(reverse('about')), 'lang="ar"')
+        self.client.force_login(self.t_user)
+        self.assertContains(self.client.get(reverse('teacher_portal_home')), 'Yusuf')
+        self.assertNotContains(self.client.get(reverse('teacher_portal_home')), 'lang="en"')
+
+    def test_chat_errors_come_back_in_the_student_language(self):
+        self._as('en')
+        from chat.models import Conversation
+        conv, _ = Conversation.objects.get_or_create(student=self.student)
+        r = self.client.post(reverse('chat_send', args=[conv.id]), {'text': 'call me 01012345678'},
+                             HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertIn('Message not sent', r.json().get('warning', ''))
+
+    def test_admin_changes_the_language_and_reminders_follow_it(self):
+        from core.lesson_reminders import _message
+        self._as('fr')
+        lesson = Lesson(student=self.student, teacher=self.teacher, scheduled_at=timezone.now())
+        title, body = _message(lesson, 1, 60)
+        self.assertIn('Rappel', title)
+        self.assertIn('1 heure', body)
+        self.student.portal_language = 'ar'
+        self.assertIn('تذكير', _message(lesson, 1, 60)[0])
+
+    def test_english_and_french_login_pages(self):
+        r = self.client.get(reverse('en_portal_login'))
+        self.assertContains(r, 'Log in')
+        self.assertNotContains(r, 'name="as" value="teacher"')
+        r = self.client.post(reverse('en_portal_login'), {'username': 's_lang', 'password': 'wrong'})
+        self.assertContains(r, 'Wrong username or password.')
+        r = self.client.post(reverse('fr_portal_login'), {'username': 's_lang', 'password': 'x-Pass-12345'})
+        self.assertEqual(r['Location'], reverse('student_portal_home'))
+        self.student.portal_language = 'fr'
+        self.student.save()
+        self.assertEqual(self.client.get(reverse('student_logout'))['Location'], reverse('fr_portal_login'))
+        # الصفحة العربي زي ما هي
+        self.assertContains(self.client.get(reverse('portal_login')), 'name="as" value="teacher"')

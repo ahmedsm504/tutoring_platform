@@ -16,7 +16,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import WEEK_DAYS, Country, Student
+from .models import WEEK_DAY_NAMES, WEEK_DAYS, Country, Student
 
 SESSION_KEY = 'signup_booking'
 MIN_PASSWORD = 6
@@ -68,8 +68,7 @@ TEXTS = {
         'e_lessons': 'Pick how many classes per month.', 'e_minutes': 'Pick the class length.',
         'e_pw': 'The password must be at least {n} letters or numbers.', 'e_pw2': 'The two passwords do not match.',
         'book_first': 'Book your free class first, then you can open your account.',
-        'week': {'sat': 'Saturday', 'sun': 'Sunday', 'mon': 'Monday', 'tue': 'Tuesday',
-                 'wed': 'Wednesday', 'thu': 'Thursday', 'fri': 'Friday'},
+        'week': WEEK_DAY_NAMES['en'],
     },
     'fr': {
         'title': 'Finalisez votre inscription | Al-Agmi Quran Academy',
@@ -91,8 +90,7 @@ TEXTS = {
         'e_lessons': 'Choisissez le nombre de cours par mois.', 'e_minutes': 'Choisissez la durée du cours.',
         'e_pw': 'Le mot de passe doit contenir au moins {n} lettres ou chiffres.', 'e_pw2': 'Les deux mots de passe ne correspondent pas.',
         'book_first': 'Réservez d’abord votre cours gratuit, puis vous pourrez ouvrir votre compte.',
-        'week': {'sat': 'Samedi', 'sun': 'Dimanche', 'mon': 'Lundi', 'tue': 'Mardi',
-                 'wed': 'Mercredi', 'thu': 'Jeudi', 'fri': 'Vendredi'},
+        'week': {k: v.capitalize() for k, v in WEEK_DAY_NAMES['fr'].items()},
     },
 }
 CONTACT_URL = {'ar': 'contact', 'en': 'en_contact', 'fr': 'fr_contact'}
@@ -208,7 +206,7 @@ def signup_page(request, lang='ar'):
                     status='new', enrollment_type='new', acquisition_source='website',
                     preferred_days=','.join(days), preferred_time=pref_time,
                     time_zone=_valid_zone((data.get('tz') or '').strip()), lesson_minutes=minutes,
-                    trial_booking_id=booking.pk, notes=notes or None,
+                    trial_booking_id=booking.pk, notes=notes or None, portal_language=lang,
                 )
                 site = {'en': ' من الموقع الإنجليزي', 'fr': ' من الموقع الفرنساوي'}.get(lang, '')
                 booking.notes = ((booking.notes or '').strip() + f'\n✅ كمّل تسجيله وفتح حساب على الموقع{site} (طالب رقم {student.pk})').strip()
