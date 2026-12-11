@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}جداول التجويد PDF للطباعة: المدود والنون الساكنة والميم الساكنة | العجمي{% endblock %}
+{% block meta_description %}3 جداول تجويد مجانية للطباعة والمشاركة: أنواع المدود وعدد حركاتها، وأحكام النون الساكنة والتنوين، والميم الساكنة والقلقلة. صور وPDF برواية حفص.{% endblock %}
+{% block meta_keywords %}جداول التجويد pdf, جدول أنواع المدود, جدول أحكام النون الساكنة والتنوين, لوحات تجويد للطباعة, ملخص أحكام التجويد{% endblock %}
+{% block og_title %}جداول تجويد مجانية للطباعة والمشاركة{% endblock %}
+{% block og_image %}{{ SITE_URL }}{% static 'charts/tajweed-madd.png' %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'tajweed_charts' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"الأدوات المجانية","item":"{{ SITE_URL }}{% url 'free_tools' %}"},{"@type":"ListItem","position":3,"name":"جداول التجويد للطباعة","item":"{{ SITE_URL }}{% url 'tajweed_charts' %}"}]}</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'free_tools' %}">الأدوات المجانية</a></li><li aria-current="page">جداول التجويد</li></ol>
+  <h1>🖨️ جداول التجويد للطباعة PDF</h1>
+  <p>3 جداول مجانية تلخّص أهم أحكام التجويد برواية حفص، جاهزة تطبعها للحلقة أو الفصل أو تعلّقها في البيت، أو تبعتها في جروبات التحفيظ.</p>
+</div></header>
+
+<section class="section"><div class="container">
+  <div class="charts-dl pcard">
+    <p><strong>حمّل الجداول الثلاثة في ملف واحد:</strong> PDF مقاس الصفحة، بيتطبع على A4 بـ«ملاءمة الصفحة».</p>
+    <a class="btn btn-primary" href="{% static 'charts/tajweed-charts-alagme.pdf' %}" download>⬇️ تحميل PDF (3 صفحات)</a>
+  </div>
+
+  <div class="charts-grid">
+  {% for key, title, desc, links in charts %}
+    <article class="chart-card pcard" id="{{ key }}">
+      <h2>{{ title }}</h2>
+      <a href="{% static 'charts/tajweed-'|add:key|add:'.png' %}" target="_blank" rel="noopener">
+        <img src="{% static 'charts/tajweed-'|add:key|add:'-720.webp' %}" width="720" height="900" alt="{{ title }} برواية حفص - منصة العجمي التعليمية" {% if not forloop.first %}loading="lazy" {% endif %}decoding="async">
+      </a>
+      <p>{{ desc }}</p>
+      <p class="chart-actions"><a class="btn" href="{% static 'charts/tajweed-'|add:key|add:'.png' %}" download>⬇️ تحميل الصورة</a></p>
+      <p class="chart-links">الشرح بالأمثلة والصوت: {% for url, text in links %}<a href="{{ url }}">{{ text }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    </article>
+  {% endfor %}
+  </div>
+
+  <div class="article pcard" style="margin-top:32px">
+    <h2>ممكن أنشرها؟</h2>
+    <p>أيوه. الجداول مجانية للطباعة والمشاركة في الحلقات والمدارس والجروبات والمواقع، من غير تعديل في محتواها. ولو هتنشرها في موقع أو مدونة، اذكر المصدر برابط للصفحة دي:</p>
+    <p dir="ltr" style="text-align:left"><code>&lt;a href="{{ SITE_URL }}{% url 'tajweed_charts' %}"&gt;جداول التجويد - منصة العجمي التعليمية&lt;/a&gt;</code></p>
+    <h2>عايز تطبّق الأحكام دي بصوتك؟</h2>
+    <p>ابدأ <a href="{% url 'tajweed_course' %}">كورس التجويد المجاني</a> (30 درس قصير وشهادة)، أو احجز <a href="{% url 'program_page' 'ghiras' %}">حلقة تصحيح تلاوة مجانية</a> مع معلمة متقنة تسمعك وتصحح لك.</p>
+  </div>
+</div></section>
+{% endblock %}

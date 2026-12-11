@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="{% static 'css/kids.css' %}">{% endblock %}
 {% block extra_ldjson %}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"ركن الأطفال","item":"{{ SITE_URL }}{% url 'kids_corner' %}"},{"@type":"ListItem","position":3,"name":"أسئلة دينية للأطفال","item":"{{ SITE_URL }}{% url 'kids_questions' %}"},{"@type":"ListItem","position":4,"name":"{{ t.title|escapejs }}","item":"{{ SITE_URL }}{{ t.url }}"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"{{ t.seo_title|escapejs }}","inLanguage":"ar","educationalLevel":"أطفال","about":{"@type":"Thing","name":"{{ t.title|escapejs }}"},"hasPart":[{% for q in t.questions %}{"@type":"Question","eduQuestionType":"Multiple choice","text":"{{ q.q|escapejs }}","suggestedAnswer":[{% for o in q.options %}{% if forloop.counter0 != q.answer %}{"@type":"Answer","text":"{{ o|escapejs }}"},{% endif %}{% endfor %}{"@type":"Answer","text":"{{ q.right|escapejs }}"}],"acceptedAnswer":{"@type":"Answer","text":"{{ q.right|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}</script>
 {% endblock %}
 {% block content %}
 <header class="page-head kd-hero"><div class="container">
