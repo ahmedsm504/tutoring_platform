@@ -359,6 +359,64 @@ def _surah_more(n):
     return {'juz': ayah.juz_of(n, 1), 'page': ayah.page_of(n, 1), 'topics': topics_for_surah(n)}
 
 
+def _clip_words(text, n):
+    words = (text or '').split()
+    return ' '.join(words[:n]) + (' …' if len(words) > n else '')
+
+
+def surah_facts(n):
+    """معلومات السورة من بيانات المصحف نفسها (مش من الذاكرة): الترتيب، عدد الآيات، مكية/مدنية، الجزء، الصفحات،
+    سجدة التلاوة (علامة ۩ في مصحف المدينة)، وأول وآخر آية. ومنها أسئلة شائعة بإجابة مباشرة + FAQPage."""
+    import json
+    from . import ayah
+    idx = quran.index()
+    m = idx[n - 1]
+    name, count = m['name'], m['count']
+    kind = 'مكية' if m['type'] == 'meccan' else 'مدنية'
+    j1, j2 = ayah.juz_of(n, 1), ayah.juz_of(n, count)
+    p1, p2 = ayah.page_of(n, 1), ayah.page_of(n, count)
+    first, last = quran.verses(n, 1, 1)[0][1], quran.verses(n, count, count)[0][1]
+    sajda = [a for a, t in quran.verses(n, 1, count) if '۩' in t]
+    prev_name = idx[n - 2]['name'] if n > 1 else ''
+    next_name = idx[n]['name'] if n < 114 else ''
+    juz_txt = f'الجزء {j1}' if j1 == j2 else f'من الجزء {j1} إلى الجزء {j2}'
+    page_txt = f'صفحة {p1}' if p1 == p2 else f'من صفحة {p1} إلى صفحة {p2}'
+    order = f'سورة {name} هي السورة رقم {n} في ترتيب المصحف'
+    if prev_name and next_name:
+        order += f'، بعد سورة {prev_name} وقبل سورة {next_name}.'
+    elif next_name:
+        order += f'، وهي أول سورة في المصحف وبعدها سورة {next_name}.'
+    else:
+        order += f'، وهي آخر سورة في المصحف وقبلها سورة {prev_name}.'
+    if sajda:
+        sajda_ans = ('نعم، في سورة ' + name + ' سجدة تلاوة في '
+                     + ('الآية ' + str(sajda[0]) if len(sajda) == 1 else 'الآيتين ' + ' و'.join(map(str, sajda)))
+                     + '، وعليها علامة السجدة ۩ في مصحف المدينة.')
+    else:
+        sajda_ans = f'لا، ليس في سورة {name} موضع سجدة تلاوة في مصحف المدينة النبوية.'
+    plain_first, plain_last = ayah.plain(n, 1), ayah.plain(n, count)
+    faq = [
+        (f'كم عدد آيات سورة {name}؟', f'عدد آيات سورة {name} {count} آية، بعدّ أهل الكوفة الذي عليه مصحف رواية حفص.'),
+        (f'هل سورة {name} مكية أم مدنية؟', f'سورة {name} سورة {kind} حسب تصنيف مصحف المدينة النبوية.'),
+        (f'في أي جزء سورة {name}؟', f'سورة {name} ' + (f'في الجزء {j1} من القرآن الكريم.' if j1 == j2
+                                                      else f'تبدأ في الجزء {j1} وتنتهي في الجزء {j2}.')),
+        (f'في أي صفحة سورة {name} في المصحف؟', f'سورة {name} في مصحف المدينة (604 صفحات) ' + (
+            f'في صفحة {p1}.' if p1 == p2 else f'تبدأ في صفحة {p1} وتنتهي في صفحة {p2}.')),
+        (f'ما ترتيب سورة {name} في المصحف؟', order),
+        (f'هل في سورة {name} سجدة؟', sajda_ans),
+        (f'ما أول آية في سورة {name}؟', f'أول آية في سورة {name}: «{plain_first}».'),
+    ]
+    if count > 1:
+        faq.append((f'ما آخر آية في سورة {name}؟', f'آخر آية في سورة {name} (الآية {count}): «{plain_last}».'))
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
+    return {
+        'kind': kind, 'juz_txt': juz_txt, 'page_txt': page_txt, 'j1': j1, 'p1': p1, 'sajda': sajda,
+        'first': first, 'last': last, 'count': count, 'faq': faq,
+        'faq_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
+    }
+
+
 def quran_surah(request, n):
     if not 1 <= n <= 114:
         raise Http404
@@ -389,6 +447,7 @@ def quran_surah(request, n):
         'surah_questions': _surah_questions(meta['name']),
         'hifz_url': _hifz_url(n),
         'surah_links': _surah_links(n, exclude=('mushaf', 'hifz', 'kids')),
+        'facts': surah_facts(n),
     }))
 
 
@@ -401,6 +460,7 @@ def quran_ayah(request, n, a):
     info = ayah.info(n, a)
     return render(request, 'learning/quran_ayah.html', _player_ctx({
         'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(), 'ALT_URL': f'/en/quran/{n}/{a}/',
+        'where': quran.where_label(n, a), 'question_text': _clip_words(info['plain'], 14),
         'cited': ayah.articles_for(n, a),
         'ayah_topics': topics_for(n, a),
         'hifz_url': _hifz_url(n),

@@ -23,6 +23,11 @@ def _clip(text, n):
     return text if len(text) <= n else text[:n].rsplit(' ', 1)[0] + '…'
 
 
+def _clip_words(text, n):
+    words = (text or '').split()
+    return ' '.join(words[:n]) + ('…' if len(words) > n else '')
+
+
 def surah_en(n):
     m = quran.index()[n - 1]
     tr, meaning = SURAH_EN[n - 1]
@@ -72,6 +77,7 @@ def en_ayah(request, n, a):
         'next': nx and {'s': nx[0], 'a': nx[1], 'en': SURAH_EN[nx[0] - 1][0]},
         'ALT_URL': f'/quran/{n}/{a}/',
         'ayah_topics': topics_for(n, a),
+        'where': quran.where_label(n, a, lang='en'), 'question_text': _clip_words(tr, 30),
     })
 
 

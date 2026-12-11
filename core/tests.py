@@ -3742,3 +3742,51 @@ class StudentPortalLanguageTests(TestCase):
         self.assertEqual(self.client.get(reverse('student_logout'))['Location'], reverse('fr_portal_login'))
         # الصفحة العربي زي ما هي
         self.assertContains(self.client.get(reverse('portal_login')), 'name="as" value="teacher"')
+
+
+class SeoAnswersTests(TestCase):
+    """صوت أمثلة التجويد، صفحة السورة الشاملة، «الآية دي في أنهي سورة؟»، وعناوين Para"""
+
+    def test_example_words_are_located_exactly(self):
+        from learning import quran
+        self.assertEqual(quran.locate_example('نُوحِيهَآ'), (11, 49))
+        self.assertIsNone(quran.locate_example('خَوۡفٍۭ'))  # مثال الإقلاب مايتلخبطش مع «خَوۡفٌ عَلَيۡهِمۡ»
+        self.assertEqual(quran.locate_example('فبأي آلاء ربكما تكذبان'), (55, 13))
+        self.assertIsNone(quran.locate_example('كلام مش من القرآن خالص'))
+
+    def test_example_buttons_in_article_html(self):
+        from core.templatetags.content_tags import ayah_audio
+        html = str(ayah_audio('<p>مثل ﴿قَالَ﴾ و﴿قَالَ﴾</p><h2>عن ﴿نُوحِيهَآ﴾</h2>'
+                              '<p>﴿وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ﴾ [القمر: 17]</p>'))
+        self.assertEqual(html.count('class="ayah-play ex"'), 1)   # مرة واحدة لكل مثال، ومش جوه العنوان
+        self.assertIn('002030.mp3', html)
+        self.assertNotIn('011049.mp3', html)
+        self.assertEqual(html.count('class="ayah-play"'), 1)      # الآية اللي ليها مرجع ليها زرارها العادي
+        self.assertIn('054017.mp3', html)
+
+    def test_surah_page_answers_common_questions(self):
+        page = self.client.get('/quran/36/').content.decode()
+        for text in ('معلومات عن سورة يس', 'كم عدد آيات سورة يس؟', 'عدد آيات سورة يس 83 آية', '"FAQPage"',
+                     'لا، ليس في سورة يس موضع سجدة', 'من الجزء 22 إلى الجزء 23', 'من صفحة 440 إلى صفحة 445'):
+            self.assertIn(text, page, text)
+        self.assertIn('سجدة تلاوة في الآية 19', self.client.get('/quran/96/').content.decode())
+        self.assertIn('في صفحة 1', self.client.get('/quran/1/').content.decode())
+
+    def test_ayah_page_says_which_surah(self):
+        page = self.client.get('/quran/54/17/').content.decode()
+        self.assertIn('في أي سورة آية «', page)
+        self.assertIn('تتكرر 4 مرات', page)
+        self.assertIn('سورة القمر: الآيات 17، 22، 32، 40', page)
+        from learning import quran
+        self.assertEqual(quran.where_label(55, 13)['times_ar'], '31 مرة')
+        self.assertEqual(quran.where_label(54, 17, 'en')['places'], ['Surah Al-Qamar (54): verses 17, 22, 32, 40'])
+
+    def test_para_titles_and_direct_answers(self):
+        from blog.models import Post
+        p = Post.objects.filter(slug='juz-6-of-the-quran-summary-english').first()
+        if p:
+            self.assertEqual(p.serp_title, 'Juz 6 (Para 6) of the Quran: Summary, Themes and Key Verses')
+        q = Post.objects.filter(slug='surah-al-qamar-full-tafsir-english').first()
+        if q:
+            self.assertIn('Which surah repeats the verse', q.content)
+            self.assertLessEqual(len(q.meta_description), 160)

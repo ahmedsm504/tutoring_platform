@@ -490,7 +490,56 @@ def ayah_audio(html):
         return ref + button(s, m.group(2), m.group(3), 'استمع للآية')
     html = rx_ar.sub(ar, str(html))
     html = rx_en.sub(lambda m: m.group(0) + button(int(m.group(1)), m.group(2), m.group(3), 'Listen'), html)
-    return mark_safe(html)
+    return mark_safe(_example_buttons(html))
+
+
+_EXAMPLE_RX = re.compile(r'﴿([^﴾<]{1,200})﴾(?!\s*(?:\[|\(|<button))')
+_NO_BUTTON_TAGS = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'button', 'script', 'style', 'title', 'option', 'textarea'}
+MAX_EXAMPLE_BUTTONS = 150
+
+
+def _example_buttons(html):
+    """الأمثلة اللي من غير مرجع (﴿نُوحِيهَآ﴾ في مقالات التجويد): زرار ▶ صغير يسمّع الآية اللي فيها المثال.
+    الآية بتتحدد بـ learning.quran.locate_example (تطابق بالتشكيل للكلمة الواحدة)، ولو مالقيناهاش مفيش زرار.
+    مرة واحدة لكل مثال في الصفحة، ومش جوه عنوان أو لينك أو زرار."""
+    from learning import quran
+    names = {m['id']: m['name'] for m in quran.index()}
+    parts = re.split(r'(<[^>]+>)', html)
+    stack, seen, count = [], set(), 0
+
+    def add(m):
+        nonlocal count
+        phrase = m.group(1)
+        key = phrase.strip()
+        if count >= MAX_EXAMPLE_BUTTONS or key in seen:
+            return m.group(0)
+        seen.add(key)
+        ref = quran.locate_example(key)
+        if not ref:
+            return m.group(0)
+        count += 1
+        s, a = ref
+        src = quran.audio_url(quran.DEFAULT_RECITER, s, a)
+        label = f'استمع للمثال في سورة {names[s]} آية {a}'
+        # \u2060 (word joiner): الزرار مايتفصلش عن الكلمة في سطر لوحده
+        return (m.group(0) + '\u2060' + f'<button type="button" class="ayah-play ex" data-src="{src}" '
+                f'aria-label="{label}" title="سورة {names[s]}: {a}">▶</button>')
+
+    for i, part in enumerate(parts):
+        if part.startswith('<'):
+            tag = re.match(r'</?\s*([a-zA-Z0-9]+)', part)
+            if tag:
+                name = tag.group(1).lower()
+                if name in _NO_BUTTON_TAGS:
+                    if part.startswith('</'):
+                        if name in stack:
+                            stack.reverse(); stack.remove(name); stack.reverse()
+                    elif not part.endswith('/>'):
+                        stack.append(name)
+            continue
+        if not stack and '﴿' in part:
+            parts[i] = _EXAMPLE_RX.sub(add, part)
+    return ''.join(parts)
 
 
 @register.filter

@@ -27,6 +27,10 @@
     <p class="eq-act"><button type="button" class="eq-play" data-src="{{ audio }}" aria-label="Play the verse">▶ Listen (Al-Husary)</button></p>
   </div>
   {% if tr %}<p class="eq-src">{{ src.text }}. <a href="{{ src.url }}" rel="noopener" target="_blank">Source</a>.</p>{% endif %}
+  {% if tr %}<section class="where-box" aria-labelledby="where-title">
+    <h2 id="where-title">In which surah is the verse “{{ question_text }}”?</h2>
+    <p>It is verse {{ a }} of Surah {{ s.en }} ({{ s.meaning }}), chapter {{ s.id }} of the Quran ({{ s.id }}:{{ a }}), in Juz {{ juz }}, page {{ page }} of the Madinah Mushaf.{% if where.repeats %} The same verse appears {{ where.total }} times in the Quran: {{ where.places|join:" · " }}.{% endif %}</p>
+  </section>{% endif %}
   <nav class="eq-nav" aria-label="Verses">
     {% if prev %}<a href="{% url 'en_quran_ayah' prev.s prev.a %}" rel="prev">← {% if prev.s != s.id %}{{ prev.en }} {% endif %}{{ prev.s }}:{{ prev.a }}</a>{% endif %}
     {% if next %}<a class="nx" href="{% url 'en_quran_ayah' next.s next.a %}" rel="next">{% if next.s != s.id %}{{ next.en }} {% endif %}{{ next.s }}:{{ next.a }} →</a>{% endif %}
