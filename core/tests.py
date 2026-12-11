@@ -3827,3 +3827,17 @@ class TopPagesSeoTests(TestCase):
         from blog.cta import TOPICS
         self.assertIn('تحفيظ القرآن للأطفال أونلاين', TOPICS['kids']['ar'][2])
         self.assertIn('تعليم التجويد أونلاين', TOPICS['tajweed']['ar'][2])
+
+
+class WeeklyContent20261211Tests(TestCase):
+    def test_new_articles_published_and_linked(self):
+        from blog.models import Post
+        pairs = {
+            'yabsut-bastah-sin-sad-hafs': ('daf-surat-ar-rum-hafs', 'qiraa-riwaya-tariq-difference'),
+            'tafsir-and-tawil-difference': ('tafsir-ar-razi-introduction', 'adwa-al-bayan-introduction'),
+        }
+        for slug, sources in pairs.items():
+            self.assertEqual(Post.objects.get(slug=slug).status, 'published', slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200, slug)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
