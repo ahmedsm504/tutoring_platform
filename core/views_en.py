@@ -48,11 +48,8 @@ def _votd():
 
 def pricing(request):
     from core import geo
-    from core.countries import EN
     from core.pricing import context as pricing_ctx
-    mine = None if geo.is_bot(request) else geo.visitor_country_slug(request)
-    if mine in EN:
-        return geo.private(redirect(f'/en/online-quran-classes/{mine}/#prices'))
+    # No prices on the site any more, so the programmes page is the same for everyone
     site = settings.CANONICAL_URL.rstrip('/')
     return geo.private(render(request, 'en/pricing.html', {
         'programs': en.PROGRAMS, 'courses_ldjson': _ld(en.courses_schema(site)),

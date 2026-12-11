@@ -2009,12 +2009,13 @@ class GeoPricingTests(TestCase):
         with mock.patch('core.geo._lookup', return_value=country):
             return self.client.get(path, HTTP_USER_AGENT=ua or self.UA, HTTP_X_FORWARDED_FOR='1.2.3.4')
 
-    def test_pricing_redirects_to_own_country(self):
-        r = self.get('/pricing/', 'EG')
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual(r['Location'], '/online-quran/egypt/#prices')
-        self.assertIn('private', r['Cache-Control'])
-        self.assertEqual(self.get('/en/pricing/', 'GB')['Location'], '/en/online-quran-classes/uk/#prices')
+    def test_packages_page_is_the_same_for_every_country(self):
+        # الأسعار اتشالت، فصفحة الباقات مابقتش بتحوّل الزائر لصفحة بلده
+        for country in ('EG', 'SA', 'JO', 'US'):
+            r = self.get('/pricing/', country)
+            self.assertEqual(r.status_code, 200, country)
+            self.assertContains(r, 'pk-card')
+        self.assertEqual(self.get('/en/pricing/', 'GB').status_code, 200)
 
     def test_other_country_page_redirects(self):
         r = self.get('/online-quran/egypt/', 'SA')
@@ -2048,7 +2049,6 @@ class GeoPricingTests(TestCase):
         from core.pricing import package_price
         self.assertEqual(package_price('JOD', 4), 12)       # 4 دولار = 2.8 دينار -> 3 للحصة
         self.assertEqual(package_price('KWD', 4), 4)
-        self.assertEqual(self.get('/pricing/', 'JO')['Location'], '/online-quran/jordan/#prices')
         self.assertEqual(self.get('/online-quran/egypt/', 'OM')['Location'], '/online-quran/oman/')
         r = self.get('/online-quran/bahrain/', 'BH')
         self.assertEqual(r.status_code, 200)
