@@ -59,6 +59,25 @@ class PublicQuranTests(TestCase):
 
 
 class TasmeeTests(TestCase):
+    def test_engine_js_tests_pass(self):
+        """محرك التسميع (static/js/tasmee.js): «والليل» بلامين تطابق «ٱلَّيۡل» في المصحف، وباقي الحالات"""
+        import os
+        import subprocess
+        import unittest
+        if not shutil.which('node'):
+            raise unittest.SkipTest('node مش متسطب')
+        from django.conf import settings
+        r = subprocess.run(['node', os.path.join(settings.BASE_DIR, 'tools', 'js_tests', 'tasmee.test.js')],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_weekly_quiz_name_row_fits_phones(self):
+        """خانة الاسم في مسابقة الجمعة كانت أعرض من شاشة الموبايل (الصفحة بتتحرك يمين وشمال)"""
+        import os
+        from django.conf import settings
+        css = open(os.path.join(settings.BASE_DIR, 'static', 'css', 'weekly.css'), encoding='utf-8').read()
+        self.assertIn('.wq-row input{flex:1 1 220px;min-width:0', css)
+
     def test_page_renders_tool_and_seo(self):
         r = self.client.get('/quran/tasmee/?s=67&from=1&to=5')
         self.assertEqual(r.status_code, 200)

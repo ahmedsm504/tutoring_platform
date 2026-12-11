@@ -4,7 +4,7 @@
 .wq-app{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:clamp(16px,3vw,28px)}
 .wq-start label{display:block;font-weight:800;font-size:1.1rem;margin-bottom:8px}
 .wq-row{display:flex;flex-wrap:wrap;gap:10px}
-.wq-row input{flex:1 1 220px;font:inherit;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;min-height:48px}
+.wq-row input{flex:1 1 220px;min-width:0;width:100%;font:inherit;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;min-height:48px}
 .wq-row .btn{min-height:48px}
 .wq-start small{display:block;color:var(--muted);margin-top:8px}
 .wq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}

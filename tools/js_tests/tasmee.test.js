@@ -24,6 +24,22 @@ function run(exp, ...chunks) { // كل chunk = نتيجة نهائية من ال
 let n = 0;
 function test(name, fn) { fn(); n++; console.log('ok -', name); }
 
+test('«الليل» و«اللذان» و«اللاتي» بلامين تطابق الرسم العثماني بلام واحدة', () => {
+  for (const [u, said] of [['وَٱلَّيۡلِ', 'والليل'], ['بِٱلَّيۡلِ', 'بالليل'], ['ٱلَّيۡلَ', 'الليل'], ['وَٱلَّذَانِ', 'واللذان']]) {
+    assert.strictEqual(E.norm(said), E.norm(u), said);
+  }
+  for (const [u, said] of [['ٱلَّٰتِي', 'اللاتي'], ['وَٱلَّٰٓـِٔي', 'واللائي']]) {
+    assert.ok(E.similar(E.norm(said), E.norm(u)), said);
+  }
+  // «الله» و«اللهو» و«اللؤلؤ» زي ما هم، و«إله» متتلخبطش مع «الله»
+  assert.strictEqual(E.norm('ٱللَّهُ'), 'الله');
+  assert.strictEqual(E.norm('ٱللَّهۡوِ'), 'اللهو');
+  assert.notStrictEqual(E.norm('إِلَٰهَ'), E.norm('ٱللَّهُ'));
+  const r = run(surah(93, 1, 3), 'والضحى', 'والليل اذا سجى', 'ما ودعك ربك وما قلى');
+  assert.deepStrictEqual(r.skipped, []);
+  assert.ok(r.st.every(s => s === 'ok'));
+});
+
 test('التطبيع يشيل التشكيل وعلامات الرسم', () => {
   assert.strictEqual(E.norm('ٱلرَّحۡمَٰنِ'), 'الرحمن');
   assert.strictEqual(E.norm('يَٰٓأَيُّهَا'), 'يايها');
