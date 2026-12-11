@@ -143,9 +143,7 @@ def pricing(request):
     from . import geo
     from . import site_content as sc
     from .pricing import context as pricing_context
-    # الزائر بيتحول على طول لصفحة بلده وأسعارها (محدش يشوف أسعار بلد تانية)
-    if not geo.is_bot(request) and geo.visitor_country_slug(request):
-        return geo.private(redirect(reverse('country_page', args=[geo.visitor_country_slug(request)]) + '#prices'))
+    # الأسعار مش بتتعرض خالص، فصفحة الباقات بقت واحدة للكل (مفيش تحويل لصفحة البلد)
     site = settings.CANONICAL_URL.rstrip('/')
     return geo.private(render(request, 'core/pricing.html', _public_ctx(
         courses_ldjson=json.dumps(sc.courses_schema(site), ensure_ascii=False).replace('<', '\\u003c'),
