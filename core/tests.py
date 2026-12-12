@@ -251,7 +251,7 @@ class HardeningTests(TestCase):
 
     def test_ads_txt(self):
         r = self.client.get('/ads.txt')
-        self.assertContains(r, 'pub-2002969531438023, DIRECT')
+        self.assertContains(r, 'pub-4253419170065458, DIRECT')
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -2472,15 +2472,15 @@ class ExpandExistingTests(TestCase):
 
 
 class AdsensePublisherTests(TestCase):
-    """الحساب الجديد (فرد): الكود العام بالرقم الجديد، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
+    """الحساب القديم (من 12/12/2026): الكود العام برقمه، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
 
-    def test_loader_uses_new_publisher_and_no_units_without_slots(self):
+    def test_loader_uses_current_publisher_and_no_units_without_slots(self):
         u = get_user_model().objects.create_user('ad', 'ad@example.com', 'x')
         Post.objects.create(title='مقال', slug='ads-post', author=u, status='published',
                             content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 60}\n\n' for i in range(6)))
         html = self.client.get('/blog/ads-post/').content.decode()
-        self.assertIn('client=ca-pub-2002969531438023', html)
-        self.assertNotIn('4253419170065458', html)
+        self.assertIn('client=ca-pub-4253419170065458', html)
+        self.assertNotIn('2002969531438023', html)  # الحساب الفردي اللي اترفض
         self.assertNotIn('data-ad-slot', html)
 
 
