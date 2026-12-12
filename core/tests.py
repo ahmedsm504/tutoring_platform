@@ -2481,6 +2481,9 @@ class AdsensePublisherTests(TestCase):
         html = self.client.get('/blog/ads-post/').content.decode()
         self.assertIn('client=ca-pub-4253419170065458', html)
         self.assertNotIn('2002969531438023', html)  # الحساب الفردي اللي اترفض
+        # علامة ربط الموقع بالحساب في كل الصفحات (حتى اللي من غير إعلانات)
+        self.assertIn('<meta name="google-adsense-account" content="ca-pub-4253419170065458">', html)
+        self.assertContains(self.client.get('/quran/36/'), '<meta name="google-adsense-account" content="ca-pub-4253419170065458">')
         self.assertNotIn('data-ad-slot', html)
 
 
