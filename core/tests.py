@@ -3844,3 +3844,20 @@ class WeeklyContent20261211Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200, slug)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class WeeklyContent20261213Tests(TestCase):
+    def test_safir_article_published_linked_and_question_redirects(self):
+        from blog.models import Post
+        slug = 'safir-letters-sad-zay-sin'
+        self.assertEqual(Post.objects.get(slug=slug).status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('pronouncing-kaf-correctly', 'istila-and-istifal-letters'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        u = get_user_model().objects.create_user('qs', 'qs@example.com', 'x')
+        cat = QuestionCategory.objects.create(name='تجويد', slug='tajweed-safir')
+        q = 'ما-هي-حروف-الصفير-وكيف-أنطقها-بدون-مبالغة'
+        PublicQuestion.objects.create(title='ما هي حروف الصفير؟', slug=q, question_text='x', category=cat, status='approved')
+        r = self.client.get(f'/questions/question/{q}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], f'/blog/{slug}/')
