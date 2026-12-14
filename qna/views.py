@@ -628,21 +628,26 @@ def topic_hub(request, slug, page=1):
     category = get_object_or_404(QuestionCategory, slug=slug)
     if 'page' in request.resolver_match.kwargs and page == 1:
         return redirect(hub_url(category), permanent=True)
-    questions = list(hub_questions(category))
-    pages = num_pages(len(questions))
-    if not questions or page < 1 or page > pages:
+    from django.db.models import Exists, OuterRef
+    from core.program_pages import PAGES
+    questions = hub_questions(category)
+    total = questions.count()
+    pages = num_pages(total)
+    if not total or page < 1 or page > pages:
         raise Http404
     items = questions[(page - 1) * PER_PAGE:page * PER_PAGE]
-    others = [c for c in QuestionCategory.objects.order_by('order', 'name')
-              if c.pk != category.pk and hub_questions(c).exists()]
+    others = (QuestionCategory.objects.exclude(pk=category.pk)
+              .filter(Exists(hub_questions(OuterRef('pk')))).order_by('order', 'name'))
+    program = next(((key, p['keyword']) for key, p in PAGES.items() if p['topic'] == slug), None)
     return render(request, 'qna/topic_hub.html', {
         'category': category, 'items': items, 'page': page, 'pages': pages,
         'page_links': [(n, hub_url(category, n)) for n in range(1, pages + 1)],
         'prev_url': hub_url(category, page - 1) if page > 1 else None,
         'next_url': hub_url(category, page + 1) if page < pages else None,
         'first_number': (page - 1) * PER_PAGE + 1,
-        'last_number': (page - 1) * PER_PAGE + len(items),
-        'total': len(questions),
+        'last_number': min(page * PER_PAGE, total),
+        'total': total,
+        'program': program,
         'other_topics': [(c, hub_url(c)) for c in others],
         'en': category.slug == 'english',
     })

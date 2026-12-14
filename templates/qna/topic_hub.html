@@ -51,6 +51,11 @@
       {% if forloop.counter == 3 %}{% include "includes/ad_unit.html" %}{% endif %}
       {% endfor %}
 
+      {% if program %}
+      <p class="post-tools">للتطبيق مع معلمة في حلقة فردية، اطّلع على تفاصيل برنامج
+        <a href="{% url 'program_page' program.0 %}">{{ program.1 }}</a>.
+      </p>
+      {% endif %}
       {% if pages > 1 %}
       <nav class="pager" aria-label="{% if en %}Pages{% else %}صفحات الأسئلة{% endif %}" style="flex-wrap:wrap; gap:8px;">
         {% if prev_url %}<a class="btn btn-ghost" rel="prev" href="{{ prev_url }}">{% if en %}Previous{% else %}السابق{% endif %}</a>{% endif %}
@@ -71,7 +76,7 @@
         <h2>عندك سؤال؟</h2>
         <p>اكتب سؤالك وترد عليك معلمة متخصصة، أو اسألها مباشرة في الحلقة التجريبية المجانية.</p>
         <a class="btn btn-gold btn-block" href="{% url 'qna:ask' %}">اسأل سؤالك</a>
-        <a class="btn btn-ghost btn-block" style="margin-top:8px;" href="{% url 'contact' %}">احجز حلقة مجانية</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:8px;" href="{% if en %}{% url 'en_contact' %}{% else %}{% url 'contact' %}{% endif %}?{% if program %}program={{ program.0 }}&amp;{% endif %}ref=topic-{{ category.slug }}">{% if en %}Book a free trial{% else %}احجز حلقة مجانية{% endif %}</a>
       </div>
     </aside>
   </div>
