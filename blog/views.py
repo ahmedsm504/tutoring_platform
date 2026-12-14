@@ -149,6 +149,17 @@ SLUG_ALIASES = {
 }
 
 
+def article_amp(request, slug):
+    from core.templatetags.content_tags import is_latin
+    post = get_object_or_404(Post, slug=slug, status='published')
+    if not post.is_indexable:
+        return redirect('blog_detail', slug=slug)
+    return render(request, 'blog/article_amp.html', {
+        'post': post, 'en': is_latin(post.title),
+        'original': settings.CANONICAL_URL.rstrip('/') + reverse('blog_detail', args=[slug]),
+    })
+
+
 def blog_detail(request, slug):
     """عرض تفاصيل مقال واحد"""
     post = Post.objects.filter(slug=slug, status='published').first()

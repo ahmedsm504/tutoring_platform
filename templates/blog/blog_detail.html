@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static content_tags i18n %}
-{% block adsense %}{% if shows_ads %}{% include "includes/adsense.html" %}{% endif %}{% endblock %}
+{% block adsense %}{% if indexable %}<link rel="amphtml" href="{{ SITE_URL }}{% url 'article_amp' post.slug %}">{% endif %}{% if shows_ads %}{% include "includes/adsense.html" %}{% endif %}{% endblock %}
 {% block robots %}{% if indexable %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% else %}noindex, follow{% endif %}{% endblock %}
 
 {% block font_preload %}{% if post.title|is_latin %}<link rel="preload" href="{% static 'fonts/ibm-plex-sans-arabic-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>

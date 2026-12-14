@@ -168,11 +168,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Google AdSense: رقم الناشر عام (مش سر). من 12/12/2026 رجعنا للحساب القديم (pub-4253419170065458)
-# بعد ما الحساب الفردي اترفض بسبب بيانات الحساب. الوحدات الإعلانية بتتعمل بعد ما جوجل يقبل الموقع:
-# لحد ما أرقامها تتحط هنا مفيش وحدات يدوية، والكود العام (Auto ads + المراجعة) شغال.
+# Public AdSense IDs. Display and feed units stay off until configured.
 ADSENSE_CLIENT = 'ca-pub-4253419170065458'
-ADSENSE_SLOTS = {'display': '', 'in_article': '', 'in_feed': ''}
+ADSENSE_SLOTS = {'display': '', 'in_article': '2968451133', 'in_feed': ''}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

@@ -91,7 +91,19 @@ def free_tools(request):
             'FREE_TOOLS_URL': reverse('en_free_tools' if lang == 'en' else 'free_tools')}
 
 
+# Content pages only. Forms, accounts, certificates and private portals stay ad-free.
+AUTO_AD_PAGES = frozenset('''
+    home pricing program_page country_page countries free_tools tajweed_charts
+    tajweed_course tajweed_lesson courses_index c_landing c_lesson ramadan
+    quran_surah quran_surah_hifz quran_surah_tafsir quran_topic quran_juz
+    hifz_planner hifz_preset khatma_planner khatma_preset juz_amma_challenge
+    adhkar_page asma_allah quality_standards
+'''.split())
+
+
 def ads(request):
     """رقم ناشر أدسنس وأرقام الوحدات الإعلانية للقوالب"""
     from django.conf import settings
-    return {'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}
+    name = getattr(getattr(request, 'resolver_match', None), 'url_name', '') or ''
+    public_content = name.removeprefix('en_').removeprefix('fr_') in AUTO_AD_PAGES
+    return {'AUTO_ADS': public_content, 'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}

@@ -306,11 +306,11 @@ class SeededContentTests(TestCase):
         # الإعلانات في صفحات المحتوى الطويل بس (سياسة أدسنس: مفيش إعلانات على صفحات من غير محتوى كافي)
         for url in ['/contact/', '/accounts/login/', '/questions/', '/about/', '/quran/']:
             self.assertNotContains(self.client.get(url, follow=True), 'adsbygoogle.js', msg_prefix=url)
-        # مقال قصير (فهرس روابط مثلًا): بيتفهرس، بس من غير إعلانات
-        thin_post = next(p for p in Post.objects.indexable() if not p.shows_ads)
-        thin = self.client.get(f'/blog/{thin_post.slug}/', follow=True)
-        self.assertNotContains(thin, 'adsbygoogle.js')
-        self.assertNotContains(thin, 'noindex')
+        # Short published articles also carry the requested in-article unit.
+        short = min(Post.objects.indexable(), key=lambda p: len(p.content))
+        page = self.client.get(f'/blog/{short.slug}/', follow=True)
+        self.assertContains(page, 'adsbygoogle.js', count=1)
+        self.assertContains(page, 'data-ad-slot="2968451133"')
         rich = next(p for p in Post.objects.indexable() if p.shows_ads)
         r = self.client.get(f'/blog/{rich.slug}/', follow=True)
         self.assertContains(r, 'adsbygoogle.js')
@@ -2471,9 +2471,9 @@ class ExpandExistingTests(TestCase):
 
 
 class AdsensePublisherTests(TestCase):
-    """الحساب القديم (من 12/12/2026): الكود العام برقمه، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
+    """إعلانات الناشر داخل المقالات وصفحات AMP"""
 
-    def test_loader_uses_current_publisher_and_no_units_without_slots(self):
+    def test_loader_uses_current_publisher_and_article_slot(self):
         u = get_user_model().objects.create_user('ad', 'ad@example.com', 'x')
         Post.objects.create(title='مقال', slug='ads-post', author=u, status='published',
                             content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 60}\n\n' for i in range(6)))
@@ -2483,7 +2483,24 @@ class AdsensePublisherTests(TestCase):
         # علامة ربط الموقع بالحساب في كل الصفحات (حتى اللي من غير إعلانات)
         self.assertIn('<meta name="google-adsense-account" content="ca-pub-4253419170065458">', html)
         self.assertContains(self.client.get('/quran/36/'), '<meta name="google-adsense-account" content="ca-pub-4253419170065458">')
-        self.assertNotIn('data-ad-slot', html)
+        self.assertEqual(html.count('adsbygoogle.js'), 1)
+        self.assertIn('data-ad-slot="2968451133"', html)
+        self.assertIn('rel="amphtml"', html)
+        amp = self.client.get('/blog/ads-post/amp/').content.decode()
+        self.assertIn('rel="canonical" href="https://alagme.com/blog/ads-post/"', amp)
+        self.assertEqual(amp.count('custom-element="amp-auto-ads"'), 1)
+        self.assertIn('<body>\n  <amp-auto-ads type="adsense" data-ad-client="ca-pub-4253419170065458">', amp)
+        self.assertNotIn('adsbygoogle.js', amp)
+
+    def test_ad_placement_without_headings(self):
+        from core.templatetags.content_tags import in_article_ad
+        body = str(in_article_ad('<p>Introduction</p><p>Explanation</p>'))
+        self.assertLess(body.index('Introduction'), body.index('2968451133'))
+        self.assertLess(body.index('2968451133'), body.index('Explanation'))
+
+    def test_public_auto_ads(self):
+        for path in ('/en/pricing/', '/fr/', '/quran/hifz-plan/', '/programs/nourania/', '/tajweed-course/'):
+            self.assertContains(self.client.get(path), 'adsbygoogle.js', count=1, msg_prefix=path)
 
 
 @override_settings(**TEST_SETTINGS)

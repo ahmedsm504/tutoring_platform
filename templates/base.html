@@ -78,7 +78,7 @@
         if(d.readyState==='complete')later();else w.addEventListener('load',later);})(window,document,{% block tags_delay %}2500{% endblock %});
     </script>
     {# إعلانات AdSense بتتحمّل في صفحات المحتوى بس (الرئيسية والمدونة والمقالات الطويلة)، مش في الدخول والفورمات والبورتال والأسئلة القصيرة #}
-    {% block adsense %}{% endblock %}
+    {% block adsense %}{% if AUTO_ADS %}{% include "includes/adsense.html" %}{% endif %}{% endblock %}
 
     <!-- Schema: المنظمة + الموقع (مع البحث داخل المدونة) -->
     <script type="application/ld+json">
