@@ -30,7 +30,7 @@
 
 <section class="section">
   <div class="container form-layout">
-    <div class="form-card">
+    <div class="form-card" id="booking" style="scroll-margin-top:90px">
       <h2 style="font-size:1.4rem;">Booking details</h2>
       {% if form.non_field_errors or form.errors %}<div class="notice notice-error" role="alert">Please check the fields marked below.</div>{% endif %}
       <form method="post" novalidate data-booking data-start-url="{% url 'booking_start' %}" data-lang="en">
@@ -47,6 +47,7 @@
           {% with f=form.phone %}<div class="field"><label for="{{ f.id_for_label }}">Phone or WhatsApp number<span class="req" aria-hidden="true">*</span></label>
             <input type="tel" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="tel" placeholder="+44 7700 000000">
             {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
+          <p class="step-label" hidden>Selecting Next saves your name and number so we can contact you about the trial even if you stop here.</p>
           <button type="button" class="btn btn-primary btn-block" data-next hidden>Next</button>
         </div>
         <div data-step="2">

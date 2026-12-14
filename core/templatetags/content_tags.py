@@ -127,6 +127,14 @@ def rich(text):
     return mark_safe(_parse(text)[0])
 
 
+@register.filter(is_safe=True)
+def local_booking_links(html, english):
+    """Keep legacy inline links in the language of the rendered article."""
+    if not english:
+        return html
+    return re.sub(r'(<a href=")/contact/(?=["?#])', r'\1/en/contact/', html)
+
+
 @register.filter
 def toc(text):
     """قائمة [(id, عنوان)] بعناوين ## عشان فهرس المقال"""
@@ -261,7 +269,7 @@ def seo_clip_title(title):
     return mark_safe(escape(_clip_title(_unesc(title))))
 
 
-_EN_DANGLING = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'with', 'is', 'are', 'was', 'were', 'how', 'what', 'why', 'from', 'by'}
+_EN_DANGLING = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'with', 'is', 'are', 'was', 'were', 'how', 'what', 'why', 'from', 'by', 'that', 'which'}
 
 
 def _clip_title(title):

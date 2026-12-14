@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
 {% load content_tags %}
 {% load static %}
-{% block title %}تحفيظ القرآن أونلاين {{ country.in }}: حصص فردية في الوقت اللي يناسبك | مؤسسة العجمي{% endblock %}
+{% block trial_href %}{% url 'contact' %}?ref=country-{{ country.slug }}{% endblock %}
+{% block title %}تحفيظ القرآن أونلاين {{ country.in }} | حلقة فردية مجانية{% endblock %}
 {% block meta_description %}حصص قرآن وتجويد فردية أونلاين لـ{{ country.people }}، في المواعيد اللي تناسبكم، ونصائح تناسب الدراسة هناك. أول حلقة مجانية.{% endblock %}
 {% block og_title %}تحفيظ القرآن أونلاين {{ country.in }} - مؤسسة العجمي{% endblock %}
 {% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}

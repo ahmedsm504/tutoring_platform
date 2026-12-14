@@ -2001,7 +2001,7 @@ class CrossLinksTests(TestCase):
 
 
 class GeoPricingTests(TestCase):
-    """كل زائر يتحول لصفحة بلده ويشوف أسعار بلده بس؛ محركات البحث مستثناة"""
+    """اختيار صفحة البلد مستقل عن عملة عرض السعر الداخلي"""
     UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1'
 
     def get(self, path, country, ua=None):
@@ -2017,11 +2017,10 @@ class GeoPricingTests(TestCase):
             self.assertContains(r, 'pk-card')
         self.assertEqual(self.get('/en/pricing/', 'GB').status_code, 200)
 
-    def test_other_country_page_redirects(self):
-        r = self.get('/online-quran/egypt/', 'SA')
-        self.assertEqual(r['Location'], '/online-quran/saudi-arabia/')
-        self.assertEqual(self.get('/online-quran/saudi-arabia/', 'EG')['Location'], '/online-quran/egypt/')
-        self.assertEqual(self.get('/online-quran/egypt/', 'EG').status_code, 200)
+    def test_country_choice_is_independent_of_location(self):
+        self.assertContains(self.get('/online-quran/egypt/', 'SA'), 'تحفيظ القرآن الكريم أونلاين في مصر')
+        self.assertContains(self.get('/online-quran/saudi-arabia/', 'EG'), 'في السعودية')
+        self.assertContains(self.get('/en/online-quran-classes/uk/', 'US'), '<h1>Online Quran Classes in UK</h1>')
 
     def test_booking_saves_the_visitors_country_price(self):
         from unittest import mock
@@ -2049,7 +2048,7 @@ class GeoPricingTests(TestCase):
         from core.pricing import package_price
         self.assertEqual(package_price('JOD', 4), 12)       # 4 دولار = 2.8 دينار -> 3 للحصة
         self.assertEqual(package_price('KWD', 4), 4)
-        self.assertEqual(self.get('/online-quran/egypt/', 'OM')['Location'], '/online-quran/oman/')
+        self.assertEqual(self.get('/online-quran/egypt/', 'OM').status_code, 200)
         r = self.get('/online-quran/bahrain/', 'BH')
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, 'دينار بحريني')

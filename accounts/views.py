@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from .models import StudentProfile, Message, Session, TrialBooking
-from .forms import TrialBookingForm
+from .forms import TrialBookingForm, normalize_phone
 
 User = get_user_model()
 
@@ -268,7 +268,7 @@ def booking_start(request):
     from django.http import JsonResponse
     from . import tracking
     name = (request.POST.get('name') or '').strip()[:100]
-    phone = (request.POST.get('phone') or '').strip()[:20]
+    phone = normalize_phone((request.POST.get('phone') or '').strip()[:20])
     if not name or len(re.sub(r'\D', '', phone)) < 7 or request.POST.get('website'):
         return JsonResponse({'ok': False}, status=400)
     partial = _partial_booking(request.POST.get('booking_token')) or _recent_partial(phone)

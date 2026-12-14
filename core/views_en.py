@@ -159,9 +159,7 @@ def country(request, slug):
         raise Http404
     from core import geo
     from core.countries import BY_SLUG
-    mine = None if geo.is_bot(request) else geo.visitor_country_slug(request)
-    if mine and mine != slug and mine in EN:
-        return geo.private(redirect(f'/en/online-quran-classes/{mine}/'))
+    # Respect the chosen country. Booking currency is resolved separately.
     ctx = context_en(slug)
     code = geo.price_code(request, BY_SLUG[slug]['currency'])
     if code != BY_SLUG[slug]['currency']:

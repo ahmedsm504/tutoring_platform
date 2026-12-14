@@ -3,6 +3,10 @@ from django import forms
 from .models import TrialBooking
 
 
+def normalize_phone(value):
+    return value.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789'))
+
+
 class TrialBookingForm(forms.ModelForm):
     """
     نموذج حجز الحصة التجريبية
@@ -55,6 +59,9 @@ class TrialBookingForm(forms.ModelForm):
         # في الموديل بقوا اختياريين (عشان حجز الخطوة الأولى)، لكن الحجز الكامل لازم فيه الدولة والنوع
         self.fields['country'].required = True
         self.fields['gender'].required = True
+
+    def clean_phone(self):
+        return normalize_phone(self.cleaned_data['phone'])
 
     def clean(self):
         data = super().clean()

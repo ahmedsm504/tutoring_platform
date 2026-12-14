@@ -201,14 +201,14 @@
         {% endwith %}
         <div class="header-actions">
           <a class="lang-switch" href="{{ ALT_URL|default:'/en/' }}" hreflang="en" lang="en"><svg aria-hidden="true"><use href="#i-globe"/></svg>English</a>
-          <a class="btn btn-primary" href="{% url 'contact' %}">احجز حلقة مجانية</a>
+          <a class="btn btn-primary" href="{% block trial_href %}{% url 'contact' %}{% endblock %}">احجز حلقة مجانية</a>
         </div>
         <button class="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="القائمة"><span></span><span></span><span></span></button>
       </div>
     </header>
     {% endif %}
 
-    {% if RAMADAN_BANNER %}<a class="season-bar" href="{{ RAMADAN_BANNER.url }}" style="display:block;text-align:center;padding:9px 16px;background:linear-gradient(90deg,#152a8f,#1e3bbd);color:#fff;font-weight:700;text-decoration:none">{{ RAMADAN_BANNER.text }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a>{% elif PROMO_BAR %}
+    {% if RAMADAN_BANNER %}<a class="season-bar" href="{{ RAMADAN_BANNER.url }}" style="display:block;text-align:center;padding:9px 16px;background:linear-gradient(90deg,#152a8f,#1e3bbd);color:#fff;font-weight:700;text-decoration:none">{{ RAMADAN_BANNER.text }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a>{% elif PROMO_BAR and request.path != '/' and request.path != '/pricing/' and not prog %}
     <div class="promo-bar" data-promo="{{ PROMO_BAR.key }}"><a href="{{ PROMO_BAR.href }}">{{ PROMO_BAR.promo }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a><button type="button" class="promo-x" aria-label="{% if LANG == 'en' %}Hide{% else %}إخفاء{% endif %}">×</button></div>
     <script>(function(){var b=document.currentScript.previousElementSibling,k='promo-hide-'+b.dataset.promo;try{if(localStorage.getItem(k)){b.remove();return;}}catch(e){}b.querySelector('.promo-x').addEventListener('click',function(){try{localStorage.setItem(k,'1');}catch(e){}b.remove();});b.querySelector('a').addEventListener('click',function(){if(window.gtag)gtag('event','promo_bar_click',{tool:b.dataset.promo});});})();</script>{% endif %}
     <main id="main">
@@ -323,9 +323,11 @@
     {% endif %}
     <script>(function(){var f=document.querySelector('.site-footer');if(!f)return;var g=f.querySelectorAll('.fgroup'),m=window.matchMedia('(max-width: 700px)');function set(){g.forEach(function(d){d.open=!m.matches;});}set();if(m.addEventListener)m.addEventListener('change',set);g.forEach(function(d){d.querySelector('summary').addEventListener('click',function(e){if(!m.matches)e.preventDefault();});});})();</script>
 
+    {% if request.resolver_match.url_name != 'contact' and request.resolver_match.url_name != 'en_contact' and request.resolver_match.url_name != 'fr_contact' %}
     <a class="fab-wa" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener" aria-label="{% if LANG == 'fr' %}Écrivez-nous sur WhatsApp{% elif LANG == 'en' %}Chat with us on WhatsApp{% else %}كلمنا على واتساب{% endif %}">
       <svg aria-hidden="true"><use href="#i-chat"/></svg><span>{% if LANG != 'ar' %}WhatsApp{% else %}واتساب{% endif %}</span>
     </a>
+    {% endif %}
 
     <script>
       (function(){
