@@ -113,6 +113,9 @@ urlpatterns = [
     path('', include('chat.urls')),
     path('', include('learning.urls')),
     path('accounts/', include('accounts.urls')),
+    # Empty collection paths seen in incoming links. Keep missing detail slugs as 404.
+    path('blog/category/', RedirectView.as_view(pattern_name='blog_list', permanent=True)),
+    path('questions/question/', RedirectView.as_view(pattern_name='qna:question_list', permanent=True)),
     path('blog/', include('blog.urls')),
     path('qna/', RedirectView.as_view(url='/questions/', permanent=True)),  # رابط قديم في جوجل
     path('questions/', include('qna.urls', namespace='qna')),

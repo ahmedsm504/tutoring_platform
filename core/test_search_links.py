@@ -1,0 +1,31 @@
+from django.test import TestCase
+from django.urls import reverse
+
+
+class SearchLinksTests(TestCase):
+    def test_collection_shortcuts(self):
+        for url, target in [('/blog/category/', '/blog/'), ('/questions/question/', '/questions/')]:
+            self.assertRedirects(self.client.get(url), target, status_code=301, fetch_redirect_response=False)
+        self.assertEqual(self.client.get('/questions/topic/tajweed/99999/').status_code, 404)
+
+    def test_program_reading_links(self):
+        from core.program_pages import PAGES
+        from core.templatetags.content_tags import is_latin
+        from blog.models import Post
+        for slug in PAGES:
+            response = self.client.get(reverse('program_page', args=[slug]))
+            self.assertEqual(response.status_code, 200)
+            self.assertNotContains(response, 'href=""')
+            for url, title in response.context['related']:
+                self.assertFalse(is_latin(title))
+                self.assertTrue(url.startswith('/blog/'))
+                self.assertContains(response, f'href="{url}"')
+            if slug == 'nourania' and Post.objects.indexable().count() > 500:
+                self.assertTrue(response.context['related'])
+
+    def test_question_links(self):
+        for topic, program in [('kids', 'nourania'), ('tajweed', 'ghiras'), ('hifz', 'sufaraa')]:
+            response = self.client.get('/questions/topic/' + topic + '/')
+            self.assertContains(response, f'program={program}&amp;ref=topic-{topic}')
+            self.assertContains(response, f'/programs/{program}/')
+            self.assertTrue(response.context['other_topics'])

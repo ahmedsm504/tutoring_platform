@@ -165,8 +165,22 @@ def program_page(request, slug):
         raise Http404
     from blog.cta import topic_for
     from blog.models import Post
-    related = [p for p in Post.objects.indexable().select_related('category').order_by('-created_at')[:600]
-               if topic_for(p) == page['topic']][:8]
+    from .templatetags.content_tags import is_latin
+    from django.urls import NoReverseMatch
+    # Avoid loading article bodies or renderer-only fields on programme pages.
+    candidates = (Post.objects.indexable().select_related('category')
+                  .only('slug', 'title', 'category__slug').order_by('-created_at', '-pk'))
+    related = []
+    for post in candidates.iterator(chunk_size=100):
+        if is_latin(post.title) or topic_for(post) != page['topic']:
+            continue
+        try:
+            url = reverse('blog_detail', args=[post.slug])
+        except NoReverseMatch:
+            continue
+        related.append((url, post.title))
+        if len(related) == 8:
+            break
     others = [(s, PAGES[s]['h1']) for s in PAGES if s != slug]
     # من غير أسعار: الصفحة واحدة لكل الزوار، فبتتخزن على Cloudflare (أهم صفحات الحجز تفتح أسرع)
     return render(request, 'core/program.html', _public_ctx(page=page, prog=prog, related=related, others=others))
