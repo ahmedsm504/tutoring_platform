@@ -204,6 +204,10 @@ def country_page(request, slug):
     if not c:
         raise Http404
     from . import geo
+    if slug == 'saudi-arabia':
+        # Public copy has no IP-dependent data. Quotes are resolved only on booking.
+        from .country_guides import AR
+        return render(request, 'core/saudi.html', {'country': c, 'guide': AR[slug]})
     # Respect the chosen country. Booking currency is resolved separately.
     ctx = context(c)
     code = geo.price_code(request, c['currency'])

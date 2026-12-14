@@ -1,0 +1,57 @@
+{% extends 'core/country.html' %}
+{% load content_tags %}
+{% block html_lang %}ar-SA{% endblock %}
+{% block title %}تحفيظ القرآن عن بُعد في السعودية | حلقة فردية مجانية{% endblock %}
+{% block meta_description %}حلقات تحفيظ القرآن عن بُعد للأطفال والكبار في السعودية مع معلمات مجازات. اختر وقتًا بتوقيت مكة المكرمة وجرّب حلقة فردية مجانية لتحديد مستوى القراءة والحفظ.{% endblock %}
+{% block og_title %}تحفيظ القرآن عن بُعد في السعودية | العجمي{% endblock %}
+{% block og_description %}{{ country.intro }}{% endblock %}
+{% block og_locale %}ar_SA{% endblock %}
+{% block extra_ldjson %}
+{{ block.super }}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"تحفيظ القرآن عن بُعد في السعودية",
+"provider":{"@id":"{{ SITE_URL }}/#organization"},"url":"{{ canonical_url }}",
+"areaServed":{"@type":"Country","name":"المملكة العربية السعودية","identifier":"SA"},
+"serviceType":"حلقات فردية لتحفيظ القرآن وتصحيح التلاوة عبر الإنترنت"}
+</script>
+{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="container">
+    <ol class="crumbs"><li><a href="/">الرئيسية</a></li><li><a href="{% url 'countries' %}">حسب الدولة</a></li><li aria-current="page">السعودية</li></ol>
+    <h1>تحفيظ القرآن عن بُعد في السعودية</h1>
+    <p>{{ country.intro }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="{% url 'contact' %}?ref=country-saudi-arabia">احجز حلقة تجريبية مجانية</a>
+      <a class="btn btn-light" href="#programs">اختر البرنامج المناسب</a>
+    </div>
+  </div>
+</header>
+<section class="section">
+  <div class="container prose">{% filter cardify %}
+    <h2 id="programs">أي حلقة تناسبك أو تناسب طفلك؟</h2>
+    <ul class="checklist">
+      <li><a href="{% url 'program_page' 'nourania' %}"><strong>تحفيظ القرآن للأطفال من عمر 6 سنوات</strong></a> بالتلقين والتكرار والأنشطة القصيرة، مع تقرير شهري لولي الأمر.</li>
+      <li><a href="{% url 'program_page' 'himma' %}"><strong>الحفظ للطلاب من 10 إلى 15 سنة</strong></a> بخطة تجمع بين المراجعة والحفظ الجديد خلال الدراسة.</li>
+      <li><a href="{% url 'program_page' 'sufaraa' %}"><strong>حلقات الحفظ للكبار</strong></a> لمن يبدأ من السور القصيرة أو يعود بعد انقطاع.</li>
+      <li><a href="{% url 'program_page' 'ghiras' %}"><strong>تصحيح التلاوة والتجويد</strong></a> لمن يقرأ من المصحف ويحتاج إلى تدريب على المخارج والمدود.</li>
+    </ul>
+    <p>إذا كنت مترددًا، أجب عن خمسة أسئلة في <a href="{% url 'level_test' %}">اختبار تحديد المستوى</a> لتحصل على ترشيح مبدئي.</p>
+    <h2 id="times">مواعيد الحلقات بتوقيت مكة المكرمة</h2>
+    <p>اختر وقتًا بعد المدرسة أو في عطلة نهاية الأسبوع. توقيت المملكة ثابت طوال العام، وتؤكّد الإدارة الموعد معك قبل الحلقة.</p>
+    <ul class="checklist">{% for tip in country.tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+    <h2 id="prices">عدد الحصص ومدة الحلقة</h2>
+    <p>تختار 4 أو 8 أو 12 حصة فردية شهريًا، مدة كل منها 40 أو 60 دقيقة. بعد التجربة يوضّح المشرف تكلفة الاشتراك قبل اتخاذ القرار.</p>
+    <p><a href="{% url 'pricing' %}" data-price-ask>قارن باقات الحفظ والتجويد</a></p>
+    <h2 id="guide">{{ guide.0 }}</h2>
+    {% for paragraph in guide.1 %}<p>{{ paragraph|safe }}</p>{% endfor %}
+    <h2 id="faq">أسئلة الأسر في السعودية</h2>
+    {% for q, a in country.faq %}<h3>{{ q }}</h3><p>{{ a }}</p>{% endfor %}
+    <p>يتواصل معك فريق العجمي من رقم المؤسسة المصري <a dir="ltr" href="tel:+{{ WHATSAPP_PUBLIC_NUMBER }}">+{{ WHATSAPP_PUBLIC_NUMBER }}</a>.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'contact' %}?ref=country-saudi-arabia">اطلب حلقتك المجانية</a>
+      <a class="btn btn-ghost" href="{{ WHATSAPP_LINK }}?text={{ 'أرغب في الاستفسار عن حلقات تحفيظ القرآن بتوقيت السعودية'|urlencode }}" target="_blank" rel="noopener">استفسر عبر واتساب</a>
+    </div>
+  {% endfilter %}</div>
+</section>
+{% endblock %}

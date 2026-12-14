@@ -89,7 +89,7 @@
   <div class="container">
     <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">تواصل معنا</li></ol>
     <h1>احجز حلقتك التجريبية المجانية</h1>
-    <p>اكتب بياناتك، وهيتواصل معاك أحد المشرفين خلال 24 ساعة يحدد معاك الموعد المناسب لتوقيت بلدك.</p>
+    <p>{% if request.GET.ref == 'country-saudi-arabia' %}أدخل رقم الواتساب مع مفتاح الدولة. سيتواصل معك المشرف خلال 24 ساعة لتأكيد الموعد بتوقيت مكة المكرمة.{% else %}اكتب بياناتك، وهيتواصل معاك أحد المشرفين خلال 24 ساعة يحدد معاك الموعد المناسب لتوقيت بلدك.{% endif %}</p>
   </div>
 </header>
 
@@ -109,8 +109,8 @@
           {% with f=form.name %}<div class="field"><label for="{{ f.id_for_label }}">الاسم<span class="req" aria-hidden="true">*</span></label>
           <input type="text" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="name" placeholder="اسم الطالب أو ولي الأمر">
           {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
-          {% with f=form.phone %}<div class="field"><label for="{{ f.id_for_label }}">رقم الهاتف أو واتساب<span class="req" aria-hidden="true">*</span></label>
-            <input type="tel" dir="ltr" style="text-align:right" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="tel" placeholder="+20 100 000 0000">
+          {% with f=form.phone %}<div class="field"><label for="{{ f.id_for_label }}">{% if request.GET.ref == 'country-saudi-arabia' %}رقم واتساب الطالب أو ولي الأمر{% else %}رقم الهاتف أو واتساب{% endif %}<span class="req" aria-hidden="true">*</span></label>
+            <input type="tel" dir="ltr" style="text-align:right" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" required autocomplete="tel" placeholder="{% if request.GET.ref == 'country-saudi-arabia' %}+966 5X XXX XXXX{% else %}+20 100 000 0000{% endif %}">
             {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endwith %}
           <p class="step-label" hidden>بالضغط على «التالي» بنحفظ اسمك ورقمك للتواصل معاك بخصوص التجربة حتى لو مكملتش الطلب.</p>
           <button type="button" class="btn btn-primary btn-block" data-next hidden>التالي</button>

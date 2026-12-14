@@ -32,6 +32,20 @@ def query_in_title(query, title):
 
 @staff_member_required
 def seo_opportunities(request):
+    if request.GET.get('market') == 'sa':
+        from django.core.exceptions import PermissionDenied
+        from .saudi_search import report
+        if not request.user.has_perm('core.view_gscpageperformance'):
+            raise PermissionDenied
+        try:
+            tables = report()
+        except Exception:
+            import logging
+            logging.getLogger(__name__).warning('Saudi Search Console report unavailable')
+            tables = None
+        return render(request, 'admin/saudi_search.html', {
+            'title': 'أداء البحث في السعودية', 'tables': tables,
+        })
     from blog.models import Post
     from core.models import GscPagePerformance
     from core.templatetags.content_tags import seo_title
