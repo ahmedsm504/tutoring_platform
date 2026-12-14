@@ -1,0 +1,27 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<div dir="rtl" style="max-width:1050px;line-height:1.75">
+  <p><a href="{% url 'seo_opportunities' %}">العودة إلى تقرير جميع الدول</a></p>
+  <p>يعرض التقرير نقرات بحث الويب ومرات الظهور في Google من داخل السعودية على جميع صفحات الموقع. ينتهي النطاق قبل ثلاثة أيام بتوقيت تقارير Google. تُحفظ النتيجة لمدة ساعة.</p>
+  {% if tables %}
+  {% for label, rows in tables %}
+    <h2>{% if forloop.first %}مقارنة فترتين من 28 يومًا{% elif forloop.counter == 2 %}الصفحات الأعلى نقرًا في الفترة الأحدث{% else %}عبارات البحث الأعلى نقرًا في الفترة الأحدث{% endif %}</h2>
+    <div style="overflow-x:auto">
+      <table style="width:100%">
+        <thead><tr><th>{{ label }}</th><th>النقرات</th><th>مرات الظهور</th><th>نسبة النقر</th><th>متوسط الترتيب</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr><th scope="row" style="overflow-wrap:anywhere;min-width:160px"><bdi>{{ r.label }}</bdi>{% if r.days != None and r.days < 28 %}<br>أيام وردت بها بيانات {{ r.days }} من 28{% endif %}</th>
+          {% if r.impressions %}<td>{{ r.clicks }}</td><td>{{ r.impressions }}</td><td>{{ r.ctr }}%</td><td>{{ r.position }}</td>
+          {% else %}<td colspan="4">لا تتوفر بيانات لهذه الفترة</td>{% endif %}</tr>
+        {% empty %}<tr><td colspan="5">لا توجد نتائج لهذه الفترة.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+  <p>يعرض كل جدول تفصيلي حتى 25 نتيجة. قد يحجب Google بعض عبارات البحث لحماية الخصوصية.</p>
+  {% else %}
+    <p role="alert">تعذّر جلب بيانات السعودية من Google Search Console. تحقق من صلاحية الربط ثم أعد المحاولة.</p>
+  {% endif %}
+</div>
+{% endblock %}

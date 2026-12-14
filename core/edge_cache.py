@@ -30,8 +30,8 @@ PREFIXES = (
     ('/free-tools/', 6 * 3600), ('/ramadan/', 6 * 3600), ('/en/blog/', 6 * 3600), ('/en/questions/', 6 * 3600),
     ('/sitemap', 3600), ('/programs/', 6 * 3600),
 )
-# صفحات البلاد نفسها (/online-quran/<بلد>/) لأ: بتحوّل الزائر لصفحة بلده، وده بيختلف من زائر للتاني
-EXACT = {'/': 3600, '/en/': 3600, '/pricing/': 6 * 3600, '/en/pricing/': 6 * 3600, '/fr/programmes/': 6 * 3600,
+# Only the Saudi landing page is independent of location and quote data.
+EXACT = {'/online-quran/saudi-arabia/': 3600, '/': 3600, '/en/': 3600, '/pricing/': 6 * 3600, '/en/pricing/': 6 * 3600, '/fr/programmes/': 6 * 3600,
          '/online-quran/': 6 * 3600, '/about/': 12 * 3600, '/quality-standards/': 12 * 3600,
          '/editorial-policy/': 12 * 3600, '/tajweed-charts/': 12 * 3600}
 NEVER = ('/questions/ask', '/questions/search', '/blog/search', '/hit/', '/csrf/')

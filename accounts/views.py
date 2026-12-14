@@ -243,6 +243,8 @@ def contact_view(request):
             messages.error(request, "حدث خطأ في الحجز. الرجاء المحاولة مرة أخرى.")
     else:
         initial = {}
+        if request.GET.get('ref') == 'country-saudi-arabia':
+            initial['country'] = 'السعودية'
         slug = request.GET.get('program', '')
         from core.site_content import PROGRAMS
         prog = next((p for p in PROGRAMS if p['slug'] == slug), None)
