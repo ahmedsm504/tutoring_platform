@@ -112,6 +112,11 @@ table.pl-table{width:100%;border-collapse:collapse;font-size:.95rem}
   </form>
 
   <h2 id="tbl-title">{% if mode == 'khatma' %}{% if en %}{% if weekly %}Week-by-week schedule{% else %}Day-by-day schedule{% endif %}{% else %}{% if weekly %}الجدول أسبوعًا بأسبوع{% else %}الجدول يومًا بيوم{% endif %}{% endif %}{% else %}{% if en %}Month-by-month schedule{% else %}الجدول شهرًا بشهر{% endif %}{% endif %}</h2>
+  {% if mode != 'khatma' %}
+  <div class="pl-actions pl-noprint">
+    <a class="btn btn-primary" href="{% if en %}/en/contact/{% else %}/contact/{% endif %}?ref=hifz-plan-result">{% if en %}Review your plan with a teacher for free{% else %}راجع خطتك مع معلم في حلقة مجانية{% endif %}</a>
+  </div>
+  {% endif %}
   <div class="pl-table-wrap">
   <table class="pl-table" id="pl-table">
     {% if mode == 'khatma' %}

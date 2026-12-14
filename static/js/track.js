@@ -15,6 +15,19 @@
   if (!get('al_first') || hasUtm || click) {
     set('al_first', JSON.stringify({ l: path, r: ref.slice(0, 250), u: hasUtm ? utm.join('|') : '', c: click }), 90);
   }
+  // Only measure contact intent. Exclude WhatsApp shares and all message/form values.
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href]');
+    if (!link || !window.gtag) return;
+    var url = new URL(link.href, location.href);
+    var placement = link.closest('header.site-header') ? 'header' :
+      link.closest('footer') ? 'footer' : link.classList.contains('fab-wa') ? 'floating' : 'content';
+    if (url.hostname === 'wa.me' && /^\/\d+\/?$/.test(url.pathname)) {
+      gtag('event', 'trial_whatsapp_click', {placement: placement});
+    } else if (url.origin === location.origin && /^\/(?:en\/|fr\/)?contact\/$/.test(url.pathname) && url.pathname !== path) {
+      gtag('event', 'trial_link_click', {placement: placement});
+    }
+  });
   var isContact = /\/contact\/?$/.test(path);
   if (!isContact && !/thank-you/.test(path)) set('al_prev', path, 0);
   if (isContact) {

@@ -3,6 +3,7 @@
 (function () {
   var form = document.querySelector('form[data-booking]');
   if (!form) return;
+  var fr = document.documentElement.lang === 'fr';
   var en = form.getAttribute('data-lang') === 'en';
   var s1 = form.querySelector('[data-step="1"]'), s2 = form.querySelector('[data-step="2"]');
   var next = form.querySelector('[data-next]'), back = form.querySelector('[data-back]');
@@ -31,18 +32,27 @@
   next.hidden = false; back.hidden = false;
   var step2HasErrors = s2.querySelector('.err') && !s1.querySelector('.err');
   function show(n) { s1.hidden = n !== 1; s2.hidden = n !== 2; (n === 1 ? name : (country || s2.querySelector('input,select'))).focus(); }
-  s2.hidden = !(step2HasErrors || (token && token.value));
+  s2.hidden = !(step2HasErrors || (token && token.value && !s1.querySelector('.err')));
   s1.hidden = !s2.hidden;
   function err(input, msg) {
     var box = input.parentNode.querySelector('.err.js'); if (box) box.remove();
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
     if (!msg) return;
-    box = document.createElement('div'); box.className = 'err js'; box.textContent = msg; input.parentNode.appendChild(box);
+    box = document.createElement('div'); box.className = 'err js'; box.setAttribute('role', 'alert'); box.textContent = msg; input.parentNode.appendChild(box);
   }
   next.addEventListener('click', function () {
     var ok = true;
-    if (!name.value.trim()) { err(name, en ? 'Please write your name' : 'اكتب الاسم'); ok = false; } else err(name);
-    if (phone.value.replace(/\D/g, '').length < 7) { err(phone, en ? 'Please write a valid WhatsApp number' : 'اكتب رقم واتساب صحيح'); ok = false; } else err(phone);
-    if (!ok) return;
+    phone.value = phone.value.replace(/[٠-٩۰-۹]/g, function (digit) {
+      return String(digit.charCodeAt(0) % 16);
+    });
+    if (!name.value.trim()) { err(name, fr ? 'Indiquez votre nom' : en ? 'Please write your name' : 'اكتب الاسم'); ok = false; } else err(name);
+    if (phone.value.replace(/\D/g, '').length < 7) { err(phone, fr ? 'Indiquez un numéro WhatsApp valide' : en ? 'Please write a valid WhatsApp number' : 'اكتب رقم واتساب صحيح'); ok = false; } else err(phone);
+    if (!ok) {
+      var invalid = s1.querySelector('[aria-invalid=true]');
+      invalid.focus();
+      if (window.gtag) gtag('event', 'booking_validation_error', {field: invalid.name});
+      return;
+    }
     fillTracking();
     var fd = new FormData(form); if (en) fd.append('lang', 'en');
     fetch(form.getAttribute('data-start-url'), { method: 'POST', body: fd, credentials: 'same-origin' })
@@ -58,9 +68,17 @@
   });
   form.addEventListener('submit', function (e) {
     if (form.dataset.sent) { e.preventDefault(); return; }  // ضغطة تانية = حجز مكرر
+    if (!s1.hidden) { e.preventDefault(); next.click(); return; }
+    var invalid = s2.querySelector('input:invalid,select:invalid,textarea:invalid');
+    if (invalid) {
+      e.preventDefault();
+      invalid.reportValidity();
+      if (window.gtag) gtag('event', 'booking_validation_error', {field: invalid.name});
+      return;
+    }
     form.dataset.sent = '1';
     fillTracking();
     var b = form.querySelector('button[type=submit]');
-    if (b) { b.disabled = true; b.textContent = en ? 'Sending…' : 'جاري إرسال الحجز…'; }
+    if (b) { b.disabled = true; b.textContent = fr ? 'Envoi…' : en ? 'Sending…' : 'جاري إرسال الحجز…'; }
   });
 })();

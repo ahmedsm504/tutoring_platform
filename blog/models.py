@@ -35,8 +35,6 @@ class Category(models.Model):
 # بسبب "محتوى منخفض القيمة" (أغلب المقالات القديمة 150-500 كلمة بقالب متكرر).
 # أي مقال يتوسع لحد الطول ده بيرجع يتفهرس لوحده.
 INDEX_MIN_CHARS = 600
-# الإعلانات (أدسنس) بتفضل على المقالات الطويلة بس - عشان سياسة "المحتوى منخفض القيمة"
-ADS_MIN_CHARS = 9000
 
 
 _MD_LINK = re.compile(r'\[[^\]]*\]\([^)]*\)')
@@ -174,7 +172,7 @@ class Post(models.Model):
 
     @property
     def shows_ads(self):
-        return self.status == 'published' and prose_length(self.content) >= ADS_MIN_CHARS
+        return self.status == 'published' and bool(self.content.strip())
 
     @property
     def display_image_alt(self):

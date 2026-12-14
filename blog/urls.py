@@ -23,5 +23,6 @@ urlpatterns = [
     path("category/<uslug:slug>/", views.category_posts, name="category_posts"),
     
     # صفحة تفاصيل المقال (تدعم العربي - يجب أن تكون آخر path)
+    path("<uslug:slug>/amp/", views.article_amp, name="article_amp"),
     path("<uslug:slug>/", views.blog_detail, name="blog_detail"),
 ]

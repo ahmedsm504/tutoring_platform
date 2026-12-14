@@ -34,7 +34,7 @@
         {% endwith %}
         <div class="header-actions">
           <a class="lang-switch" href="{{ ALT_URL|default:'/' }}" hreflang="ar" lang="ar"><svg aria-hidden="true"><use href="#i-globe"/></svg>العربية</a>
-          <a class="btn btn-primary" href="{% url 'en_contact' %}">Free trial class</a>
+          <a class="btn btn-primary" href="{% if request.resolver_match.url_name == 'en_contact' %}#booking{% else %}{% url 'en_contact' %}{% endif %}">Free trial class</a>
         </div>
         <button class="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>

@@ -127,6 +127,14 @@ def rich(text):
     return mark_safe(_parse(text)[0])
 
 
+@register.filter(is_safe=True)
+def local_booking_links(html, english):
+    """Keep legacy inline links in the language of the rendered article."""
+    if not english:
+        return html
+    return re.sub(r'(<a href=")/contact/(?=["?#])', r'\1/en/contact/', html)
+
+
 @register.filter
 def toc(text):
     """قائمة [(id, عنوان)] بعناوين ## عشان فهرس المقال"""
@@ -261,7 +269,7 @@ def seo_clip_title(title):
     return mark_safe(escape(_clip_title(_unesc(title))))
 
 
-_EN_DANGLING = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'with', 'is', 'are', 'was', 'were', 'how', 'what', 'why', 'from', 'by'}
+_EN_DANGLING = {'a', 'an', 'the', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'with', 'is', 'are', 'was', 'were', 'how', 'what', 'why', 'from', 'by', 'that', 'which'}
 
 
 def _clip_title(title):
@@ -412,35 +420,38 @@ def mid_cta(html, cta_html):
 
 @register.filter
 def in_article_ad(html):
-    """إعلانات أدسنس «ضمن المقال» (in-article) جوه نص المقال:
-    - الأول قبل تاني عنوان h2 (بعد المقدمة وأول قسم)، زي ما جوجل بيقترح.
-    - التاني في المقالات الطويلة بس (8 عناوين أو أكتر) عند تلت أرباع المقال، وبينهم 3 أقسام على الأقل.
-    ومفيش إعلان لازق في دعوة الحجز اللي في نص المقال."""
-    from django.template.loader import render_to_string
-    html = str(html)
-    starts = [m.start() for m in re.finditer(r'<h2[\s>]', html)]
-    if len(starts) < 3:
-        return mark_safe(html)
-
-    def free(i):  # القسم اللي قبل العنوان والقسم اللي بعده مفيهمش دعوة الحجز
-        return 'data-cta="mid"' not in html[starts[i - 1]:starts[i + 1] if i + 1 < len(starts) else len(html)]
-
-    first = next((i for i in range(1, len(starts) - 1) if free(i)), None)
-    if first is None:
-        return mark_safe(html)
-    picks = [first]
-    if len(starts) >= 8:
-        target = int(len(starts) * 0.75)
-        second = next((i for i in sorted(range(first + 3, len(starts) - 1), key=lambda i: abs(i - target)) if free(i)), None)
-        if second is not None:
-            picks.append(second)
+    """Place an in-article unit between sections, falling back to a paragraph break."""
     from django.conf import settings
+    from django.template.loader import render_to_string
+
+    html = str(html)
     if not settings.ADSENSE_SLOTS.get('in_article'):
         return mark_safe(html)
-    ad = render_to_string('includes/ad_in_article.html', {'ADSENSE_CLIENT': settings.ADSENSE_CLIENT,
-                                                          'ADSENSE_SLOTS': settings.ADSENSE_SLOTS})
-    for i in sorted(picks, reverse=True):
-        html = html[:starts[i]] + ad + html[starts[i]:]
+    headings = [m.start() for m in re.finditer(r'<h2[\s>]', html)]
+
+    def free(i):
+        return 'data-cta="mid"' not in html[headings[i - 1]:headings[i + 1]]
+
+    first = next((i for i in range(1, len(headings) - 1) if free(i)), None)
+    if first is None:
+        # Do not interrupt a list, a table, or a booking prompt.
+        paragraphs = list(re.finditer(r'</p>\s*(?=<(?:p>|h[234][ >]|ul>|ol>))', html))
+        positions = [paragraphs[0].end()] if paragraphs else []
+        if not positions and len(html) >= 100 and '</p>' in html:
+            positions = [len(html)]
+    else:
+        positions = [headings[first]]
+        if len(headings) >= 8:
+            target = int(len(headings) * .75)
+            options = [i for i in range(first + 3, len(headings) - 1) if free(i)]
+            if options:
+                positions.append(headings[min(options, key=lambda i: abs(i - target))])
+    if positions:
+        ad = render_to_string('includes/ad_in_article.html', {
+            'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS,
+        })
+        for pos in reversed(positions):
+            html = html[:pos] + ad + html[pos:]
     return mark_safe(html)
 
 

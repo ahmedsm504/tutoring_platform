@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load content_tags %}
 {% load static %}
+{% block trial_href %}{% url 'contact' %}?{% if result %}program={{ prog.slug }}&amp;note={{ note|urlencode }}&amp;{% endif %}ref=level-test{% endblock %}
 {% block title %}اختبار تحديد المستوى في القرآن: اعرف البرنامج المناسب ليك أو لطفلك | مؤسسة العجمي{% endblock %}
 {% block meta_description %}5 أسئلة سريعة عن السن والقراءة والحفظ والهدف، وفي الآخر يطلعلك البرنامج المناسب وعدد الحصص ومدة الحصة. مجاني ومن غير تسجيل.{% endblock %}
 {% block robots %}{% if result %}noindex, follow{% else %}index, follow, max-image-preview:large, max-snippet:-1{% endif %}{% endblock %}

@@ -306,11 +306,11 @@ class SeededContentTests(TestCase):
         # الإعلانات في صفحات المحتوى الطويل بس (سياسة أدسنس: مفيش إعلانات على صفحات من غير محتوى كافي)
         for url in ['/contact/', '/accounts/login/', '/questions/', '/about/', '/quran/']:
             self.assertNotContains(self.client.get(url, follow=True), 'adsbygoogle.js', msg_prefix=url)
-        # مقال قصير (فهرس روابط مثلًا): بيتفهرس، بس من غير إعلانات
-        thin_post = next(p for p in Post.objects.indexable() if not p.shows_ads)
-        thin = self.client.get(f'/blog/{thin_post.slug}/', follow=True)
-        self.assertNotContains(thin, 'adsbygoogle.js')
-        self.assertNotContains(thin, 'noindex')
+        # Short published articles also carry the requested in-article unit.
+        short = min(Post.objects.indexable(), key=lambda p: len(p.content))
+        page = self.client.get(f'/blog/{short.slug}/', follow=True)
+        self.assertContains(page, 'adsbygoogle.js', count=1)
+        self.assertContains(page, 'data-ad-slot="2968451133"')
         rich = next(p for p in Post.objects.indexable() if p.shows_ads)
         r = self.client.get(f'/blog/{rich.slug}/', follow=True)
         self.assertContains(r, 'adsbygoogle.js')
@@ -2001,7 +2001,7 @@ class CrossLinksTests(TestCase):
 
 
 class GeoPricingTests(TestCase):
-    """كل زائر يتحول لصفحة بلده ويشوف أسعار بلده بس؛ محركات البحث مستثناة"""
+    """اختيار صفحة البلد مستقل عن عملة عرض السعر الداخلي"""
     UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1'
 
     def get(self, path, country, ua=None):
@@ -2017,11 +2017,10 @@ class GeoPricingTests(TestCase):
             self.assertContains(r, 'pk-card')
         self.assertEqual(self.get('/en/pricing/', 'GB').status_code, 200)
 
-    def test_other_country_page_redirects(self):
-        r = self.get('/online-quran/egypt/', 'SA')
-        self.assertEqual(r['Location'], '/online-quran/saudi-arabia/')
-        self.assertEqual(self.get('/online-quran/saudi-arabia/', 'EG')['Location'], '/online-quran/egypt/')
-        self.assertEqual(self.get('/online-quran/egypt/', 'EG').status_code, 200)
+    def test_country_choice_is_independent_of_location(self):
+        self.assertContains(self.get('/online-quran/egypt/', 'SA'), 'تحفيظ القرآن الكريم أونلاين في مصر')
+        self.assertContains(self.get('/online-quran/saudi-arabia/', 'EG'), 'في السعودية')
+        self.assertContains(self.get('/en/online-quran-classes/uk/', 'US'), '<h1>Online Quran Classes in UK</h1>')
 
     def test_booking_saves_the_visitors_country_price(self):
         from unittest import mock
@@ -2049,7 +2048,7 @@ class GeoPricingTests(TestCase):
         from core.pricing import package_price
         self.assertEqual(package_price('JOD', 4), 12)       # 4 دولار = 2.8 دينار -> 3 للحصة
         self.assertEqual(package_price('KWD', 4), 4)
-        self.assertEqual(self.get('/online-quran/egypt/', 'OM')['Location'], '/online-quran/oman/')
+        self.assertEqual(self.get('/online-quran/egypt/', 'OM').status_code, 200)
         r = self.get('/online-quran/bahrain/', 'BH')
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, 'دينار بحريني')
@@ -2472,9 +2471,9 @@ class ExpandExistingTests(TestCase):
 
 
 class AdsensePublisherTests(TestCase):
-    """الحساب القديم (من 12/12/2026): الكود العام برقمه، ومفيش وحدات يدوية لحد ما أرقامها تتحط في الإعدادات"""
+    """إعلانات الناشر داخل المقالات وصفحات AMP"""
 
-    def test_loader_uses_current_publisher_and_no_units_without_slots(self):
+    def test_loader_uses_current_publisher_and_article_slot(self):
         u = get_user_model().objects.create_user('ad', 'ad@example.com', 'x')
         Post.objects.create(title='مقال', slug='ads-post', author=u, status='published',
                             content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 60}\n\n' for i in range(6)))
@@ -2484,7 +2483,24 @@ class AdsensePublisherTests(TestCase):
         # علامة ربط الموقع بالحساب في كل الصفحات (حتى اللي من غير إعلانات)
         self.assertIn('<meta name="google-adsense-account" content="ca-pub-4253419170065458">', html)
         self.assertContains(self.client.get('/quran/36/'), '<meta name="google-adsense-account" content="ca-pub-4253419170065458">')
-        self.assertNotIn('data-ad-slot', html)
+        self.assertEqual(html.count('adsbygoogle.js'), 1)
+        self.assertIn('data-ad-slot="2968451133"', html)
+        self.assertIn('rel="amphtml"', html)
+        amp = self.client.get('/blog/ads-post/amp/').content.decode()
+        self.assertIn('rel="canonical" href="https://alagme.com/blog/ads-post/"', amp)
+        self.assertEqual(amp.count('custom-element="amp-auto-ads"'), 1)
+        self.assertIn('<body>\n  <amp-auto-ads type="adsense" data-ad-client="ca-pub-4253419170065458">', amp)
+        self.assertNotIn('adsbygoogle.js', amp)
+
+    def test_ad_placement_without_headings(self):
+        from core.templatetags.content_tags import in_article_ad
+        body = str(in_article_ad('<p>Introduction</p><p>Explanation</p>'))
+        self.assertLess(body.index('Introduction'), body.index('2968451133'))
+        self.assertLess(body.index('2968451133'), body.index('Explanation'))
+
+    def test_public_auto_ads(self):
+        for path in ('/en/pricing/', '/fr/', '/quran/hifz-plan/', '/programs/nourania/', '/tajweed-course/'):
+            self.assertContains(self.client.get(path), 'adsbygoogle.js', count=1, msg_prefix=path)
 
 
 @override_settings(**TEST_SETTINGS)

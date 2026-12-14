@@ -204,9 +204,7 @@ def country_page(request, slug):
     if not c:
         raise Http404
     from . import geo
-    mine = None if geo.is_bot(request) else geo.visitor_country_slug(request)
-    if mine and mine != slug:
-        return geo.private(redirect(reverse('country_page', args=[mine])))
+    # Respect the chosen country. Booking currency is resolved separately.
     ctx = context(c)
     code = geo.price_code(request, c['currency'])
     if code != c['currency']:  # زائر من بلد مالهاش صفحة: يشوف عملته (الدولار)

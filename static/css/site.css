@@ -1170,3 +1170,14 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
 .chart-card img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); display: block; }
 .chart-card p { margin: 12px 0 0; }
 .chart-links { font-size: .95rem; }
+
+/* Keep the first trial step in reach on small screens. */
+@media (max-width: 700px) {
+  main:has(form[data-booking]) .page-head {padding-block: 0 30px}
+  main:has(form[data-booking]) .page-head .container {padding-block: 12px}
+  main:has(form[data-booking]) .page-head h1 {font-size: 1.45rem; margin-block: 6px}
+  main:has(form[data-booking]) .page-head p {font-size: 1rem; line-height: 1.55}
+  main:has(form[data-booking]) .section {padding-block-start: 16px}
+  form[data-booking] .step-label + .field {margin-top: 6px}
+  form[data-booking] :is(input,select,textarea) {scroll-margin-block: 90px}
+}
