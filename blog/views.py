@@ -80,9 +80,7 @@ def blog_list(request):
     except Exception:
         total_questions = 0
 
-    from .practical import reading_paths
     context = {
-        'guides': reading_paths() if posts.number == 1 and not search_query and not category_slug else [],
         'total_posts': total_posts,
         'total_questions': total_questions,
         'posts': posts,
@@ -146,13 +144,39 @@ def merged_redirects():
 
 
 # slugs قديمة اتغيرت -> الـ slug الصحيح
+RETIRED_GUIDES = {
+    'saudi-school-quran-routine': 'teaching-quran-to-kids',
+    'siblings-quran-lessons': 'teaching-quran-to-siblings',
+    'quran-parent-progress-note': 'quran-hifz-by-age-kids',
+    'shy-child-online-recitation': 'child-fear-of-mistakes-quran',
+    'quran-homework-after-absence': 'recovering-forgotten-hifz',
+    'quran-shift-work-plan': 'hifz-for-shift-workers',
+    'exam-week-quran-review': 'hifz-with-thanaweya-amma',
+    'hifz-page-boundaries': 'hifz-linking-passages',
+    'hifz-partner-protocol': 'how-to-memorize-quran-plan',
+    'hifz-quarter-check': 'memorizing-juz-and-hizb-starts',
+    'madd-wasl-waqf-practice': 'madd-types-tajweed',
+    'madd-alif-ya-waw-lab': 'madd-types-tajweed',
+    'tajweed-noon-four-cards': 'noon-sakinah-tanween-rules',
+    'qalqalah-stop-drill': 'qalqalah-rules',
+    'tajweed-mim-shafawi-lab': 'meem-sakinah-rules',
+    'online-quran-sound-check': 'free-trial-quran-class-guide',
+    'online-quran-lesson-comparison': 'free-trial-quran-class-guide',
+    'saudi-online-quran-time-confirmation': 'free-trial-quran-class-guide',
+    'quran-teen-self-review': 'teen-quran-hifz-motivation',
+    'quran-first-reading-or-hifz': 'best-age-to-start-hifz',
+}
+
 SLUG_ALIASES = {
+    **RETIRED_GUIDES,
     'allah-name-al-awwal-al-akhir-az-zahir-al-batin-meaning': 'allah-names-al-awwal-al-akhir-meaning',
 }
 
 
 def article_amp(request, slug):
     from core.templatetags.content_tags import is_latin
+    if slug in RETIRED_GUIDES and not Post.objects.published().filter(slug=slug).exists():
+        return redirect('article_amp', slug=RETIRED_GUIDES[slug], permanent=True)
     post = get_object_or_404(Post, slug=slug, status='published')
     if not post.is_indexable:
         return redirect('blog_detail', slug=slug)
@@ -237,8 +261,6 @@ def blog_detail(request, slug):
     
     from django.template.loader import render_to_string
     from core.templatetags.content_tags import is_latin
-    from .practical import practice_link
-    context['practice'] = practice_link(post.slug)
     from .cta import for_post as cta_for_post
     context['cta'] = cta_for_post(post, en=is_latin(post.title))
     context['mid_cta_html'] = render_to_string('blog/_mid_cta.html', {'en': is_latin(post.title), 'cta': context['cta']}, request=request)
