@@ -61,6 +61,10 @@ _CATEGORY = {'kids': 'kids', 'tajweed': 'tajweed', 'hifz': 'hifz'}
 
 
 def topic_for(post):
+    if post.slug == 'quran-first-reading-or-hifz':
+        return 'reading'
+    if post.slug in ('online-quran-lesson-comparison', 'saudi-online-quran-time-confirmation'):
+        return 'general'
     title = (post.title or '') + ' ' + (post.slug or '')
     for key, rx in _KW:
         if re.search(rx, title, re.I):
