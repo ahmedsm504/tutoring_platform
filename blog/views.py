@@ -7,6 +7,7 @@ from django.http import Http404, HttpResponsePermanentRedirect
 from django.urls import reverse
 from django.utils.encoding import iri_to_uri
 from django.shortcuts import render, get_object_or_404, redirect
+from .reading_practice import PRACTICE
 from django.db.models import Q, Count, Sum
 from django.core.paginator import Paginator
 from django.contrib import messages
@@ -181,7 +182,7 @@ def article_amp(request, slug):
     if not post.is_indexable:
         return redirect('blog_detail', slug=slug)
     return render(request, 'blog/article_amp.html', {
-        'post': post, 'en': is_latin(post.title),
+        'post': post, 'en': is_latin(post.title), 'practice': PRACTICE.get(post.slug),
         'original': settings.CANONICAL_URL.rstrip('/') + reverse('blog_detail', args=[slug]),
     })
 
@@ -262,6 +263,7 @@ def blog_detail(request, slug):
     from django.template.loader import render_to_string
     from core.templatetags.content_tags import is_latin
     from .cta import for_post as cta_for_post
+    context['practice'] = PRACTICE.get(post.slug)
     context['cta'] = cta_for_post(post, en=is_latin(post.title))
     context['mid_cta_html'] = render_to_string('blog/_mid_cta.html', {'en': is_latin(post.title), 'cta': context['cta']}, request=request)
     # حكايات الأطفال: صندوق «أجب واكسب النجوم» في آخر المقال (نفس أسئلة ركن الأطفال /kids/)

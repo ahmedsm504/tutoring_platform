@@ -206,6 +206,7 @@
       {% endif %}
       <article class="article-body">
         {% if shows_ads %}{{ post.content|rich|local_booking_links:en|ayah_audio|surah_links|mid_cta:mid_cta_html|in_article_ad|cardify }}{% else %}{{ post.content|rich|local_booking_links:en|ayah_audio|surah_links|mid_cta:mid_cta_html|cardify }}{% endif %}
+        {% include "blog/_practice.html" %}
       </article>
       {% if kids_stories %}{% include 'includes/kids_quiz_box.html' %}{% endif %}
       {% if quran_surah %}
@@ -253,6 +254,7 @@
 
       <div class="inline-cta">
         <p>{{ cta.text }}</p>
+        {% if not en and cta.topic != "general" %}<p>تدرس من السعودية؟ <a data-cta="saudi" href="{% url 'country_page' 'saudi-arabia' %}">تعرّف على حلقات {% if cta.topic == "tajweed" %}تصحيح التلاوة{% elif cta.topic == "kids" or cta.topic == "teens" %}تحفيظ القرآن للأطفال{% else %}تعليم القرآن عن بُعد{% endif %} بتوقيت مكة</a></p>{% endif %}
         <a class="btn btn-primary" data-cta="end" href="{% if en %}{% url 'en_contact' %}{% else %}{% url 'contact' %}{% endif %}?{% if cta.program %}program={{ cta.program }}&amp;{% endif %}ref=article-end">{{ cta.button }}</a>
         <a class="btn" data-cta="pricing" href="{% if en %}{% url 'en_pricing' %}{% if cta.program %}#{{ cta.program }}{% endif %}{% elif cta.program_url %}{{ cta.program_url }}{% else %}{% url 'pricing' %}{% if cta.program %}#{{ cta.program }}{% endif %}{% endif %}">{{ cta.program_label }}</a>
         {% if WHATSAPP_LINK %}<a class="btn" data-cta="whatsapp" href="{{ WHATSAPP_LINK }}" target="_blank" rel="noopener">{% if en %}Chat on WhatsApp{% else %}كلمنا واتساب{% endif %}</a>{% endif %}

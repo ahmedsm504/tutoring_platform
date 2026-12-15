@@ -33,6 +33,7 @@
       <h1>{{ post.title }}</h1>
       {% if post.cloud_url %}<amp-img layout="responsive" width="1200" height="630" src="{{ post.cloud_url }}" alt="{{ post.display_image_alt }}"></amp-img>{% endif %}
       {{ post.content|rich|local_booking_links:en|surah_links }}
+      {% include "blog/_practice.html" %}
     </article>
     {% if ADSENSE_SLOTS.multiplex %}
     <amp-ad width="100vw" height="320" type="adsense"

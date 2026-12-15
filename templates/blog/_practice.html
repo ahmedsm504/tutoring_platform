@@ -1,0 +1,7 @@
+{% if practice %}
+  <aside class="reading-practice">
+    <h2>اختبر فهمك</h2>
+    <p>{{ practice.prompt }}</p>
+    <p>اقرأ أيضًا <a href="{% url 'blog_detail' practice.slug %}" data-cta="practice">{{ practice.title }}</a></p>
+  </aside>
+{% endif %}
