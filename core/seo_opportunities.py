@@ -32,6 +32,21 @@ def query_in_title(query, title):
 
 @staff_member_required
 def seo_opportunities(request):
+    if request.GET.get('report') == 'snippets':
+        from django.core.exceptions import PermissionDenied
+        from .search_revision_report import report
+        if not request.user.has_perm('core.view_gscpageperformance'):
+            raise PermissionDenied
+        sa = request.GET.get('market') == 'sa'
+        try:
+            results = report(sa=sa)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).warning('Snippet comparison unavailable')
+            results = None
+        return render(request, 'admin/search_revisions.html', {
+            'title': 'أثر عناوين المقالات وأوصافها', 'results': results, 'sa': sa,
+        })
     if request.GET.get('market') == 'sa':
         from django.core.exceptions import PermissionDenied
         from .saudi_search import report
