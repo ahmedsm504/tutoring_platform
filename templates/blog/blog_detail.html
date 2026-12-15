@@ -207,7 +207,6 @@
       <article class="article-body">
         {% if shows_ads %}{{ post.content|rich|local_booking_links:en|ayah_audio|surah_links|mid_cta:mid_cta_html|in_article_ad|cardify }}{% else %}{{ post.content|rich|local_booking_links:en|ayah_audio|surah_links|mid_cta:mid_cta_html|cardify }}{% endif %}
       </article>
-      {% if practice %}<p class="study-practice"><strong>جرّب الآن</strong> <a href="{% url 'blog_detail' practice.slug %}">{{ practice.title }} ←</a></p>{% endif %}
       {% if kids_stories %}{% include 'includes/kids_quiz_box.html' %}{% endif %}
       {% if quran_surah %}
       <aside class="inline-cta" style="margin-top:28px;" aria-label="{% if en %}Read and listen to the surah{% else %}اقرأ واستمع للسورة{% endif %}">
