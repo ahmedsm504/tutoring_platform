@@ -1,0 +1,32 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<div dir="rtl" style="max-width:980px;line-height:1.8;overflow-wrap:anywhere">
+  <p><a href="?">تقرير الفرص</a> · <a href="?report=snippets">كل الدول</a> · <a href="?report=snippets&amp;market=sa">السعودية فقط</a></p>
+  {% if results == None %}
+    <p role="alert">تعذّر تحميل المقارنة. تحقق من ربط Search Console وأعد المحاولة.</p>
+  {% elif not results %}
+    <p>لا توجد تعديلات مؤهلة للقياس.</p>
+  {% else %}
+    <h2>{% if sa %}السعودية{% else %}كل الدول{% endif %} · {{ results.count }} مقالًا · تاريخ النشر {{ results.launch|date:"Y-m-d" }}</h2>
+    {% if results.days < 28 %}
+    <p>تكتمل فترة المقارنة المتوقعة يوم {{ results.ready|date:"Y-m-d" }}. {% if not results.days %}ننتظر أول يوم كامل بعد النشر ومرور ثلاثة أيام لتحديث بيانات البحث.{% else %}النتائج الأولية تشمل {{ results.days }} من 28 يومًا.{% endif %}</p>
+    {% endif %}
+    {% for p in results.periods %}
+      <div class="module">
+        <h2>{% if forloop.first %}قبل النشر{% else %}بعد النشر{% endif %} · {{ p.start|date:"Y-m-d" }} إلى {{ p.end|date:"Y-m-d" }}</h2>
+        <p>{{ p.total.impressions }} ظهور · {{ p.total.clicks }} نقرة · نسبة النقر {% if p.total.impressions %}{{ p.total.ctr }}%{% else %}غير متاحة{% endif %} · حجوزات مكتملة {{ p.total.bookings }}</p>
+      </div>
+    {% endfor %}
+    <p>نقارن فترتين متساويتين بتوقيت تقارير جوجل ونستبعد يوم النشر. نجمع نقرات ومرات ظهور روابط المقالات من بحث الويب. نحسب طلبات الحجز المكتملة حسب تاريخ إنشائها إذا كان مصدرها بحث جوجل وأول صفحة مسجلة هي المقال. في عرض السعودية نستخدم بلد البحث للنقرات وبلد الحجز للطلبات. المقارنة وصفية وقد تتأثر بعوامل أخرى.</p>
+    {% for revision, before, after in results.rows %}
+      <section class="module">
+        <h3><a href="{% url 'blog_detail' revision.post__slug %}">{{ revision.title }}</a></h3>
+        <p>قبل التعديل · {{ before.impressions }} ظهور · {{ before.clicks }} نقرة {% if before.impressions %}({{ before.ctr }}%){% endif %} · حجوزات {{ before.bookings }}</p>
+        <p>بعد التعديل · {{ after.impressions }} ظهور · {{ after.clicks }} نقرة {% if after.impressions %}({{ after.ctr }}%){% endif %} · حجوزات {{ after.bookings }}</p>
+      </section>
+    {% empty %}
+      {% for r in results.revisions %}<h3><a href="{% url 'blog_detail' r.post__slug %}">{{ r.title }}</a></h3><p>{{ r.description }}</p>{% endfor %}
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

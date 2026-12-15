@@ -309,3 +309,12 @@ from django.core.cache import cache
 def clear_sitemap_cache(sender, instance, **kwargs):
     """مسح كاش الـ Sitemap عند نشر مقال جديد"""
     cache.clear()
+
+
+class SearchRevision(models.Model):
+    """Published search snippet and the original fields for a reversible comparison."""
+    post = models.OneToOneField(Post, on_delete=models.CASCADE)
+    published_at = models.DateTimeField(auto_now_add=True)
+    previous_description = models.CharField(max_length=160)
+    title = models.CharField(max_length=90)
+    description = models.CharField(max_length=160)

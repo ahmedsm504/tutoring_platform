@@ -1,6 +1,6 @@
 {% extends "admin/base_site.html" %}
 {% block content %}
-{% if perms.core.view_gscpageperformance %}<p><a href="?market=sa">أداء البحث في السعودية خلال آخر 28 يومًا</a></p>{% endif %}
+{% if perms.core.view_gscpageperformance %}<p><a href="?report=snippets">أثر العناوين والأوصاف على النقرات والحجوزات</a> · <a href="?market=sa">أداء البحث في السعودية خلال آخر 28 يومًا</a></p>{% endif %}
 <div style="max-width:1100px;line-height:1.8">
   <p>الصفحات اللي جوجل بيعرضها في الترتيب 3 لـ 20 ومحدش تقريبًا بيدوس عليها، مرتبة بـ <strong>النقرات الضايعة</strong> (النقرات المتوقعة لترتيبها ناقص الفعلية). آخر تحديث للبيانات: {{ updated|default:"لسه ماتسحبتش" }}.
   <br>أقل عدد ظهور: <a href="?min=20{% if show_all %}&all=1{% endif %}">20</a> · <a href="?min=50{% if show_all %}&all=1{% endif %}">50</a> · <a href="?min=100{% if show_all %}&all=1{% endif %}">100</a> · <a href="?min=300{% if show_all %}&all=1{% endif %}">300</a> (الحالي {{ min }})
