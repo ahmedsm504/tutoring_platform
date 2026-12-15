@@ -214,6 +214,9 @@
     <main id="main">
       {% block content %}{% endblock %}
     </main>
+    {% block multiplex %}{% if AUTO_ADS and ADSENSE_SLOTS.multiplex %}
+      {% include "includes/ad_multiplex.html" %}
+    {% endif %}{% endblock %}
 
     {% if LANG == 'fr' %}{% include 'fr/_footer.html' %}{% elif LANG == 'en' %}{% include 'en/_footer.html' %}{% else %}
     <footer class="site-footer">

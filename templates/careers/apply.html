@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block adsense %}{% endblock %}
 {% block title %}{{ job.meta_title|default:job.title }}{% endblock %}
 {% block meta_description %}{{ job.meta_description|default:job.card_text }}{% endblock %}
 {% block meta_keywords %}{{ job.keywords }}{% endblock %}
