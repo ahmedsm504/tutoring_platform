@@ -102,8 +102,8 @@ def _public_ctx(**extra):
 def home(request):
     from . import site_content as sc
     from blog.models import Post
-    latest = (Post.objects.indexable().select_related('category')
-              .order_by('-is_featured', '-published_at')[:3])
+    latest = (Post.objects.indexable().exclude(category__slug='english').select_related('category')
+              .order_by('-published_at', '-pk')[:3])
     from .program_pages import PAGES
     # كل كارت برنامج بيشاور على صفحته بكلمة البحث بتاعها («تحفيظ القرآن للأطفال أونلاين»...): الرئيسية أقوى صفحة
     # في الموقع، والروابط دي بتعرّف جوجل إن صفحات البرامج هي المقصودة بالكلمات دي

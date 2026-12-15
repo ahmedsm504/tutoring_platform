@@ -131,6 +131,16 @@
     {% if search_query %}<p style="color:var(--muted);">نتائج البحث عن «{{ search_query }}»: {{ posts.paginator.count }} مقال · <a href="{% url 'blog_list' %}">عرض كل المقالات</a></p>{% endif %}
     {% endblock %}
 
+    {% if guides %}
+    <section class="study-guides" id="guides" aria-label="أدلّة عملية">
+      <h2>ماذا تريد أن تتعلّم اليوم؟</h2>
+      <div>{% for label, links in guides %}
+        <details><summary>{{ label }}</summary>
+          <ol>{% for slug, title in links %}<li><a href="{% url 'blog_detail' slug %}">{{ title }}</a></li>{% endfor %}</ol>
+        </details>
+      {% endfor %}</div>
+    </section>
+    {% endif %}
     {% block featured %}
     {% if featured_posts and not search_query and posts.number == 1 %}{% with fp=featured_posts.0 %}
     <article class="featured post-card" aria-labelledby="featured-title">

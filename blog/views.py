@@ -80,7 +80,9 @@ def blog_list(request):
     except Exception:
         total_questions = 0
 
+    from .practical import reading_paths
     context = {
+        'guides': reading_paths() if posts.number == 1 and not search_query and not category_slug else [],
         'total_posts': total_posts,
         'total_questions': total_questions,
         'posts': posts,
@@ -235,6 +237,8 @@ def blog_detail(request, slug):
     
     from django.template.loader import render_to_string
     from core.templatetags.content_tags import is_latin
+    from .practical import practice_link
+    context['practice'] = practice_link(post.slug)
     from .cta import for_post as cta_for_post
     context['cta'] = cta_for_post(post, en=is_latin(post.title))
     context['mid_cta_html'] = render_to_string('blog/_mid_cta.html', {'en': is_latin(post.title), 'cta': context['cta']}, request=request)
