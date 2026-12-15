@@ -91,19 +91,31 @@ def free_tools(request):
             'FREE_TOOLS_URL': reverse('en_free_tools' if lang == 'en' else 'free_tools')}
 
 
-# Content pages only. Forms, accounts, certificates and private portals stay ad-free.
+# Only public content and tools. Booking, confirmations, accounts and private portals stay ad-free.
 AUTO_AD_PAGES = frozenset('''
     home pricing program_page country_page countries free_tools tajweed_charts
     tajweed_course tajweed_lesson courses_index c_landing c_lesson ramadan
     quran_surah quran_surah_hifz quran_surah_tafsir quran_topic quran_juz
     hifz_planner hifz_preset khatma_planner khatma_preset juz_amma_challenge
-    adhkar_page asma_allah quality_standards
+    adhkar_page asma_allah quality_standards about level_test site_index
+    privacy terms editorial_policy blog_list blog_detail category_posts
+    question_list ask question_detail topic_hub topic_hub_page video_list video_detail
+    quran_index quran_kids kids_corner kids_surah_quiz kids_adab kids_adhkar
+    kids_games kids_school kids_questions kids_questions_topic kids_questions_print halaqa_schedule
+    kids_worksheets kids_worksheet weekly_quiz journey quran_tracker quran_tasmee
+    quran_certificate quran_ayah quran_juz_index quran_tafsir_index quran_topics quran_pages quran_page
+    quran_search quran_review kids_nawawi kids_nawawi_hadith adhkar_index
+    adhkar_tasbeeh surah_hifz_index course_final c_final ramadan_competition
 '''.split())
 
 
 def ads(request):
     """رقم ناشر أدسنس وأرقام الوحدات الإعلانية للقوالب"""
     from django.conf import settings
-    name = getattr(getattr(request, 'resolver_match', None), 'url_name', '') or ''
-    public_content = name.removeprefix('en_').removeprefix('fr_') in AUTO_AD_PAGES
+    match = getattr(request, 'resolver_match', None)
+    name = getattr(match, 'url_name', '') or ''
+    public_content = (
+        name.removeprefix('en_').removeprefix('fr_') in AUTO_AD_PAGES
+        or getattr(match, 'view_name', '') in {'careers:list', 'careers:apply'}
+    )
     return {'AUTO_ADS': public_content, 'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}

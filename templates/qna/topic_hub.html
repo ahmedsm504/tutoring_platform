@@ -7,7 +7,6 @@
 {% block meta_description %}{% if en %}{{ items|length }} questions answered{% if page > 1 %} (part {{ page }}){% endif %}: {% for q in items|slice:":3" %}{{ q.title }}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}إجابات {{ items|length }} سؤالًا عن {{ category.name }}{% if page > 1 %} (الجزء {{ page }}){% endif %}: {% for q in items|slice:":3" %}{{ q.title }}{% if not forloop.last %}، {% endif %}{% endfor %}{% endif %}{% endblock %}
 {% block og_title %}{% if en %}Quran &amp; Tajweed Questions Answered{% else %}أسئلة وأجوبة عن {{ category.name }}{% endif %}{% if page > 1 %} ({{ page }}){% endif %}{% endblock %}
 {% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}
-{% block adsense %}{% include "includes/adsense.html" %}{% endblock %}
 {% block extra_ldjson %}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[

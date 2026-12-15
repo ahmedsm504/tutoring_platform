@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script async src="https://cdn.ampproject.org/v0.js"></script>
+  <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
   <script async custom-element="amp-auto-ads" src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"></script>
   <link rel="canonical" href="{{ original }}">
   <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
@@ -33,6 +34,13 @@
       {% if post.cloud_url %}<amp-img layout="responsive" width="1200" height="630" src="{{ post.cloud_url }}" alt="{{ post.display_image_alt }}"></amp-img>{% endif %}
       {{ post.content|rich|local_booking_links:en|surah_links }}
     </article>
+    {% if ADSENSE_SLOTS.multiplex %}
+    <amp-ad width="100vw" height="320" type="adsense"
+            data-ad-client="{{ ADSENSE_CLIENT }}" data-ad-slot="{{ ADSENSE_SLOTS.multiplex }}"
+            data-auto-format="mcrspv" data-full-width="">
+      <div overflow=""></div>
+    </amp-ad>
+    {% endif %}
     <footer><a href="{% if en %}/en/contact/{% else %}/contact/{% endif %}?ref=article-amp">{% if en %}Book a free trial class{% else %}احجز حلقة تجريبية مجانية{% endif %}</a></footer>
   </main>
 </body>

@@ -302,9 +302,8 @@ class SeededContentTests(TestCase):
         self.assertContains(self.client.get('/privacy-policy/'), 'adssettings.google.com')
         self.assertContains(self.client.get('/sitemap.xml'), '/privacy-policy/')
 
-    def test_no_ads_on_thin_pages(self):
-        # الإعلانات في صفحات المحتوى الطويل بس (سياسة أدسنس: مفيش إعلانات على صفحات من غير محتوى كافي)
-        for url in ['/contact/', '/accounts/login/', '/questions/', '/about/', '/quran/']:
+    def test_public_content_and_booking_ads(self):
+        for url in ['/contact/', '/accounts/login/', '/en/contact/', '/fr/contact/']:
             self.assertNotContains(self.client.get(url, follow=True), 'adsbygoogle.js', msg_prefix=url)
         # Short published articles also carry the requested in-article unit.
         short = min(Post.objects.indexable(), key=lambda p: len(p.content))
@@ -2491,6 +2490,10 @@ class AdsensePublisherTests(TestCase):
         self.assertEqual(amp.count('custom-element="amp-auto-ads"'), 1)
         self.assertIn('<body>\n  <amp-auto-ads type="adsense" data-ad-client="ca-pub-4253419170065458">', amp)
         self.assertNotIn('adsbygoogle.js', amp)
+        self.assertEqual(amp.count('custom-element="amp-ad"'), 1)
+        self.assertEqual(amp.count('data-ad-slot="8338579341"'), 1)
+        self.assertIn('data-auto-format="mcrspv"', amp)
+        self.assertEqual(html.count('data-ad-slot="8338579341"'), 1)
 
     def test_ad_placement_without_headings(self):
         from core.templatetags.content_tags import in_article_ad

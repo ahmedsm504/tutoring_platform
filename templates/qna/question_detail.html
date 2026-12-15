@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
 {# الإجابة القصيرة: noindex وبتتفهرس جوه صفحة التجميع (qna/hubs.py). الإجابة الموسعة (qna/indexing.py): مفتوحة لجوجل #}
-{% block adsense %}{% if question.is_indexable %}{% include "includes/adsense.html" %}{% endif %}{% endblock %}
 {% block robots %}{% if question.is_indexable %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% else %}noindex, follow{% endif %}{% endblock %}
 {% load static content_tags i18n %}
 
