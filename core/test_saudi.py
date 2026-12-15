@@ -73,12 +73,22 @@ class SaudiReportTests(TestCase):
             from unittest.mock import Mock
             response = Mock()
             response.json.return_value = {'rows': [dict(keys=[keys[dim]], clicks=3, impressions=20, position=6)]}
+            if dim != 'date':
+                self.assertEqual(payload['rowLimit'], 1000)
+                response.json.return_value['rows'].extend([
+                    dict(keys=[key], clicks=0, impressions=count, position=pos)
+                    for key, count, pos in [('أ', 65, 8), ('ب', 120, 5), ('ج', 49, 7), ('د', 150, 32)]
+                ])
             return response
         client.post.side_effect = respond
         r = self.client.get(REPORT)
         self.assertContains(r, 'تحفيظ قرآن')
         self.assertContains(r, PATH)
         self.assertEqual(r.context['tables'][0][1][0]['ctr'], 15)
+        for _, rows in r.context['tables'][3:5]:
+            self.assertEqual([row['label'] for row in rows], ['ب', 'أ'])
+        self.assertContains(r, 'فرص تحسين النقرات في السعودية')
+        self.assertContains(r, 'data-label="متوسط الترتيب"')
         self.assertEqual(r.context['tables'][0][1][1]['days'], 0)
         self.client.get(REPORT)
         self.assertEqual(client.post.call_count, 3)

@@ -207,13 +207,18 @@ def page_key(url):
     return url.split('#', 1)[0].split('?', 1)[0]
 
 
+def performance_period(days=28):
+    # Search Analytics uses Pacific dates and includes both endpoints.
+    from zoneinfo import ZoneInfo
+    end = timezone.now().astimezone(ZoneInfo('America/Los_Angeles')).date() - timedelta(days=3)
+    return end - timedelta(days=days - 1), end
+
+
 def sync_performance(s, days=28, write=None):
     """يسحب أداء الصفحات والكلمات من Search Analytics ويحسب «النقرات الضايعة» لكل صفحة"""
     from collections import defaultdict
-    from datetime import date
     from core.models import GscPagePerformance
-    end = date.today() - timedelta(days=2)
-    start = end - timedelta(days=days)
+    start, end = performance_period(days)
     url = f'https://www.googleapis.com/webmasters/v3/sites/{quote(SITE, safe="")}/searchAnalytics/query'
     rows, start_row = [], 0
     while True:

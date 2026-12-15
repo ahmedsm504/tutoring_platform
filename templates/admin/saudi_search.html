@@ -1,20 +1,35 @@
 {% extends 'admin/base_site.html' %}
+{% block extrastyle %}{{ block.super }}
+<style>
+@media(max-width: 720px) {
+  #sa-report table, #sa-report tbody { display:block }
+  #sa-report thead { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden }
+  #sa-report tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:16px }
+  #sa-report th[scope=row], #sa-report td[colspan] { grid-column:1/-1; white-space:normal }
+  #sa-report td[data-label]::before { content:attr(data-label); display:block; font-size:12px; color:var(--body-quiet-color) }
+}
+</style>
+{% endblock %}
 {% block content %}
-<div dir="rtl" style="max-width:1050px;line-height:1.75">
+<div id="sa-report" dir="rtl" style="max-width:1050px;line-height:1.75">
   <p><a href="{% url 'seo_opportunities' %}">العودة إلى تقرير جميع الدول</a></p>
   <p>يعرض التقرير نقرات بحث الويب ومرات الظهور في Google من داخل السعودية على جميع صفحات الموقع. ينتهي النطاق قبل ثلاثة أيام بتوقيت تقارير Google. تُحفظ النتيجة لمدة ساعة.</p>
   {% if tables %}
   {% for label, rows in tables %}
-    <h2>{% if forloop.first %}مقارنة فترتين من 28 يومًا{% elif forloop.counter == 2 %}الصفحات الأعلى نقرًا في الفترة الأحدث{% else %}عبارات البحث الأعلى نقرًا في الفترة الأحدث{% endif %}</h2>
+    {% if forloop.counter == 4 %}
+    <h2>فرص تحسين النقرات في السعودية</h2>
+    <p>من أول ألف نتيجة ترجعها Google لكل جدول، نعرض النتائج التي ظهرت 50 مرة على الأقل بمتوسط ترتيب بين 4 و15 ونسبة نقر أقل من 1.5٪، مرتبة حسب مرات الظهور. هذه حدود لاختيار ما نراجعه أولًا.</p>
+    {% endif %}
+    <h2>{% if forloop.counter == 4 %}صفحات تحتاج مراجعة{% elif forloop.counter == 5 %}عبارات بحث تحتاج مراجعة{% elif forloop.first %}مقارنة فترتين من 28 يومًا{% elif forloop.counter == 2 %}الصفحات الأعلى نقرًا في الفترة الأحدث{% else %}عبارات البحث الأعلى نقرًا في الفترة الأحدث{% endif %}</h2>
     <div style="overflow-x:auto">
       <table style="width:100%">
         <thead><tr><th>{{ label }}</th><th>النقرات</th><th>مرات الظهور</th><th>نسبة النقر</th><th>متوسط الترتيب</th></tr></thead>
         <tbody>
         {% for r in rows %}
-          <tr><th scope="row" style="overflow-wrap:anywhere;min-width:160px"><bdi>{{ r.label }}</bdi>{% if r.days != None and r.days < 28 %}<br>أيام وردت بها بيانات {{ r.days }} من 28{% endif %}</th>
-          {% if r.impressions %}<td>{{ r.clicks }}</td><td>{{ r.impressions }}</td><td>{{ r.ctr }}%</td><td>{{ r.position }}</td>
+          <tr><th scope="row" style="overflow-wrap:anywhere"><bdi>{{ r.label }}</bdi>{% if r.days != None and r.days < 28 %}<br>أيام وردت بها بيانات {{ r.days }} من 28{% endif %}</th>
+          {% if r.impressions %}<td data-label="النقرات">{{ r.clicks }}</td><td data-label="مرات الظهور">{{ r.impressions }}</td><td data-label="نسبة النقر">{{ r.ctr }}%</td><td data-label="متوسط الترتيب">{{ r.position }}</td>
           {% else %}<td colspan="4">لا تتوفر بيانات لهذه الفترة</td>{% endif %}</tr>
-        {% empty %}<tr><td colspan="5">لا توجد نتائج لهذه الفترة.</td></tr>{% endfor %}
+        {% empty %}<tr><td colspan="5">لا توجد نتائج مطابقة.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
