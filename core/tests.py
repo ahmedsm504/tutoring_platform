@@ -3896,3 +3896,17 @@ class WeeklyContent20261217Tests(TestCase):
         r = self.client.get(f'/questions/question/{q}/')
         self.assertEqual(r.status_code, 301)
         self.assertEqual(r['Location'], f'/blog/{slug}/')
+
+    def test_shidda_rakhawa_article_published_linked_and_question_redirects(self):
+        from blog.models import Post
+        slug = 'shidda-rakhawa-letters'
+        self.assertEqual(Post.objects.get(slug=slug).status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('qalqalah-rules', 'pronouncing-kaf-correctly'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        cat = QuestionCategory.objects.create(name='تجويد', slug='tajweed-shidda')
+        q = 'ما-معنى-الشدة-والرخاوة-والتوسط-في-صفات-الحروف'
+        PublicQuestion.objects.create(title='ما معنى الشدة والرخاوة؟', slug=q, question_text='x', category=cat, status='approved')
+        r = self.client.get(f'/questions/question/{q}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], f'/blog/{slug}/')
