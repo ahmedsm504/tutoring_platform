@@ -87,41 +87,18 @@ class QuestionListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
+        public = PublicQuestion.objects.filter(status='approved').exclude(slug__in=question_redirects())
         context['categories'] = QuestionCategory.objects.annotate(
-            question_count=Count(
-                'publicquestion',
-                filter=Q(publicquestion__status='approved')
-            )
+            question_count=Count('publicquestion', filter=Q(publicquestion__in=public))
         ).filter(question_count__gt=0)
-
-        context['total_questions'] = PublicQuestion.objects.filter(
-            status='approved'
+        context['total_questions'] = public.count()
+        context['answered_count'] = public.filter(
+            Q(official_answer__isnull=False) |
+            Exists(CommunityAnswer.objects.filter(question=OuterRef('pk'), is_spam=False))
         ).count()
-
-        context['answered_count'] = PublicQuestion.objects.filter(
-            status='approved'
-        ).annotate(
-            has_official=Exists(
-                QuestionAnswer.objects.filter(question=OuterRef('pk'))
-            ),
-            has_community_answers=Exists(
-                CommunityAnswer.objects.filter(
-                    question=OuterRef('pk'),
-                    is_spam=False
-                )
-            )
-        ).filter(Q(has_official=True) | Q(has_community_answers=True)).count()
-
-        context['featured_count'] = PublicQuestion.objects.filter(
-            status='approved'
-        ).filter(
-            Exists(
-                QuestionAnswer.objects.filter(
-                    question=OuterRef('pk'),
-                    is_featured=True
-                )
-            )
-        ).count()
+        context['featured_count'] = public.filter(official_answer__is_featured=True).count()
+        for question in context['questions']:
+            question.preview_text = question_snippet(question) if question.has_official else ''
 
         context['current_search'] = self.request.GET.get('search', '')
         context['current_category'] = self.request.GET.get('category', '')
@@ -136,9 +113,7 @@ class QuestionListView(ListView):
         context['community_answers_count'] = CommunityAnswer.objects.filter(
             is_spam=False
         ).count()
-        context['total_views'] = PublicQuestion.objects.filter(
-            status='approved'
-        ).aggregate(total=Sum('view_count'))['total'] or 0
+        context['total_views'] = public.aggregate(total=Sum('view_count'))['total'] or 0
 
 
 
@@ -170,6 +145,22 @@ def question_redirects():
 _QUESTION_REDIRECTS = None
 
 
+def question_snippet(question):
+    # Old seed descriptions often start with the same Markdown heading in every result.
+    import re
+    from django.utils.html import strip_tags
+    from django.utils.text import Truncator
+    from core.templatetags.content_tags import plain
+    meta = question.meta_description or ''
+    heading = re.compile(r'^(?:الجواب المختصر|Short answer)\b[\s:،.\-]*', re.I)
+    if not meta or heading.match(meta):
+        answer = getattr(question, 'official_answer', None)
+        if answer:
+            text = ' '.join(strip_tags(plain(answer.answer_text)).split())
+            meta = heading.sub('', text)
+    return Truncator(strip_tags(meta or question.question_text or question.title)).chars(160)
+
+
 def question_amp(request, slug):
     """نسخة AMP لصفحة السؤال المفتوحة لجوجل (إجابة موسعة)؛ غير كده بترجع لصفحة السؤال العادية."""
     from django.http import HttpResponsePermanentRedirect
@@ -181,7 +172,7 @@ def question_amp(request, slug):
     if not q.is_indexable:
         return redirect('qna:question_detail', slug=slug)
     return render(request, 'qna/question_amp.html', {
-        'question': q, 'answer': q.official_answer, 'en': is_latin(q.title),
+        'question': q, 'answer': q.official_answer, 'en': is_latin(q.title), 'snippet': question_snippet(q),
         'original': settings.CANONICAL_URL.rstrip('/') + reverse('qna:question_detail', args=[slug]),
     })
 
@@ -203,11 +194,12 @@ class QuestionDetailView(DetailView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        return PublicQuestion.objects.filter(status='approved')
+        return PublicQuestion.objects.filter(status='approved').select_related(
+            'category', 'official_answer__answered_by')
 
     def get_object(self, queryset=None):
         slug = self.kwargs.get('slug')
-        obj = get_object_or_404(PublicQuestion, slug=slug, status='approved')
+        obj = get_object_or_404(self.get_queryset(), slug=slug)
         # عدد المشاهدات بيتسجل من المتصفح (/hit/q/<id>/) عشان الصفحة تتخزن في كاش Cloudflare
         return obj
 
@@ -273,15 +265,10 @@ class QuestionDetailView(DetailView):
 
         context['community_answers'] = self.object.answers.filter(
             is_spam=False
-        ).order_by('-is_verified', '-likes', '-created_at')
+        ).select_related('answered_by').order_by('-is_verified', '-likes', '-created_at')
 
-        try:
-            official_answer = QuestionAnswer.objects.filter(question=self.object).first()
-            context['has_official_answer'] = official_answer is not None
-            context['official_answer'] = official_answer
-        except Exception:
-            context['has_official_answer'] = False
-            context['official_answer'] = None
+        context['official_answer'] = getattr(self.object, 'official_answer', None)
+        context['has_official_answer'] = context['official_answer'] is not None
 
         if self.request.user.is_authenticated:
             context['is_subscribed'] = QuestionSubscription.objects.filter(
@@ -314,6 +301,8 @@ class QuestionDetailView(DetailView):
 
         from .hubs import question_hub_url
         context['hub_url'] = question_hub_url(self.object)
+        context['hub_page_url'] = (context['hub_url'] or '').split('#', 1)[0]
+        context['snippet'] = question_snippet(self.object)
         from core.crosslinks import posts_for_question
         context['guide_posts'] = posts_for_question(self.object)
         context['schema_markup'] = self.generate_schema_markup()
@@ -660,6 +649,7 @@ def topic_hub(request, slug, page=1):
         'page_links': [(n, hub_url(category, n)) for n in range(1, pages + 1)],
         'prev_url': hub_url(category, page - 1) if page > 1 else None,
         'next_url': hub_url(category, page + 1) if page < pages else None,
+        'ad_breaks': (3, 11, 19),
         'first_number': (page - 1) * PER_PAGE + 1,
         'last_number': min(page * PER_PAGE, total),
         'total': total,

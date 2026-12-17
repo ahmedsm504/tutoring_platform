@@ -1,9 +1,6 @@
-<div class="container ad-slot ad-multiplex" style="margin-block:40px;min-width:0">
-  <ins class="adsbygoogle" style="display:block" data-ad-format="autorelaxed"
+<div class="container ad-slot ad-multiplex" data-nosnippet>
+  {% include "includes/ad_caption.html" %}
+  <ins class="adsbygoogle" style="display:block" data-ad-format="autorelaxed" data-full-width-responsive="false"
        data-ad-client="{{ ADSENSE_CLIENT }}" data-ad-slot="{{ ADSENSE_SLOTS.multiplex }}"></ins>
   <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 </div>
-<style>
-  .ad-multiplex:has(ins[data-ad-status="unfilled"]) { display:none }
-  @media print { .ad-multiplex { display:none } }
-</style>

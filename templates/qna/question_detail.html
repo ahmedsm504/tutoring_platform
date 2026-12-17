@@ -10,20 +10,22 @@
 {% block adsense %}{% if question.is_indexable %}<link rel="amphtml" href="{{ SITE_URL }}{% url 'qna:question_amp' question.slug %}">{% endif %}{{ block.super }}{% endblock %}
 {% block title %}{% if question.title|is_latin %}{{ question.title|seo_title:'Al-Agmi Quran Q&A' }}{% else %}{{ question.title|seo_title:'أسئلة العجمي' }}{% endif %}{% endblock %}
 
-{% block meta_description %}{% if question.meta_description %}{{ question.meta_description|striptags|truncatechars:160 }}{% else %}{{ question.title|striptags }} - {{ question.question_text|striptags|truncatechars:70 }}{% if official_answer %} الإجابة: {{ official_answer.answer_text|plain|striptags|truncatechars:70 }}{% endif %}{% endif %}{% endblock %}
+{% block meta_description %}{{ snippet }}{% endblock %}
 
 {% block meta_keywords %}{% if question.category %}{{ question.category.name }},{% endif %} تحفيظ قرآن, تجويد, تفسير, أحكام تلاوة, فتاوى قرآنية, استفسارات قرآنية{% endblock %}
 
 {% block og_title %}{{ question.title }} - منصة العجمي{% endblock %}
-{% block og_description %}{% if official_answer %}{{ official_answer.answer_text|plain|striptags|truncatechars:190 }}{% else %}{{ question.question_text|striptags|truncatewords:30 }}{% endif %}{% endblock %}
+{% block og_description %}{{ snippet }}{% endblock %}
 {% block twitter_title %}{{ question.title }} - العجمي{% endblock %}
-{% block twitter_description %}{{ question.question_text|truncatewords:30 }}{% endblock %}
+{% block twitter_description %}{{ snippet }}{% endblock %}
 
 {% block extra_ldjson %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "QAPage",
+  "url": "{{ canonical_url|escapejs }}",
+  "inLanguage": "{% if question.title|is_latin %}en{% else %}ar{% endif %}",
   "mainEntity": {
     "@type": "Question",
     "name": "{{ question.title|striptags|escapejs }}",
@@ -31,7 +33,7 @@
     "dateCreated": "{{ question.created_at|date:'c' }}",
     "author": {
       "@type": "Person",
-      "name": "{{ question.visitor_name|escapejs }}",
+      "name": "{{ question.visitor_name|default:'زائر'|escapejs }}",
       "url": "{{ SITE_URL }}"
     },
     "answerCount": {% if has_official_answer and official_answer %}{{ community_answers.count|add:1 }}{% else %}{{ community_answers.count }}{% endif %},
@@ -86,7 +88,7 @@
       "@type": "ListItem",
       "position": 3,
       "name": "{{ question.category.name|escapejs }}",
-      "item": "{{ SITE_URL }}{% url 'qna:question_list' %}?category={{ question.category.slug }}"
+      "item": "{{ SITE_URL }}{% if hub_url %}{{ hub_page_url|escapejs }}{% else %}{% url 'qna:question_list' %}{% endif %}"
     },{% endif %}
     {
       "@type": "ListItem",
@@ -125,15 +127,29 @@
       <div class="article-body" style="margin-bottom:32px;"{% if en %} lang="en" dir="ltr"{% endif %}>{{ question.question_text|rich }}</div>
 
       {% if has_official_answer and official_answer %}
-      <article class="answer official" id="official-answer" aria-labelledby="official-title">
-        <div class="answer-head">
-          <h2 id="official-title" style="font-size:1.3rem; margin:0;">{% if en %}Our answer{% else %}إجابة المؤسسة{% endif %}{% if official_answer.is_featured %} <span class="tag tag-gold">{% if en %}Featured{% else %}مميزة{% endif %}</span>{% endif %}</h2>
-          <button class="vote" type="button" data-url="{% url 'qna:vote_answer' official_answer.id %}" data-key="voted_official_{{ official_answer.id }}" aria-label="الإجابة مفيدة">♥ <span class="likes-count">{{ official_answer.likes }}</span></button>
+      <article id="official-answer" aria-labelledby="official-title"{% if en %} lang="en" dir="ltr"{% endif %}>
+        {% with body=official_answer.answer_text|rich|ayah_audio|surah_links %}
+        {% answer_sections body question as sections %}
+        {% for section in sections %}
+        <div class="answer official">
+          {% if forloop.first %}
+            <div class="answer-head">
+              <h2 id="official-title" style="font-size:1.3rem; margin:0;">{% if en %}Our answer{% else %}إجابة المؤسسة{% endif %}{% if official_answer.is_featured %} <span class="tag tag-gold">{% if en %}Featured{% else %}مميزة{% endif %}</span>{% endif %}</h2>
+              <button class="vote" type="button" data-url="{% url 'qna:vote_answer' official_answer.id %}" data-key="voted_official_{{ official_answer.id }}" aria-label="الإجابة مفيدة">♥ <span class="likes-count">{{ official_answer.likes }}</span></button>
+            </div>
+          {% else %}
+          <p class="answer-continued">{% if en %}Our answer continues{% else %}تكملة إجابة المؤسسة{% endif %}</p>
+          {% endif %}
+          <div class="answer-body">{{ section }}</div>
+          {% if forloop.last %}
+            {% if guide_posts %}<div class="guide-links" style="margin:14px 0 0; padding:12px 14px; border-inline-start:3px solid var(--gold, #c9a227); background:rgba(201,162,39,.07);"><strong>{% if en %}Full explanation with examples:{% else %}الشرح الكامل بالأمثلة:{% endif %}</strong><ul style="margin:6px 0 0; padding-inline-start:20px;">{% for slug, t in guide_posts %}<li><a href="{% url 'blog_detail' slug %}">{{ t }}</a></li>{% endfor %}</ul></div>{% endif %}
+            {% if hub_url %}<p style="margin:12px 0 0;"><a href="{{ hub_url }}">{% if en %}See this question with more {{ question.category.name }} on one page ←{% else %}اقرأ هذا السؤال مع باقي أسئلة «{{ question.category.name }}» في صفحة واحدة ←{% endif %}</a></p>{% endif %}
+            <div class="qmeta"><span>{% if en %}Al-Agmi Quran team{% else %}{{ official_answer.answered_by.get_full_name|default:"فريق مؤسسة العجمي" }}{% endif %}</span><time datetime="{{ official_answer.answered_at|date:'c' }}">{% if en %}{% language 'en' %}{{ official_answer.answered_at|date:"F j, Y" }}{% endlanguage %}{% else %}{{ official_answer.answered_at|date:"j F Y" }}{% endif %}</time></div>
+          {% endif %}
         </div>
-        <div class="answer-body"{% if en %} lang="en" dir="ltr"{% endif %}>{{ official_answer.answer_text|rich|ayah_audio|surah_links }}</div>
-        {% if guide_posts %}<div class="guide-links" style="margin:14px 0 0; padding:12px 14px; border-inline-start:3px solid var(--gold, #c9a227); background:rgba(201,162,39,.07);"><strong>{% if en %}Full explanation with examples:{% else %}الشرح الكامل بالأمثلة:{% endif %}</strong><ul style="margin:6px 0 0; padding-inline-start:20px;">{% for slug, t in guide_posts %}<li><a href="{% url 'blog_detail' slug %}">{{ t }}</a></li>{% endfor %}</ul></div>{% endif %}
-        {% if hub_url %}<p style="margin:12px 0 0;"><a href="{{ hub_url }}">{% if en %}See this question with more {{ question.category.name }} on one page ←{% else %}اقرأ هذا السؤال مع باقي أسئلة «{{ question.category.name }}» في صفحة واحدة ←{% endif %}</a></p>{% endif %}
-        <div class="qmeta"><span>{% if en %}Al-Agmi Quran team{% else %}{{ official_answer.answered_by.get_full_name|default:"فريق مؤسسة العجمي" }}{% endif %}</span><time datetime="{{ official_answer.answered_at|date:'c' }}">{% if en %}{% language 'en' %}{{ official_answer.answered_at|date:"F j, Y" }}{% endlanguage %}{% else %}{{ official_answer.answered_at|date:"j F Y" }}{% endif %}</time></div>
+        {% if not forloop.last %}{% include 'includes/ad_in_article.html' %}{% endif %}
+        {% endfor %}
+        {% endwith %}
       </article>
       {% endif %}
 

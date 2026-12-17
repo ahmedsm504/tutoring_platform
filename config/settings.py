@@ -170,7 +170,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Public AdSense IDs. Display and feed units stay off until configured.
 ADSENSE_CLIENT = 'ca-pub-4253419170065458'
-ADSENSE_SLOTS = {'display': '', 'in_article': '2968451133', 'in_feed': '', 'multiplex': '8338579341'}
+ADSENSE_SLOTS = {
+    'display': os.environ.get('ADSENSE_DISPLAY_SLOT', '').strip(),
+    'in_article': '2968451133',
+    'in_feed': os.environ.get('ADSENSE_IN_FEED_SLOT', '').strip(),
+    'multiplex': '8338579341',
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

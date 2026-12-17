@@ -192,6 +192,17 @@ class KidsExtrasSitemap(Sitemap):
         return url
 
 
+class WordGuideSitemap(Sitemap):
+    protocol = 'https'
+
+    def items(self):
+        from blog.word_guides import library
+        return [''] + [g.code for g in library()[0].values() if g.indexable]
+
+    def location(self, code):
+        return reverse('word_guide', args=[code]) if code else reverse('word_guides')
+
+
 class BlogPostSitemap(Sitemap):
     """Sitemap موحد لجميع مقالات المدونة مع أولوية ديناميكية"""
     changefreq = "weekly"

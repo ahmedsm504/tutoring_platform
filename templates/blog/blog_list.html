@@ -146,6 +146,20 @@
     {% endwith %}{% endif %}
     {% endblock %}
 
+    {% if posts.number == 1 and not search_query and not current_category %}
+    <aside class="word-invite">
+      <div><strong>أين تكررت هذه الكلمة؟</strong><p>اختر من {{ guide_count|intcomma }} درسًا، وقارن سياق الآيات، ثم اختبر حفظك.</p></div>
+      <a class="btn btn-primary" href="{% url 'word_guides' %}">دروس الكلمات القرآنية</a>
+    </aside>
+    {% elif guide_matches %}
+    <aside class="word-invite">
+      <strong>دروس مرتبطة ببحثك</strong>
+      <ul class="chips">
+        {% for g in guide_matches %}<li><a href="{% url 'word_guide' g.code %}">{{ g.word }} · المواضع {{ g.examples|length }}</a></li>{% endfor %}
+        {% if more_guides %}<li><a href="{% url 'word_guides' %}?q={{ search_query|urlencode }}">كل الدروس المطابقة</a></li>{% endif %}
+      </ul>
+    </aside>
+    {% endif %}
     <div class="with-aside">
       <div>
         <h2 class="sr-only">{% block list_title %}كل المقالات{% endblock %}</h2>

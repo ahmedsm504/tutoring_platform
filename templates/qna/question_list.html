@@ -37,7 +37,7 @@
       "@type": "ListItem",
       "position": 3,
       "name": "{{ current_category_obj.name|escapejs }}",
-      "item": "{{ SITE_URL }}{% url 'qna:question_list' %}?category={{ current_category_obj.slug }}"
+      "item": "{{ SITE_URL }}{% url 'qna:topic_hub' current_category_obj.slug %}"
     }{% endif %}
   ]
 }
@@ -106,7 +106,7 @@
     <div class="aside-block" style="margin-bottom:26px;">
       <h2 style="font-size:1.2rem;">الأسئلة الشائعة مجمعة حسب الموضوع</h2>
       <p style="color:var(--muted); margin:4px 0 10px;">كل قسم في صفحات مجمعة فيها الأسئلة بإجاباتها كاملة.</p>
-      <ul class="chips">{% for cat in categories %}<li><a href="{% url 'qna:topic_hub' cat.slug %}">{{ cat.name }} ({{ cat.question_count }})</a></li>{% endfor %}</ul>
+      <ul class="chips"><li><a href="{% url 'word_guides' %}">تدريبات الكلمات القرآنية</a></li>{% for cat in categories %}<li><a href="{% url 'qna:topic_hub' cat.slug %}">{{ cat.name }} ({{ cat.question_count }})</a></li>{% endfor %}</ul>
     </div>
     {% endif %}
     <div class="with-aside">
@@ -123,10 +123,12 @@
               {% else %}<span class="tag tag-wait">بانتظار إجابة</span>{% endif %}
               {% if question.category %}<a href="{% url 'qna:topic_hub' question.category.slug %}">{{ question.category.name }}</a>{% endif %}
             </div>
-            <h3><a href="{% url 'qna:question_detail' question.slug %}">{{ question.title }}</a></h3>
-            <p>{{ question.question_text|striptags|truncatewords:28 }}</p>
+            <h3 dir="auto"><a href="{% url 'qna:question_detail' question.slug %}">{{ question.title }}</a></h3>
+            {% if question.preview_text %}<p dir="auto">{{ question.preview_text|truncatewords:26 }}</p>
+            {% else %}<p dir="auto">{{ question.question_text|striptags|truncatewords:28 }}</p>{% endif %}
             <div class="qmeta"><span>{{ question.visitor_name|default:"زائر" }}</span><span>منذ {{ question.created_at|timesince }}</span><span>{{ question.view_count|default:0 }} مشاهدة</span></div>
           </li>
+          {% if AUTO_ADS and forloop.counter == 4 and not forloop.last %}{% include "includes/ad_in_feed.html" %}{% endif %}
           {% endfor %}
         </ul>
         {% if page_obj.has_other_pages %}
