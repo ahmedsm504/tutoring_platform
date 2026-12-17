@@ -4,7 +4,10 @@
 لترتيبها، وأهم كلمة بيكتبها الناس مش موجودة في عنوانها → نجرب عنوان جديد يبدأ بكلمة البحث نفسها
 (بنفس إملاء المقال)، ونحفظ الأرقام قبل التغيير. بعد 28 يوم (نافذة بيانات جوجل كلها بقت بعد التغيير)
 نقارن نسبة النقر بالنسبة للمتوقع لترتيبها: لو اتحسنت 10% أو أكتر العنوان يتثبت، لو لأ يرجع زي ما كان
-والكلمة دي ماتتجربش تاني لمدة 90 يوم."""
+والكلمة دي ماتتجربش تاني، وبعد 28 يوم نجرّب كلمة بحث تانية للصفحة.
+
+التقييم بيستخدم أرقام الصفحة من يوم بعد التغيير بس (بيانات يومية من Search Console)، مش آخر 28 يوم
+المخلوطة بأيام ما قبل التغيير، عشان 15 يوم كفاية للحكم."""
 import re
 from datetime import timedelta
 from urllib.parse import quote, unquote, urlparse
@@ -14,10 +17,10 @@ from django.utils import timezone
 MIN_IMPRESSIONS = 100
 POSITION_RANGE = (2.5, 15)
 CTR_RATIO = 0.6          # أقل من 60% من النقر المتوقع لترتيبها = فرصة
-TEST_DAYS = 28
-RETRY_AFTER_DAYS = 90
-MAX_NEW_PER_DAY = 15
-IMPROVE_BY = 1.10
+TEST_DAYS = 15
+RETRY_AFTER_DAYS = 28    # بعد ما التجربة تتحسم وبيانات جوجل (28 يوم) تتنضف من أيام التجربة
+MAX_NEW_PER_DAY = 100
+IMPROVE_BY = 1.05
 BRAND = ('عجمي', 'العجمي', 'agmi', 'alagme', 'alagmi')
 
 _AR_MARKS = re.compile(r'[ً-ٰٟـ]')
@@ -46,9 +49,12 @@ def query_covered(query, title):
     return hit >= max(1, round(len(qs) * 0.7))
 
 
+def _top_queries(top_queries):
+    return [re.sub(r'\s*\(\d+\)$', '', q).strip() for q in (top_queries or '').split('، ') if q.strip()]
+
+
 def _top_query(top_queries):
-    first = (top_queries or '').split('، ')[0]
-    return re.sub(r'\s*\(\d+\)$', '', first).strip()
+    return (_top_queries(top_queries) or [''])[0]
 
 
 def usable_query(query, title):
@@ -109,19 +115,65 @@ def _post_for(url):
     return Post.objects.filter(slug=m.group(1), status='published').first() if m else None
 
 
-def evaluate(now=None, write=print):
+def _la_date(dt):
+    from zoneinfo import ZoneInfo
+    return dt.astimezone(ZoneInfo('America/Los_Angeles')).date()
+
+
+def _index_rows(rows):
+    """صفوف (صفحة، تاريخ، نقرات، ظهور، ترتيب) → {رابط مفكوك: [صفوف]}"""
+    idx = {}
+    for row in rows:
+        idx.setdefault(unquote(urlparse(row[0]).path), []).append(row)
+    return idx
+
+
+def _post_change_stats(idx, slug, since):
+    """نقرات وظهور وترتيب الصفحة من تاريخ `since` (شامل) بس"""
+    clicks = impr = 0
+    pos_w = 0.0
+    for page, d, cl, im, pos in idx.get(f'/blog/{slug}/', []):
+        if d >= since:
+            clicks += cl
+            impr += im
+            pos_w += pos * im
+    return clicks, impr, (pos_w / impr if impr else 0)
+
+
+def evaluate(now=None, write=print, fetch=None):
+    """fetch(start_date, end_date) → صفوف يومية من Search Analytics. من غيرها بنقارن بأرقام آخر 28 يوم
+    (ومش بنحسم غير التجارب اللي عدّى عليها 28 يوم، لأن الأرقام قبلها مخلوطة بأيام ما قبل التغيير)."""
+    from django.db.models import Q
     from core.models import GscPagePerformance, SerpTitleTest
     now = now or timezone.now()
+    due = list(SerpTitleTest.objects.select_related('post').filter(
+        status=SerpTitleTest.ACTIVE, started_at__lte=now - timedelta(days=TEST_DAYS)))
+    idx = None
+    if due and fetch:
+        try:
+            from core.gsc import performance_period
+            first = min(_la_date(t.started_at) for t in due) + timedelta(days=1)
+            idx = _index_rows(fetch(first, performance_period(1)[1]))
+        except Exception as e:  # بدون بيانات يومية منحسمش على أرقام مخلوطة
+            write(f'CTR: سحب البيانات اليومية فشل: {e}')
     done = 0
-    for t in SerpTitleTest.objects.filter(status=SerpTitleTest.ACTIVE, started_at__lte=now - timedelta(days=TEST_DAYS)):
-        from django.db.models import Q
+    for t in due:
         slug = t.post.slug  # روابط جوجل محفوظة مشفّرة (%D8..) للعناوين العربي
-        perf = GscPagePerformance.objects.filter(
-            Q(url__endswith=f'/blog/{slug}/') | Q(url__endswith=f'/blog/{quote(slug)}/')).first()
-        if not perf or perf.impressions < 30:
+        if idx is not None:
+            clicks, impr, position = _post_change_stats(idx, slug, str(_la_date(t.started_at) + timedelta(days=1)))
+            ctr = round(100.0 * clicks / impr, 2) if impr else 0
+        else:
+            if t.started_at > now - timedelta(days=28):
+                continue
+            perf = GscPagePerformance.objects.filter(
+                Q(url__endswith=f'/blog/{slug}/') | Q(url__endswith=f'/blog/{quote(slug)}/')).first()
+            if not perf:
+                continue
+            impr, ctr, position = perf.impressions, perf.ctr, perf.position
+        if impr < 30:
             continue  # لسه مفيش بيانات كفاية: نستنى
-        t.result_ctr, t.result_position, t.decided_at = perf.ctr, perf.position, now
-        better = _ratio(perf.ctr, perf.position) >= _ratio(t.base_ctr, t.base_position) * IMPROVE_BY
+        t.result_ctr, t.result_position, t.decided_at = ctr, position, now
+        better = _ratio(ctr, position) >= _ratio(t.base_ctr, t.base_position) * IMPROVE_BY
         if better:
             t.status = SerpTitleTest.KEPT
         else:
@@ -130,7 +182,7 @@ def evaluate(now=None, write=print):
             t.post.save(update_fields=['serp_title'])
         t.save()
         done += 1
-        write(f"CTR: {'✅ اتثبت' if better else '↩️ اترجع'} {t.new_title} ({t.base_ctr}% ← {perf.ctr}%)")
+        write(f"CTR: {'✅ اتثبت' if better else '↩️ اترجع'} {t.new_title} ({t.base_ctr}% ← {ctr}%)")
     return done
 
 
@@ -141,7 +193,7 @@ def start_tests(now=None, write=print, limit=MAX_NEW_PER_DAY):
     started = 0
     qs = GscPagePerformance.objects.filter(impressions__gte=MIN_IMPRESSIONS, position__gte=POSITION_RANGE[0],
                                            position__lte=POSITION_RANGE[1]).order_by('-opportunity')
-    for perf in qs[:300]:
+    for perf in qs[:2000]:
         if started >= limit:
             break
         if _ratio(perf.ctr, perf.position) >= CTR_RATIO:
@@ -153,13 +205,16 @@ def start_tests(now=None, write=print, limit=MAX_NEW_PER_DAY):
             continue
         if post.updated_at and post.updated_at > now - timedelta(days=TEST_DAYS):
             continue  # المقال اتعدل جوه فترة البيانات: أرقامه القديمة مش أساس عادل للمقارنة
-        if SerpTitleTest.objects.filter(post=post).filter(
-                status=SerpTitleTest.ACTIVE).exists() or SerpTitleTest.objects.filter(
-                post=post, started_at__gte=now - timedelta(days=RETRY_AFTER_DAYS)).exists():
+        past = list(SerpTitleTest.objects.filter(post=post))
+        if any(t.status in (SerpTitleTest.ACTIVE, SerpTitleTest.KEPT) for t in past):
+            continue  # فيه تجربة شغالة، أو عنوان نجح واتثبت
+        if any((t.decided_at or t.started_at) > now - timedelta(days=RETRY_AFTER_DAYS) for t in past):
             continue
-        query = _top_query(perf.top_queries)
+        tried = {_norm(t.query) for t in past}
         current = serp_title(post.title)
-        if not usable_query(query, post.title) or query_covered(query, current):
+        query = next((q for q in _top_queries(perf.top_queries)
+                      if _norm(q) not in tried and usable_query(q, post.title) and not query_covered(q, current)), '')
+        if not query:
             continue
         new = build_title(query, post.title)
         if not new or _norm(new) == _norm(current) or not query_covered(query, new):
@@ -174,5 +229,5 @@ def start_tests(now=None, write=print, limit=MAX_NEW_PER_DAY):
     return started
 
 
-def run(write=print):
-    return evaluate(write=write), start_tests(write=write)
+def run(write=print, fetch=None):
+    return evaluate(write=write, fetch=fetch), start_tests(write=write)

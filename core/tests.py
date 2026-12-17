@@ -1974,6 +1974,59 @@ class CtrOptimizerTests(TestCase):
         self.assertEqual(ctr_optimizer.evaluate(write=lambda *_: None), 1)
         self.assertEqual(SerpTitleTest.objects.get(post=p).status, 'kept')
 
+    def test_evaluates_after_15_days_with_daily_data_only(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from core import ctr_optimizer
+        from core.models import SerpTitleTest
+        self._perf(0.5, 8.2)
+        ctr_optimizer.start_tests(write=lambda *_: None)
+        started = timezone.now() - timedelta(days=16)
+        SerpTitleTest.objects.update(started_at=started)
+        day = ctr_optimizer._la_date(started)
+        before, after = str(day), str(day + timedelta(days=2))
+        rows = [('https://alagme.com/blog/fil-kids/', before, 0, 400, 8.0),    # قبل التغيير: يتجاهل
+                ('https://alagme.com/blog/fil-kids/', after, 30, 500, 8.0)]    # بعده: 6%
+        self.assertEqual(ctr_optimizer.evaluate(write=lambda *_: None, fetch=lambda a, b: rows), 1)
+        t = SerpTitleTest.objects.get()
+        self.assertEqual(t.status, 'kept')
+        self.assertEqual(t.result_ctr, 6.0)
+
+    def test_without_daily_data_waits_28_days(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from core import ctr_optimizer
+        from core.models import SerpTitleTest
+        self._perf(0.5, 8.2)
+        ctr_optimizer.start_tests(write=lambda *_: None)
+        SerpTitleTest.objects.update(started_at=timezone.now() - timedelta(days=16))
+        self.assertEqual(ctr_optimizer.evaluate(write=lambda *_: None), 0)
+        self.assertEqual(SerpTitleTest.objects.get().status, 'active')
+
+    def test_reverted_page_gets_another_query_after_28_days(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from core import ctr_optimizer
+        from core.models import SerpTitleTest
+        self._perf(0.5, 8.2)
+        from core.models import GscPagePerformance
+        GscPagePerformance.objects.update(top_queries='سورة قريش للاطفال (400)، تفسير سورة الفيل للاطفال (100)')
+        ctr_optimizer.start_tests(write=lambda *_: None)
+        t = SerpTitleTest.objects.get()
+        t.status, t.decided_at = 'reverted', timezone.now() - timedelta(days=30)
+        t.started_at = timezone.now() - timedelta(days=46)
+        t.save()
+        self.post.serp_title = ''
+        self.post.save(update_fields=['serp_title'])
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None), 1)
+        self.assertEqual(SerpTitleTest.objects.count(), 2)
+        self.assertNotEqual(SerpTitleTest.objects.first().query, t.query)
+
+    def test_daily_limit_is_100(self):
+        from core import ctr_optimizer
+        self.assertEqual(ctr_optimizer.MAX_NEW_PER_DAY, 100)
+        self.assertEqual(ctr_optimizer.TEST_DAYS, 15)
+
     def test_skips_good_ctr_and_brand(self):
         from core import ctr_optimizer
         self._perf(5.0, 8.0)
@@ -4014,3 +4067,13 @@ class QuestionAmpTests(TestCase):
         r = self.client.get(f'/questions/question/{q.slug}/amp/')
         self.assertEqual(r.status_code, 302)
         self.assertNotContains(self.client.get(f'/questions/question/{q.slug}/'), 'rel="amphtml"')
+
+
+class HookTitleMigrationTests(TestCase):
+    def test_titles_fit_and_cover_their_query(self):
+        import importlib
+        from core import ctr_optimizer
+        m = importlib.import_module('core.migrations.0029_hook_title_tests')
+        for slug, query, title in m.TESTS:
+            self.assertLessEqual(len(title), 60, slug)
+            self.assertTrue(ctr_optimizer.query_covered(query, title), slug)
