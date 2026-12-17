@@ -142,7 +142,7 @@
     {% block extra_ldjson %}{% endblock %}
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body{% if AUTO_ADS %} class="with-ads"{% endif %}>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WLL77QGN" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="#main" class="skip-link">{% if LANG == 'fr' %}Aller au contenu{% elif LANG == 'en' %}Skip to content{% else %}انتقل إلى المحتوى{% endif %}</a>
 

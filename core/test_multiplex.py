@@ -16,6 +16,8 @@ class MultiplexTests(TestCase):
         self.assertContains(response, 'js/layout-guards.', count=1, msg_prefix=url)
         self.assertContains(response, self.slot, count=1, msg_prefix=url)
         self.assertContains(response, 'data-ad-format="autorelaxed"', count=1, msg_prefix=url)
+        self.assertContains(response, 'data-full-width-responsive="false"', msg_prefix=url)
+        self.assertNotContains(response, 'data-full-width-responsive="true"', msg_prefix=url)
         html = response.content.decode()
         self.assertLess(html.index('</main>'), html.index(self.slot))
         self.assertLess(html.index(self.slot), html.index('</body>'))

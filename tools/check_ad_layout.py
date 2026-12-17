@@ -57,6 +57,50 @@ def check(page, path):
     assert not page.locator('.ad-slot:visible, .ad-feed:visible').count()
 
 
+def check_mobile_width(page, path):
+    """Exercise late, oversized banners in a real mobile viewport, including rotation."""
+    assert page.goto(BASE + path).ok
+    page.evaluate('document.fonts.ready')
+    page.evaluate("""() => {
+        const column = document.querySelector('.pcard, .answer-body, .with-aside > div') ||
+                       document.querySelector('main .container');
+        const auto = document.createElement('div');
+        auto.className = 'google-auto-placed';
+        auto.innerHTML = '<ins class="adsbygoogle" style="display:block;width:100vw"></ins>';
+        column.append(auto);
+        for (const ad of document.querySelectorAll('ins[data-ad-slot], .google-auto-placed > ins')) {
+            ad.dataset.adStatus = 'filled';
+            if (ad.dataset.adSlot) ad.style.width = '728px';
+            ad.innerHTML = '<div style="width:728px"><iframe title="mock banner" width="728" height="90"></iframe></div>';
+        }
+        const table = document.createElement('div');
+        table.className = 'table-wrap';
+        table.id = 'mock-table';
+        table.innerHTML = '<table style="min-width:960px"><tr><td>Wide table</td></tr></table>';
+        column.append(table);
+    }""")
+    for width, height in [(360, 800), (800, 360), (320, 568), (390, 844)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        # innerWidth itself can expand to the width of an overflowing ad on mobile.
+        assert page.evaluate("""w => {
+            const root = document.documentElement;
+            if (root.clientWidth !== w || root.scrollWidth !== w || innerWidth !== w) return false;
+            for (const left of [-200, 200]) {
+                window.scrollTo({left, behavior:'instant'});
+                if (scrollX !== 0) return false;
+            }
+            const table = document.querySelector('#mock-table');
+            table.scrollLeft = getComputedStyle(table).direction === 'rtl' ? -50 : 50;
+            return Math.abs(table.scrollLeft) > 0;
+        }""", width), (path, width)
+        # A clipped frame could pass a document-width check while losing part of the ad.
+        assert page.locator('iframe[title="mock banner"]').evaluate_all("""frames =>
+            frames.length >= 2 && frames.every(frame => {
+                const r = frame.getBoundingClientRect();
+                return r.width > 0 && r.left >= 0 && r.right <= document.documentElement.clientWidth;
+            })"""), (path, width)
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
@@ -66,4 +110,11 @@ if __name__ == '__main__':
                      '/questions/', '/questions/topic/hifz/', '/questions/question/how-long-does-it-take-to-learn-tajweed/'):
             check(page, path)
             print('Passed', path)
+        mobile = browser.new_page(is_mobile=True, has_touch=True, reduced_motion='reduce', service_workers='block',
+                                  viewport={'width': 360, 'height': 800})
+        mobile.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE + '/') else r.abort())
+        for path in ('/blog/noon-sakinah-tanween-rules/', '/en/blog/', '/questions/',
+                     '/questions/question/how-long-does-it-take-to-learn-tajweed/'):
+            check_mobile_width(mobile, path)
+            print('Passed mobile banners', path)
         browser.close()

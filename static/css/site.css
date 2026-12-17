@@ -721,9 +721,17 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 .lt-opt { display: flex; gap: 12px; align-items: center; justify-content: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-weight: 500; }
 .lt-opt input[type=radio] { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--primary, #2b4be0); }
 .lt-opt:has(input:checked) { border-color: var(--primary, #2b4be0); background: rgba(43, 75, 224, .06); }
-/* Layout belongs to our wrappers. AdSense measures the available width and owns the creative. */
+/* The available width inside a card or padded column can be narrower than 100vw. */
 :root { --bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--ad-bottom, 0px)); }
-.ad-slot, .ad-feed { min-width: 0; contain: inline-size; }
+.ad-slot, .ad-feed, .google-auto-placed { min-width: 0; max-width: 100%; contain: inline-size; }
+/* Bound the whole in-flow sizing chain, including frames inserted after a rotation. */
+main ins.adsbygoogle,
+:is(.ad-slot, .ad-feed, .google-auto-placed, main ins.adsbygoogle) :is(ins, div, iframe) { max-width: 100%; }
+/* A late offset must not create a second page width. Keep sticky UI and local scrollers. */
+@media screen {
+  body.with-ads { overflow-x: clip; }
+  html:where(:has(> body.with-ads)) { overflow-x: clip; }
+}
 .ad-slot, .qlist > .ad-feed { margin-block: clamp(20px, 4vw, 32px); text-align: center; }
 /* Label filled placements only, independently of the ad iframe. */
 :is(.ad-slot, .ad-feed):has(> ins[data-ad-status="filled"])::before {
@@ -734,9 +742,9 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 :is(.ad-slot, .ad-feed):lang(fr):has(> ins[data-ad-status="filled"])::before { content: "Annonces"; }
 .ad-in-article:has(> ins[data-ad-status="filled"]) { padding-block: 12px; border-block: 1px solid var(--line); }
 @media (max-width: 400px) {
-  .pcard .ad-in-article, .answer-body .ad-in-article { margin-inline: -10px; }
+  .pcard .ad-in-article, .answer-body .ad-in-article { margin-inline: -10px; max-width: calc(100% + 20px); }
 }
-.ad-multiplex { margin-block: clamp(24px, 5vw, 40px); }
+.ad-multiplex { max-width: min(100%, var(--container)); margin-block: clamp(24px, 5vw, 40px); }
 .ad-slot:has(> ins[data-adsbygoogle-status]) { min-height: 100px; }
 .ad-multiplex:has(> ins[data-adsbygoogle-status]) { min-height: 250px; }
 :is(.ad-slot, .ad-feed):has(> ins[data-ad-status="unfilled"]) { display: none; }

@@ -2362,6 +2362,11 @@ class AdUnitTests(TestCase):
                     self.assertIn(nested, out)
                     self.assertEqual(out.count('data-ad-slot="5825621754"'), 1)
 
+    def test_display_ad_uses_column_width(self):
+        html = self.client.get('/blog/').content.decode()
+        self.assertIn('data-ad-slot="5055786369"', html)
+        self.assertIn('data-full-width-responsive="false"', html)
+
     def test_no_ads_on_booking_page(self):
         self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())
 
