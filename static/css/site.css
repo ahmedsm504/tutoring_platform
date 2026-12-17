@@ -383,8 +383,9 @@ p { margin: 0 0 1em; }
 .with-aside { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
 @media (max-width: 1000px) { .with-aside { grid-template-columns: minmax(0, 1fr); } }
 .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 28px; list-style: none; padding: 0; margin: 0; }
-.post-card { display: flex; flex-direction: column; height: 100%; }
-.post-card a.cover { display: block; aspect-ratio: 1200 / 630; border-radius: var(--radius); overflow: hidden; background: var(--green-tint); }
+.post-card { display: flex; flex-direction: column; height: 100%; padding-bottom: 18px; background: var(--surface); overflow-wrap: anywhere; }
+.post-card > :is(.post-meta, h3, p) { padding-inline: 16px; }
+.post-card a.cover { display: block; aspect-ratio: 1200 / 630; border-radius: 19px 19px 0 0; overflow: hidden; background: var(--green-tint); }
 .post-card a.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
 .post-card:hover a.cover img { transform: scale(1.03); }
 .post-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .86rem; color: var(--muted); margin: 14px 0 6px; }
@@ -448,7 +449,7 @@ p { margin: 0 0 1em; }
 .inline-cta { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--green-tint); border-radius: var(--radius-lg); padding: 22px 26px; margin: 40px 0; }
 .inline-cta p { margin: 0; font-weight: 600; color: var(--green-deep); font-size: 1.08rem; }
 .qlist { list-style: none; padding: 0; margin: 0; }
-.qitem { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.qitem { overflow-wrap: anywhere; padding: 22px 0; border-bottom: 1px solid var(--line); }
 .qitem h3 { font-size: 1.15rem; margin: 6px 0; line-height: 1.6; }
 .qitem h3 a { color: var(--ink); text-decoration: none; }
 .qitem h3 a:hover { color: var(--green); }
@@ -475,10 +476,13 @@ p { margin: 0 0 1em; }
 .article-body h3 { font-size: 1.2rem; color: var(--green); scroll-margin-top: 90px; }
 .qv { font-family: 'Amiri Quran', serif; font-size: 1.18em; color: var(--green-deep); line-height: 2.2; }
 html[dir="ltr"] .qv { direction: rtl; unicode-bidi: isolate; }
-.table-wrap { overflow-x: auto; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); }
+.table-wrap { overflow-x: auto; overflow-wrap: normal; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); }
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: .98rem; line-height: 1.8; }
 .table-wrap th { background: var(--green-tint); color: var(--green-deep); font-weight: 700; text-align: start; padding: 10px 14px; }
 .table-wrap td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+@media (max-width: 480px) {
+  .table-wrap :is(th, td) { padding: 8px; }
+}
 .toc-box { background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: var(--radius); padding: 16px 20px; margin: 0 0 28px; }
 .toc-box strong { display: block; color: var(--green-deep); margin-bottom: 6px; }
 .toc-box ol { margin: 0; padding-inline-start: 1.3em; }
@@ -720,7 +724,18 @@ html[dir="rtl"] .features li::before { box-shadow: -18px 0 0 #ffc83d, -36px 0 0 
 /* Layout belongs to our wrappers. AdSense measures the available width and owns the creative. */
 :root { --bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--ad-bottom, 0px)); }
 .ad-slot, .ad-feed { min-width: 0; contain: inline-size; }
-.ad-slot { margin-block: clamp(20px, 4vw, 32px); text-align: center; }
+.ad-slot, .qlist > .ad-feed { margin-block: clamp(20px, 4vw, 32px); text-align: center; }
+/* Label filled placements only, independently of the ad iframe. */
+:is(.ad-slot, .ad-feed):has(> ins[data-ad-status="filled"])::before {
+  content: "إعلانات"; display: block; text-align: center; margin-bottom: 8px;
+  color: var(--muted); font: 500 .8rem/1.5 var(--font-body);
+}
+:is(.ad-slot, .ad-feed):lang(en):has(> ins[data-ad-status="filled"])::before { content: "Advertisements"; }
+:is(.ad-slot, .ad-feed):lang(fr):has(> ins[data-ad-status="filled"])::before { content: "Annonces"; }
+.ad-in-article:has(> ins[data-ad-status="filled"]) { padding-block: 12px; border-block: 1px solid var(--line); }
+@media (max-width: 400px) {
+  .pcard .ad-in-article, .answer-body .ad-in-article { margin-inline: -10px; }
+}
 .ad-multiplex { margin-block: clamp(24px, 5vw, 40px); }
 .ad-slot:has(> ins[data-adsbygoogle-status]) { min-height: 100px; }
 .ad-multiplex:has(> ins[data-adsbygoogle-status]) { min-height: 250px; }

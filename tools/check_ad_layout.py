@@ -16,8 +16,11 @@ def check(page, path):
     response = page.goto(BASE + path)
     assert response.ok, (path, response.status)
     page.evaluate('document.fonts.ready')
+    assert page.locator('.ad-multiplex').count() == 1, path
+    assert not page.locator('form .ad-slot, .table-wrap .ad-slot, blockquote .ad-slot, .inline-cta .ad-slot').count()
     page.evaluate("""() => {
         for (const ad of document.querySelectorAll('ins[data-ad-slot]')) {
+            ad.dataset.adsbygoogleStatus = 'done';
             ad.dataset.adStatus = 'filled';
             ad.style.height = '250px';
         }
@@ -31,6 +34,10 @@ def check(page, path):
         page.set_viewport_size({'width': width, 'height': height})
         page.wait_for_function("document.querySelector('.fab-wa').getBoundingClientRect().bottom <= innerHeight - 80")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path, width)
+        assert page.locator('.ad-in-article > ins').evaluate_all("""ads => ads.every(ad => {
+            const rect = ad.getBoundingClientRect();
+            return rect.width >= 250 && rect.left >= 0 && rect.right <= innerWidth;
+        })"""), (path, width)
         if width <= 1180:
             menu = page.locator('.menu-btn')
             assert menu.bounding_box()['width'] >= 42, (path, width)
@@ -47,7 +54,7 @@ def check(page, path):
     page.locator('#mock-anchor').evaluate("ad => ad.remove()")
     page.wait_for_function("document.querySelector('.site-header').getBoundingClientRect().top === 0")
     page.evaluate("document.querySelectorAll('ins[data-ad-slot]').forEach(ad => ad.dataset.adStatus = 'unfilled')")
-    assert not page.locator('.ad-slot:visible').count()
+    assert not page.locator('.ad-slot:visible, .ad-feed:visible').count()
 
 
 if __name__ == '__main__':
@@ -55,7 +62,8 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=which('chromium'))
         page = browser.new_page(reduced_motion='reduce', service_workers='block')
         page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE + '/') else r.abort())
-        for path in ('/', '/en/', '/fr/', '/blog/noon-sakinah-tanween-rules/'):
+        for path in ('/', '/en/', '/fr/', '/blog/', '/blog/noon-sakinah-tanween-rules/',
+                     '/questions/', '/questions/topic/hifz/', '/questions/question/how-long-does-it-take-to-learn-tajweed/'):
             check(page, path)
             print('Passed', path)
         browser.close()

@@ -10,8 +10,9 @@ _TAG = re.compile(r'<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<(/?)([
 _VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 
 
-def _top_level_h2_starts(html):
-    depth, starts = 0, []
+def top_level_blocks(html):
+    """Yield (tag, offset) for outermost blocks in rendered rich content."""
+    depth = 0
     for m in _TAG.finditer(html):
         closing, name, selfclose = m.group(1), m.group(2), m.group(3)
         if not name:  # تعليق أو سكريبت كامل
@@ -22,10 +23,9 @@ def _top_level_h2_starts(html):
         if closing:
             depth = max(0, depth - 1)
         else:
-            if depth == 0 and name == 'h2':
-                starts.append(m.start())
+            if depth == 0:
+                yield name, m.start()
             depth += 1
-    return starts
 
 
 def _has_content(chunk):
@@ -37,7 +37,7 @@ def _has_content(chunk):
 
 def cardify(html):
     html = str(html or '')
-    starts = _top_level_h2_starts(html)
+    starts = [pos for tag, pos in top_level_blocks(html) if tag == 'h2']
     if not starts:
         return mark_safe(f'<section class="pcard">{html}</section>' if _has_content(html) else html)
     parts = [html[:starts[0]]] + [html[a:b] for a, b in zip(starts, starts[1:] + [len(html)])]

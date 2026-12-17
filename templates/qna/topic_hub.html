@@ -47,7 +47,10 @@
         <p style="margin:8px 0 0;"><a href="{% url 'qna:question_detail' q.slug %}">{% if en %}Read the full answer{% else %}اقرأ الإجابة كاملة بالأمثلة{% endif %} ←</a></p>
         {% else %}<div class="answer-body">{{ q.official_answer.answer_text|rich }}</div>{% endif %}
       </article>
-      {% if forloop.counter == 3 %}{% include "includes/ad_unit.html" %}{% endif %}
+      {% if AUTO_ADS and forloop.counter == 3 and not forloop.last %}
+        {% if ADSENSE_SLOTS.display %}{% include "includes/ad_unit.html" %}
+        {% else %}{% include "includes/ad_in_article.html" %}{% endif %}
+      {% endif %}
       {% endfor %}
 
       {% if program %}

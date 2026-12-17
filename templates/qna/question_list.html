@@ -127,6 +127,7 @@
             <p>{{ question.question_text|striptags|truncatewords:28 }}</p>
             <div class="qmeta"><span>{{ question.visitor_name|default:"زائر" }}</span><span>منذ {{ question.created_at|timesince }}</span><span>{{ question.view_count|default:0 }} مشاهدة</span></div>
           </li>
+          {% if AUTO_ADS and forloop.counter == 4 and not forloop.last %}{% include "includes/ad_in_feed.html" %}{% endif %}
           {% endfor %}
         </ul>
         {% if page_obj.has_other_pages %}

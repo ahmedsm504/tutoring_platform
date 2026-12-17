@@ -30,6 +30,16 @@ LDJSON_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re
 TEST_SETTINGS = dict(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['*'])
 
 
+def _question_with_answer(text):
+    """Use an answer of known length even when all the seed answers have grown."""
+    from qna.hubs import hub_questions
+    question = hub_questions(QuestionCategory.objects.get(slug='hifz')).first()
+    answer = question.official_answer
+    answer.answer_text = text
+    QuestionAnswer.objects.filter(pk=answer.pk).update(answer_text=text)
+    return question
+
+
 @override_settings(**TEST_SETTINGS)
 class SiteSmokeTests(TestCase):
     @classmethod
@@ -317,10 +327,8 @@ class SeededContentTests(TestCase):
         self.assertContains(self.client.get('/'), 'adsbygoogle.js')
         # صفحة الأسئلة العامة بتتفهرس؛ السؤال الفردي (إجابة قصيرة) noindex وبيتفهرس جوه صفحة التجميع بتاعة تصنيفه
         self.assertNotContains(self.client.get(reverse('qna:question_list')), 'noindex')
-        from qna.hubs import hub_questions, question_hub_url
-        # Seeded answers can grow beyond the indexing threshold. Keep the short-answer case explicit.
-        answered = hub_questions(QuestionCategory.objects.get(slug='hifz')).first()
-        QuestionAnswer.objects.filter(question=answered).update(answer_text='راجع ما حفظته كل يوم.')
+        from qna.hubs import question_hub_url
+        answered = _question_with_answer('راجع ما حفظته كل يوم.')
         detail = self.client.get(reverse('qna:question_detail', args=[answered.slug]))
         self.assertContains(detail, 'noindex, follow')
         hub = question_hub_url(answered)
@@ -2340,12 +2348,34 @@ class AdUnitTests(TestCase):
         self.assertLess(out.index(slot), out.index('<h2>t1'))
         self.assertLess(out.index('<h2>t7'), out.rindex(slot))
 
+    def test_inline_ads_keep_nested_blocks_intact(self):
+        from core.templatetags.content_tags import in_article_ad
+        for tag in ('blockquote', 'li', 'td'):
+            nested = f'<{tag}><p>{"x" * 100}</p><p>{"y" * 100}</p></{tag}>'
+            if tag == 'li':
+                nested = f'<ul>{nested}</ul>'
+            elif tag == 'td':
+                nested = f'<table><tr>{nested}</tr></table>'
+            for mode in ('article', 'answer'):
+                with self.subTest(tag=tag, mode=mode):
+                    out = in_article_ad(f'<p>Intro</p><p>Text</p>{nested}<p>End</p>', mode)
+                    self.assertIn(nested, out)
+                    self.assertEqual(out.count('data-ad-slot="5825621754"'), 1)
+
     def test_no_ads_on_booking_page(self):
         self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())
 
 
 @_ovr(ADSENSE_SLOTS=_SLOTS)
 class InFeedAdTests(TestCase):
+    def test_in_feed_unit_after_four_questions(self):
+        html = self.client.get(reverse('qna:question_list')).content.decode()
+        slot = 'data-ad-slot="6177296341"'
+        self.assertEqual(html.count(slot), 1)
+        before, after = html.split(slot)
+        self.assertEqual(before.count('class="qitem"'), 4)
+        self.assertIn('class="qitem"', after)
+
     def test_in_feed_unit_inside_post_list(self):
         u = get_user_model().objects.create_user('f', 'f@example.com', 'x')
         for i in range(6):
@@ -2425,11 +2455,7 @@ class ExpandedQuestionIndexingTests(TestCase):
         self.assertIn(quote(f'/questions/question/{q.slug}/'), sm)
 
     def test_short_answer_page_stays_noindex(self):
-        from qna.models import PublicQuestion
-        from qna.views import question_redirects
-        short = next(q for q in PublicQuestion.objects.filter(status='approved', official_answer__isnull=False)
-                     .exclude(slug__in=list(question_redirects())).select_related('official_answer')
-                     if not q.is_indexable)
+        short = _question_with_answer('راجع ما حفظته كل يوم.')
         r = self.client.get(f'/questions/question/{short.slug}/')
         self.assertContains(r, '<meta name="robots" content="noindex, follow">')
 
@@ -2472,6 +2498,30 @@ class ExpandExistingTests(TestCase):
 
 class AdsensePublisherTests(TestCase):
     """إعلانات الناشر داخل المقالات وصفحات AMP"""
+
+    def test_inline_ad_only_in_long_official_answers(self):
+        long_text = '\n\n'.join(f'## عنوان {i}\n\n{"راجع ما حفظته كل يوم. " * 20}' for i in range(4))
+        question = _question_with_answer(long_text)
+        html = self.client.get(question.get_absolute_url()).content.decode()
+        slot = 'data-ad-slot="2968451133"'
+        self.assertEqual(html.count(slot), 1)
+        self.assertLess(html.index('id="official-answer"'), html.index(slot))
+        self.assertLess(html.index(slot), html.index('id="answers-section"'))
+        self.assertEqual(html.count('data-ad-slot="8338579341"'), 1)
+        self.assertEqual(html.count('adsbygoogle.js'), 1)
+        QuestionAnswer.objects.filter(question=question).update(answer_text='راجع ما حفظته كل يوم.')
+        short = self.client.get(question.get_absolute_url()).content.decode()
+        self.assertNotIn(slot, short)
+        self.assertEqual(short.count('data-ad-slot="8338579341"'), 1)
+
+    @_ovr(ADSENSE_SLOTS={'display': '', 'in_article': '2968451133'})
+    def test_topic_hub_has_one_unit_between_answers_when_display_is_unset(self):
+        html = self.client.get(reverse('qna:topic_hub', args=['hifz'])).content.decode()
+        slot = 'data-ad-slot="2968451133"'
+        self.assertEqual(html.count(slot), 1)
+        before, after = html.split(slot)
+        self.assertEqual(before.count('</article>'), 3)
+        self.assertIn('<article class="answer official"', after)
 
     def test_loader_uses_current_publisher_and_article_slot(self):
         u = get_user_model().objects.create_user('ad', 'ad@example.com', 'x')

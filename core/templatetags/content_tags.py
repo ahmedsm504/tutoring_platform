@@ -419,7 +419,7 @@ def mid_cta(html, cta_html):
 
 
 @register.filter
-def in_article_ad(html):
+def in_article_ad(html, mode="article"):
     """Place an in-article unit between sections, falling back to a paragraph break."""
     from django.conf import settings
     from django.template.loader import render_to_string
@@ -427,18 +427,25 @@ def in_article_ad(html):
     html = str(html)
     if not settings.ADSENSE_SLOTS.get('in_article'):
         return mark_safe(html)
-    headings = [m.start() for m in re.finditer(r'<h2[\s>]', html)]
+    from core.cardify import top_level_blocks
+    blocks = list(top_level_blocks(html))
+    headings = [pos for tag, pos in blocks if tag == 'h2']
 
     def free(i):
         return 'data-cta="mid"' not in html[headings[i - 1]:headings[i + 1]]
 
     first = next((i for i in range(1, len(headings) - 1) if free(i)), None)
-    if first is None:
-        # Do not interrupt a list, a table, or a booking prompt.
-        paragraphs = list(re.finditer(r'</p>\s*(?=<(?:p>|h[234][ >]|ul>|ol>))', html))
-        positions = [paragraphs[0].end()] if paragraphs else []
-        if not positions and len(html) >= 100 and '</p>' in html:
+    if mode == "answer" or first is None:
+        # Never split a quote, list, table or heading from its following text.
+        breaks = [pos for (prev, _), (tag, pos) in zip(blocks, blocks[1:])
+                  if prev in ('p', 'ul', 'ol', 'blockquote') and tag in ('p', 'h2', 'h3', 'h4')]
+        if breaks:
+            middle = len(html) // 2
+            positions = [min(breaks, key=lambda pos: abs(pos - middle))]
+        elif len(html) >= 100 and '</p>' in html:
             positions = [len(html)]
+        else:
+            positions = []
     else:
         positions = [headings[first]]
         if len(headings) >= 8:
