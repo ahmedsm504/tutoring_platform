@@ -1,4 +1,5 @@
-{% if ADSENSE_SLOTS.display %}<div class="ad-slot">
+{% if ADSENSE_SLOTS.display %}<div class="ad-slot" data-nosnippet>
+  {% include "includes/ad_caption.html" %}
   <ins class="adsbygoogle" style="display:block" data-ad-client="{{ ADSENSE_CLIENT }}" data-ad-slot="{{ ADSENSE_SLOTS.display }}"
        data-ad-format="auto" data-full-width-responsive="false"></ins>
   <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>

@@ -36,7 +36,8 @@ def seed_articles(apps, schema_editor=None):
             published_at=now - timedelta(minutes=(len(new) - i) * 7),
             reading_time=int(a.get('reading', 5)), meta_description=a['meta'][:160],
             keywords=a['keywords'][:200], is_featured=a.get('featured') == '1',
-            cloud_url=f"{base}/static/images/blog/{a['slug']}.jpg", image_alt=a['title'][:200],
+            cloud_url='' if a.get('cover') == 'default' else f"{base}/static/images/blog/{a['slug']}.jpg",
+            image_alt=a['title'][:200],
         )
 
 

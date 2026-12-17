@@ -1,5 +1,5 @@
 from django.urls import path, register_converter
-from . import views
+from . import views, word_guides
 from .feeds import LatestPostsFeed
 
 # تسجيل converter مخصص يدعم العربي
@@ -17,6 +17,8 @@ register_converter(UnicodeSlugConverter, 'uslug')
 urlpatterns = [
     # صفحة قائمة المقالات
     path("", views.blog_list, name="blog_list"),
+    path("words/", word_guides.word_list, name="word_guides"),
+    path("words/<slug:code>/", word_guides.word_detail, name="word_guide"),
     path("feed/", LatestPostsFeed(), name="blog_feed"),
     
     # صفحة مقالات تصنيف معين (تدعم العربي)

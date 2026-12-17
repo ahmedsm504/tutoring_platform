@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} | العجمي{% endblock %}
+{% block meta_description %}{{ description }}{% endblock %}
+{% block og_title %}{{ title }}{% endblock %}
+{% block og_description %}{{ description }}{% endblock %}
+{% block twitter_title %}{{ title }}{% endblock %}
+{% block twitter_description %}{{ description }}{% endblock %}
+{% block robots %}{% if guide.indexable %}index, follow, max-image-preview:large{% else %}noindex, follow{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/word-guides.css' %}">{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LearningResource","name":"{{ title|escapejs }}","url":"{{ canonical_url|escapejs }}","description":"{{ description|escapejs }}","inLanguage":"ar","learningResourceType":"تمرين استرجاع","teaches":"تمييز المواضع المتشابهة في القرآن","isAccessibleForFree":true,
+"isPartOf":{"@type":"CollectionPage","name":"دروس الكلمات القرآنية","url":"{{ SITE_URL }}{% url 'word_guides' %}"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"المدونة","item":"{{ SITE_URL }}{% url 'blog_list' %}"},
+{"@type":"ListItem","position":2,"name":"دروس الكلمات القرآنية","item":"{{ SITE_URL }}{% url 'word_guides' %}"},
+{"@type":"ListItem","position":3,"name":"{{ guide.word|escapejs }}","item":"{{ canonical_url|escapejs }}"}]}
+</script>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container article-head">
+  <ol class="crumbs"><li><a href="{% url 'blog_list' %}">المدونة</a></li><li><a href="{% url 'word_guides' %}">دروس الكلمات</a></li><li>{{ guide.word }}</li></ol>
+  <h1>كيف تميّز مواضع «{{ guide.word }}»؟</h1>
+  <p>يضم هذا التدريب {{ rows|length }} من آيات القرآن. ابدأ بالمقارنة، ثم جرّب التسميع من غير النظر إلى النص.</p>
+  <div class="hero-actions"><a class="btn btn-gold" href="#recall">ابدأ التدريب</a><a class="btn btn-light" href="#evidence">راجع الآيات</a></div>
+</div></header>
+<article class="container wg-reader">
+  <section class="pcard">
+    <h2>ما العلامة التي تساعدك على التمييز؟</h2>
+    {% if contrast %}
+    <p>قارن موضع الكلمة في <a href="#v-{{ contrast.left.s }}-{{ contrast.left.a }}">{{ contrast.left.name }} {{ contrast.left.a }}</a> بموضعها في <a href="#v-{{ contrast.right.s }}-{{ contrast.right.a }}">{{ contrast.right.name }} {{ contrast.right.a }}</a>.
+    {% if contrast.step == 1 %}انظر إلى الكلمة التي {% if contrast.forward %}تليها{% else %}تسبقها{% endif %} مباشرة.{% else %}عند عدّ الكلمات {% if contrast.forward %}بعدها{% else %}قبلها من الأقرب إلى الأبعد{% endif %}، يتغيّر رسم الحروف عند الكلمة رقم {{ contrast.step }}. راعِ اختلاف الضبط أيضًا.{% endif %}</p>
+    <div class="wg-pair">
+      <div><span>{{ contrast.left.name }} {{ contrast.left.a }}</span><strong>{{ contrast.one }}</strong></div>
+      <div><span>{{ contrast.right.name }} {{ contrast.right.a }}</span><strong>{{ contrast.two }}</strong></div>
+    </div>
+    <p>ابدأ بآية {{ contrast.right.name }} {{ contrast.right.a }} هذه المرة. هل تذكّرت «{{ contrast.two }}» قبل أن تعود إلى الموضع الأول؟ إذا التبس عليك الموضعان فاستمع إليهما كاملين بالترتيب العكسي.</p>
+    {% else %}
+    <p>ابدأ من أول آية في المجموعة وآخرها. سمِّ السورة قبل التسميع، ثم قارن مطلع كل آية بخاتمتها. إذا تكررت العبارة نفسها فارجع إلى الآية السابقة في المصحف.</p>
+    {% endif %}
+    <h3>صور الكلمة في أمثلة الدرس</h3>
+    <ul class="wg-forms">{% for word,count in forms %}<li>{{ word }} <small>× {{ count }}</small></li>{% endfor %}</ul>
+    <p class="wg-note">تُجمع الأمثلة بحسب رسم الحروف مع إبقاء الألف الخنجرية وتجاهل اختلاف الحركات وعلامات الوقف. الأعداد تخص هذه المجموعة، ولا تحصي مشتقات الجذر.</p>
+  </section>
+  <section class="pcard">
+    <h2>ما قبل «{{ guide.word }}» وما بعدها</h2>
+    {% if match %}
+    <p>تأتي «{{ match.0.following_word }}» بعد الكلمة في {{ match.0.name }} {{ match.0.a }} وفي {{ match.1.name }} {{ match.1.a }}. جرّب أن تميّز بينهما من بداية الآية. إن اشتركا في البداية أيضًا، فراجع موضع كل آية في صفحتها.</p>
+    {% elif endings %}
+    <p>لاحظ موضع نهاية الآية في {{ endings.0.name }} {{ endings.0.a }}. لا توجد كلمة تالية في الآية نفسها، لذلك ابدأ من اللفظ الذي يسبقها أو ارجع إلى مطلع الآية.</p>
+    {% else %}
+    <p>جرّب إخفاء العمود الأخير، ثم تتبّع الصفوف من أسفل إلى أعلى. هل عرفت ما يلي الكلمة في {{ rows.0.name }} {{ rows.0.a }} من الكلمة السابقة وحدها؟ راجع الآية كاملة إذا تردّدت.</p>
+    {% endif %}
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">الآية</th><th scope="col">قبلها</th><th scope="col">الكلمة</th><th scope="col">بعدها</th></tr></thead>
+      <tbody>{% for r in rows %}<tr>
+        <th scope="row"><a href="#v-{{ r.s }}-{{ r.a }}">{{ r.name }} {{ r.a }}</a></th>
+        <td>{{ r.previous_word|default:"بداية الآية" }}</td><td><strong>{{ r.form }}</strong></td><td>{{ r.following_word|default:"نهاية الآية" }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% if companion %}<p>شرح تطبيقي مفصّل في مقال <a href="{% url 'blog_detail' companion.slug %}">{{ companion.title }}</a></p>{% endif %}
+  </section>
+  <section class="pcard">
+    <h2>كيف تصل إلى «{{ guide.word }}» من مطلع الآية؟</h2>
+    {% if distinct %}
+    <p>في {{ distinct }} من آيات هذا الدرس يمكنك تمييز الموضع من أول خمس كلمات أو أقل. اقرأ المطلع، وحاول أن تصل إلى الكلمة من حفظك، ثم اضغط على رقم الآية للمراجعة.</p>
+    <details class="wg-openings">
+      <summary>اعرض أقصر مطلع يميّز كل آية في المجموعة</summary>
+      <ul>{% for r,text in openings %}
+        <li><a href="#v-{{ r.s }}-{{ r.a }}">{{ r.name }} {{ r.a }}</a>
+          {% if text %}<span>{{ text }}</span>{% else %}<small>المطلع مشترك، راجع الآية كاملة.</small>{% endif %}
+        </li>
+      {% endfor %}</ul>
+      <p class="wg-note">تعتمد المقارنة على رسم الحروف دون الحركات وعلامات الوقف، وتقتصر على آيات الدرس.</p>
+    </details>
+    {% else %}
+    <p>تشترك كل آية مع آية أخرى هنا في مطلعها عند مقارنة أول خمس كلمات أو أقل دون الحركات. ابدأ بقراءة الآية السابقة من المصحف لتربط الموضع بما قبله، ثم جرّب التسميع من غير النظر.</p>
+    {% endif %}
+  </section>
+  <section class="pcard" id="recall">
+    <h2>اختبر حفظك</h2>
+    <p>اقرأ اسم السورة ورقم الآية، ثم سمّع الآية التي فيها الكلمة. افتح النص للتحقق قبل الانتقال إلى الموضع التالي.</p>
+    <div class="wg-session" hidden>
+      <p class="wg-count" aria-live="polite"></p>
+      <progress value="0" max="{{ rows|length }}" aria-label="تقدّم التسميع"></progress>
+      <h3 class="wg-prompt"></h3>
+      <p class="wg-text wg-solution" hidden></p>
+      <button type="button" class="btn btn-primary" data-action="reveal">اكشف الآية</button>
+      <div class="wg-choices" hidden><button type="button" class="btn btn-primary" data-action="known">تذكّرتها</button><button type="button" class="btn btn-ghost" data-action="review">أحتاج مراجعتها</button></div>
+      <button type="button" class="btn btn-primary" data-action="retry" hidden>راجع المواضع الصعبة</button>
+      <button type="button" class="btn btn-ghost" data-action="restart" hidden>ابدأ من جديد</button>
+    </div>
+    <noscript><a href="#evidence">افتح كل آية على حدة للتحقق من تسميعك.</a></noscript>
+  </section>
+  <section class="pcard" id="evidence">
+    <h2>مواضع الكلمة في المصحف</h2>
+    <p>اضغط على اسم السورة لقراءة الآية كاملة والاستماع إليها بصوت الشيخ محمود خليل الحصري.</p>
+    {% for r in rows %}
+    <details class="wg-verse"{% if forloop.first %} open{% endif %} id="v-{{ r.s }}-{{ r.a }}">
+      <summary>سورة {{ r.name }} · الآية {{ r.a }}</summary>
+      <p class="wg-text">{% if r.before %}{{ r.before }} {% endif %}<mark>{{ r.original }}</mark>{% if r.after %} {{ r.after }}{% endif %}</p>
+      <audio controls preload="none" src="{{ r.audio }}" aria-label="تلاوة {{ r.name }} {{ r.a }}"></audio>
+      <a href="{% url 'quran_ayah' r.s r.a %}">صفحة الآية وتفسيرها</a>
+    </details>
+    {% endfor %}
+    <p class="wg-note">نص الآيات بالرسم العثماني من <a href="https://quranenc.com/ar/">موسوعة القرآن الكريم</a>، وفق <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar">رخصة المشاع الإبداعي نَسب المُصنَّف والترخيص بالمثل ٤٫٠</a>. أُضيف التظليل لتحديد موضع الكلمة. التلاوات من <a href="https://everyayah.com/">EveryAyah</a>.</p>
+  </section>
+  {% if related %}<aside class="pcard"><h2>كلمات أخرى في الآيات نفسها</h2><ul class="chips">{% for g in related %}<li><a href="{% url 'word_guide' g.code %}">{{ g.word }}</a></li>{% endfor %}</ul></aside>{% endif %}
+  <a class="btn btn-ghost" href="{% url 'word_guides' %}">ابحث عن كلمة أخرى</a>
+</article>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/word-guides.js' %}" defer></script>{% endblock %}

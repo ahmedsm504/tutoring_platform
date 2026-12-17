@@ -75,14 +75,24 @@ def blog_list(request):
 
     # عدادات المدونة (كل المنشور، مش المفلتر)
     total_posts = Post.objects.indexable().count()
+    from .word_guides import library, matching_guides
+    term = search_query.strip()
+    guides = (matching_guides(term) if posts.number == 1 and not category_slug
+              and 2 <= len(term) <= 60 else [])
     try:
         from qna.models import PublicQuestion
-        total_questions = PublicQuestion.objects.filter(status='approved').count()
+        from qna.views import question_redirects
+        total_questions = PublicQuestion.objects.filter(
+            status='approved', official_answer__isnull=False,
+        ).exclude(slug__in=question_redirects()).count()
     except Exception:
         total_questions = 0
 
     context = {
         'total_posts': total_posts,
+        'guide_count': len(library()[0]) if posts.number == 1 and not search_query else 0,
+        'guide_matches': guides[:4],
+        'more_guides': len(guides) > 4,
         'total_questions': total_questions,
         'posts': posts,
         'featured_posts': featured_posts,

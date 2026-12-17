@@ -457,8 +457,10 @@ def quran_ayah(request, n, a):
     from .topics import topics_for
     if not ayah.exists(n, a):
         raise Http404
+    from blog.word_guides import for_verse
     info = ayah.info(n, a)
     return render(request, 'learning/quran_ayah.html', _player_ctx({
+        'word_guides': for_verse(n, a),
         'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(), 'ALT_URL': f'/en/quran/{n}/{a}/',
         'where': quran.where_label(n, a), 'question_text': _clip_words(info['plain'], 14),
         'cited': ayah.articles_for(n, a),

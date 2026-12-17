@@ -17,7 +17,7 @@ def check(page, path):
     assert response.ok, (path, response.status)
     page.evaluate('document.fonts.ready')
     assert page.locator('.ad-multiplex').count() == 1, path
-    assert not page.locator('form .ad-slot, .table-wrap .ad-slot, blockquote .ad-slot, .inline-cta .ad-slot').count()
+    assert not page.locator('form .ad-slot, .table-wrap .ad-slot, blockquote .ad-slot, .inline-cta .ad-slot, .pcard .ad-slot, .answer .ad-slot').count()
     page.evaluate("""() => {
         for (const ad of document.querySelectorAll('ins[data-ad-slot]')) {
             ad.dataset.adsbygoogleStatus = 'done';
@@ -30,6 +30,7 @@ def check(page, path):
         anchor.style.cssText = 'position:fixed;bottom:0;left:0;width:100%;height:80px';
         document.body.append(anchor);
     }""")
+    assert page.locator('.ad-slot > .ad-caption:visible').count() == page.locator('.ad-slot').count(), path
     for width, height in SIZES:
         page.set_viewport_size({'width': width, 'height': height})
         page.wait_for_function("document.querySelector('.fab-wa').getBoundingClientRect().bottom <= innerHeight - 80")

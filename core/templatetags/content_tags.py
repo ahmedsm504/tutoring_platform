@@ -226,6 +226,12 @@ def _thumb_exists(stem):
 
 
 @register.filter
+def study_cover(slug):
+    from blog.word_guides import COMPANIONS
+    return COMPANIONS.get(slug)
+
+
+@register.filter
 def card_img(url):
     """نسخة WebP خفيفة (640px) من غلاف المقال للكروت، لو موجودة."""
     m = _COVER_RE.search(url or '')
@@ -418,48 +424,86 @@ def mid_cta(html, cta_html):
     return mark_safe(html[:k] + str(cta_html) + html[k:])
 
 
-@register.filter
-def in_article_ad(html, mode="article"):
-    """Place an in-article unit between sections, falling back to a paragraph break."""
-    from django.conf import settings
-    from django.template.loader import render_to_string
-
-    html = str(html)
-    if not settings.ADSENSE_SLOTS.get('in_article'):
-        return mark_safe(html)
+def _reading_cuts(html, mode):
+    """Choose breaks in rendered content by reading length, ignoring tag and audio markup."""
     from core.cardify import top_level_blocks
     blocks = list(top_level_blocks(html))
     headings = [pos for tag, pos in blocks if tag == 'h2']
+    candidates = []
+    words = 0
+    for i, (tag, start) in enumerate(blocks):
+        end = blocks[i+1][1] if i+1 < len(blocks) else len(html)
+        if i and blocks[i-1][0] in ('p', 'ul', 'ol', 'blockquote', 'div') and tag in ('p', 'h2', 'h3', 'h4'):
+            before = blocks[i-1][1]
+            if 'data-cta="mid"' not in html[before:end]:
+                candidates.append((start, words, tag))
+        words += len(re.sub(r'<[^>]*>', ' ', html[start:end]).split())
+
+    # Two reading breaks in longer answers, three in substantial articles.
+    # Keep the beginning, end, and at least a full section of text between placements.
+    if mode == 'answer' or words >= 1200:
+        if mode == 'answer':
+            targets = (.32, .68) if words >= 400 else (.5,)
+            margin, gap = 85, 125
+        else:
+            targets = (.22, .50, .78)
+            margin, gap = 150, 280
+        positions = []
+        last = -gap
+        for target in targets:
+            options = [(abs(n - words * target) + (0 if tag == 'h2' else 32), pos, n)
+                       for pos, n, tag in candidates if margin <= n <= words - margin and n >= last + gap]
+            if options:
+                _, pos, last = min(options)
+                positions.append(pos)
+        if positions or words >= 300:
+            return positions
 
     def free(i):
         return 'data-cta="mid"' not in html[headings[i - 1]:headings[i + 1]]
 
     first = next((i for i in range(1, len(headings) - 1) if free(i)), None)
-    if mode == "answer" or first is None:
-        # Never split a quote, list, table or heading from its following text.
-        breaks = [pos for (prev, _), (tag, pos) in zip(blocks, blocks[1:])
-                  if prev in ('p', 'ul', 'ol', 'blockquote') and tag in ('p', 'h2', 'h3', 'h4')]
-        if breaks:
-            middle = len(html) // 2
-            positions = [min(breaks, key=lambda pos: abs(pos - middle))]
-        elif len(html) >= 100 and '</p>' in html:
-            positions = [len(html)]
-        else:
-            positions = []
-    else:
-        positions = [headings[first]]
-        if len(headings) >= 8:
-            target = int(len(headings) * .75)
-            options = [i for i in range(first + 3, len(headings) - 1) if free(i)]
-            if options:
-                positions.append(headings[min(options, key=lambda i: abs(i - target))])
-    if positions:
-        ad = render_to_string('includes/ad_in_article.html', {
-            'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS,
-        })
-        for pos in reversed(positions):
-            html = html[:pos] + ad + html[pos:]
-    return mark_safe(html)
+    if mode == 'answer' or first is None:
+        if candidates:
+            return [min(candidates, key=lambda item: abs(item[1] - words / 2))[0]]
+        return [len(html)] if len(html) >= 100 and '</p>' in html and mode != 'answer' else []
+    positions = [headings[first]]
+    if len(headings) >= 8:
+        target = int(len(headings) * .75)
+        options = [i for i in range(first + 3, len(headings) - 1) if free(i)]
+        if options:
+            positions.append(headings[min(options, key=lambda i: abs(i - target))])
+    return positions
+
+
+def reading_sections(html, mode='article'):
+    """Only used on rendered, already escaped rich text. Never split a list or table."""
+    from django.conf import settings
+    text = str(html)
+    cuts = _reading_cuts(text, mode) if mode and settings.ADSENSE_SLOTS.get('in_article') else []
+    return [mark_safe(text[a:b]) for a, b in zip([0] + cuts, cuts + [len(text)])]
+
+
+@register.simple_tag(takes_context=True)
+def answer_sections(context, html, question):
+    mode = 'answer' if context.get('AUTO_ADS') and question.is_indexable else ''
+    return reading_sections(html, mode)
+
+
+@register.filter
+def in_article_ad(html, mode="article"):
+    from django.conf import settings
+    from django.template.loader import render_to_string
+
+    sections = reading_sections(html, mode)
+    if mode == 'cards':
+        sections = [cardify(s) for s in sections]
+    if len(sections) < 2:
+        return sections[0]
+    ad = render_to_string('includes/ad_in_article.html', {
+        'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS,
+    })
+    return mark_safe(ad.join(sections))
 
 
 @register.filter

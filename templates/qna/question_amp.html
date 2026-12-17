@@ -7,7 +7,7 @@
   <script async custom-element="amp-auto-ads" src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"></script>
   <link rel="canonical" href="{{ original }}">
   <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
-  <meta name="description" content="{% if question.meta_description %}{{ question.meta_description|striptags|truncatechars:160 }}{% else %}{{ answer.answer_text|plain|striptags|truncatechars:160 }}{% endif %}">
+  <meta name="description" content="{{ snippet }}">
   <title>{{ question.title|striptags|truncatechars:70 }}</title>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":"{{ question.title|escapejs }}","text":"{{ question.question_text|striptags|truncatechars:300|escapejs }}","answerCount":1,"acceptedAnswer":{"@type":"Answer","text":"{{ answer.answer_text|plain|striptags|truncatechars:500|escapejs }}","url":"{{ original|escapejs }}#official-answer"}}}</script>
   <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
@@ -16,6 +16,8 @@
     nav,article,footer{max-width:44rem;margin:auto;padding-inline:5%}
     nav,main{padding-block:1rem}
     amp-ad{max-width:100%}
+    .amp-sponsor{margin:2rem auto;padding-block:1rem;background:#f1f4fa;text-align:center;color:#53617a;font-size:.9rem}
+    .amp-sponsor p{margin:0 0 .6rem}
     header{background:#152a8f}nav{display:flex;justify-content:space-between;gap:12px;align-items:center}
     nav a{color:white;text-decoration:none;font-weight:700}nav a:last-child{font-size:.9rem}
     h1,h2,h3{line-height:1.45;color:#132682}h1{font-size:1.9rem}
@@ -38,11 +40,13 @@
       <div>{{ answer.answer_text|rich|surah_links }}</div>
     </article>
     {% if ADSENSE_SLOTS.multiplex %}
+    <aside class="amp-sponsor" data-nosnippet><p>{% if en %}Advertisements{% else %}إعلانات{% endif %}</p>
     <amp-ad width="100vw" height="320" type="adsense"
             data-ad-client="{{ ADSENSE_CLIENT }}" data-ad-slot="{{ ADSENSE_SLOTS.multiplex }}"
             data-auto-format="mcrspv" data-full-width="">
       <div overflow=""></div>
     </amp-ad>
+    </aside>
     {% endif %}
     <footer><a href="{% if en %}/en/contact/{% else %}/contact/{% endif %}?ref=question-amp">{% if en %}Book a free trial class{% else %}احجز حلقة تجريبية مجانية{% endif %}</a></footer>
   </main>

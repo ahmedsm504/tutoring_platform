@@ -14,7 +14,7 @@ from core.seo_opportunities import seo_opportunities
 from core.traffic import csrf_token_view, hit, traffic
 
 from .robots_view import llms_txt, robots_txt
-from .sitemaps import (CoursesSitemap, KidsExtrasSitemap, BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
+from .sitemaps import (WordGuideSitemap, CoursesSitemap, KidsExtrasSitemap, BlogCategorySitemap, BlogPostSitemap, QNACategorySitemap, QNAIndexableQuestionsSitemap, CountrySitemap,
                        AyahSitemap, EnQuranSitemap, MushafPagesSitemap, QuranTopicsSitemap, JobSitemap, PlannerSitemap, QuranSitemap, StaticViewSitemap, VideoSitemap)
 
 
@@ -29,6 +29,7 @@ sitemaps = {
     'courses': CoursesSitemap,
     'kids': KidsExtrasSitemap,
     'blog': BlogPostSitemap,
+    'word-guides': WordGuideSitemap,
     'blog-categories': BlogCategorySitemap,
     # الأسئلة المُجابة بس (السؤال من غير إجابة عليه noindex)
     # الأسئلة الفردية برا السايت ماب (إجاباتها قصيرة، noindex)؛ بتتفهرس جوه صفحات التجميع تحت

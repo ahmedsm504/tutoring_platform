@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}مواضع الكلمات القرآنية وتمارين المتشابهات{% if guides.number > 1 %} · صفحة {{ guides.number }}{% endif %} | العجمي{% endblock %}
+{% block meta_description %}ابحث عن كلمة وقارن ما قبلها وما بعدها في سور مختلفة. اختر من {{ total }} درسًا تفاعليًا للاستماع واختبار الحفظ.{% if guides.number > 1 %} الصفحة {{ guides.number }}.{% endif %}{% endblock %}
+{% block robots %}{% if term %}noindex, follow{% else %}index, follow, max-image-preview:large{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'word_guides' %}{% if not term and guides.number > 1 %}?page={{ guides.number }}{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/word-guides.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="/">الرئيسية</a></li><li><a href="{% url 'blog_list' %}">المدونة</a></li><li>دروس الكلمات</li></ol>
+  <h1>الكلمة في أكثر من موضع</h1>
+  <p>تتذكّر الكلمة وتحتار فيما بعدها؟ قارن الآيات واستمع إليها، ثم اختبر حفظك. تضم المكتبة {{ total }} درسًا تطبيقيًا.</p>
+</div></header>
+<section class="container wg-library" aria-label="مكتبة دروس الكلمات">
+  <form class="search" method="get" role="search">
+    <input type="search" name="q" aria-label="ابحث عن كلمة" maxlength="60" value="{{ term }}" placeholder="اكتب كلمة مثل المستقيم أو نعبد">
+    <button class="btn btn-primary">ابحث</button>
+  </form>
+  {% if term %}<p>عدد النتائج لبحث «{{ term }}» هو {{ guides.paginator.count }}. <a href="{% url 'word_guides' %}">عرض جميع الدروس</a></p>
+  {% else %}<ul class="chips wg-examples" aria-label="كلمات للتجربة">{% for code,word in starters %}<li><a href="{% url 'word_guide' code %}">{{ word }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if articles %}
+  <section class="pcard wg-intro"><h2>تعلّم الطريقة من أمثلة تطبيقية</h2>
+    <ul>{% for post in articles %}<li><a href="{% url 'blog_detail' post.slug %}">{{ post.title }}</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <ul class="wg-grid">
+  {% for g in guides %}
+    <li><a href="{% url 'word_guide' g.code %}">
+      <strong>{{ g.word }}</strong><span>المواضع {{ g.examples|length }} · السور {{ g.surahs }}</span>
+      <small>من {{ g.examples.0.name }} {{ g.examples.0.a }} إلى {% with last=g.examples|last %}{{ last.name }} {{ last.a }}{% endwith %}</small>
+    </a></li>
+  {% empty %}
+    <li>لا يوجد درس مطابق هنا. جرّب <a href="{% url 'quran_search' %}?q={{ term|urlencode }}">البحث في جميع آيات القرآن</a>.</li>
+  {% endfor %}
+  </ul>
+  {% if guides.has_other_pages %}
+  <nav class="pager" aria-label="صفحات دروس الكلمات">
+    {% for num in pages %}{% if num == guides.number %}<strong aria-current="page">{{ num }}</strong>{% elif num == guides.paginator.ELLIPSIS %}<span>…</span>{% else %}<a href="?page={{ num }}{% if term %}&amp;q={{ term|urlencode }}{% endif %}">{{ num }}</a>{% endif %}{% endfor %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -24,3 +24,22 @@ class TopicHubTests(TestCase):
             cat = next(cat for cat, _, _ in hub_pages())
             self.assertEqual(c.get(hub_url(cat) + '1/').status_code, 301)
             self.assertEqual(c.get(hub_url(cat, 999)).status_code, 404)
+
+
+class QuestionReadingTests(TestCase):
+    def test_short_answer_heading_is_removed_only_from_snippets(self):
+        from .hubs import hub_questions
+        from .models import QuestionCategory, QuestionAnswer
+        question = hub_questions(QuestionCategory.objects.get(slug='hifz')).first()
+        question.meta_description = 'الجواب المختصر راجع السورة'
+        question.save(update_fields=['meta_description'])
+        QuestionAnswer.objects.filter(question=question).update(
+            answer_text='## الجواب المختصر\n\n' + 'راجع السورة. ' * 55 +
+                        '\n\n## الخطوة التالية\n\n' + 'سمّع لنفسك. ' * 100)
+        page = self.client.get(question.get_absolute_url())
+        self.assertContains(page, '<meta name="description" content="راجع السورة')
+        self.assertContains(page, '>الجواب المختصر</h2>')
+        self.assertContains(page, 'class="ad-slot ad-in-article"', count=1)
+        self.assertContains(page, 'class="answer-continued"', count=1)
+        self.assertContains(page, '/questions/topic/hifz/')
+        self.assertNotContains(page, '"item": "https://alagme.com/questions/?category=hifz"')

@@ -1,3 +1,4 @@
-{% if ADSENSE_SLOTS.in_feed %}<li class="ad-feed"><ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-67+c5+15-k+cg"
+{% if ADSENSE_SLOTS.in_feed %}<li class="ad-feed" data-nosnippet>
+  {% include "includes/ad_caption.html" %}<ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-67+c5+15-k+cg"
      data-ad-client="{{ ADSENSE_CLIENT }}" data-ad-slot="{{ ADSENSE_SLOTS.in_feed }}"></ins>
 <script>(adsbygoogle = window.adsbygoogle || []).push({});</script></li>{% endif %}

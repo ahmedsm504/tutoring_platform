@@ -2562,7 +2562,8 @@ class AdsensePublisherTests(TestCase):
         question = _question_with_answer(long_text)
         html = self.client.get(question.get_absolute_url()).content.decode()
         slot = 'data-ad-slot="2968451133"'
-        self.assertEqual(html.count(slot), 1)
+        self.assertEqual(html.count(slot), 2)
+        self.assertEqual(html.count('class="answer-continued"'), 2)
         self.assertLess(html.index('id="official-answer"'), html.index(slot))
         self.assertLess(html.index(slot), html.index('id="answers-section"'))
         self.assertEqual(html.count('data-ad-slot="8338579341"'), 1)
@@ -2573,13 +2574,12 @@ class AdsensePublisherTests(TestCase):
         self.assertEqual(short.count('data-ad-slot="8338579341"'), 1)
 
     @_ovr(ADSENSE_SLOTS={'display': '', 'in_article': '2968451133'})
-    def test_topic_hub_has_one_unit_between_answers_when_display_is_unset(self):
+    def test_topic_hub_spaces_units_between_complete_answers(self):
         html = self.client.get(reverse('qna:topic_hub', args=['hifz'])).content.decode()
         slot = 'data-ad-slot="2968451133"'
-        self.assertEqual(html.count(slot), 1)
-        before, after = html.split(slot)
-        self.assertEqual(before.count('</article>'), 3)
-        self.assertIn('<article class="answer official"', after)
+        parts = html.split(slot)
+        self.assertEqual([part.count('</article>') for part in parts], [3, 8, 8, 6])
+        self.assertTrue(all('<article class="answer official"' in part for part in parts))
 
     def test_loader_uses_current_publisher_and_article_slot(self):
         u = get_user_model().objects.create_user('ad', 'ad@example.com', 'x')

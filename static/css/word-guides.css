@@ -1,0 +1,45 @@
+.wg-library, .wg-reader { padding-block:clamp(28px,5vw,54px); overflow-wrap:anywhere; }
+.wg-library .search { max-width:620px; margin:0 auto 24px; min-width:0; }
+.wg-examples { justify-content:center; margin-block:0 28px; }
+.wg-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr)); gap:18px; }
+.wg-grid a { height:100%; display:grid; gap:6px; background:var(--surface); padding:22px; border:2px solid var(--line); border-radius:20px; text-decoration:none; box-shadow:0 4px 0 var(--line); }
+.wg-grid a:hover, .wg-grid a:focus-visible { border-color:var(--green); }
+.wg-grid strong, .wg-pair strong, .wg-forms li { font-family:'Amiri Quran','Noto Naskh Arabic',serif; font-size:1.65rem; line-height:1.8; font-weight:600; }
+.wg-grid span { color:var(--ink); font-size:.96rem; }
+.wg-grid small, .wg-note { color:var(--muted); font-size:.9rem; }
+.wg-library .pager :is(a,strong) { min-width:44px; padding:8px; text-align:center; border-radius:12px; background:var(--surface); }
+.wg-library .pager strong { background:var(--green-deep); color:#fff; }
+.wg-reader { max-width:822px; line-height:1.95; }
+.wg-reader h2 { font-size:clamp(1.25rem,4vw,1.6rem); margin-bottom:16px; }
+.wg-reader :is([id],details) { scroll-margin-top:104px; }
+.wg-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+.wg-pair div { text-align:center; padding:12px 6px; color:var(--green-deep); background:var(--green-tint); border-radius:14px; }
+.wg-pair div + div { background:var(--gold-soft); color:#644308; }
+.wg-pair strong, .wg-verse audio { display:block; }
+.wg-forms { padding:0; margin:0 0 12px; list-style:none; display:flex; flex-wrap:wrap; gap:8px; }
+.wg-forms li { border-radius:12px; background:var(--page); padding:0 10px; font-size:1.4rem; }
+.wg-forms small { color:var(--muted); font:500 .92rem var(--font-body); }
+.wg-verse { border-top:1px solid var(--line); }
+.wg-reader summary { padding-block:14px; cursor:pointer; font-weight:700; color:var(--green-deep); }
+.wg-openings ul { list-style:none; padding:0; }
+.wg-openings li { display:flex; align-items:baseline; gap:6px 16px; flex-wrap:wrap; border-top:1px solid var(--line); padding-block:10px; }
+.wg-openings li a { min-width:8em; }
+.wg-openings li span { font:1.4rem/2 'Amiri Quran','Noto Naskh Arabic',serif; }
+.wg-verse audio { margin:10px 0; max-width:100%; }
+.wg-verse a { display:inline-block; margin-bottom:14px; }
+.wg-text { font-family:'Amiri Quran','Noto Naskh Arabic',serif; font-size:clamp(1.4rem,4vw,1.8rem); line-height:2.1; }
+.wg-text mark { background:#ffea9b; color:inherit; border-radius:6px; }
+.wg-reader .wg-note { margin-top:16px; }
+.wg-session { padding:clamp(12px,4vw,24px); background:var(--page); border-radius:16px; }
+.wg-session [hidden] { display:none; }
+.wg-session progress { width:100%; accent-color:var(--green); height:9px; margin-bottom:16px; }
+.wg-count { margin:0; color:var(--muted); }
+.wg-session .btn { margin-top:10px; font-size:.98rem; padding-inline:17px; }
+.wg-intro h2 { font-size:1.3rem; }
+.wg-intro li { margin-block:8px; }
+.wg-reader .table-wrap :is(th,td) { text-align:center; padding-inline:clamp(5px,1.5vw,12px); }
+.wg-reader .table-wrap td { font-family:'Noto Naskh Arabic',serif; font-size:1.16rem; }
+@media (max-width:700px) {
+  body:has(.wg-reader) .fab-wa { position:static; margin:20px; }
+  body:has(.wg-reader) .fab-wa span { display:inline; }
+}
