@@ -4015,3 +4015,13 @@ class QuestionAmpTests(TestCase):
         r = self.client.get(f'/questions/question/{q.slug}/amp/')
         self.assertEqual(r.status_code, 302)
         self.assertNotContains(self.client.get(f'/questions/question/{q.slug}/'), 'rel="amphtml"')
+
+
+class HookTitleMigrationTests(TestCase):
+    def test_titles_fit_and_cover_their_query(self):
+        import importlib
+        from core import ctr_optimizer
+        m = importlib.import_module('core.migrations.0029_hook_title_tests')
+        for slug, query, title in m.TESTS:
+            self.assertLessEqual(len(title), 60, slug)
+            self.assertTrue(ctr_optimizer.query_covered(query, title), slug)
