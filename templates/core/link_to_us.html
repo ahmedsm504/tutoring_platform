@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{% if lang == 'en' %}Link to Us: Free Quran Tools You Can Embed on Your Website | Al-Agmi{% else %}اربط بنا: أدوات قرآنية مجانية تضعها في موقعك | العجمي{% endif %}{% endblock %}
+{% block meta_description %}{% if lang == 'en' %}Free embeddable Quran tools, a khatam calculator and a memorization calculator, with ready-to-copy code and link snippets for your website or blog.{% else %}أدوات قرآنية مجانية قابلة للتضمين: حاسبة ختم القرآن وحاسبة الحفظ، مع أكواد جاهزة للنسخ لوضعها في موقعك أو مدونتك.{% endif %}{% endblock %}
+{% block extra_css %}
+<style>
+.lk-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 20px}
+.lk-code{display:block;width:100%;min-height:96px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f6f8fb;direction:ltr;text-align:left;resize:vertical}
+.lk-prev{border:1px dashed var(--line);border-radius:14px;padding:10px;margin:12px 0;background:#fff}
+.lk-prev iframe{display:block;width:100%;max-width:560px;border:0;margin:0 auto}
+.lk-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}
+.lk-ok{color:var(--green-deep);font-weight:700}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% if lang == 'en' %}/en/{% else %}/{% endif %}">{% if lang == 'en' %}Home{% else %}الرئيسية{% endif %}</a></li><li aria-current="page">{% if lang == 'en' %}Link to us{% else %}اربط بنا{% endif %}</li></ol>
+  <h1>{% if lang == 'en' %}Link to us: free Quran tools for your website{% else %}اربط بنا: أدوات قرآنية مجانية لموقعك{% endif %}</h1>
+  <p>{% if lang == 'en' %}Running a mosque, school, Islamic centre, blog or family website? You are welcome to embed our free tools or link to our pages. Copy the code below and paste it into your page. No sign-up, no cost, no ads inside the tools.{% else %}عندك موقع لمسجد أو مدرسة أو مركز إسلامي أو مدونة؟ تقدر تضع أدواتنا المجانية في صفحتك أو تربط بصفحاتنا. انسخ الكود وألصقه في صفحتك. بدون تسجيل وبدون مقابل وبدون إعلانات داخل الأدوات.{% endif %}</p>
+</div></header>
+<section class="section"><div class="container article" style="max-width:860px">
+  <h2>{% if lang == 'en' %}Embeddable tools{% else %}أدوات قابلة للتضمين{% endif %}</h2>
+  {% for e in embeds %}
+  <div class="lk-card">
+    <h3 style="margin-top:0">{{ e.title }}</h3>
+    <p>{{ e.desc }}</p>
+    <div class="lk-prev"><iframe src="{{ e.src }}" title="{{ e.title }}" height="{{ e.height }}" loading="lazy"></iframe></div>
+    <label for="code-{{ e.key }}"><strong>{% if lang == 'en' %}Copy this code{% else %}انسخ هذا الكود{% endif %}</strong></label>
+    <textarea class="lk-code" id="code-{{ e.key }}" readonly>{{ e.code }}</textarea>
+    <div class="lk-row"><button type="button" class="btn btn-primary" data-copy="code-{{ e.key }}">{% if lang == 'en' %}Copy code{% else %}انسخ الكود{% endif %}</button><span class="lk-ok" hidden>{% if lang == 'en' %}Copied{% else %}تم النسخ{% endif %}</span></div>
+  </div>
+  {% endfor %}
+  <p>{% if lang == 'en' %}Add <code>&amp;theme=dark</code> to the address for a dark background. Please keep the text link under the tool: it lets your visitors reach the full schedule.{% else %}أضف <code>&amp;theme=dark</code> لعنوان الأداة للحصول على خلفية داكنة. يرجى إبقاء الرابط النصي أسفل الأداة ليصل زوارك إلى الجدول الكامل.{% endif %}</p>
+
+  <h2>{% if lang == 'en' %}Text links{% else %}روابط نصية{% endif %}</h2>
+  {% for s in snippets %}
+  <div class="lk-card">
+    <p style="margin-top:0"><a href="{{ s.url }}">{{ s.text }}</a></p>
+    <textarea class="lk-code" id="snip-{{ forloop.counter }}" readonly style="min-height:56px">{{ s.code }}</textarea>
+    <div class="lk-row"><button type="button" class="btn" data-copy="snip-{{ forloop.counter }}">{% if lang == 'en' %}Copy link code{% else %}انسخ الكود{% endif %}</button><span class="lk-ok" hidden>{% if lang == 'en' %}Copied{% else %}تم النسخ{% endif %}</span></div>
+  </div>
+  {% endfor %}
+
+  <h2>{% if lang == 'en' %}Free printable resources{% else %}موارد مجانية للطباعة{% endif %}</h2>
+  <ul>{% if lang == 'en' %}
+    <li><a href="/en/quran/khatam-planner/">Khatam schedule</a>: print or save as PDF from the page.</li>
+    <li><a href="/en/quran/memorization-planner/">Memorization plan</a>: month-by-month table, printable.</li>
+    <li><a href="/tajweed-charts/">Tajweed charts</a>: colour-coded rules for the classroom.</li>
+  {% else %}
+    <li><a href="/quran/khatma/">جدول الختمة</a>: اطبعه أو احفظه PDF من الصفحة.</li>
+    <li><a href="/quran/hifz-plan/">خطة الحفظ</a>: جدول شهري قابل للطباعة.</li>
+    <li><a href="/tajweed-charts/">جداول التجويد</a>: قواعد ملوّنة للحصة.</li>
+  {% endif %}</ul>
+
+  <h2>{% if lang == 'en' %}About us{% else %}نبذة عنا{% endif %}</h2>
+  <p>{% if lang == 'en' %}{{ name }} offers one-to-one online Quran classes for children and adults. Our articles and tools are written and reviewed by our teaching team. See our <a href="/en/editorial-policy/">editorial policy</a>. Questions? <a href="/en/contact/">Contact us</a>.{% else %}{{ name }} تقدّم حصصًا فردية أونلاين لتحفيظ القرآن وتعليم التجويد للصغار والكبار. مقالاتنا وأدواتنا يكتبها فريقنا التعليمي ويراجعها. اطلع على <a href="/editorial-policy/">منهجية المحتوى</a>. لأي استفسار <a href="/contact/">تواصل معنا</a>.{% endif %}</p>
+</div></section>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+ var t=document.getElementById(b.dataset.copy);t.select();
+ try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}
+ var ok=b.parentNode.querySelector('.lk-ok');ok.hidden=false;setTimeout(function(){ok.hidden=true},2000)})});
+</script>
+{% endblock %}
