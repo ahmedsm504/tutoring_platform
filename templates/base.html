@@ -338,6 +338,7 @@
         var b = document.querySelector('.menu-btn'), n = document.getElementById('site-nav'), h = document.querySelector('.site-header'), root = document.documentElement;
         if(!b || !n) return;
         function fit(){ if(!h) return; var top = Math.max(0, h.getBoundingClientRect().bottom); n.style.setProperty('--nav-max', (window.innerHeight - top) + 'px'); }
+        document.addEventListener('ad-insets-change', function(){ if(n.classList.contains('open')) fit(); });
         function set(o){ n.classList.toggle('open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); root.classList.toggle('nav-locked', o); if(o){ fit(); n.scrollTop = 0; } }
         b.addEventListener('click', function(e){ e.stopPropagation(); set(!n.classList.contains('open')); });
         document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && n.classList.contains('open')){ set(false); b.focus(); } });

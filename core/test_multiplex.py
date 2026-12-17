@@ -13,6 +13,7 @@ class MultiplexTests(TestCase):
     def check_page(self, url):
         response = self.client.get(url, follow=True)
         self.assertContains(response, 'adsbygoogle.js', count=1, msg_prefix=url)
+        self.assertContains(response, 'js/layout-guards.', count=1, msg_prefix=url)
         self.assertContains(response, self.slot, count=1, msg_prefix=url)
         self.assertContains(response, 'data-ad-format="autorelaxed"', count=1, msg_prefix=url)
         html = response.content.decode()
@@ -43,4 +44,5 @@ class MultiplexTests(TestCase):
             with self.subTest(url=url):
                 page = self.client.get(url, follow=True)
                 self.assertNotContains(page, 'adsbygoogle')
+                self.assertNotContains(page, 'js/layout-guards.')
                 self.assertNotContains(page, self.slot)

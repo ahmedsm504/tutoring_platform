@@ -317,9 +317,10 @@ class SeededContentTests(TestCase):
         self.assertContains(self.client.get('/'), 'adsbygoogle.js')
         # صفحة الأسئلة العامة بتتفهرس؛ السؤال الفردي (إجابة قصيرة) noindex وبيتفهرس جوه صفحة التجميع بتاعة تصنيفه
         self.assertNotContains(self.client.get(reverse('qna:question_list')), 'noindex')
-        from qna.models import PublicQuestion
-        from qna.hubs import question_hub_url
-        answered = PublicQuestion.objects.filter(status='approved', official_answer__isnull=False).first()
+        from qna.hubs import hub_questions, question_hub_url
+        # Seeded answers can grow beyond the indexing threshold. Keep the short-answer case explicit.
+        answered = hub_questions(QuestionCategory.objects.get(slug='hifz')).first()
+        QuestionAnswer.objects.filter(question=answered).update(answer_text='راجع ما حفظته كل يوم.')
         detail = self.client.get(reverse('qna:question_detail', args=[answered.slug]))
         self.assertContains(detail, 'noindex, follow')
         hub = question_hub_url(answered)
