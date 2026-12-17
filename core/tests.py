@@ -3880,3 +3880,19 @@ class WeeklyContent20261213Tests(TestCase):
         r = self.client.get(f'/questions/question/{q}/')
         self.assertEqual(r.status_code, 301)
         self.assertEqual(r['Location'], f'/blog/{slug}/')
+
+
+class WeeklyContent20261217Tests(TestCase):
+    def test_idgham_kamil_naqis_article_published_linked_and_question_redirects(self):
+        from blog.models import Post
+        slug = 'idgham-kamil-and-naqis'
+        self.assertEqual(Post.objects.get(slug=slug).status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('idgham-with-and-without-ghunnah', 'idgham-mutaqaribayn'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        cat = QuestionCategory.objects.create(name='تجويد', slug='tajweed-idgham')
+        q = 'ما-الفرق-بين-الإدغام-الكامل-والإدغام-الناقص'
+        PublicQuestion.objects.create(title='ما الفرق بين الإدغام الكامل والناقص؟', slug=q, question_text='x', category=cat, status='approved')
+        r = self.client.get(f'/questions/question/{q}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], f'/blog/{slug}/')
