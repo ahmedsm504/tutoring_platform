@@ -1,0 +1,48 @@
+{% load content_tags static %}<!doctype html>
+<html amp lang="{% if en %}en{% else %}ar{% endif %}" dir="{% if en %}ltr{% else %}rtl{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <script async src="https://cdn.ampproject.org/v0.js"></script>
+  <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
+  <script async custom-element="amp-auto-ads" src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"></script>
+  <link rel="canonical" href="{{ original }}">
+  <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+  <meta name="description" content="{% if question.meta_description %}{{ question.meta_description|striptags|truncatechars:160 }}{% else %}{{ answer.answer_text|plain|striptags|truncatechars:160 }}{% endif %}">
+  <title>{{ question.title|striptags|truncatechars:70 }}</title>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":"{{ question.title|escapejs }}","text":"{{ question.question_text|striptags|truncatechars:300|escapejs }}","answerCount":1,"acceptedAnswer":{"@type":"Answer","text":"{{ answer.answer_text|plain|striptags|truncatechars:500|escapejs }}","url":"{{ original|escapejs }}#official-answer"}}}</script>
+  <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+  <style amp-custom>
+    body{margin:0;color:#172550;font:1.15rem/1.95 system-ui,sans-serif;overflow-wrap:anywhere}
+    nav,main{max-width:44rem;margin:auto;padding:1rem 5%}
+    header{background:#152a8f}nav{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    nav a{color:white;text-decoration:none;font-weight:700}nav a:last-child{font-size:.9rem}
+    h1,h2,h3{line-height:1.45;color:#132682}h1{font-size:1.9rem}
+    h2{font-size:1.45rem;margin-top:2em}a{color:#1745bf}
+    blockquote{margin:1rem 0;padding:1rem;background:#eef4ff;border-inline-start:4px solid #3257da}
+    .table-wrap{overflow:auto}table{border-collapse:collapse}th,td{border:1px solid #d6dfed;padding:.6rem}
+    .q{background:#f3f6ff;border-radius:12px;padding:.8rem 1rem;margin:1rem 0}
+    footer{border-top:1px solid #dae4fa;padding-block:2rem}
+    footer a{background:#ffcd49;color:#122052;font-weight:bold;border-radius:2rem;padding:.65rem 1rem;text-decoration:none;display:inline-block}
+  </style>
+</head>
+<body>
+  <amp-auto-ads type="adsense" data-ad-client="{{ ADSENSE_CLIENT }}"></amp-auto-ads>
+  <header><nav><a href="{% if en %}/en/{% else %}/{% endif %}">{% if en %}Al-Agmi{% else %}مؤسسة العجمي{% endif %}</a>
+    <a href="{{ original }}">{% if en %}Full version{% else %}النسخة الكاملة{% endif %}</a></nav></header>
+  <main>
+    <article>
+      <h1>{{ question.title }}</h1>
+      {% if question.question_text %}<div class="q">{{ question.question_text|striptags|linebreaksbr }}</div>{% endif %}
+      <div>{{ answer.answer_text|rich|surah_links }}</div>
+    </article>
+    {% if ADSENSE_SLOTS.multiplex %}
+    <amp-ad width="100vw" height="320" type="adsense"
+            data-ad-client="{{ ADSENSE_CLIENT }}" data-ad-slot="{{ ADSENSE_SLOTS.multiplex }}"
+            data-auto-format="mcrspv" data-full-width="">
+      <div overflow=""></div>
+    </amp-ad>
+    {% endif %}
+    <footer><a href="{% if en %}/en/contact/{% else %}/contact/{% endif %}?ref=question-amp">{% if en %}Book a free trial class{% else %}احجز حلقة تجريبية مجانية{% endif %}</a></footer>
+  </main>
+</body>
+</html>

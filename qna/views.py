@@ -170,6 +170,22 @@ def question_redirects():
 _QUESTION_REDIRECTS = None
 
 
+def question_amp(request, slug):
+    """نسخة AMP لصفحة السؤال المفتوحة لجوجل (إجابة موسعة)؛ غير كده بترجع لصفحة السؤال العادية."""
+    from django.http import HttpResponsePermanentRedirect
+    from django.utils.encoding import iri_to_uri
+    from core.templatetags.content_tags import is_latin
+    if question_redirects().get(slug):
+        return HttpResponsePermanentRedirect(iri_to_uri(reverse('qna:question_detail', args=[slug])))
+    q = get_object_or_404(PublicQuestion.objects.select_related('official_answer'), slug=slug, status='approved')
+    if not q.is_indexable:
+        return redirect('qna:question_detail', slug=slug)
+    return render(request, 'qna/question_amp.html', {
+        'question': q, 'answer': q.official_answer, 'en': is_latin(q.title),
+        'original': settings.CANONICAL_URL.rstrip('/') + reverse('qna:question_detail', args=[slug]),
+    })
+
+
 class QuestionDetailView(DetailView):
     model = PublicQuestion
     template_name = 'qna/question_detail.html'

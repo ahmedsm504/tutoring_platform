@@ -16,6 +16,8 @@ urlpatterns = [
     path('topic/<slug:slug>/', views.topic_hub, name='topic_hub'),
     path('topic/<slug:slug>/<int:page>/', views.topic_hub, name='topic_hub_page'),
     
+    re_path(r'^question/(?P<slug>[\w\-]+)/amp/$', views.question_amp, name='question_amp'),
+
     # صفحة السؤال - تدعم GET و POST
     re_path(r'^question/(?P<slug>[\w\-]+)/$', views.QuestionDetailView.as_view(), name='question_detail'),
     
