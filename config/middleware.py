@@ -8,7 +8,7 @@ from django.http import HttpResponse, HttpResponsePermanentRedirect
 # الصفحات العامة اللي عايزين جوجل يأرشفها - أي حاجة تانية (لوحات التحكم، البورتالات،
 # المراسلات، تقارير الطلاب الخاصة...) بتاخد X-Robots-Tag: noindex تلقائيًا
 PUBLIC_PREFIXES = (
-    '/about/', '/contact/', '/pricing/', '/quality-standards/', '/privacy-policy/', '/terms/', '/editorial-policy/', '/site-index/',
+    '/about/', '/contact/', '/pricing/', '/quality-standards/', '/privacy-policy/', '/terms/', '/editorial-policy/', '/link-to-us/', '/site-index/',
     '/blog/', '/questions/', '/quran/', '/en/', '/fr/', '/videos/', '/jobs/', '/static/', '/media/',
     '/online-quran/', '/programs/', '/level-test/', '/ramadan/', '/tajweed-course/', '/courses/', '/kids/', '/free-tools/', '/tajweed-charts/', '/quiz/', '/adhkar/', '/asma-allah/',
     '/sitemap.xml', '/sitemap-', '/robots.txt', '/ads.txt', '/llms.txt', '/favicon.ico', '/firebase-messaging-sw.js',

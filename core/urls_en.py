@@ -5,7 +5,7 @@ from learning import views as lv
 from learning import views_en_quran as eq
 from learning import views_planner as vp
 
-from . import login_views, signup_views
+from . import login_views, signup_views, views_embed
 from . import views_en as v
 
 # النسخة الإنجليزية من الصفحات العامة: /en/...
@@ -23,6 +23,7 @@ urlpatterns = [
     path('privacy-policy/', v.privacy, name='en_privacy'),
     path('terms/', v.terms, name='en_terms'),
     path('editorial-policy/', v.editorial_policy, name='en_editorial_policy'),
+    path('link-to-us/', views_embed.link_to_us_en, name='en_link_to_us'),
     path('quran/', v.quran_index, name='en_quran_index'),
     path('quran/for-kids/', v.quran_kids, name='en_quran_kids'),
     path('quran/juz/', eq.en_juz_index, name='en_quran_juz_index'),

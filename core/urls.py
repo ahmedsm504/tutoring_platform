@@ -1,6 +1,6 @@
 from django.urls import path
 from django.views.i18n import JavaScriptCatalog
-from . import login_views, signup_views, student_views, views
+from . import login_views, signup_views, student_views, views, views_embed
 from accounts.views import booking_start
 
 urlpatterns = [
@@ -22,6 +22,8 @@ urlpatterns = [
     path('privacy-policy/', views.privacy, name='privacy'),
     path('terms/', views.terms, name='terms'),
     path('editorial-policy/', views.editorial_policy, name='editorial_policy'),
+    path('link-to-us/', views_embed.link_to_us, name='link_to_us'),
+    path('embed/<slug:tool>/', views_embed.embed_tool, name='embed_tool'),
     path('site-index/', views.site_index, name='site_index'),
 
     # لوحة التحكم

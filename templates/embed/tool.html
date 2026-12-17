@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{% if lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>{{ t.title }}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:{% if theme == 'dark' %}#14202e;color:#eaf1f8{% else %}#fff;color:#1d2733{% endif %}}
+h1{font-size:1.15rem;margin:0 0 4px;color:{% if theme == 'dark' %}#9cc4ff{% else %}#1d4fa3{% endif %}}
+p.d{margin:0 0 12px;font-size:.9rem;opacity:.8}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:600}
+input,select{padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:inherit;min-height:42px;background:#fff;color:#1d2733}
+.r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.r div{background:{% if theme == 'dark' %}#1f3248{% else %}#eef4ff{% endif %};border-radius:12px;padding:10px;text-align:center}
+.r b{display:block;font-size:1.35rem;color:{% if theme == 'dark' %}#9cc4ff{% else %}#1d4fa3{% endif %}}
+.r span{font-size:.78rem;opacity:.85}
+.n{margin:10px 0 0;font-size:.82rem;opacity:.75}
+.c{margin-top:12px;font-size:.85rem}
+.c a{color:{% if theme == 'dark' %}#9cc4ff{% else %}#1d4fa3{% endif %};font-weight:700}
+@media(max-width:380px){.f,.r{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>{{ t.title }}</h1>
+<p class="d">{{ t.desc }}</p>
+{% if tool == 'khatma' %}
+<div class="f">
+  <label>{% if lang == 'en' %}Days{% else %}عدد الأيام{% endif %}<input id="a" type="number" min="1" max="730" value="30" inputmode="numeric"></label>
+  <label>{% if lang == 'en' %}Khatams{% else %}عدد الختمات{% endif %}<select id="b"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+</div>
+<div class="r" aria-live="polite">
+  <div><b id="o1">20</b><span>{% if lang == 'en' %}pages a day{% else %}صفحة يوميًا{% endif %}</span></div>
+  <div><b id="o2">1</b><span>{% if lang == 'en' %}juz a day{% else %}جزء يوميًا{% endif %}</span></div>
+  <div><b id="o3">40</b><span>{% if lang == 'en' %}minutes a day{% else %}دقيقة يوميًا{% endif %}</span></div>
+</div>
+<p class="n">{% if lang == 'en' %}Based on the 604-page Madinah Mushaf, about two minutes a page.{% else %}على مصحف المدينة (604 صفحة) وبمعدل دقيقتين تقريبًا للصفحة.{% endif %}</p>
+{% else %}
+<div class="f">
+  <label>{% if lang == 'en' %}Years{% else %}المدة بالسنوات{% endif %}<select id="a">{% for y in "12345678" %}<option value="{{ y }}"{% if y == "3" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+  <label>{% if lang == 'en' %}Memorization days a week{% else %}أيام الحفظ أسبوعيًا{% endif %}<select id="b"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></label>
+</div>
+<div class="r" aria-live="polite">
+  <div><b id="o1">0.8</b><span>{% if lang == 'en' %}pages a day{% else %}صفحة يوميًا{% endif %}</span></div>
+  <div><b id="o2">12</b><span>{% if lang == 'en' %}lines a day{% else %}سطرًا يوميًا{% endif %}</span></div>
+  <div><b id="o3">4</b><span>{% if lang == 'en' %}pages a week{% else %}صفحات أسبوعيًا{% endif %}</span></div>
+</div>
+<p class="n">{% if lang == 'en' %}Madinah Mushaf: 604 pages, 15 lines a page. Keep daily revision too.{% else %}مصحف المدينة: 604 صفحة، 15 سطرًا في الصفحة. لا تهمل المراجعة اليومية.{% endif %}</p>
+{% endif %}
+<p class="c"><a href="{{ full_url }}" target="_blank" rel="noopener">{% if lang == 'en' %}Get the full day-by-day schedule →{% else %}احصل على الجدول الكامل يومًا بيوم ←{% endif %}</a><br>
+<span style="opacity:.7">{{ t.link_text }}</span></p>
+<script>
+(function(){
+var T="{{ tool }}",a=document.getElementById('a'),b=document.getElementById('b');
+function f(x){x=Math.round(x*10)/10;return String(x)}
+function calc(){
+ var A=Math.max(1,parseFloat(a.value)||1),B=parseFloat(b.value)||1,p;
+ if(T==='khatma'){p=604*B/A;o1.textContent=f(p);o2.textContent=f(30*B/A);o3.textContent=Math.round(p*2)}
+ else{p=604/(A*52*B);o1.textContent=f(p);o2.textContent=Math.round(p*15);o3.textContent=f(p*B)}
+}
+a.addEventListener('input',calc);b.addEventListener('input',calc);calc();
+})();
+</script>
+</body>
+</html>

@@ -320,6 +320,8 @@ class SeededContentTests(TestCase):
         from qna.models import PublicQuestion
         from qna.hubs import question_hub_url
         answered = PublicQuestion.objects.filter(status='approved', official_answer__isnull=False).first()
+        answered.official_answer.answer_text = 'إجابة قصيرة.'
+        answered.official_answer.save()
         detail = self.client.get(reverse('qna:question_detail', args=[answered.slug]))
         self.assertContains(detail, 'noindex, follow')
         hub = question_hub_url(answered)
@@ -2426,9 +2428,11 @@ class ExpandedQuestionIndexingTests(TestCase):
     def test_short_answer_page_stays_noindex(self):
         from qna.models import PublicQuestion
         from qna.views import question_redirects
+        # كل الأسئلة بقت إجاباتها موسعة، فنقصّر إجابة واحدة هنا ونتأكد إنها بتفضل noindex
         short = next(q for q in PublicQuestion.objects.filter(status='approved', official_answer__isnull=False)
-                     .exclude(slug__in=list(question_redirects())).select_related('official_answer')
-                     if not q.is_indexable)
+                     .exclude(slug__in=list(question_redirects())).select_related('official_answer'))
+        short.official_answer.answer_text = 'إجابة قصيرة.'
+        short.official_answer.save()
         r = self.client.get(f'/questions/question/{short.slug}/')
         self.assertContains(r, '<meta name="robots" content="noindex, follow">')
 
@@ -3910,3 +3914,27 @@ class WeeklyContent20261217Tests(TestCase):
         r = self.client.get(f'/questions/question/{q}/')
         self.assertEqual(r.status_code, 301)
         self.assertEqual(r['Location'], f'/blog/{slug}/')
+
+
+class EmbedAndLinkToUsTests(TestCase):
+    def test_embed_pages_frameable_and_noindex(self):
+        for tool in ('khatma', 'hifz'):
+            for q in ('', '?lang=en'):
+                r = self.client.get(f'/embed/{tool}/{q}')
+                self.assertEqual(r.status_code, 200)
+                self.assertNotIn('X-Frame-Options', r.headers)
+                self.assertIn('noindex', r.headers['X-Robots-Tag'])
+                self.assertContains(r, 'quran/')
+        self.assertEqual(self.client.get('/embed/nope/').status_code, 404)
+        from core.views_embed import TOOLS
+        for tool in TOOLS.values():
+            for lang in ('ar', 'en'):
+                self.assertEqual(self.client.get(tool[lang]['full']).status_code, 200, tool[lang]['full'])
+
+    def test_link_to_us_pages_have_code_and_are_indexable(self):
+        for url in ('/link-to-us/', '/en/link-to-us/'):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, '/embed/khatma/')
+            self.assertContains(r, '&lt;iframe')
+            self.assertNotIn('noindex', r.headers.get('X-Robots-Tag', ''))
