@@ -1115,7 +1115,7 @@ class GscPageSnapshot(models.Model):
 
 class SerpTitleTest(models.Model):
     """تجربة عنوان جديد لنتيجة جوجل: لو الصفحة بتظهر كتير ومحدش بيدوس عليها وكلمة البحث مش في عنوانها،
-    محسّن نسبة النقر بيحط الكلمة في أول العنوان، وبعد 28 يوم يقارن النتيجة: يكمّل لو اتحسنت ويرجّع لو لأ."""
+    محسّن نسبة النقر بيحط الكلمة في أول العنوان، وبعد 15 يوم يقارن النتيجة: يكمّل لو اتحسنت ويرجّع لو لأ."""
     ACTIVE, KEPT, REVERTED = 'active', 'kept', 'reverted'
     post = models.ForeignKey('blog.Post', on_delete=models.CASCADE, related_name='serp_tests')
     query = models.CharField('كلمة البحث', max_length=200)

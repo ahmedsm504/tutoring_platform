@@ -214,6 +214,23 @@ def performance_period(days=28):
     return end - timedelta(days=days - 1), end
 
 
+def page_date_rows(s, start, end):
+    """أداء كل صفحة في كل يوم (للمقارنة العادلة بعد تغيير العنوان): (صفحة، تاريخ، نقرات، ظهور، ترتيب)"""
+    url = f'https://www.googleapis.com/webmasters/v3/sites/{quote(SITE, safe="")}/searchAnalytics/query'
+    out, start_row = [], 0
+    while True:
+        r = s.post(url, json={'startDate': str(start), 'endDate': str(end), 'dimensions': ['page', 'date'],
+                              'rowLimit': 25000, 'startRow': start_row}, timeout=60)
+        r.raise_for_status()
+        batch = r.json().get('rows', [])
+        out += [(page_key(x['keys'][0]), x['keys'][1], x.get('clicks', 0), x.get('impressions', 0),
+                 x.get('position', 0)) for x in batch]
+        if len(batch) < 25000 or start_row > 200000:
+            break
+        start_row += 25000
+    return out
+
+
 def sync_performance(s, days=28, write=None):
     """يسحب أداء الصفحات والكلمات من Search Analytics ويحسب «النقرات الضايعة» لكل صفحة"""
     from collections import defaultdict
@@ -273,7 +290,7 @@ def run(limit=None, submit=True, report=True, stdout=None):
     else:
         try:
             from core import ctr_optimizer
-            ev, st = ctr_optimizer.run(write=write)
+            ev, st = ctr_optimizer.run(write=write, fetch=lambda a, b: page_date_rows(s, a, b))
             write(f'GSC: محسّن نسبة النقر: اتحسم {ev} تجربة، وبدأ {st} تجربة جديدة')
         except Exception as e:
             write(f'GSC: محسّن نسبة النقر فشل: {e}')
