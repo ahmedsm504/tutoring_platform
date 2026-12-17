@@ -117,4 +117,15 @@ if __name__ == '__main__':
                      '/questions/question/how-long-does-it-take-to-learn-tajweed/'):
             check_mobile_width(mobile, path)
             print('Passed mobile banners', path)
+        for path in ('/blog/noon-sakinah-tanween-rules/amp/',
+                     '/questions/question/how-long-does-it-take-to-learn-tajweed/amp/'):
+            assert mobile.goto(BASE + path).ok
+            # AMP's external runtime is blocked. Model its full-width ad inside the page.
+            mobile.add_style_tag(content='amp-ad { display:block; width:100vw; height:320px }')
+            assert mobile.locator('amp-ad').evaluate("""ad => {
+                const rect = ad.getBoundingClientRect();
+                const root = document.documentElement;
+                return root.scrollWidth === root.clientWidth && rect.left === 0 && rect.width === root.clientWidth;
+            }"""), path
+            print('Passed AMP banner', path)
         browser.close()
