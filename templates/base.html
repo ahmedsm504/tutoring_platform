@@ -78,7 +78,7 @@
         if(d.readyState==='complete')later();else w.addEventListener('load',later);})(window,document,{% block tags_delay %}2500{% endblock %});
     </script>
     {# إعلانات AdSense بتتحمّل في صفحات المحتوى بس (الرئيسية والمدونة والمقالات الطويلة)، مش في الدخول والفورمات والبورتال والأسئلة القصيرة #}
-    {% block adsense %}{% if AUTO_ADS %}{% include "includes/adsense.html" %}{% endif %}{% endblock %}
+    {% block adsense %}{% if AUTO_ADS %}{% include "includes/adsense.html" %}{% elif MANUAL_ADS %}{% include "includes/adsense.html" with manual=True %}{% endif %}{% endblock %}
 
     <!-- Schema: المنظمة + الموقع (مع البحث داخل المدونة) -->
     <script type="application/ld+json">
@@ -214,9 +214,9 @@
     <main id="main">
       {% block content %}{% endblock %}
     </main>
-    {% block multiplex %}{% if AUTO_ADS and ADSENSE_SLOTS.multiplex %}
+    {% block multiplex %}{% if AUTO_ADS or MANUAL_ADS %}{% if ADSENSE_SLOTS.multiplex %}
       {% include "includes/ad_multiplex.html" %}
-    {% endif %}{% endblock %}
+    {% endif %}{% endif %}{% endblock %}
 
     {% if LANG == 'fr' %}{% include 'fr/_footer.html' %}{% elif LANG == 'en' %}{% include 'en/_footer.html' %}{% else %}
     <footer class="site-footer">

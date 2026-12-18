@@ -100,13 +100,18 @@ AUTO_AD_PAGES = frozenset('''
     asma_allah quality_standards about level_test site_index
     privacy terms editorial_policy blog_list blog_detail category_posts word_guides
     question_list ask question_detail topic_hub topic_hub_page video_list video_detail
-    quran_index quran_kids kids_corner kids_adhkar
+    quran_index quran_kids kids_corner
     kids_games kids_school kids_questions kids_questions_topic kids_questions_print halaqa_schedule
     kids_worksheets kids_worksheet weekly_quiz journey quran_tracker quran_tasmee
     quran_certificate quran_ayah quran_juz_index quran_tafsir_index quran_topics quran_pages quran_page
     quran_search quran_review kids_nawawi kids_nawawi_hadith adhkar_index
     adhkar_tasbeeh surah_hifz_index course_final c_final ramadan_competition
 '''.split())
+
+
+# صفحات قراءة وكويز: بلا إعلانات تلقائية (جوجل بتحطها جوه النص وفوق الخيارات)،
+# وبدلها وحدات يدوية في مكان ثابت ومكتوب فوقها «إعلانات»، بعد المحتوى مش جواه.
+MANUAL_AD_PAGES = frozenset('adhkar_page kids_surah_quiz kids_adab kids_adhkar'.split())
 
 
 def ads(request):
@@ -118,4 +123,5 @@ def ads(request):
         name.removeprefix('en_').removeprefix('fr_') in AUTO_AD_PAGES
         or getattr(match, 'view_name', '') in {'careers:list', 'careers:apply'}
     )
-    return {'AUTO_ADS': public_content, 'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}
+    manual = not public_content and name.removeprefix('en_').removeprefix('fr_') in MANUAL_AD_PAGES
+    return {'AUTO_ADS': public_content, 'MANUAL_ADS': manual, 'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}
