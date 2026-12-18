@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static content_tags %}
 {% block title %}سورة {{ meta.name }} مكتوبة كاملة بالتشكيل واستماع بصوت الحصري | العجمي{% endblock %}
-{% block meta_description %}سورة {{ meta.name }} مكتوبة كاملة بالرسم العثماني ({{ meta.count }} آية، {% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}) مع استماع آية بآية بصوت الحصري والمنشاوي وعبد الباسط والعفاسي، وتكرار الآيات لتسهيل الحفظ.{% endblock %}
+{% block meta_description %}سورة {{ meta.name }} مكتوبة كاملة بالرسم العثماني ({{ meta.count|ayat_n }}، {% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}) مع استماع آية بآية بصوت الحصري والمنشاوي وعبد الباسط والعفاسي، وتكرار الآيات لتسهيل الحفظ.{% endblock %}
 {% block meta_keywords %}سورة {{ meta.name }}, سورة {{ meta.name }} مكتوبة, سورة {{ meta.name }} بصوت الحصري, سورة {{ meta.name }} المنشاوي, حفظ سورة {{ meta.name }}, سورة {{ meta.name }} مكررة, سورة {{ meta.name }} للأطفال{% endblock %}
 {% block og_title %}سورة {{ meta.name }} مكتوبة واستماع آية بآية{% endblock %}
 {% block og_description %}اقرأ واسمع سورة {{ meta.name }} بصوت الحصري وكبار القراء، مع تكرار كل آية لتسهيل الحفظ.{% endblock %}
@@ -43,7 +43,7 @@
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">سورة {{ meta.name }}</li></ol>
   <h1>سورة {{ meta.name }} مكتوبة واستماع آية بآية</h1>
   <p>اضغط على أي آية تسمعها، واختار الشيخ، وكرر الآية كذا مرة لحد ما تحفظها. وتحت المصحف تلاقي تفسير كل آية لوحدها.</p>
-  <ul class="surah-facts"><li>رقمها في المصحف: {{ meta.id }}</li><li>{{ meta.count }} آية</li><li>{{ facts.kind }}</li><li>{{ facts.juz_txt }}</li></ul>
+  <ul class="surah-facts"><li>رقمها في المصحف: {{ meta.id }}</li><li>{{ meta.count|ayat_n }}</li><li>{{ facts.kind }}</li><li>{{ facts.juz_txt }}</li></ul>
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
   <div class="qp" data-surah="{{ meta.id }}" data-from="1" data-to="{{ meta.count }}">
@@ -65,7 +65,7 @@
     <h2 id="sf-title">معلومات عن سورة {{ meta.name }}</h2>
     <dl class="sf-grid">
       <div><dt>ترتيبها في المصحف</dt><dd>{{ meta.id }}</dd></div>
-      <div><dt>عدد آياتها</dt><dd>{{ meta.count }} آية</dd></div>
+      <div><dt>عدد آياتها</dt><dd>{{ meta.count|ayat_n }}</dd></div>
       <div><dt>نوعها</dt><dd>{{ facts.kind }}</dd></div>
       <div><dt>مكانها</dt><dd><a href="{% url 'quran_juz' facts.j1 %}">{{ facts.juz_txt }}</a></dd></div>
       <div><dt>صفحاتها في مصحف المدينة</dt><dd><a href="{% url 'quran_page' facts.p1 %}">{{ facts.page_txt }}</a></dd></div>

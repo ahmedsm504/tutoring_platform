@@ -1,4 +1,5 @@
 {% extends 'core/teacher_portal_base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}واجب جديد{% endblock %}
 {% block content %}
@@ -18,7 +19,7 @@
   <div class="grid-3" id="range-fields">
     <div class="field"><label for="surah">السورة</label>
       <select id="surah" name="surah"><option value="">— اختاري —</option>
-        {% for s in quran_index %}<option value="{{ s.id }}" data-n="{{ s.count }}" {% if post.surah == s.id|stringformat:"s" %}selected{% endif %}>{{ s.id }}. {{ s.name }} ({{ s.count }} آية)</option>{% endfor %}
+        {% for s in quran_index %}<option value="{{ s.id }}" data-n="{{ s.count }}" {% if post.surah == s.id|stringformat:"s" %}selected{% endif %}>{{ s.id }}. {{ s.name }} ({{ s.count|ayat_n }})</option>{% endfor %}
       </select></div>
     <div class="field"><label for="af">من آية</label><input id="af" type="number" name="ayah_from" min="1" value="{{ post.ayah_from|default:'1' }}"></div>
     <div class="field"><label for="at">إلى آية</label><input id="at" type="number" name="ayah_to" min="1" value="{{ post.ayah_to }}"></div>

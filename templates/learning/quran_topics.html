@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}آيات قرآنية حسب الموضوع: الصبر والرزق والشكر وغيرها | العجمي{% endblock %}
 {% block meta_description %}آيات القرآن الكريم مجمّعة حسب الموضوع: آيات عن الصبر، والرزق، والشكر، والاستغفار، وبر الوالدين، والرحمة وغيرها، مكتوبة مع التفسير الميسر.{% endblock %}
@@ -23,7 +24,7 @@
   <p>اختار الموضوع تلاقي الآيات اللي ذُكر فيها مكتوبة بالرسم العثماني، ومع كل آية تفسيرها الميسر ورابط تسمعها.</p>
 </div></header>
 <section class="section"><div class="container">
-  <ul class="tpi">{% for t in topics %}<li><a href="{% url 'quran_topic' t.slug %}"><strong>آيات عن {{ t.ar }}</strong><small>{{ t.count }} آية · {{ t.desc_ar }}</small></a></li>{% endfor %}</ul>
+  <ul class="tpi">{% for t in topics %}<li><a href="{% url 'quran_topic' t.slug %}"><strong>آيات عن {{ t.ar }}</strong><small>{{ t.count|ayat_n }} · {{ t.desc_ar }}</small></a></li>{% endfor %}</ul>
   <p style="margin-top:20px;"><a class="btn btn-primary" href="{% url 'quran_search' %}">🔎 ابحث عن آية بكلمة منها</a> <a class="btn" href="{% url 'quran_tafsir_index' %}">📘 التفسير الميسر سورة سورة</a></p>
   {% include 'includes/share_bar.html' with title='آيات قرآنية حسب الموضوع مع التفسير' %}
 </div></section>

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}القرآن الكريم مكتوب كامل بالتشكيل واستماع بصوت الحصري والمنشاوي | العجمي{% endblock %}
 {% block meta_description %}اقرأ القرآن الكريم مكتوبًا بالرسم العثماني واستمع لكل سورة آية بآية بصوت الحصري والمنشاوي وعبد الباسط والعفاسي، مع تكرار الآيات لتسهيل الحفظ. 114 سورة مجانًا.{% endblock %}
@@ -10,6 +11,10 @@
 {% endblock %}
 {% block extra_css %}
 <style>
+.qx-chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0 14px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.qx-chips .btn{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+.qx-tools-h{margin:30px 0 12px;font-size:1.3rem}
+.qx-tools{margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:0;margin:0;list-style:none}
 .sgrid a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
 .sgrid a:hover{border-color:var(--gold);transform:translateY(-2px)}
@@ -26,7 +31,24 @@
   <p>اختار السورة، واقرأها بالرسم العثماني، واسمعها بصوت الشيخ اللي تحبه. تقدر تكرر كل آية وتخفي النص عشان تختبر حفظك.</p>
 </div></header>
 <section class="section"><div class="container">
-  <p style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px;"><a class="btn btn-primary" href="{% url 'quran_tasmee' %}">🎙️ سمّع حفظك بصوتك واعرف غلطك</a>
+  <form class="qs-inline" method="get" action="{% url 'quran_search' %}" role="search" style="display:flex;gap:8px;margin:18px 0 10px;">
+    <label class="sr-only" for="qsi">ابحث عن آية بكلمة منها</label>
+    <input id="qsi" name="q" type="search" placeholder="🔎 ابحث عن آية بكلمة منها" maxlength="80" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink);">
+    <button class="btn btn-primary" type="submit">ابحث</button>
+  </form>
+  <label class="sr-only" for="sfind">ابحث عن سورة</label>
+  <input id="sfind" class="sfind" type="search" placeholder="🔎 ابحث باسم السورة أو رقمها">
+  <p class="qx-chips">
+    <a class="btn btn-primary" href="{% url 'quran_tasmee' %}">🎙️ سمّع حفظك بصوتك</a>
+    <a class="btn btn-primary" href="{% url 'quran_tracker' %}">📋 تابع حفظك</a>
+    <a class="btn btn-primary" href="{% url 'quran_juz_index' %}">📚 أجزاء القرآن</a>
+    <a class="btn btn-primary" href="{% url 'quran_tafsir_index' %}">📘 التفسير الميسر</a>
+  </p>
+  <ul class="sgrid" id="sgrid">
+    {% for s in surahs %}<li data-k="{{ s.id }} {{ s.name }}"><a href="{% url 'quran_surah' s.id %}"><span class="snum">{{ s.id }}</span><span><span class="sname">سورة {{ s.name }}</span><span class="smeta">{{ s.count|ayat_n }} · {% if s.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</span></span></a></li>{% endfor %}
+  </ul>
+  <h2 class="qx-tools-h">أدوات القرآن وصفحاته</h2>
+  <p class="qx-tools"><a class="btn btn-primary" href="{% url 'quran_tasmee' %}">🎙️ سمّع حفظك بصوتك واعرف غلطك</a>
   <a class="btn btn-primary" href="{% url 'tajweed_course' %}">🎓 كورس تجويد مجاني في 30 يوم بشهادة</a>
   <a class="btn btn-primary" href="{% url 'quran_juz_index' %}">📚 أجزاء القرآن الثلاثون مكتوبة</a>
   <a class="btn btn-primary" href="{% url 'quran_tafsir_index' %}">📘 تفسير القرآن الميسر سورة سورة</a>
@@ -42,16 +64,6 @@
   <a class="btn" href="{% url 'quran_kids' %}">🧒 شرح السور للأطفال</a>
   <a class="btn" href="{% url 'quran_certificate' %}">🏅 شهادة حفظ للأطفال</a>
   <a class="btn" href="{% url 'ramadan' %}">🌙 رمضان مع القرآن</a></p>
-  <form class="qs-inline" method="get" action="{% url 'quran_search' %}" role="search" style="display:flex;gap:8px;margin:18px 0 10px;">
-    <label class="sr-only" for="qsi">ابحث عن آية بكلمة منها</label>
-    <input id="qsi" name="q" type="search" placeholder="🔎 ابحث عن آية بكلمة منها" maxlength="80" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:var(--ink);">
-    <button class="btn btn-primary" type="submit">ابحث</button>
-  </form>
-  <label class="sr-only" for="sfind">ابحث عن سورة</label>
-  <input id="sfind" class="sfind" type="search" placeholder="🔎 ابحث باسم السورة أو رقمها">
-  <ul class="sgrid" id="sgrid">
-    {% for s in surahs %}<li data-k="{{ s.id }} {{ s.name }}"><a href="{% url 'quran_surah' s.id %}"><span class="snum">{{ s.id }}</span><span><span class="sname">سورة {{ s.name }}</span><span class="smeta">{{ s.count }} آية · {% if s.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</span></span></a></li>{% endfor %}
-  </ul>
   <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز تحفظ مع معلمة متقنة؟</strong> أول حلقة تحفيظ أونلاين مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}">احجز حلقة تجريبية مجانية</a></div>
   <p class="qp-credit" style="font-size:.8rem;color:var(--ink-soft);margin-top:18px;">نص المصحف: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>) · التلاوات: EveryAyah.com</p>
 </div></section>

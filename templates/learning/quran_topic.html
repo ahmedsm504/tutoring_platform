@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}آيات عن {{ t.ar }} في القرآن الكريم مكتوبة مع التفسير | العجمي{% endblock %}
-{% block meta_description %}{{ t.count }} آية عن {{ t.ar }} في القرآن الكريم مكتوبة بالرسم العثماني مع تفسير كل آية بالتفسير الميسر واسم السورة ورقم الآية، مرتبة حسب ترتيب المصحف.{% endblock %}
+{% block meta_description %}{{ t.count|ayat_n }} عن {{ t.ar }} في القرآن الكريم مكتوبة بالرسم العثماني مع تفسير كل آية بالتفسير الميسر واسم السورة ورقم الآية، مرتبة حسب ترتيب المصحف.{% endblock %}
 {% block meta_keywords %}آيات عن {{ t.ar }}, آيات قرآنية عن {{ t.ar }}, {{ t.ar }} في القرآن, آيات {{ t.ar }} مع التفسير{% endblock %}
 {% block og_title %}آيات عن {{ t.ar }} في القرآن الكريم{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'quran_topic' t.slug %}{% endblock %}
@@ -30,7 +31,7 @@
   <p>{{ t.desc_ar }}</p>
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
-  <p style="color:var(--muted);">هنا {{ t.count }} آية ذُكر فيها لفظ «{{ t.ar }}» أو مشتقاته، مرتبة حسب ترتيب المصحف. اضغط «التفسير» تحت أي آية تقرأ معناها، أو اسم السورة تفتح صفحة الآية وتسمعها.</p>
+  <p style="color:var(--muted);">هنا {{ t.count|ayat_n }} ذُكر فيها لفظ «{{ t.ar }}» أو مشتقاته، مرتبة حسب ترتيب المصحف. اضغط «التفسير» تحت أي آية تقرأ معناها، أو اسم السورة تفتح صفحة الآية وتسمعها.</p>
   <ol class="tp-list">
     {% for r in t.rows %}<li class="tp">
       <p class="q" lang="ar">﴿{{ r.text }}﴾</p>
