@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}{{ w.seo_title }} | العجمي{% endblock %}
 {% block meta_description %}{{ w.description }}{% endblock %}
@@ -52,7 +53,7 @@
 
 {% if w.kind == 'surah' %}
   <div class="sheet">
-    <div class="sheet-head"><div><h2>ورقة عمل: سورة {{ w.name }}</h2><p>{{ w.count }} آية · {% if w.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</p></div><p>⭐⭐⭐</p></div>
+    <div class="sheet-head"><div><h2>ورقة عمل: سورة {{ w.name }}</h2><p>{{ w.count|ayat_n }} · {% if w.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</p></div><p>⭐⭐⭐</p></div>
     <div class="sheet-fields"><span>الاسم:</span><span>التاريخ:</span></div>
     <h3>١. اقرأ السورة</h3>
     <p class="ws-quran">{% for a, t in w.verses %}{{ t }} <span class="an">﴿{{ a }}﴾</span> {% endfor %}</p>
@@ -152,7 +153,7 @@
 
   {% if near %}
   <h2 class="kd-sec no-print">أوراق سور أخرى</h2>
-  <ul class="ws-surahs no-print">{% for s in near %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}</ul>
+  <ul class="ws-surahs no-print">{% for s in near %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count|ayat_n }}</small></a></li>{% endfor %}</ul>
   {% endif %}
   {% if w.kind == 'surah' %}<div class="no-print">{% include 'includes/surah_links.html' with links=surah_links heading='كمّل مع سورة '|add:w.name %}</div>{% endif %}
   {% if w.kind == 'surah' %}{% include 'includes/share_bar.html' with title='ورقة عمل سورة '|add:w.name|add:' للأطفال للطباعة' label='شارك ورقة العمل:' %}{% else %}{% include 'includes/share_bar.html' with title=w.title|add:' للطباعة' label='شارك ورقة العمل:' %}{% endif %}

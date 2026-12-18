@@ -264,3 +264,16 @@ def where_label(s, a, lang='ar'):
     n = len(rep) + 1
     times_ar = 'مرتين' if n == 2 else (f'{n} مرات' if 3 <= n <= 10 else f'{n} مرة')
     return {'repeats': len(rep), 'total': n, 'times_ar': times_ar, 'places': parts}
+
+
+def ayat_text(n):
+    """«7 آيات» لا «7 آية»: آية واحدة، آيتان، من 3 إلى 10 آيات، وما فوق ذلك آية"""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return f'{n} آية'
+    if n == 1:
+        return 'آية واحدة'
+    if n == 2:
+        return 'آيتان'
+    return f'{n} آيات' if 3 <= n <= 10 else f'{n} آية'

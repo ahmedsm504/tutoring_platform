@@ -50,7 +50,7 @@
       // Do not obscure a line of text or a form field on narrow Q&A screens.
       const reading = innerWidth <= 700 && control.classList.contains('fab-wa') &&
         document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-          .some(el => el.closest('.answer, .qitem, .answer-head, #answerForm, .wg-grid, .wg-session'));
+          .some(el => el.closest('.answer, .qitem, .answer-head, #answerForm, .wg-grid, .wg-session, .kd-quiz, .dk-list, .ht-list'));
       control.classList.toggle('over-ad', overlaps || reading);
     }
   }

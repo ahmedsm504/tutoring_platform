@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static content_tags %}
 {% block title %}طريقة حفظ سورة {{ f.name }}: خطة بالأيام ومتشابهات السورة | العجمي{% endblock %}
-{% block meta_description %}كيف تحفظ سورة {{ f.name }} ({{ f.count }} آية، {{ f.pages }} صفحة)؟ خطة حفظ مقسمة بالآيات على {{ plans.1.total_days }} يومًا مع المراجعة، ومتشابهات السورة مع غيرها، وتسميع كل مقطع بصوتك.{% endblock %}
+{% block meta_description %}كيف تحفظ سورة {{ f.name }} ({{ f.count|ayat_n }}، {{ f.pages }} صفحة)؟ خطة حفظ مقسمة بالآيات على {{ plans.1.total_days }} يومًا مع المراجعة، ومتشابهات السورة مع غيرها، وتسميع كل مقطع بصوتك.{% endblock %}
 {% block meta_keywords %}طريقة حفظ سورة {{ f.name }}, حفظ سورة {{ f.name }}, خطة حفظ سورة {{ f.name }}, متشابهات سورة {{ f.name }}, كم يوم لحفظ سورة {{ f.name }}, حفظ سورة {{ f.name }} بسهولة{% endblock %}
 {% block og_title %}طريقة حفظ سورة {{ f.name }}: خطة بالأيام ومتشابهات{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'quran_surah_hifz' f.n %}{% endblock %}
@@ -40,7 +40,7 @@
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'surah_hifz_index' %}">طريقة حفظ السور</a></li><li aria-current="page">سورة {{ f.name }}</li></ol>
   <h1>طريقة حفظ سورة {{ f.name }}</h1>
   <p>{{ intro }}</p>
-  <ul class="sh-facts"><li>{{ f.count }} آية</li><li>{{ f.type_ar }}</li><li>حوالي {{ f.pages }} صفحة</li><li>الصفحات {{ f.page_from }}{% if f.page_to != f.page_from %}–{{ f.page_to }}{% endif %}</li><li>الجزء {{ f.juz|join:' و' }}</li></ul>
+  <ul class="sh-facts"><li>{{ f.count|ayat_n }}</li><li>{{ f.type_ar }}</li><li>حوالي {{ f.pages }} صفحة</li><li>الصفحات {{ f.page_from }}{% if f.page_to != f.page_from %}–{{ f.page_to }}{% endif %}</li><li>الجزء {{ f.juz|join:' و' }}</li></ul>
 </div></header>
 
 <section class="section"><div class="container article">

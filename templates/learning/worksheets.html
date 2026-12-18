@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}أوراق عمل إسلامية للأطفال للطباعة PDF: سور جزء عمّ وتبارك وقد سمع والحروف | العجمي{% endblock %}
 {% block meta_description %}أوراق عمل للأطفال جاهزة للطباعة مجانًا: ورقة لكل سورة من جزء عمّ وتبارك وقد سمع بالإجابات، والحروف بالحركات، وجداول الصلاة والأذكار والحفظ.{% endblock %}
@@ -25,7 +26,7 @@
   <p>في كل ورقة: نص السورة بالرسم العثماني، و«أكمل الكلمة الناقصة» من بنك كلمات، وأسئلة عن السورة، وورقة الإجابات.</p>
   {% for title, items in groups %}<h3>{{ title }} <small style="color:var(--ink-soft);font-weight:500">({{ items|length }} سورة)</small></h3>
   <ul class="ws-surahs">
-    {% for s in items %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count }} آية</small></a></li>{% endfor %}
+    {% for s in items %}<li><a href="{{ s.url }}"><strong>{{ s.name }}</strong><small>{{ s.count|ayat_n }}</small></a></li>{% endfor %}
   </ul>{% endfor %}
   <div class="qb-print-cta">
     <div><h2>تحتاج أسئلة أكثر؟</h2><p>اصنع مسابقة دينية مطبوعة باختيارك من أكثر من 200 سؤال، أو اطبع شهادات تقدير لكل طلاب الحلقة بالأسماء.</p></div>

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% block title %}طريقة حفظ سور القرآن: خطة لكل سورة بالأيام ومتشابهاتها | العجمي{% endblock %}
 {% block meta_description %}اختار السورة اللي عايز تحفظها: خطة حفظ مقسمة بالآيات على أيام، وكم يوم تحتاج، ومتشابهات السورة مع غيرها، وتسميع بصوتك. لكل سور القرآن الكريم، مجانًا.{% endblock %}
 {% block meta_keywords %}طريقة حفظ سورة, خطة حفظ سورة, حفظ سور القرآن, متشابهات القرآن, كم يوم لحفظ سورة{% endblock %}
@@ -23,7 +24,7 @@
 </div></header>
 <section class="section"><div class="container">
   <ul class="shi">
-    {% for r in rows %}<li><a href="{{ r.url }}"><small>{{ r.n }}</small><strong>سورة {{ r.name }}</strong><small>{{ r.count }} آية · {{ r.pages }} صفحة{% if r.course %} · في كورس{% endif %}</small></a></li>{% endfor %}
+    {% for r in rows %}<li><a href="{{ r.url }}"><small>{{ r.n }}</small><strong>سورة {{ r.name }}</strong><small>{{ r.count|ayat_n }} · {{ r.pages }} صفحة{% if r.course %} · في كورس{% endif %}</small></a></li>{% endfor %}
   </ul>
   <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز تحفظ مع معلم يسمّع لك ويتابعك؟</strong> أول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=hifz-index">احجز حلقة تجريبية مجانية</a></div>
 </div></section>

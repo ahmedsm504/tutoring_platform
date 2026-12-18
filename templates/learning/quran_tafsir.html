@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}تفسير سورة {{ meta.name }} كاملة آية آية (التفسير الميسر) | العجمي{% endblock %}
 {% block meta_description %}{{ desc }}{% endblock %}
@@ -34,7 +35,7 @@
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li><a href="{% url 'quran_tafsir_index' %}">التفسير الميسر</a></li><li aria-current="page">سورة {{ meta.name }}</li></ol>
   <h1>تفسير سورة {{ meta.name }} كاملة آية آية</h1>
   <p>كل آية من سورة {{ meta.name }} بالرسم العثماني وتحتها معناها بالتفسير الميسر. اضغط على رقم أي آية تفتح صفحتها وتسمعها.</p>
-  <ul class="tf-facts"><li>{% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</li><li>{{ meta.count }} آية</li><li>تبدأ في الجزء {{ juz }}</li><li>صفحة {{ page }} في مصحف المدينة</li></ul>
+  <ul class="tf-facts"><li>{% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</li><li>{{ meta.count|ayat_n }}</li><li>تبدأ في الجزء {{ juz }}</li><li>صفحة {{ page }} في مصحف المدينة</li></ul>
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
   <div class="tf-tools">

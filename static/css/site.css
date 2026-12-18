@@ -1257,3 +1257,12 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
 .word-invite { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:var(--green-tint); border-radius:20px; padding:clamp(16px,3vw,26px); margin-bottom:28px; }
 .word-invite strong { color:var(--green-deep); font-size:1.2rem; }
 .word-invite p { margin:4px 0 0; }
+
+/* الموبايل: عنوان الصفحة ومحتواها أقرب لأول الشاشة (بدل مسافات علوية كبيرة) */
+@media (max-width: 600px) {
+  .page-head .container { padding-block: 16px 6px; }
+  .page-head h1 { font-size: 1.6rem; line-height: 1.35; margin-bottom: 6px; }
+  .page-head p { font-size: .98rem; line-height: 1.65; }
+  .page-head .crumbs { margin-bottom: 8px; }
+  .page-head + .section { padding-top: 26px; }
+}

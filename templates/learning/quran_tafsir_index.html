@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_tags %}
 {% load static %}
 {% block title %}التفسير الميسر للقرآن الكريم كاملًا سورة سورة | العجمي{% endblock %}
 {% block meta_description %}التفسير الميسر للقرآن الكريم كاملًا: اختار السورة واقرأ تفسيرها آية آية مع النص العثماني والاستماع. 114 سورة من الفاتحة إلى الناس.{% endblock %}
@@ -26,7 +27,7 @@
 <section class="section"><div class="container">
   <label class="sr-only" for="tfi-find">ابحث عن سورة</label>
   <input id="tfi-find" class="tfi-find" type="search" placeholder="🔎 اكتب اسم السورة">
-  <ol class="tfi" id="tfi">{% for m in surahs %}<li data-k="{{ m.name }}"><a href="{% url 'quran_surah_tafsir' m.id %}"><span class="n">{{ m.id }}</span><span>تفسير سورة {{ m.name }}<small>{{ m.count }} آية · {% if m.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</small></span></a></li>{% endfor %}</ol>
+  <ol class="tfi" id="tfi">{% for m in surahs %}<li data-k="{{ m.name }}"><a href="{% url 'quran_surah_tafsir' m.id %}"><span class="n">{{ m.id }}</span><span>تفسير سورة {{ m.name }}<small>{{ m.count|ayat_n }} · {% if m.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</small></span></a></li>{% endfor %}</ol>
   <p style="margin-top:18px;"><a class="btn btn-primary" href="{% url 'quran_search' %}">🔎 ابحث عن آية بكلمة منها</a> <a class="btn" href="{% url 'quran_juz_index' %}">📚 أجزاء القرآن</a></p>
   {% include 'includes/share_bar.html' with title='التفسير الميسر للقرآن الكريم سورة سورة' %}
 </div></section>

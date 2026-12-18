@@ -403,6 +403,13 @@ def faq_jsonld(text):
 
 
 @register.filter
+def ayat_n(n):
+    """عدد الآيات بصياغته الصحيحة: آية واحدة، آيتان، 3-10 آيات، 11 آية فأكثر"""
+    from learning.quran import ayat_text
+    return ayat_text(n)
+
+
+@register.filter
 def ayah_count(n):
     """عدد آيات السورة رقم n (للمشغل الصوتي في المقالات)"""
     try:
