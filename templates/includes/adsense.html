@@ -1,3 +1,4 @@
 {% load static %}
 <script defer src="{% static 'js/layout-guards.js' %}"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ADSENSE_CLIENT }}" crossorigin="anonymous"></script>
+{# manual: وحدات يدوية بس. من غير client في الرابط جوجل مش بتشغّل الإعلانات التلقائية في الصفحة #}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js{% if not manual %}?client={{ ADSENSE_CLIENT }}{% endif %}" crossorigin="anonymous"></script>

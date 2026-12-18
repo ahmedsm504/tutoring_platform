@@ -45,6 +45,7 @@
     <p>تقبّل الله منك. شارك الصفحة مع أهلك وصحابك يقولوها معاك كل يوم.</p>
     <a class="btn btn-primary" href="{% url 'adhkar_tasbeeh' %}">📿 كمّل بالسبحة الإلكترونية</a>
   </div>
+  {% include "includes/ad_in_article.html" %}
   {% include 'includes/share_bar.html' with title=p.h1 %}
   <aside class="related-learn" aria-labelledby="more-title" style="margin-top:24px;"><h2 id="more-title" style="font-size:1.2rem;">أذكار تانية</h2>
     <ul class="dk-cards">{% for o in others %}<li><a href="{% url 'adhkar_page' o.slug %}"><span class="e">{{ o.emoji }}</span><strong>{{ o.name }}</strong><small>{{ o.n }} ذكر بالعدّاد والمصدر</small></a></li>{% endfor %}

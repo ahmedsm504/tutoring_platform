@@ -2614,6 +2614,23 @@ class AdsensePublisherTests(TestCase):
         for path in ('/en/pricing/', '/fr/', '/quran/hifz-plan/', '/programs/nourania/', '/tajweed-course/'):
             self.assertContains(self.client.get(path), 'adsbygoogle.js', count=1, msg_prefix=path)
 
+    def test_reading_and_quiz_pages_use_manual_ads_only(self):
+        """أذكار وكويز الأطفال: وحدة يدوية ومالتي-بليكس بعد المحتوى، ومن غير ?client= (يعني بلا إعلانات تلقائية جوه النص)"""
+        from learning import adhkar
+        slug = adhkar.SLUG_ORDER[0]
+        for path in (f'/adhkar/{slug}/', '/kids/surahs/', '/kids/adab/', '/kids/adhkar/'):
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            html = r.content.decode()
+            self.assertEqual(html.count('adsbygoogle.js'), 1, path)
+            self.assertNotIn('adsbygoogle.js?client=', html, path)
+            self.assertNotIn('class="with-ads"', html, path)
+            self.assertEqual(html.count('data-ad-slot="2968451133"'), 1, path)
+            self.assertEqual(html.count('data-ad-slot="8338579341"'), 1, path)
+            self.assertLess(html.index('data-ad-slot="2968451133"'), html.index('data-ad-slot="8338579341"'), path)
+        # وصفحة محتوى عادية لسه فيها الإعلانات التلقائية
+        self.assertContains(self.client.get('/tajweed-course/'), 'adsbygoogle.js?client=', count=1)
+
 
 @override_settings(**TEST_SETTINGS)
 class FreeToolsShowcaseTests(TestCase):
