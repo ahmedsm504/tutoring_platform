@@ -4021,6 +4021,19 @@ class WeeklyContent20261217Tests(TestCase):
         self.assertEqual(r['Location'], f'/blog/{slug}/')
 
 
+class WeeklyContent20261218Tests(TestCase):
+    def test_new_articles_published_and_linked(self):
+        from blog.models import Post
+        pairs = {
+            'la-tamanna-yusuf-ishmam-hafs': ('four-sakt-positions-hafs', 'izhar-yasin-nun-hafs'),
+            'sab-al-mathani-meaning': ('umm-al-kitab-meaning', 'tafsir-surat-al-hijr-kamila'),
+        }
+        for slug, sources in pairs.items():
+            self.assertEqual(Post.objects.get(slug=slug).status, 'published', slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200, slug)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
 class EmbedAndLinkToUsTests(TestCase):
     def test_embed_pages_frameable_and_noindex(self):
         for tool in ('khatma', 'hifz'):
