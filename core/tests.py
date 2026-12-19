@@ -4189,3 +4189,18 @@ class HookTitleMigrationTests(TestCase):
         for slug, query, title in m.TESTS:
             self.assertLessEqual(len(title), 60, slug)
             self.assertTrue(ctr_optimizer.query_covered(query, title), slug)
+
+
+class RamadanEmbedTests(TestCase):
+    """عدّاد رمضان وجدول الختمة: أداة تتحط في أي موقع، وكودها فيه رابط لصفحة رمضان"""
+
+    def test_widget_and_code(self):
+        r = self.client.get('/embed/ramadan/')
+        self.assertContains(r, 'عدّاد رمضان وجدول الختمة')
+        self.assertContains(r, '2027-02-08')
+        self.assertEqual(r['X-Robots-Tag'], 'noindex, follow')
+        self.assertContains(self.client.get('/embed/ramadan/?lang=en'), 'Ramadan Countdown')
+        page = self.client.get('/link-to-us/')
+        self.assertContains(page, 'https://alagme.com/embed/ramadan/')
+        self.assertContains(page, '&lt;a href=&quot;https://alagme.com/ramadan/&quot;&gt;')
+

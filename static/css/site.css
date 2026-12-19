@@ -1275,3 +1275,17 @@ html body .vcard > a:first-child, html body .vcard .vthumb { border-radius: 22px
   .page-head .crumbs { margin-bottom: 8px; }
   .page-head + .section { padding-top: 26px; }
 }
+
+/* «فيديو قصير يشرح الصفحة»: كارت آخر صفحات الأدوات اللي ليها فيديو (videos/templatetags/video_tags.py) */
+.page-video { margin-block: 8px 28px; }
+.pv-card { display: flex; gap: 14px; align-items: center; max-width: 620px; margin-inline: auto; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.pv-card:hover { border-color: var(--primary, #2b4be0); }
+.pv-thumb { position: relative; flex: 0 0 auto; width: 150px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0b1220; }
+.pv-thumb.is-short { width: 96px; aspect-ratio: 9 / 16; }
+.pv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-play { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; font-size: 15px; }
+.pv-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pv-text small { color: var(--muted); }
+.pv-text strong { line-height: 1.5; }
+.pv-go { color: var(--primary, #2b4be0); font-weight: 700; font-size: .92rem; }
+

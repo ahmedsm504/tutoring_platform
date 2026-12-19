@@ -95,6 +95,8 @@ class Video(models.Model):
                 slug, n = f'{base}-{n}', n + 1
             self.slug = slug
         super().save(*args, **kwargs)
+        from django.core.cache import cache
+        cache.delete('videos:page_urls:v1')  # كارت «فيديو يشرح الصفحة» يتحدث على طول
 
     def get_absolute_url(self):
         return reverse('video_detail', args=[self.slug])

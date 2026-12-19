@@ -26,7 +26,19 @@ input,select{padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:i
 <body>
 <h1>{{ t.title }}</h1>
 <p class="d">{{ t.desc }}</p>
-{% if tool == 'khatma' %}
+{% if tool == 'ramadan' %}
+<div class="r" aria-live="polite" id="cd">
+  <div><b id="d1">-</b><span>{% if lang == 'en' %}days{% else %}يوم{% endif %}</span></div>
+  <div><b id="d2">-</b><span>{% if lang == 'en' %}hours{% else %}ساعة{% endif %}</span></div>
+  <div><b id="d3">-</b><span>{% if lang == 'en' %}minutes{% else %}دقيقة{% endif %}</span></div>
+</div>
+<p class="n" id="cdn">{% if lang == 'en' %}Expected start: {{ ramadan_start }}; it can differ by a day with the moon sighting.{% else %}البداية المتوقعة {{ ramadan_start }}، وقد تختلف يومًا حسب رؤية الهلال.{% endif %}</p>
+<div class="r" style="margin-top:12px">
+  <div><b>20</b><span>{% if lang == 'en' %}pages a day: 1 khatam{% else %}صفحة يوميًا: ختمة{% endif %}</span></div>
+  <div><b>40</b><span>{% if lang == 'en' %}pages a day: 2 khatams{% else %}صفحة يوميًا: ختمتان{% endif %}</span></div>
+  <div><b>60</b><span>{% if lang == 'en' %}pages a day: 3 khatams{% else %}صفحة يوميًا: 3 ختمات{% endif %}</span></div>
+</div>
+{% elif tool == 'khatma' %}
 <div class="f">
   <label>{% if lang == 'en' %}Days{% else %}عدد الأيام{% endif %}<input id="a" type="number" min="1" max="730" value="30" inputmode="numeric"></label>
   <label>{% if lang == 'en' %}Khatams{% else %}عدد الختمات{% endif %}<select id="b"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -54,6 +66,13 @@ input,select{padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:i
 <script>
 (function(){
 var T="{{ tool }}",a=document.getElementById('a'),b=document.getElementById('b');
+if(T==='ramadan'){
+ var end=new Date('{{ ramadan_start }}T00:00:00+02:00').getTime();
+ var tick=function(){var ms=end-Date.now();
+  if(ms<=0){document.getElementById('cd').style.display='none';document.getElementById('cdn').textContent={% if lang == 'en' %}'Ramadan Mubarak!'{% else %}'رمضان مبارك'{% endif %};return}
+  d1.textContent=Math.floor(ms/864e5);d2.textContent=Math.floor(ms/36e5)%24;d3.textContent=Math.floor(ms/6e4)%60;};
+ tick();setInterval(tick,30000);return;
+}
 function f(x){x=Math.round(x*10)/10;return String(x)}
 function calc(){
  var A=Math.max(1,parseFloat(a.value)||1),B=parseFloat(b.value)||1,p;
