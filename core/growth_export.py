@@ -21,16 +21,24 @@ log = logging.getLogger(__name__)
 
 
 def build_stats(limit=400):
+    import re
     from core.gsc_status import bookings_by_path
-    from core.models import GscPagePerformance
+    from core.models import GscPagePerformance, SerpTitleTest
     from urllib.parse import unquote, urlparse
     bookings = bookings_by_path()
+    # تجارب العناوين: المقال اللي عليه تجربة شغالة مايتعدلش لحد ما تخلص (عشان المقارنة تفضل عادلة)
+    tests = {}
+    for slug, status in SerpTitleTest.objects.filter(
+            status__in=(SerpTitleTest.ACTIVE, SerpTitleTest.KEPT)).values_list('post__slug', 'status'):
+        if tests.get(slug) != SerpTitleTest.ACTIVE:
+            tests[slug] = status
     pages = []
     for p in GscPagePerformance.objects.order_by('-impressions')[:limit]:
         path = unquote(urlparse(p.url).path)
+        m = re.match(r'^/blog/([^/]+)/$', path)
         pages.append({'path': path, 'impressions': p.impressions, 'clicks': p.clicks, 'ctr': p.ctr,
                       'position': p.position, 'status': p.page_status, 'queries': p.top_queries,
-                      'bookings_90d': bookings.get(path, 0)})
+                      'bookings_90d': bookings.get(path, 0), 'title_test': tests.get(m.group(1), '') if m else ''})
     return {'generated_at': timezone.now().isoformat(), 'window_days': 28, 'pages': pages}
 
 

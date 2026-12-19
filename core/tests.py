@@ -2593,6 +2593,23 @@ class GrowthStatsExportTests(TestCase):
         self.assertEqual(set(blob), {'v', 'key', 'nonce', 'data'})
         self.assertNotIn('blog', blob['data'])
 
+    def test_stats_flag_articles_with_running_title_tests(self):
+        from core.growth_export import build_stats
+        from core.models import GscPagePerformance, SerpTitleTest
+        u = get_user_model().objects.create_user('gs', 'gs@example.com', 'x')
+        a = Post.objects.create(title='مقال أ', slug='gs-a', author=u, content='x', status='published')
+        b = Post.objects.create(title='مقال ب', slug='gs-b', author=u, content='x', status='published')
+        for slug, impr in (('gs-a', 500), ('gs-b', 400)):
+            GscPagePerformance.objects.create(url=f'https://alagme.com/blog/{slug}/', impressions=impr, position=7,
+                                              page_status='live')
+        GscPagePerformance.objects.create(url='https://alagme.com/quran/2/255/', impressions=300, position=6)
+        SerpTitleTest.objects.create(post=a, query='q', old_title='o', new_title='n')
+        SerpTitleTest.objects.create(post=b, query='q', old_title='o', new_title='n', status=SerpTitleTest.REVERTED)
+        pages = {p['path']: p for p in build_stats()['pages']}
+        self.assertEqual(pages['/blog/gs-a/']['title_test'], 'active')
+        self.assertEqual(pages['/blog/gs-b/']['title_test'], '')
+        self.assertEqual(pages['/quran/2/255/']['title_test'], '')
+
 
 class ExpandExistingTests(TestCase):
     def test_article_ayat_have_listen_buttons(self):

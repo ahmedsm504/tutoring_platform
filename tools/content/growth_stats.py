@@ -23,6 +23,11 @@ print('\n## Questions with impressions (noindex -> expand answer or write articl
 for p in pages:
     if p['path'].startswith('/questions/question/') and p['status'] != 'redirect':
         print(f"{p['impressions']:>5} impr  pos {p['position']:>5}  {p['path']}  | {p['queries'][:120]}")
+print('\n## Articles to upgrade (Thursday run): live /blog/ pages at positions 5-12, CTR under 2.5%, no running title test')
+for p in pages:
+    if (p['path'].startswith('/blog/') and p['status'] == 'live' and 5 <= p['position'] <= 12
+            and p['impressions'] >= 200 and p['ctr'] < 2.5 and p.get('title_test') != 'active'):
+        print(f"{p['impressions']:>5} impr  pos {p['position']:>5}  ctr {p['ctr']}%  {p['path']}  | {p['queries'][:160]}")
 print('\n## Live pages at positions 4-20 (strengthen / retitle / interlink)')
 for p in pages:
     if p['status'] == 'live' and 4 <= p['position'] <= 20 and p['impressions'] >= 30:

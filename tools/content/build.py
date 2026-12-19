@@ -33,17 +33,28 @@ for f in sorted(glob.glob(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(
     meta = dict(l.split(':', 1) for l in head.strip().splitlines())
     meta = {k.strip(): v.strip() for k, v in meta.items()}
     en = meta.get('category') == 'english'
+    # تحديث مقال موجود (نفس اسم الملف): نص الآيات اللي كان فيه قبل كده مسموح، والآيات الجديدة بالماكرو بس
+    old_path = f'{OUT}/{name}'
+    old = open(old_path, encoding='utf-8').read() if os.path.exists(old_path) else ''
+    old_words = len(re.findall(r'\S+', old.split('\n---\n', 1)[-1])) if old else 0
     body = expand(body, en)
     words = len(re.findall(r'\S+', body))
     probs = []
-    if words < 2000: probs.append(f'words={words}')
+    if words < 2000 and not old: probs.append(f'words={words}')
     if len(meta['meta']) > 160: probs.append(f"meta={len(meta['meta'])}")
     if len(slug) > 50: probs.append(f'slug={len(slug)}')
     if '{{' in body: probs.append('macro left')
     t = 'title: ' + meta['title']
     if t in existing_titles and existing_titles[t] != name: probs.append('dup title ' + existing_titles[t])
     if meta['category'] not in ('tajweed', 'hifz', 'kids', 'quran-life', 'english'): probs.append('bad cat')
-    if '﴿' in MAC.sub('', raw.split('\n---\n', 1)[1]): probs.append('raw ayah text (use macro)')
+    typed = re.findall(r'﴿[^﴾]*﴾?', MAC.sub('', raw.split('\n---\n', 1)[1]))
+    if any(seg not in old for seg in typed): probs.append('raw ayah text (use macro)')
+    if probs:  # مقال فيه مشكلة مايتكتبش فوق النسخة الشغالة
+        print(f"{name}: {words} words, meta {len(meta['meta'])}", 'PROBLEMS: ' + ', '.join(probs))
+        ok = False
+        continue
     open(f'{OUT}/{name}', 'w', encoding='utf-8').write(head.strip() + '\n---\n' + body.strip() + '\n')
-    print(f"{name}: {words} words, meta {len(meta['meta'])}", 'PROBLEMS: ' + ', '.join(probs) if probs else 'OK')
-    ok &= not probs
+    print(f"{name}: {words} words" + (f' (was {old_words})' if old else '') + f", meta {len(meta['meta'])}", 'OK')
+
+
+sys.exit(0 if ok else 1)
