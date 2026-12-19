@@ -48,3 +48,26 @@ class PromoShortsDec2026Tests(TestCase):
         for path in ('/kids/adhkar/', '/ramadan/', '/quran/juz-amma-challenge/', '/quran/certificate/',
                      '/quran/for-kids/', '/kids/adab/', '/quran/tasmee/', '/kids/nawawi/', '/quiz/'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
+
+
+class PageVideoCardTests(TestCase):
+    """«فيديو قصير يشرح الصفحة»: الصفحة اللي ليها فيديو (page_url) بيظهر في آخرها كارت للفيديو"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_tool_page_shows_its_video(self):
+        r = self.client.get('/kids/adhkar/')
+        self.assertContains(r, 'class="pv-card" href="/videos/kids-daily-adhkar-page/"')
+        self.assertContains(self.client.get('/quran/tasmee/'), 'href="/videos/quran-tasmee-recite-from-memory/"')
+        self.assertNotContains(self.client.get('/videos/'), 'class="pv-card"')
+
+    def test_admin_change_shows_up_right_away(self):
+        from videos.models import Video
+        self.client.get('/quran/khatma/')   # يملا الكاش
+        v = Video.objects.get(slug='ramadan-page-khatma-plans-kids')
+        v.page_url = '/quran/khatma/'
+        v.save()
+        self.assertContains(self.client.get('/quran/khatma/'), 'href="/videos/ramadan-page-khatma-plans-kids/"')
+

@@ -1,0 +1,6 @@
+{% if pv %}<section class="container page-video" aria-label="فيديو يشرح الصفحة">
+  <a class="pv-card" href="{{ pv.url }}">
+    <span class="pv-thumb{% if pv.short %} is-short{% endif %}"><img src="{{ pv.thumb }}" alt="" loading="lazy" decoding="async" width="480" height="360"><span class="pv-play" aria-hidden="true">▶</span></span>
+    <span class="pv-text"><small>فيديو قصير يشرح الصفحة</small><strong>{{ pv.title }}</strong><span class="pv-go">شاهد الفيديو ←</span></span>
+  </a>
+</section>{% endif %}

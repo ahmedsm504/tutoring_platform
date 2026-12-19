@@ -1,4 +1,4 @@
-{% load static content_tags perf_tags %}
+{% load static content_tags perf_tags %}{% load video_tags %}
 <!DOCTYPE html>
 <html lang="{% block html_lang %}{{ LANG }}{% endblock %}" dir="{% if LANG != 'ar' %}ltr{% else %}rtl{% endif %}">
 <head>
@@ -214,6 +214,7 @@
     <main id="main">
       {% block content %}{% endblock %}
     </main>
+    {% page_video %}
     {% block multiplex %}{% if AUTO_ADS or MANUAL_ADS %}{% if ADSENSE_SLOTS.multiplex %}
       {% include "includes/ad_multiplex.html" %}
     {% endif %}{% endif %}{% endblock %}

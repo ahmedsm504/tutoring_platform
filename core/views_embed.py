@@ -13,6 +13,12 @@ TOOLS = {
         'en': {'title': 'Quran Khatam Calculator', 'link_text': 'Quran Khatam Planner by Al-Agmi Quran Academy',
                'full': '/en/quran/khatam-planner/', 'desc': 'Work out how many pages to read a day to finish the Quran in the time you choose.'},
     },
+    'ramadan': {
+        'ar': {'title': 'عدّاد رمضان وجدول الختمة', 'link_text': 'صفحة رمضان من مؤسسة العجمي', 'full': '/ramadan/',
+               'desc': 'كم يومًا بقي على رمضان، وكم صفحة تقرأ يوميًا لتختم القرآن فيه مرة أو مرتين أو ثلاثًا.'},
+        'en': {'title': 'Ramadan Countdown and Khatam Plan', 'link_text': 'Ramadan Quran plan by Al-Agmi Quran Academy',
+               'full': '/en/ramadan/', 'desc': 'Days left until Ramadan, and how many pages a day finish the Quran once, twice or three times in it.'},
+    },
     'hifz': {
         'ar': {'title': 'حاسبة حفظ القرآن', 'link_text': 'خطة حفظ القرآن من مؤسسة العجمي', 'full': '/quran/hifz-plan/',
                'desc': 'احسب كم تحفظ يوميًا لتحفظ القرآن كاملًا في المدة التي تناسبك.'},
@@ -35,8 +41,10 @@ def embed_tool(request, tool):
     lang = _lang(request)
     site = settings.CANONICAL_URL.rstrip('/')
     t = TOOLS[tool][lang]
+    from config.context_processors import RAMADAN_START
     resp = render(request, 'embed/tool.html', {
         'tool': tool, 'lang': lang, 't': t, 'full_url': site + t['full'], 'site': site,
+        'ramadan_start': '%04d-%02d-%02d' % RAMADAN_START,
         'theme': request.GET.get('theme') if request.GET.get('theme') in ('dark',) else 'light'})
     resp['X-Robots-Tag'] = 'noindex, follow'
     return resp
@@ -48,7 +56,7 @@ def _snippets(lang):
     for key, tool in TOOLS.items():
         t = tool[lang]
         src = f'{site}/embed/{key}/' + ('?lang=en' if lang == 'en' else '')
-        h = 380 if key == 'khatma' else 400
+        h = {'khatma': 380, 'ramadan': 390}.get(key, 400)
         code = (f'<iframe src="{src}" title="{t["title"]}" width="100%" height="{h}" '
                 f'style="border:0;max-width:560px" loading="lazy"></iframe>\n'
                 f'<p><a href="{site}{t["full"]}">{t["link_text"]}</a></p>')
