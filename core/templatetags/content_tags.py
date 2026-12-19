@@ -410,6 +410,16 @@ def ayat_n(n):
 
 
 @register.filter
+def places(n):
+    """عدد المواضع: موضع واحد، موضعين، 3 مواضع، 11 موضع"""
+    from learning.tajweed import places as _p
+    try:
+        return _p(n)
+    except (TypeError, ValueError):
+        return n
+
+
+@register.filter
 def ayah_count(n):
     """عدد آيات السورة رقم n (للمشغل الصوتي في المقالات)"""
     try:
@@ -446,15 +456,15 @@ def _reading_cuts(html, mode):
                 candidates.append((start, words, tag))
         words += len(re.sub(r'<[^>]*>', ' ', html[start:end]).split())
 
-    # Two reading breaks in longer answers, three in substantial articles.
+    # Fewer, calmer ads: one reading break in answers and most articles, two only in long articles.
     # Keep the beginning, end, and at least a full section of text between placements.
     if mode == 'answer' or words >= 1200:
         if mode == 'answer':
-            targets = (.32, .68) if words >= 400 else (.5,)
-            margin, gap = 85, 125
+            targets, margin, gap = (.5,), 85, 125
+        elif words >= 2200:
+            targets, margin, gap = (.36, .72), 150, 400
         else:
-            targets = (.22, .50, .78)
-            margin, gap = 150, 280
+            targets, margin, gap = (.5,), 150, 280
         positions = []
         last = -gap
         for target in targets:
@@ -474,13 +484,7 @@ def _reading_cuts(html, mode):
         if candidates:
             return [min(candidates, key=lambda item: abs(item[1] - words / 2))[0]]
         return [len(html)] if len(html) >= 100 and '</p>' in html and mode != 'answer' else []
-    positions = [headings[first]]
-    if len(headings) >= 8:
-        target = int(len(headings) * .75)
-        options = [i for i in range(first + 3, len(headings) - 1) if free(i)]
-        if options:
-            positions.append(headings[min(options, key=lambda i: abs(i - target))])
-    return positions
+    return [headings[first]]
 
 
 def reading_sections(html, mode='article'):

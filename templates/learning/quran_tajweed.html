@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load content_tags %}
+{% load static %}
+{% block title %}أحكام التجويد في سورة {{ meta.name }} بالأمثلة: استخراج كل الأحكام | العجمي{% endblock %}
+{% block meta_description %}{{ desc }}{% endblock %}
+{% block meta_keywords %}أحكام التجويد في سورة {{ meta.name }}, استخراج أحكام التجويد من سورة {{ meta.name }}, أحكام النون الساكنة والتنوين في سورة {{ meta.name }}, المدود في سورة {{ meta.name }}, القلقلة في سورة {{ meta.name }}{% endblock %}
+{% block og_title %}أحكام التجويد في سورة {{ meta.name }} بالأمثلة{% endblock %}
+{% block og_description %}{{ desc }}{% endblock %}
+{% block robots %}{% if dedicated %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'quran_surah_tajweed' meta.id %}{% endblock %}
+{% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"أحكام التجويد في السور","item":"{{ SITE_URL }}{% url 'tajweed_index' %}"},{"@type":"ListItem","position":4,"name":"سورة {{ meta.name }}","item":"{{ SITE_URL }}{% url 'quran_surah_tajweed' meta.id %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.tj-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:0;list-style:none}
+.tj-facts li{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-size:.88rem}
+.tj-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tj-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 14px;-webkit-overflow-scrolling:touch}
+.tj-chips a{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;text-decoration:none;color:var(--ink)}
+.tj-chips b{color:var(--primary,#2b4be0)}
+.tj-sum{width:100%;border-collapse:collapse;margin:0 0 22px;font-size:.95rem}
+.tj-sum th,.tj-sum td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+.tj-sum th{background:var(--surface)}
+.tj-sum td.n{text-align:center;font-weight:700;white-space:nowrap}
+.tj-q{font-family:'Amiri Quran','Amiri',serif;font-size:1.25rem;line-height:2.1}
+.tj-rule{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:0 0 14px;scroll-margin-top:90px}
+.tj-rule h3{margin:0 0 6px;font-size:1.12rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tj-rule h3 .n{font-size:.85rem;font-weight:700;background:rgba(43,75,224,.1);color:var(--primary,#2b4be0);border-radius:999px;padding:2px 10px}
+.tj-rule p{margin:0 0 8px}
+.tj-ex{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
+.tj-ex li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:2px 0}
+.tj-ex a{font-size:.82rem;white-space:nowrap;color:var(--muted)}
+.tj-more{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.tj-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
+.tj-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
+.tj-nav .nx{grid-column:2}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li><a href="{% url 'tajweed_index' %}">أحكام التجويد في السور</a></li><li aria-current="page">سورة {{ meta.name }}</li></ol>
+  <h1>أحكام التجويد في سورة {{ meta.name }}</h1>
+  <p>{{ lead }}</p>
+  <ul class="tj-facts"><li>{% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}</li><li>{{ meta.count|ayat_n }}</li><li>{{ total|places }} لأحكام التجويد</li><li>رواية حفص عن عاصم</li></ul>
+</div></header>
+<section class="section"><div class="container" style="max-width:900px;">
+  {% if dedicated %}<div class="inline-cta" style="margin:0 0 18px;"><p><strong>عايز الشرح خطوة بخطوة؟</strong> اقرأ <a href="{{ dedicated.0 }}">{{ dedicated.1 }}</a>، والصفحة دي فيها كل المواضع للمراجعة.</p></div>{% endif %}
+  <div class="tj-tools">
+    <a class="btn btn-primary" href="{% url 'quran_surah' meta.id %}">🎧 استمع لسورة {{ meta.name }}</a>
+    <a class="btn" href="{% url 'quran_surah_tafsir' meta.id %}">📘 تفسير السورة</a>
+    {% if hifz_url %}<a class="btn" href="{{ hifz_url }}">📅 طريقة حفظ السورة</a>{% endif %}
+  </div>
+  <nav class="tj-chips" aria-label="أقسام الأحكام">{% for g in groups %}<a href="#{{ g.key }}">{{ g.title }} <b>{{ g.count }}</b></a>{% endfor %}</nav>
+
+  <h2 id="summary" style="font-size:1.25rem;">ملخص أحكام التجويد في سورة {{ meta.name }}</h2>
+  <div style="overflow-x:auto;"><table class="tj-sum">
+    <thead><tr><th scope="col">الحكم</th><th scope="col">عدد المواضع</th><th scope="col">أول مثال</th></tr></thead>
+    <tbody>{% for g in groups %}{% for r in g.rows %}<tr><td><a href="#{{ r.key }}">{{ r.name }}</a></td><td class="n">{{ r.count }}</td><td><span class="tj-q" lang="ar">{{ r.examples.0.1 }}</span> <small>(الآية {{ r.examples.0.0 }})</small></td></tr>{% endfor %}{% endfor %}</tbody>
+  </table></div>
+
+  {% for g in groups %}
+  <h2 id="{{ g.key }}" style="font-size:1.25rem;margin-top:26px;">{{ g.title }} في سورة {{ meta.name }}</h2>
+  {% for r in g.rows %}
+  <div class="tj-rule" id="{{ r.key }}">
+    <h3>{{ r.name }} <span class="n">{{ r.count|places }}</span></h3>
+    <p>{{ r.desc }}{% if r.slug %} <a href="/blog/{{ r.slug }}/">شرح الحكم بالتفصيل ←</a>{% endif %}</p>
+    <ol class="tj-ex">{% for a, t in r.examples %}<li><span class="tj-q" lang="ar">{{ t }}</span> <a href="{% url 'quran_ayah' meta.id a %}">الآية {{ a }}</a></li>{% endfor %}</ol>
+    {% if r.more %}<p class="tj-more">وفي السورة {{ r.more|places }} تانيين للحكم ده.</p>{% endif %}
+  </div>
+  {% endfor %}
+  {% endfor %}
+
+  <h2 id="method" style="font-size:1.2rem;margin-top:26px;">إزاي استخرجنا الأحكام؟</h2>
+  <p>مصحف المدينة بيكتب الحكم في الرسم نفسه: النون الساكنة اللي عليها سكون بتتنطق ظاهرة، واللي من غير سكون بتتدغم أو تتخفى، والميم الصغيرة علامة الإقلاب، والتنوين المتتابع علامة الإدغام أو الإخفاء، وعلامة المد فوق الحرف علامة المد الزائد عن حركتين. الصفحة دي بتقرأ العلامات دي من نص المصحف آية آية، فكل مثال مكتوب برسمه زي ما هو في المصحف.</p>
+  <p>الأحكام محسوبة في الوصل داخل الآية الواحدة، وأحكام آخر الآية (العارض للسكون واللين والعوض والقلقلة الكبرى) محسوبة على الوقف. والمد الطبيعي مش في القوايم لأنه في أغلب الكلمات تقريبًا.</p>
+  {% if applied %}<aside class="related-learn" style="margin:18px 0;"><h2 style="font-size:1.1rem;">تطبيق التجويد على سورة {{ meta.name }} بالشرح</h2><ul>{% for u, t in applied %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
+  <p style="margin:18px 0 0;line-height:2.1;">📚 <a href="{% url 'quran_juz' surah_more.juz %}">الجزء {{ surah_more.juz }}</a> · 📄 <a href="{% url 'quran_page' surah_more.page %}">صفحة {{ surah_more.page }} في المصحف</a> · 🎓 <a href="{% url 'tajweed_course' %}">كورس التجويد المجاني بشهادة</a> · 🖨️ <a href="{% url 'tajweed_charts' %}">جداول التجويد للطباعة</a></p>
+  {% if blog %}<aside class="related-learn" style="margin:18px 0;"><h2 style="font-size:1.1rem;">مقالات عن سورة {{ meta.name }}</h2><ul>{% for u, t in blog %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
+  <div class="inline-cta" style="margin-top:22px;">
+    <p><strong>عايز تقرأ سورة {{ meta.name }} بالأحكام دي صح؟</strong> معلمة متقنة تسمع منك وتصحح نطقك حرف حرف. أول حلقة مجانية.</p>
+    <a class="btn btn-primary" href="{% url 'contact' %}?ref=tajweed-surah">احجز حلقة تجريبية مجانية</a>
+    <a class="btn" href="{% url 'tajweed_course' %}">كورس التجويد المجاني</a>
+  </div>
+  <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">نص الآيات: موسوعة القرآن الكريم QuranEnc (رخصة CC BY-SA 4.0).</p>
+  <nav class="tj-nav" aria-label="أحكام التجويد في السور">
+    {% if prev %}<a href="{% url 'quran_surah_tajweed' prev.id %}">→ أحكام التجويد في سورة {{ prev.name }}</a>{% endif %}
+    {% if next %}<a class="nx" href="{% url 'quran_surah_tajweed' next.id %}">أحكام التجويد في سورة {{ next.name }} ←</a>{% endif %}
+  </nav>
+  {% include 'includes/share_bar.html' with title='أحكام التجويد في سورة '|add:meta.name %}
+</div></section>
+{% endblock %}

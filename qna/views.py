@@ -649,7 +649,7 @@ def topic_hub(request, slug, page=1):
         'page_links': [(n, hub_url(category, n)) for n in range(1, pages + 1)],
         'prev_url': hub_url(category, page - 1) if page > 1 else None,
         'next_url': hub_url(category, page + 1) if page < pages else None,
-        'ad_breaks': (3, 11, 19),
+        'ad_breaks': (4, 14),
         'first_number': (page - 1) * PER_PAGE + 1,
         'last_number': min(page * PER_PAGE, total),
         'total': total,

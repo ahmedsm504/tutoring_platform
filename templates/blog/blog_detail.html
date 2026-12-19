@@ -263,8 +263,6 @@
 
       {% if not en %}{% include 'includes/push_card.html' with push_title="يوصلك كل مقال جديد أول ما ينزل" %}{% endif %}
 
-      {% if shows_ads %}{% include "includes/ad_unit.html" %}{% endif %}
-
       <div class="share">
         <strong>{% if en %}Share:{% else %}شارك المقال:{% endif %}</strong>
         <a href="https://wa.me/?text={{ post.title|urlencode }}%20{{ canonical_url|urlencode }}" target="_blank" rel="noopener">{% if en %}WhatsApp{% else %}واتساب{% endif %}</a>

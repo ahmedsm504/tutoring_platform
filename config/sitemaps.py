@@ -409,9 +409,11 @@ class AyahSitemap(Sitemap):
     def items(self):
         from learning.ayah import all_urls
         from learning.adhkar import SLUG_ORDER
+        from learning.seo_focus import keep
+        # صفحات الآيات اللي عمرها ما ظهرت في البحث برا السايت ماب (learning/seo_focus.py)
         return (['/quran/search/'] + [f'/adhkar/{s}/' for s in SLUG_ORDER] + [f'/kids/nawawi/{n}/' for n in range(1, 43)]
                 + [f'/quran/{n}/tafsir/' for n in range(1, 115)] + [f'/quran/juz/{j}/' for j in range(1, 31)]
-                + all_urls())
+                + keep(all_urls()))
 
     def location(self, obj):
         return obj
@@ -435,8 +437,9 @@ class EnQuranSitemap(Sitemap):
     changefreq = 'yearly'
 
     def items(self):
+        from learning.seo_focus import keep
         from learning.views_en_quran import all_urls
-        return all_urls()
+        return keep(all_urls())
 
     def location(self, obj):
         return obj
@@ -454,10 +457,28 @@ class MushafPagesSitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return ['/quran/page/'] + [f'/quran/page/{p}/' for p in range(1, 605)]
+        from learning.seo_focus import keep
+        return ['/quran/page/'] + keep([f'/quran/page/{p}/' for p in range(1, 605)])
 
     def location(self, obj):
         return obj
+
+
+class QuranTajweedSitemap(Sitemap):
+    """«أحكام التجويد في سورة X» (/quran/N/tajweed/) والفهرس؛ السور اللي ليها مقال بنفس العنوان برا (noindex)"""
+    protocol = 'https'
+    changefreq = 'monthly'
+
+    def items(self):
+        from learning.tajweed import dedicated_articles
+        skip = dedicated_articles()
+        return ['/quran/tajweed/'] + [f'/quran/{n}/tajweed/' for n in range(1, 115) if n not in skip]
+
+    def location(self, obj):
+        return obj
+
+    def priority(self, obj):
+        return 0.8 if obj == '/quran/tajweed/' else 0.7
 
 
 class QuranTopicsSitemap(Sitemap):

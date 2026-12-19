@@ -106,6 +106,7 @@ AUTO_AD_PAGES = frozenset('''
     quran_certificate quran_ayah quran_juz_index quran_tafsir_index quran_topics quran_pages quran_page
     quran_search quran_review kids_nawawi kids_nawawi_hadith adhkar_index
     adhkar_tasbeeh surah_hifz_index course_final c_final ramadan_competition
+    quran_surah_tajweed tajweed_index word_guide link_to_us
 '''.split())
 
 

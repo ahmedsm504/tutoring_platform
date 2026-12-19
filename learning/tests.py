@@ -1391,3 +1391,138 @@ class AyahTopicLinksTests(TestCase):
         self.assertContains(self.client.get('/quran/39/53/'), 'href="/quran/topics/hope/"')
         self.assertContains(self.client.get('/en/quran/39/53/'), 'href="/en/quran/topics/hope/"')
         self.assertNotContains(self.client.get('/quran/1/1/'), '/quran/topics/hope/')
+
+
+def _bare(items):
+    """[(آية، كلمة)] من غير تشكيل ولا علامات ضبط: ترتيب الحركات في نص المصحف مش لازم يطابق اللي بنكتبه هنا"""
+    import re as _re
+    import unicodedata
+    strip = lambda w: _re.sub('[\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u08f0-\u08ff]', '', unicodedata.normalize('NFD', w))
+    return [(a, strip(w)) for a, w in items]
+
+
+class TajweedEngineTests(TestCase):
+    """استخراج أحكام التجويد من رسم المصحف (learning/tajweed.py)"""
+
+    def test_fatiha(self):
+        from . import tajweed
+        found, odd = tajweed.surah_rules(1)
+        self.assertEqual(odd, [])
+        self.assertEqual(_bare(found['izhar']), _bare([(7, 'أَنۡعَمۡتَ')]))
+        self.assertEqual(len(found['izhar_shafawi']), 4)
+        self.assertEqual(_bare(found['lazim_muthaqqal']), _bare([(7, 'ٱلضَّآلِّينَ')]))
+        self.assertEqual(len(found['arid']), 7)
+        self.assertEqual(len(found['lam_shamsiya']), 8)   # ومنها «الذين»
+        self.assertIn(_bare([(7, 'ٱلَّذِينَ')])[0], _bare(found['lam_shamsiya']))
+        self.assertEqual(len(found['lam_qamariya']), 4)
+        self.assertNotIn('ghunna', found)
+        self.assertNotIn('qalqala_sughra', found)
+
+    def test_qadr(self):
+        from . import tajweed
+        found, _ = tajweed.surah_rules(97)
+        self.assertEqual(_bare(found['idgham_ghunna']), _bare([(3, 'خَيۡرࣱ مِّنۡ')]))
+        self.assertEqual(_bare(found['idgham_shafawi']), _bare([(4, 'رَبِّهِم مِّن')]))
+        self.assertIn(_bare([(1, 'أَنزَلۡنَٰهُ')])[0], _bare(found['ikhfa']))
+        self.assertEqual(_bare(found['muttasil']), _bare([(4, 'ٱلۡمَلَـٰٓئِكَةُ')]))
+        self.assertEqual(len(found['munfasil']), 2)
+
+    def test_whole_quran_reads_cleanly(self):
+        from . import tajweed
+        odd = [o for n in range(1, 115) for o in tajweed.surah_rules(n)[1]]
+        self.assertEqual(odd, [])
+        sakt = [(n, a) for n in range(1, 115) for a, _ in tajweed.surah_rules(n)[0].get('sakt', [])]
+        self.assertEqual(sakt, [(18, 1), (36, 52), (69, 28), (75, 27), (83, 14)])
+        for n in range(1, 115):   # لفظ الجلالة مش لام شمسية
+            for key in ('lam_shamsiya', 'lam_qamariya'):
+                for a, w in tajweed.surah_rules(n)[0].get(key, []):
+                    self.assertNotIn('ٱللَّه', w, (n, a))
+
+    def test_places_wording(self):
+        from .tajweed import places
+        self.assertEqual([places(n) for n in (1, 2, 3, 10, 11, 25)],
+                         ['موضع واحد', 'موضعين', '3 مواضع', '10 مواضع', '11 موضع', '25 موضع'])
+
+
+class TajweedPagesTests(TestCase):
+    """«أحكام التجويد في سورة X» والفهرس"""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_surah_page(self):
+        import re
+        r = self.client.get('/quran/1/tajweed/')
+        self.assertContains(r, '<h1>أحكام التجويد في سورة الفاتحة</h1>', html=False)
+        from . import tajweed
+        self.assertContains(r, tajweed.surah_rules(1)[0]['izhar'][0][1])
+        self.assertContains(r, 'href="/quran/1/7/"')
+        self.assertContains(r, 'href="/blog/noon-sakinah-tanween-rules/"')
+        self.assertContains(r, '<meta name="robots" content="index, follow')
+        html = r.content.decode()
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+        self.assertLessEqual(len(desc), 160)
+        self.assertIn('"@type":"BreadcrumbList"', html)
+        self.assertIn('href="/quran/2/tajweed/"', html)
+        self.assertEqual(self.client.get('/quran/115/tajweed/').status_code, 404)
+
+    def test_dedicated_article_wins(self):
+        from django.contrib.auth import get_user_model
+        from blog.models import Post
+        u = get_user_model().objects.create_user('tj', 'tj@example.com', 'x')
+        Post.objects.create(title='أحكام التجويد في سورة الملك: أمثلة من السورة', slug='tajweed-mulk-test', author=u,
+                            content='كلام', status='published')
+        r = self.client.get('/quran/67/tajweed/')
+        self.assertContains(r, '<meta name="robots" content="noindex, follow">')
+        self.assertContains(r, 'href="/blog/tajweed-mulk-test/"')
+        sm = self.client.get('/sitemap-quran-tajweed.xml').content.decode()
+        self.assertNotIn('/quran/67/tajweed/', sm)
+        self.assertIn('/quran/66/tajweed/', sm)
+        self.assertIn('/quran/tajweed/', sm)
+        self.assertContains(self.client.get('/quran/66/tajweed/'), '<meta name="robots" content="index, follow')
+
+    def test_index_and_links(self):
+        r = self.client.get('/quran/tajweed/')
+        self.assertEqual(r.content.decode().count('أحكام التجويد في سورة '), 114)
+        self.assertContains(r, 'href="/quran/114/tajweed/"')
+        self.assertContains(self.client.get('/quran/36/'), 'href="/quran/36/tajweed/"')
+        self.assertContains(self.client.get('/free-tools/'), '/quran/tajweed/')
+
+
+class SeoFocusTests(TestCase):
+    """صفحات الآيات والمصحف اللي عمرها ما ظهرت في جوجل: noindex وبرا السايت ماب (learning/seo_focus.py)"""
+
+    def setUp(self):
+        from . import seo_focus
+        seo_focus.reset()
+        self.addCleanup(seo_focus.reset)
+
+    def _visible(self, paths):
+        from core.models import GscVisiblePath
+        filler = [f'/blog/p{i}/' for i in range(200)]
+        GscVisiblePath.objects.bulk_create([GscVisiblePath(path=p, impressions=1) for p in filler + paths])
+
+    def test_no_data_keeps_everything_open(self):
+        from config.sitemaps import AyahSitemap, MushafPagesSitemap
+        self.assertContains(self.client.get('/quran/2/7/'), '<meta name="robots" content="index, follow')
+        self.assertEqual(len(MushafPagesSitemap().items()), 605)
+        self.assertIn('/quran/2/7/', AyahSitemap().items())
+
+    def test_focus_on_pages_people_find(self):
+        from config.sitemaps import AyahSitemap, EnQuranSitemap, MushafPagesSitemap
+        self._visible(['/quran/3/5/', '/en/quran/4/1/', '/quran/page/42/'])
+        self.assertContains(self.client.get('/quran/2/7/'), '<meta name="robots" content="noindex, follow">')
+        for path in ('/quran/2/255/', '/quran/3/5/', '/quran/4/1/', '/quran/page/42/'):
+            self.assertContains(self.client.get(path), '<meta name="robots" content="index, follow', msg_prefix=path)
+        self.assertContains(self.client.get('/quran/page/43/'), '<meta name="robots" content="noindex, follow">')
+        self.assertContains(self.client.get('/en/quran/2/7/'), 'noindex, follow')
+        ar = AyahSitemap().items()
+        self.assertNotIn('/quran/2/7/', ar)
+        for u in ('/quran/2/255/', '/quran/3/5/', '/quran/4/1/', '/quran/18/tafsir/', '/adhkar/morning/'):
+            self.assertIn(u, ar)
+        en = EnQuranSitemap().items()
+        self.assertNotIn('/en/quran/2/7/', en)
+        self.assertIn('/en/quran/3/5/', en)
+        self.assertIn('/en/quran/2/', en)
+        self.assertEqual(MushafPagesSitemap().items(), ['/quran/page/', '/quran/page/42/'])

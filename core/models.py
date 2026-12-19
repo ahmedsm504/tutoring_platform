@@ -1097,6 +1097,23 @@ class GscPagePerformance(models.Model):
         return self.url
 
 
+class GscVisiblePath(models.Model):
+    """كل صفحة ظهرت في نتائج جوجل آخر 6 شهور، بُعد الصفحة لوحده (من غير الكلمات، فالظهور من كلمات البحث
+    النادرة اللي جوجل بيخفيها محسوب). learning/seo_focus.py بيستخدمها: آلاف صفحات الآيات والمصحف اللي
+    عمرها ما ظهرت في البحث بتبقى noindex وبرا السايت ماب، عشان جوجل يركز على المقالات والإجابات."""
+    path = models.CharField(max_length=500, unique=True)
+    impressions = models.PositiveIntegerField('مرات الظهور', default=0)
+    clicks = models.PositiveIntegerField('النقرات', default=0)
+    updated_at = models.DateTimeField('آخر تحديث', default=timezone.now)
+
+    class Meta:
+        verbose_name = 'صفحة ظهرت في جوجل'
+        verbose_name_plural = 'الصفحات اللي ظهرت في جوجل (آخر 6 شهور)'
+
+    def __str__(self):
+        return self.path
+
+
 class GscPageSnapshot(models.Model):
     """لقطة أسبوعية من أداء كل صفحة (آخر 28 يوم وقتها)، عشان نقارن قبل وبعد أي تعديل:
     GscPagePerformance بيتكتب من جديد كل يوم، فده التاريخ."""

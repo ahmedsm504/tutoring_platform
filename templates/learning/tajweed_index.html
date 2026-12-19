@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load content_tags %}
+{% block title %}أحكام التجويد في سور القرآن: استخراج الأحكام من كل سورة بالأمثلة | العجمي{% endblock %}
+{% block meta_description %}استخراج أحكام التجويد من سور القرآن الـ114 برواية حفص: النون الساكنة والتنوين والميم الساكنة والمدود والقلقلة، بأمثلة من كل سورة ورقم الآية.{% endblock %}
+{% block meta_keywords %}استخراج أحكام التجويد, أحكام التجويد في سورة, استخراج أحكام النون الساكنة من سورة, أمثلة أحكام التجويد من القرآن, أحكام التجويد بالأمثلة{% endblock %}
+{% block og_title %}أحكام التجويد في سور القرآن بالأمثلة{% endblock %}
+{% block canonical_url %}{{ SITE_URL }}{% url 'tajweed_index' %}{% endblock %}
+{% block extra_ldjson %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":"{{ SITE_URL }}{% url 'quran_index' %}"},{"@type":"ListItem","position":3,"name":"أحكام التجويد في السور","item":"{{ SITE_URL }}{% url 'tajweed_index' %}"}]}</script>
+{% endblock %}
+{% block extra_css %}
+<style>
+.ti-search{width:100%;max-width:420px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;margin:0 0 14px;background:var(--surface);color:var(--ink)}
+.ti-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.ti-table th,.ti-table td{border:1px solid var(--line);padding:8px 10px;text-align:start}
+.ti-table th{background:var(--surface);position:sticky;top:0}
+.ti-table td.n{text-align:center}
+.ti-table a{font-weight:600}
+.ti-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.ti-rules li{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px}
+.ti-rules b{display:block;margin-bottom:4px}
+</style>
+{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container">
+  <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">أحكام التجويد في السور</li></ol>
+  <h1>أحكام التجويد في سور القرآن بالأمثلة</h1>
+  <p>اختار أي سورة تلاقي أحكام التجويد اللي فيها مستخرجة كلها من نص المصحف برواية حفص عن عاصم: كل حكم وعدد مواضعه وأمثلته برقم الآية. مفيدة لواجب «استخرج من السورة» ولمراجعة التلاوة.</p>
+</div></header>
+<section class="section"><div class="container" style="max-width:960px;">
+  <h2 style="font-size:1.2rem;">الأحكام اللي بنستخرجها</h2>
+  <ul class="ti-rules">{% for title, items in rule_groups %}<li><b>{{ title }}</b>{% for name, slug in items %}{% if slug %}<a href="/blog/{{ slug }}/">{{ name }}</a>{% else %}{{ name }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul>
+
+  <h2 style="font-size:1.2rem;">اختار السورة</h2>
+  <input class="ti-search" type="search" placeholder="اكتب اسم السورة أو رقمها" aria-label="ابحث عن سورة" oninput="var q=this.value.trim();document.querySelectorAll('.ti-table tbody tr').forEach(function(r){r.hidden=q&&r.dataset.k.indexOf(q)<0})">
+  <div style="overflow-x:auto;"><table class="ti-table">
+    <thead><tr><th scope="col">#</th><th scope="col">السورة</th><th scope="col">النون الساكنة والتنوين</th><th scope="col">الميم الساكنة</th><th scope="col">المدود</th><th scope="col">القلقلة</th></tr></thead>
+    <tbody>{% for r in rows %}<tr data-k="{{ r.id }} {{ r.name }}"><td class="n">{{ r.id }}</td><td><a href="{% url 'quran_surah_tajweed' r.id %}">أحكام التجويد في سورة {{ r.name }}</a> <small style="color:var(--muted)">({{ r.ayat|ayat_n }})</small></td><td class="n">{{ r.noon }}</td><td class="n">{{ r.meem }}</td><td class="n">{{ r.madd }}</td><td class="n">{{ r.qalqala }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:.9rem;margin-top:12px;">الأعداد محسوبة في الوصل داخل الآية، وأحكام آخر الآية على الوقف، والمد الطبيعي مش محسوب. نص الآيات: موسوعة القرآن الكريم QuranEnc (رخصة CC BY-SA 4.0).</p>
+  <div class="inline-cta" style="margin-top:22px;">
+    <p><strong>الأحكام بتتعلم بالسماع والتصحيح.</strong> معلمة متقنة تسمع تلاوتك وتصحح كل حكم في مكانه. أول حلقة مجانية.</p>
+    <a class="btn btn-primary" href="{% url 'contact' %}?ref=tajweed-index">احجز حلقة تجريبية مجانية</a>
+    <a class="btn" href="{% url 'tajweed_course' %}">كورس التجويد المجاني</a>
+  </div>
+</div></section>
+{% endblock %}
