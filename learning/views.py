@@ -17,7 +17,7 @@ from chat.views import student_login_required
 from core.models import Student, Teacher
 from core.views import teacher_login_required
 
-from . import quran, services
+from . import quran, seo_focus, services
 from .models import Homework, StudentActivity, Submission
 
 
@@ -462,6 +462,7 @@ def quran_ayah(request, n, a):
     return render(request, 'learning/quran_ayah.html', _player_ctx({
         'word_guides': for_verse(n, a),
         'ay': info, 'meta': info['meta'], 'tafsir_source': ayah.tafsir_source(), 'ALT_URL': f'/en/quran/{n}/{a}/',
+        'focus_noindex': not seo_focus.ayah_indexed(n, a),
         'where': quran.where_label(n, a), 'question_text': _clip_words(info['plain'], 14),
         'cited': ayah.articles_for(n, a),
         'ayah_topics': topics_for(n, a),
@@ -489,6 +490,39 @@ def quran_surah_tafsir(request, n):
     })
 
 
+def tajweed_index(request):
+    """«أحكام التجويد في سور القرآن»: كل سورة وعدد أحكامها، وكل سورة ليها صفحة استخراج"""
+    from . import tajweed
+    rows = []
+    for m in quran.index():
+        c = tajweed.counts(m['id'])
+        rows.append({'id': m['id'], 'name': m['name'], 'ayat': m['count'], 'noon': c.get('noon', 0),
+                     'meem': c.get('meem', 0), 'madd': c.get('madd', 0), 'qalqala': c.get('qalqala', 0)})
+    rule_groups = [(title, [(name, slug) for _, grp, name, _, slug in tajweed.RULES if grp == key])
+                   for key, title in tajweed.GROUP_NAMES]
+    return render(request, 'learning/tajweed_index.html', {'rows': rows, 'rule_groups': rule_groups})
+
+
+def quran_surah_tajweed(request, n):
+    """استخراج أحكام التجويد من السورة كلها (learning/tajweed.py) بأمثلتها وأرقام آياتها"""
+    from . import tajweed
+    if not 1 <= n <= 114:
+        raise Http404
+    idx = quran.index()
+    meta = idx[n - 1]
+    lead, desc = tajweed.page_text(n)
+    groups = tajweed.summary(n)
+    arts = quran.surah_articles(n, limit=12)
+    applied = [(u, t) for u, t in arts if 'تجويد' in t][:3]
+    return render(request, 'learning/quran_tajweed.html', {
+        'meta': meta, 'groups': groups, 'lead': lead, 'desc': desc, 'total': sum(g['count'] for g in groups),
+        'dedicated': tajweed.dedicated_articles().get(n), 'applied': applied,
+        'blog': [(u, t) for u, t in arts if 'تجويد' not in t][:4],
+        'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
+        'hifz_url': _hifz_url(n), 'surah_more': _surah_more(n),
+    })
+
+
 def quran_page(request, p):
     """صفحة من صفحات مصحف المدينة (1–604) مكتوبة، ومع كل آية تفسيرها"""
     from . import ayah, mushaf
@@ -498,7 +532,7 @@ def quran_page(request, p):
     segs = [dict(g, rows=[(a, t, ayah.tafsir(g['s'], a)) for a, t in g['verses']]) for g in d['segs']]
     return render(request, 'learning/quran_page.html', {
         'd': d, 'segs': segs, 'total': mushaf.TOTAL_PAGES, 'tafsir_source': ayah.tafsir_source(),
-        'share_title': f'صفحة {p} من المصحف الشريف مكتوبة',
+        'share_title': f'صفحة {p} من المصحف الشريف مكتوبة', 'focus_noindex': not seo_focus.page_indexed(p),
         'prev': p - 1 if p > 1 else None, 'next': p + 1 if p < mushaf.TOTAL_PAGES else None})
 
 

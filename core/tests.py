@@ -1781,6 +1781,43 @@ class BookingAndPricingTests(TestCase):
         self.assertEqual(top.impressions, 600)
         self.assertIn('تحفيظ (500)', top.top_queries)
 
+    def test_gsc_visible_pages_sync(self):
+        from core import gsc
+        from core.models import GscVisiblePath
+        GscVisiblePath.objects.create(path='/old/', impressions=3)
+        rows = {'rows': [
+            {'keys': ['https://alagme.com/quran/2/255/'], 'clicks': 4, 'impressions': 90},
+            {'keys': ['https://alagme.com/quran/2/255/#tafsir'], 'clicks': 1, 'impressions': 10},
+            {'keys': ['https://alagme.com/blog/a/?utm=x'], 'clicks': 0, 'impressions': 5},
+        ]}
+
+        class R:
+            def __init__(self, d):
+                self.d = d
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return self.d
+
+        class S:
+            def __init__(self, d):
+                self.d, self.sent = d, []
+
+            def post(self, url, json=None, timeout=None):
+                self.sent.append(json)
+                return R(self.d)
+
+        sess = S(rows)
+        self.assertEqual(gsc.sync_visible(sess), 2)
+        self.assertEqual(sess.sent[0]['dimensions'], ['page'])
+        self.assertEqual(GscVisiblePath.objects.get(path='/quran/2/255/').impressions, 100)
+        self.assertTrue(GscVisiblePath.objects.filter(path='/blog/a/').exists())
+        self.assertFalse(GscVisiblePath.objects.filter(path='/old/').exists())
+        self.assertEqual(gsc.sync_visible(S({'rows': []})), 0)   # رد فاضي: منمسحش اللي عندنا
+        self.assertEqual(GscVisiblePath.objects.count(), 2)
+
     def test_article_cta_matches_topic(self):
         from types import SimpleNamespace
         from blog.cta import topic_for
@@ -2395,10 +2432,18 @@ class AdUnitTests(TestCase):
         out = str(in_article_ad(with_cta))
         self.assertLess(out.index('<h2>t1'), out.index(slot))  # مش لازق في دعوة الحجز اللي قبل t1
         self.assertEqual(str(in_article_ad('<h2>a</h2><p>b</p>')), '<h2>a</h2><p>b</p>')
+        # أقل إعلانات: وحدة واحدة حتى في المقال اللي فيه عناوين كتير، واتنين بس في المقال الطويل جدًا
         long = ''.join(f'<h2>t{i}</h2><p>{"x" * 50}</p>' for i in range(12))
         out = str(in_article_ad(long))
-        self.assertEqual(out.count(slot), 2)
+        self.assertEqual(out.count(slot), 1)
         self.assertLess(out.index(slot), out.index('<h2>t1'))
+        words = lambda n: ' '.join(['كلمة'] * n)
+        mid = ''.join(f'<h2>t{i}</h2><p>{words(150)}</p>' for i in range(12))   # 1800 كلمة
+        self.assertEqual(str(in_article_ad(mid)).count(slot), 1)
+        big = ''.join(f'<h2>t{i}</h2><p>{words(200)}</p>' for i in range(12))   # 2400 كلمة
+        out = str(in_article_ad(big))
+        self.assertEqual(out.count(slot), 2)
+        self.assertLess(out.index('<h2>t2'), out.index(slot))
         self.assertLess(out.index('<h2>t7'), out.rindex(slot))
 
     def test_inline_ads_keep_nested_blocks_intact(self):
@@ -2416,9 +2461,29 @@ class AdUnitTests(TestCase):
                     self.assertEqual(out.count('data-ad-slot="5825621754"'), 1)
 
     def test_display_ad_uses_column_width(self):
-        html = self.client.get('/blog/').content.decode()
+        html = self.client.get(reverse('qna:topic_hub', args=['hifz'])).content.decode()
         self.assertIn('data-ad-slot="5055786369"', html)
         self.assertIn('data-full-width-responsive="false"', html)
+
+    def test_post_list_has_one_unit_only(self):
+        u = get_user_model().objects.create_user('f2', 'f2@example.com', 'x')
+        for i in range(12):
+            Post.objects.create(title=f'مقال {i}', slug=f'list-{i}', author=u, content='كلام ' * 400, status='published')
+        html = self.client.get('/blog/').content.decode()
+        self.assertEqual(html.count('data-ad-slot="6177296341"'), 1)
+        self.assertNotIn('data-ad-slot="5055786369"', html)
+
+    def test_article_has_no_extra_display_unit_after_text(self):
+        u = get_user_model().objects.create_user('f3', 'f3@example.com', 'x')
+        Post.objects.create(title='مقال طويل', slug='one-ad-post', author=u, status='published',
+                            content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 50}\n\n' for i in range(6)))
+        html = self.client.get('/blog/one-ad-post/').content.decode()
+        self.assertEqual(html.count('data-ad-slot="5825621754"'), 1)   # 1500 كلمة: وحدة واحدة جوه المقال
+        self.assertNotIn('data-ad-slot="5055786369"', html)
+
+    def test_public_pages_without_ads_before_now_have_them(self):
+        for path in ('/quran/tajweed/', '/quran/1/tajweed/', '/link-to-us/', '/en/link-to-us/'):
+            self.assertContains(self.client.get(path), 'adsbygoogle.js', count=1, msg_prefix=path)
 
     def test_no_ads_on_booking_page(self):
         self.assertNotIn('data-ad-slot', self.client.get('/contact/').content.decode())
@@ -2562,8 +2627,8 @@ class AdsensePublisherTests(TestCase):
         question = _question_with_answer(long_text)
         html = self.client.get(question.get_absolute_url()).content.decode()
         slot = 'data-ad-slot="2968451133"'
-        self.assertEqual(html.count(slot), 2)
-        self.assertEqual(html.count('class="answer-continued"'), 2)
+        self.assertEqual(html.count(slot), 1)   # وحدة واحدة في نص الإجابة مهما طالت
+        self.assertEqual(html.count('class="answer-continued"'), 1)
         self.assertLess(html.index('id="official-answer"'), html.index(slot))
         self.assertLess(html.index(slot), html.index('id="answers-section"'))
         self.assertEqual(html.count('data-ad-slot="8338579341"'), 1)
@@ -2578,7 +2643,7 @@ class AdsensePublisherTests(TestCase):
         html = self.client.get(reverse('qna:topic_hub', args=['hifz'])).content.decode()
         slot = 'data-ad-slot="2968451133"'
         parts = html.split(slot)
-        self.assertEqual([part.count('</article>') for part in parts], [3, 8, 8, 6])
+        self.assertEqual([part.count('</article>') for part in parts], [4, 10, 11])
         self.assertTrue(all('<article class="answer official"' in part for part in parts))
 
     def test_loader_uses_current_publisher_and_article_slot(self):

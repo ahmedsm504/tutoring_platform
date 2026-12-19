@@ -4,7 +4,7 @@
 {% block meta_description %}{{ desc }}{% endblock %}
 {% block meta_keywords %}Surah {{ s.en }} {{ s.id }}:{{ a }}, Quran {{ s.id }}:{{ a }}, Surah {{ s.en }} verse {{ a }} meaning{% if special %}, {{ special }}, {{ special }} meaning{% endif %}{% endblock %}
 {% block og_title %}{% if special %}{{ special }}: {% endif %}Quran {{ s.id }}:{{ a }} in English{% endblock %}
-{% block robots %}{% if not tr %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block robots %}{% if not tr or focus_noindex %}noindex, follow{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'en_quran_ayah' s.id a %}{% endblock %}
 {% block extra_meta %}<link rel="preload" href="{% static 'fonts/amiri-quran-arabic-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'css/quran-player.css' %}">

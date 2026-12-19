@@ -275,6 +275,40 @@ def sync_performance(s, days=28, write=None):
     return len(pages)
 
 
+def sync_visible(s, days=180, write=None):
+    """كل صفحة ظهرت في جوجل آخر 6 شهور (بُعد الصفحة بس) -> GscVisiblePath.
+    لو السحب رجع فاضي منمسحش القديم: فاضي معناه مشكلة في السحب مش إن مفيش ظهور."""
+    from collections import defaultdict
+    from urllib.parse import urlsplit
+    from core.models import GscVisiblePath
+    start, end = performance_period(days)
+    url = f'https://www.googleapis.com/webmasters/v3/sites/{quote(SITE, safe="")}/searchAnalytics/query'
+    totals, start_row = defaultdict(lambda: [0, 0]), 0
+    while True:
+        r = s.post(url, json={'startDate': str(start), 'endDate': str(end), 'dimensions': ['page'],
+                              'rowLimit': 25000, 'startRow': start_row}, timeout=60)
+        r.raise_for_status()
+        batch = r.json().get('rows', [])
+        for row in batch:
+            path = (urlsplit(page_key(row['keys'][0])).path or '/')[:500]
+            totals[path][0] += int(row.get('impressions', 0))
+            totals[path][1] += int(row.get('clicks', 0))
+        if len(batch) < 25000 or start_row > 200000:
+            break
+        start_row += 25000
+    if not totals:
+        return 0
+    now = timezone.now()
+    GscVisiblePath.objects.bulk_create(
+        [GscVisiblePath(path=p, impressions=i, clicks=c, updated_at=now) for p, (i, c) in totals.items()],
+        batch_size=1000, update_conflicts=True, unique_fields=['path'],
+        update_fields=['impressions', 'clicks', 'updated_at'])
+    GscVisiblePath.objects.filter(updated_at__lt=now).delete()
+    if write:
+        write(f'GSC: {len(totals)} صفحة ظهرت في جوجل آخر {days} يوم')
+    return len(totals)
+
+
 def run(limit=None, submit=True, report=True, stdout=None):
     from core.models import GscUrlStatus
     write = (stdout.write if stdout else logger.info)
@@ -283,6 +317,10 @@ def run(limit=None, submit=True, report=True, stdout=None):
     if submit:
         submit_all(s)
         write('GSC: السايت ماب اتبعت لجوجل')
+    try:
+        sync_visible(s, write=write)
+    except Exception as e:
+        write(f'GSC: سحب الصفحات اللي ظهرت في البحث فشل: {e}')
     try:
         sync_performance(s, write=write)
     except Exception as e:  # الأداء معلومة إضافية؛ متوقفش الفحص لو فشل

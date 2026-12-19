@@ -8,7 +8,7 @@ from django.shortcuts import render
 
 from core.en_content import SURAH_EN
 
-from . import ayah, mushaf, quran
+from . import ayah, mushaf, quran, seo_focus
 from .topics import topics_for, topics_for_surah, BY_SLUG
 
 NAMES_EN = {
@@ -75,7 +75,7 @@ def en_ayah(request, n, a):
         'juz': ayah.juz_of(n, a), 'page': ayah.page_of(n, a),
         'prev': pv and {'s': pv[0], 'a': pv[1], 'en': SURAH_EN[pv[0] - 1][0]},
         'next': nx and {'s': nx[0], 'a': nx[1], 'en': SURAH_EN[nx[0] - 1][0]},
-        'ALT_URL': f'/quran/{n}/{a}/',
+        'ALT_URL': f'/quran/{n}/{a}/', 'focus_noindex': not seo_focus.ayah_indexed(n, a),
         'ayah_topics': topics_for(n, a),
         'where': quran.where_label(n, a, lang='en'), 'question_text': _clip_words(tr, 30),
     })

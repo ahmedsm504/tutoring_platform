@@ -771,6 +771,15 @@ main ins.adsbygoogle,
 .ad-slot:has(> ins[data-adsbygoogle-status]) { min-height: 100px; }
 .ad-multiplex:has(> ins[data-adsbygoogle-status]) { min-height: 250px; }
 :is(.ad-slot, .ad-feed):has(> ins[data-ad-status="unfilled"]) { display: none; }
+/* Google's in-page auto ads get the same quiet band and label as our own slots. */
+main .google-auto-placed:has(> ins[data-ad-status="filled"]) {
+  margin-block: clamp(20px, 4vw, 32px); padding-block: 14px 18px; background: #eef1f7; border-block: 1px solid #d4dbea;
+}
+main .google-auto-placed:has(> ins[data-ad-status="filled"])::before {
+  content: "إعلانات"; display: block; margin: 0 0 12px; text-align: center; color: #53617a; font: 600 .82rem/1.5 var(--font-body);
+}
+main:lang(en) .google-auto-placed:has(> ins[data-ad-status="filled"])::before { content: "Advertisements"; }
+main:lang(fr) .google-auto-placed:has(> ins[data-ad-status="filled"])::before { content: "Annonces"; }
 .fab-wa.over-ad, .push-ask.over-ad, .nav-locked .push-ask { visibility: hidden; }
 /* Keep reading controls below the header. On short screens leave room for the text. */
 .site-header ~ main :is(.qp-bar, .dk-bar) { top: calc(var(--site-header-height, 77px) + var(--ad-top, 0px)); }

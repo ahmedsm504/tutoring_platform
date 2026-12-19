@@ -21,6 +21,8 @@ TOOLS = {
              promo='🎓 جديد: كورس تجويد مجاني في 30 يوم وشهادة باسمك. ابدأ الدرس الأول'),
         dict(key='surah_hifz', url='surah_hifz_index', emoji='📅', title='طريقة حفظ كل سورة', group='hifz', badge='جديد',
              desc='خطة حفظ لكل سورة مقسمة بالآيات على أيام، ومتشابهاتها مع سور تانية، وتسميع كل مقطع بصوتك.'),
+        dict(key='tajweed_surah', url='tajweed_index', emoji='🔍', title='استخراج أحكام التجويد من أي سورة', group='learn', badge='جديد',
+             desc='اختار السورة تلاقي كل أحكام التجويد اللي فيها: النون والميم الساكنة والمدود والقلقلة، بأمثلتها ورقم الآية.'),
         dict(key='tajweed_charts', url='tajweed_charts', emoji='🖨️', title='جداول التجويد للطباعة PDF', group='learn', badge='جديد',
              desc='3 جداول جاهزة للطباعة والمشاركة: المدود وعدد حركاتها، والنون الساكنة والتنوين، والميم الساكنة والقلقلة.'),
         dict(key='courses', url='courses_index', emoji='📚', title='كورسات مجانية بشهادة', group='learn', badge='جديد',

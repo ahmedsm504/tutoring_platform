@@ -17,7 +17,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 # أقسام السايت ماب اللي صفحاتها من الكود ومالهاش lastmod (صغيرة: كام مية صفحة)
-SECTIONS = ('static', 'countries', 'courses', 'kids', 'quran-topics', 'quran-tools', 'jobs')
+SECTIONS = ('static', 'countries', 'courses', 'kids', 'quran-topics', 'quran-tajweed', 'quran-tools', 'jobs')
 # صفحة محتواها بيتغير كل يوم (عدّاد رمضان، تحدي اليوم) مانبلّغش بيها أكتر من مرة كل كام يوم
 MIN_GAP = timedelta(days=3)
 DAILY = timedelta(hours=24)
