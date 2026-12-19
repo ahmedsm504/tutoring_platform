@@ -18,22 +18,33 @@ class OldVideoSlugRedirectTests(TestCase):
 
 
 class PromoShortsDec2026Tests(TestCase):
-    """الـ10 فيديوهات القصيرة (19 ديسمبر 2026): كل واحد ليه صفحة بعنوان مختلف وفي خريطة الفيديوهات"""
+    """الفيديوهات القصيرة (19 ديسمبر 2026): كل واحد ليه صفحة بموضوعه وزرار للصفحة اللي بيشرحها"""
 
     IDS = ['oHt-6FbMxng', 'cJcEf4FaZXE', 'ih2npFvmznU', 'rnFUwzE0pfw', 'ynNcFhkVSpQ',
            'FWmrtbhjcwk', 'xchV1Ljwo1g', 'Y1ye_YTAZ98', 'tkdyr3oxf0s', 'x8zWWce9uzg']
 
     def test_shorts_have_their_own_pages(self):
         from videos.models import Video
-        vids = list(Video.objects.filter(youtube_id__in=self.IDS))
-        self.assertEqual(len(vids), 10)
-        self.assertEqual(len({v.title for v in vids}), 10)
-        self.assertTrue(all(v.is_short and v.is_published and v.related_post_id for v in vids))
-        r = self.client.get('/videos/quran-learning-journey-short-1/')
+        live = list(Video.objects.filter(youtube_id__in=self.IDS, is_published=True))
+        self.assertEqual(len(live), 9)   # rnFUwzE0pfw نسخة مكررة من فيديو رمضان
+        self.assertEqual(len({v.title for v in live}), 9)
+        self.assertTrue(all(v.is_short and v.page_url and v.transcript and v.related_post_id for v in live))
+        r = self.client.get('/videos/kids-daily-adhkar-page/')
         self.assertContains(r, 'oHt-6FbMxng')
         self.assertContains(r, '"@type":"VideoObject"')
-        self.assertContains(r, '/blog/free-trial-quran-class-guide/')
+        self.assertContains(r, '"duration":"PT1M3S"')
+        self.assertContains(r, 'href="/kids/adhkar/"')
+        self.assertContains(r, 'أهم ما في الفيديو')
         sm = self.client.get('/sitemap-videos.xml').content.decode()
-        for n in (1, 10):
-            self.assertIn(f'/videos/quran-learning-journey-short-{n}/', sm)
-        self.assertContains(self.client.get('/videos/'), 'x8zWWce9uzg')
+        self.assertIn('/videos/friday-family-quran-quiz/', sm)
+        self.assertNotIn('quran-learning-journey-short', sm)
+        self.assertNotIn('rnFUwzE0pfw', self.client.get('/videos/').content.decode())
+
+    def test_first_slugs_redirect_to_topic_slugs(self):
+        r = self.client.get('/videos/quran-learning-journey-short-4/')
+        self.assertEqual((r.status_code, r['Location']), (301, '/videos/ramadan-page-khatma-plans-kids/'))
+        r = self.client.get('/videos/quran-learning-journey-short-8/')
+        self.assertEqual((r.status_code, r['Location']), (301, '/videos/quran-tasmee-recite-from-memory/'))
+        for path in ('/kids/adhkar/', '/ramadan/', '/quran/juz-amma-challenge/', '/quran/certificate/',
+                     '/quran/for-kids/', '/kids/adab/', '/quran/tasmee/', '/kids/nawawi/', '/quiz/'):
+            self.assertEqual(self.client.get(path).status_code, 200, path)

@@ -61,6 +61,10 @@ class Video(models.Model):
     language = models.CharField('اللغة', max_length=2, choices=LANG_CHOICES, default='ar')
     duration = models.CharField('المدة (اختياري)', max_length=10, blank=True, help_text='مثلاً 12:34')
     is_short = models.BooleanField('فيديو شورتس (طولي)', default=False)
+    page_url = models.CharField('رابط الصفحة اللي الفيديو بيشرحها', max_length=200, blank=True,
+                                help_text='مثلا /kids/adhkar/ : بيظهر زرار تحت الفيديو يفتح الصفحة')
+    page_label = models.CharField('كلام الزرار', max_length=80, blank=True,
+                                  help_text='مثلا: افتح أذكار الطفل اليومية')
     related_post = models.ForeignKey('blog.Post', null=True, blank=True, on_delete=models.SET_NULL,
                                      related_name='library_videos', verbose_name='مقال مرتبط (اختياري)')
     is_published = models.BooleanField('منشور', default=True)

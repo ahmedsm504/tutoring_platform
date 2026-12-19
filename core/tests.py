@@ -1551,7 +1551,7 @@ class ChannelVideosTests(TestCase):
         from videos.models import Video
         from videos.channel_seed import VIDEOS
         self.assertEqual(Video.objects.filter(youtube_id__in=[v['youtube_url'].rsplit('/', 1)[-1].split('=')[-1] for v in VIDEOS]).count(), len(VIDEOS))
-        for v in Video.objects.all():
+        for v in Video.objects.filter(is_published=True):
             self.assertGreater(len(v.description), 120, v.slug)
             self.assertNotIn('#', v.title)
             r = self.client.get(v.get_absolute_url())

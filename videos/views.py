@@ -32,6 +32,17 @@ OLD_SLUGS = {
     'علم-يفهم-أثر-يبقى': 'first-quran-class-free-trial',
     'تنبيه-مهم-بشأن-نطق-حرف-الضاد-تعليم-القرآن-للأطفال': 'dad-letter-pronunciation-kids',
     'الصلاة-ليست-مجرد-عبادة-بل-هي-صلتك-بربك': 'prayer-is-your-connection-with-allah',
+    # الفيديوهات القصيرة بتاعة 19 ديسمبر 2026 نزلت الأول بروابط عامة، وبعد ما اتفرجنا عليها خدت روابط بموضوعها
+    'quran-learning-journey-short-1': 'kids-daily-adhkar-page',
+    'quran-learning-journey-short-2': 'ramadan-page-khatma-plans-kids',
+    'quran-learning-journey-short-3': 'juz-amma-challenge-30-days-kids',
+    'quran-learning-journey-short-4': 'ramadan-page-khatma-plans-kids',  # نفس فيديو رمضان مرفوع مرتين
+    'quran-learning-journey-short-5': 'quran-surah-certificate-for-kids',
+    'quran-learning-journey-short-6': 'quran-surahs-explained-for-kids',
+    'quran-learning-journey-short-7': 'islamic-manners-for-kids',
+    'quran-learning-journey-short-8': 'quran-tasmee-recite-from-memory',
+    'quran-learning-journey-short-9': 'arbaeen-nawawi-for-kids',
+    'quran-learning-journey-short-10': 'friday-family-quran-quiz',
 }
 
 
