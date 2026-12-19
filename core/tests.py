@@ -4133,6 +4133,24 @@ class WeeklyContent20261218Tests(TestCase):
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
 
+class WeeklyContent20261219Tests(TestCase):
+    def test_makki_madani_article_published_linked_and_redirected(self):
+        from blog.models import Post
+        from qna.models import PublicQuestion, QuestionCategory
+        slug = 'makki-and-madani-surahs'
+        post = Post.objects.get(slug=slug)
+        self.assertEqual(post.status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        self.assertIn('86 سورة مكية', post.content)
+        for src in ('languages-in-the-quran', 'number-of-quran-verses-6236'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        cat = QuestionCategory.objects.create(name='علوم القرآن', slug='quran-sciences-makki')
+        q = 'كم-عدد-السور-المكية-والمدنية-في-القرآن'
+        PublicQuestion.objects.create(title='كم عدد السور المكية والمدنية؟', slug=q, question_text='x', category=cat, status='approved')
+        r = self.client.get(f'/questions/question/{q}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], f'/blog/{slug}/')
+
 class EmbedAndLinkToUsTests(TestCase):
     def test_embed_pages_frameable_and_noindex(self):
         for tool in ('khatma', 'hifz'):
