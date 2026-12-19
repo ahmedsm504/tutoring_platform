@@ -15,7 +15,7 @@ class VideoAdmin(admin.ModelAdmin):
     readonly_fields = ('preview', 'views_count')
     fieldsets = (
         (None, {'fields': ('youtube_url', 'preview', 'title', 'slug', 'description', 'transcript')}),
-        ('التصنيف والعرض', {'fields': ('category', 'language', 'duration', 'is_short', 'related_post',
+        ('التصنيف والعرض', {'fields': ('category', 'language', 'duration', 'is_short', 'related_post', 'page_url', 'page_label',
                                        'is_published', 'is_featured', 'published_at', 'views_count')}),
     )
 
