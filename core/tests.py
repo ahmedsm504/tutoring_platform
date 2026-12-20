@@ -4151,6 +4151,26 @@ class WeeklyContent20261219Tests(TestCase):
         self.assertEqual(r.status_code, 301)
         self.assertEqual(r['Location'], f'/blog/{slug}/')
 
+class WeeklyContent20261220Tests(TestCase):
+    def test_only_woman_named_article_published_linked_and_redirected(self):
+        from blog.models import Post
+        from qna.models import PublicQuestion, QuestionCategory
+        slug = 'only-woman-named-in-the-quran'
+        post = Post.objects.get(slug=slug)
+        self.assertEqual(post.status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        self.assertIn('34 مرة في 31 آية', post.content)
+        self.assertIn('أسئلة شائعة', post.content)
+        for src in ('tafsir-surat-maryam-kamila', 'surat-maryam-for-kids'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        cat = QuestionCategory.objects.create(name='قصص القرآن', slug='quran-stories-maryam')
+        for i, q in enumerate(('ما-المرأة-الوحيدة-التي-ذكر-اسمها-في-القرآن',
+                               'لماذا-ذكرت-مريم-باسمها-في-القرآن-دون-غيرها-من-النساء')):
+            PublicQuestion.objects.create(title=f'سؤال {i}', slug=q, question_text='x', category=cat, status='approved')
+            r = self.client.get(f'/questions/question/{q}/')
+            self.assertEqual(r.status_code, 301)
+            self.assertEqual(r['Location'], f'/blog/{slug}/')
+
 class EmbedAndLinkToUsTests(TestCase):
     def test_embed_pages_frameable_and_noindex(self):
         for tool in ('khatma', 'hifz'):
