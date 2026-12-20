@@ -4171,6 +4171,36 @@ class WeeklyContent20261220Tests(TestCase):
             self.assertEqual(r.status_code, 301)
             self.assertEqual(r['Location'], f'/blog/{slug}/')
 
+class ArticleUpgrades20261220Tests(TestCase):
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post, SearchRevision
+        faq = {
+            'tafsir-ayah-rabbi-inni-lima-anzalta-ilayya-faqir': '## أسئلة شائعة عن دعاء «رب إني لما أنزلت إلي من خير فقير»',
+            'tafsir-surat-abasa-kamila': '## أسئلة شائعة عن تفسير سورة عبس',
+            'tafsir-surat-al-alaq-kamila': '## أسئلة شائعة عن تفسير سورة العلق',
+        }
+        for slug, heading in faq.items():
+            post = Post.objects.get(slug=slug)
+            self.assertEqual(post.status, 'published')
+            self.assertIn(heading, post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            rev = SearchRevision.objects.filter(post=post).first()
+            if rev:  # الوصف المنشور لجوجل (تجربة 0179) مايتغيرش مع تحديث المحتوى
+                self.assertEqual(post.meta_description, rev.description)
+        self.assertEqual(SearchRevision.objects.filter(post__slug__in=faq).count(), 3)
+        self.assertIn('/quran/28/tajweed/', Post.objects.get(slug='tafsir-ayah-rabbi-inni-lima-anzalta-ilayya-faqir').content)
+        self.assertIn('/quran/80/tajweed/', Post.objects.get(slug='tafsir-surat-abasa-kamila').content)
+        alaq = Post.objects.get(slug='tafsir-surat-al-alaq-kamila').content
+        self.assertIn('/quran/96/tajweed/', alaq)
+        self.assertIn('**الإقلاب**: في «لنسفعًا بالناصية»', alaq)
+        self.assertNotIn('في «لنسفعًا» إخفاء النون الساكنة', alaq)
+        for src, target in (('musa-in-the-quran', 'tafsir-ayah-rabbi-inni-lima-anzalta-ilayya-faqir'),
+                            ('faqir-and-miskin-difference', 'tafsir-ayah-rabbi-inni-lima-anzalta-ilayya-faqir'),
+                            ('tafsir-surat-an-naziat-kamila', 'tafsir-surat-abasa-kamila'),
+                            ('first-revelation-story', 'tafsir-surat-al-alaq-kamila')):
+            self.assertIn(f'/blog/{target}/', Post.objects.get(slug=src).content, src)
+
+
 class EmbedAndLinkToUsTests(TestCase):
     def test_embed_pages_frameable_and_noindex(self):
         for tool in ('khatma', 'hifz'):
