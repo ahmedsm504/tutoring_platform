@@ -4272,3 +4272,36 @@ class RamadanEmbedTests(TestCase):
         self.assertContains(page, 'https://alagme.com/embed/ramadan/')
         self.assertContains(page, '&lt;a href=&quot;https://alagme.com/ramadan/&quot;&gt;')
 
+
+
+class ArticleUpgrades20261221Tests(TestCase):
+    def test_upgraded_articles_have_new_faq_table_and_links(self):
+        from blog.models import Post, SearchRevision
+        faq = {
+            'hafs-and-warsh-differences': '## أسئلة شائعة عن الفرق بين حفص وورش',
+            'tafsir-surat-al-muzzammil-kamila': '## أسئلة شائعة عن تفسير سورة المزمل',
+            'shuba-and-hafs-differences': '## أسئلة شائعة عن رواية شعبة عن عاصم',
+        }
+        for slug, heading in faq.items():
+            post = Post.objects.get(slug=slug)
+            self.assertEqual(post.status, 'published')
+            self.assertIn(heading, post.content, slug)
+            self.assertIn('**الجواب المختصر:**', post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            rev = SearchRevision.objects.filter(post=post).first()
+            if rev:  # الوصف المنشور لجوجل في تجربة شغالة مايتغيرش مع تحديث المحتوى
+                self.assertEqual(post.meta_description, rev.description)
+        muz = Post.objects.get(slug='tafsir-surat-al-muzzammil-kamila').content
+        self.assertIn('/quran/73/tajweed/', muz)
+        self.assertIn('## أحكام التجويد في سورة المزمل', muz)
+        self.assertIn('## الفروق بين حفص وورش في جدول', Post.objects.get(slug='hafs-and-warsh-differences').content)
+        shuba = Post.objects.get(slug='shuba-and-hafs-differences').content
+        self.assertIn('«البِيوت»', shuba)
+        self.assertNotIn('في بعض هذه المواضع', shuba)
+        links = {
+            'naql-harakat-al-hamz': '/blog/hafs-and-warsh-differences/',
+            'tafsir-ayah-nashiat-al-layl': '/blog/tafsir-surat-al-muzzammil-kamila/',
+            'four-sakt-positions-hafs': '/blog/shuba-and-hafs-differences/',
+        }
+        for slug, href in links.items():
+            self.assertIn(href, Post.objects.get(slug=slug).content, slug)
