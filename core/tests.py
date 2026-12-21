@@ -4201,6 +4201,26 @@ class ArticleUpgrades20261220Tests(TestCase):
             self.assertIn(f'/blog/{target}/', Post.objects.get(slug=src).content, src)
 
 
+class WeeklyContent20261221Tests(TestCase):
+    def test_dhal_zay_dha_article_published_linked_and_redirected(self):
+        from blog.models import Post
+        from qna.models import PublicQuestion, QuestionCategory
+        slug = 'dhal-zay-dha-difference'
+        post = Post.objects.get(slug=slug)
+        self.assertEqual(post.status, 'published')
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        self.assertIn('مَحۡظُورًا', post.content)
+        self.assertIn('أسئلة شائعة', post.content)
+        self.assertIn('/contact/', post.content)
+        for src in ('safir-letters-sad-zay-sin', 'shidda-rakhawa-letters'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        cat = QuestionCategory.objects.create(name='مخارج الحروف', slug='makharij-dhal-zay')
+        q = 'الفرق-بين-الذال-والزاي-والظاء-في-القراءة'
+        PublicQuestion.objects.create(title='سؤال', slug=q, question_text='x', category=cat, status='approved')
+        r = self.client.get(f'/questions/question/{q}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], f'/blog/{slug}/')
+
 class EmbedAndLinkToUsTests(TestCase):
     def test_embed_pages_frameable_and_noindex(self):
         for tool in ('khatma', 'hifz'):
