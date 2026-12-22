@@ -4375,3 +4375,20 @@ class ArticleUpgrades20261222Tests(TestCase):
         for slug, sources in links.items():
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class UpgradedAnswersDec22Tests(TestCase):
+    """إجابات اتحسنت لكلمات البحث: كل واحدة فيها عنوانها الجديد"""
+
+    def test_upgraded_answers_have_new_headings(self):
+        cases = {
+            'كم-حركة-أمد-المد-العارض-للسكون-في-آخر-الآية': '## المد العارض للسكون كم حركة؟ جدول المقادير',
+            'ما-الفرق-بين-مد-البدل-في-آمنوا-والمد-المتصل-في-جاء': '## ما نوع المد في كلمة آمنوا؟',
+            'كيف-أقف-على-الكلمة-المنتهية-بتاء-مربوطة': '## كيف تُنطق التاء المربوطة عند الوقف عليها بالسكون؟',
+            'كيف-أعرف-إن-كانت-الراء-مفخمة-أم-مرققة-بسرعة': '### «ارجعي»: الراء مفخمة أم مرققة؟',
+            'هل-المد-في-يا-أيها-منفصل-أم-متصل': '## تحليل «يا أيها الذين آمنوا» كاملة',
+        }
+        for slug, heading in cases.items():
+            q = PublicQuestion.objects.get(slug=slug)
+            self.assertIn(heading, q.official_answer.answer_text, slug)
+            self.assertTrue(q.is_indexable, slug)
