@@ -4325,3 +4325,24 @@ class ArticleUpgrades20261221Tests(TestCase):
         }
         for slug, href in links.items():
             self.assertIn(href, Post.objects.get(slug=slug).content, slug)
+
+
+class WeeklyContent20261222Tests(TestCase):
+    def test_hunafa_and_sabbih_articles_published_and_linked(self):
+        from blog.models import Post
+        from learning import quran
+        cases = {
+            'tafsir-ayah-wa-ma-umiru-illa-liyabudu-allah': (
+                dict(quran.verses(98))[5], ('tafsir-surat-al-bayyina-kamila', 'tafsir-ayah-inna-ibrahima-kana-umma')),
+            'tafsir-ayah-sabbih-isma-rabbika-al-ala': (
+                dict(quran.verses(87))[1], ('tafsir-surat-al-ala-kamila', 'reciting-quran-in-ruku-sujud')),
+        }
+        for slug, (ayah, sources) in cases.items():
+            post = Post.objects.get(slug=slug)
+            self.assertEqual(post.status, 'published')
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            self.assertIn(ayah, post.content)
+            self.assertIn('أسئلة شائعة', post.content)
+            self.assertIn('/contact/', post.content)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
