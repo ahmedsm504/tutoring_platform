@@ -4346,3 +4346,32 @@ class WeeklyContent20261222Tests(TestCase):
             self.assertIn('/contact/', post.content)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class ArticleUpgrades20261222Tests(TestCase):
+    def test_upgraded_tafsir_articles_have_new_faq_and_links(self):
+        from blog.models import Post, SearchRevision
+        faq = {
+            'tafsir-surat-al-buruj-kamila': ('## أسئلة شائعة عن تفسير سورة البروج', '/quran/85/tajweed/'),
+            'tafsir-surat-al-jinn-kamila': ('## أسئلة شائعة عن تفسير سورة الجن', '/quran/72/tajweed/'),
+            'tafsir-surat-al-kawthar-kamila': ('## أسئلة شائعة عن تفسير سورة الكوثر', '/quran/108/tajweed/'),
+        }
+        for slug, (heading, tajweed) in faq.items():
+            post = Post.objects.get(slug=slug)
+            self.assertEqual(post.status, 'published')
+            self.assertIn(heading, post.content, slug)
+            self.assertIn(tajweed, post.content, slug)
+            self.assertIn('| الآي', post.content, slug)  # جدول الملخص
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            rev = SearchRevision.objects.filter(post=post).first()
+            if rev:  # الوصف المنشور لجوجل مايتغيرش مع تحديث المحتوى
+                self.assertEqual(post.meta_description, rev.description)
+        self.assertIn('[الجن: 24]', Post.objects.get(slug='tafsir-surat-al-jinn-kamila').content)  # الآية اللي كانت ناقصة
+        links = {
+            'tafsir-surat-al-buruj-kamila': ['ghulam-and-king-story-for-kids', 'tafsir-surat-at-tariq-kamila'],
+            'tafsir-surat-al-jinn-kamila': ['tafsir-ayah-wa-allawi-istaqamu-ala-at-tariqa'],
+            'tafsir-surat-al-kawthar-kamila': ['tafsir-surat-al-maun-kamila', 'tafsir-surat-al-kafirun-kamila'],
+        }
+        for slug, sources in links.items():
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
