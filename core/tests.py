@@ -4408,3 +4408,34 @@ class WeeklyContent20261223Tests(TestCase):
         r = self.client.get('/blog/laysa-kamithlihi-shay-meaning-english/')
         self.assertEqual(r.status_code, 301)
         self.assertTrue(r['Location'].endswith(f'/blog/{slug}/'), r['Location'])
+
+
+class ArticleUpgrades20261223Tests(TestCase):
+    def test_upgraded_articles_have_new_faq_tables_and_links(self):
+        from blog.models import Post, SearchRevision
+        faq = {
+            'surah-al-baqarah-hifz-plan': ('## أسئلة شائعة عن خطة حفظ سورة البقرة', '/quran/2/hifz/'),
+            'surat-adh-dhariyat-for-kids': ('## أسئلة شائعة عن سورة الذاريات للأطفال', '/quran/51/hifz/'),
+            'tafsir-surat-ad-dukhan-kamila': ('## أسئلة شائعة عن تفسير سورة الدخان', '/quran/44/tajweed/'),
+        }
+        for slug, (heading, link) in faq.items():
+            post = Post.objects.get(slug=slug)
+            self.assertEqual(post.status, 'published')
+            self.assertIn(heading, post.content, slug)
+            self.assertIn(link, post.content, slug)
+            self.assertIn('| الآي', post.content, slug)  # جدول الملخص
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            rev = SearchRevision.objects.filter(post=post).first()
+            if rev:  # الوصف المنشور لجوجل مايتغيرش مع تحديث المحتوى
+                self.assertEqual(post.meta_description, rev.description)
+        self.assertIn('جدول حفظ سورة البقرة في شهر', Post.objects.get(slug='surah-al-baqarah-hifz-plan').content)
+        self.assertIn('[الذاريات: 31-34]', Post.objects.get(slug='surat-adh-dhariyat-for-kids').content)
+        self.assertIn('[الدخان: 1-59]', Post.objects.get(slug='tafsir-surat-ad-dukhan-kamila').content)
+        links = {
+            'surah-al-baqarah-hifz-plan': ['tafsir-surat-al-baqarah-kamila'],
+            'surat-adh-dhariyat-for-kids': ['tafsir-surat-adh-dhariyat-kamila', 'surat-at-tur-for-kids'],
+            'tafsir-surat-ad-dukhan-kamila': ['tafsir-surat-az-zukhruf-kamila', 'tafsir-surat-al-jathiyah-kamila'],
+        }
+        for slug, sources in links.items():
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
