@@ -4392,3 +4392,19 @@ class UpgradedAnswersDec22Tests(TestCase):
             q = PublicQuestion.objects.get(slug=slug)
             self.assertIn(heading, q.official_answer.answer_text, slug)
             self.assertTrue(q.is_indexable, slug)
+
+
+class WeeklyContent20261223Tests(TestCase):
+    def test_nothing_like_unto_him_article_published_and_linked(self):
+        from blog.models import Post
+        slug = 'there-is-nothing-like-unto-him-quran-42-11'
+        post = Post.objects.get(slug=slug, status='published')
+        self.assertIn('## Frequently asked questions', post.content)
+        self.assertIn('(Quran 42:11)', post.content)
+        self.assertIn('/quran/42/tajweed/', post.content)
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('surah-ash-shura-full-tafsir-english', 'quran-verses-explained-english-index'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        r = self.client.get('/blog/laysa-kamithlihi-shay-meaning-english/')
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r['Location'].endswith(f'/blog/{slug}/'), r['Location'])
