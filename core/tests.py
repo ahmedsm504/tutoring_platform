@@ -4439,3 +4439,27 @@ class ArticleUpgrades20261223Tests(TestCase):
         for slug, sources in links.items():
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class WeeklyContent20261224Tests(TestCase):
+    def test_new_verse_articles_published_and_linked(self):
+        from blog.models import Post
+        cases = {
+            'quran-easy-for-remembrance-54-17': (
+                '## Frequently asked questions', '(Quran 54:17)', '/quran/54/tajweed/',
+                ['surah-al-qamar-full-tafsir-english', 'quran-verses-explained-english-index']),
+            'tafsir-ayah-mathal-alladhina-ittakhadhu-awliya': (
+                '## أسئلة شائعة', '[العنكبوت: 41]', '/quran/29/tajweed/',
+                ['tafsir-surat-al-ankabut-kamila', 'spider-in-the-quran']),
+        }
+        for slug, (faq, ref, tajweed, sources) in cases.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertIn(faq, post.content, slug)
+            self.assertIn(ref, post.content, slug)
+            self.assertIn(tajweed, post.content, slug)
+            self.assertIn('/contact/', post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        fixed = Post.objects.get(slug='tafsir-ayah-walaqad-yassarna-al-quran-lidh-dhikr').content
+        self.assertNotIn('والقاف الساكنة **قلقلة صغرى**', fixed)
