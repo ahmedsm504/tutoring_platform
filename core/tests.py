@@ -4463,3 +4463,33 @@ class WeeklyContent20261224Tests(TestCase):
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
         fixed = Post.objects.get(slug='tafsir-ayah-walaqad-yassarna-al-quran-lidh-dhikr').content
         self.assertNotIn('والقاف الساكنة **قلقلة صغرى**', fixed)
+
+
+class ArticleUpgrades20261224Tests(TestCase):
+    def test_upgraded_tajweed_articles_have_new_faq_tables_and_links(self):
+        from blog.models import Post, SearchRevision
+        faq = {
+            'idgham-mutajanisayn': ('## أسئلة شائعة عن إدغام المتجانسين', '| عدد المواضع في القرآن', '/blog/idgham-kamil-and-naqis/'),
+            'ghunnah-five-levels': ('## أسئلة شائعة عن مراتب الغنة', '| علامتها في المصحف', '/quran/114/tajweed/'),
+            'rawm-ishmam-waqf-guide': ('## أسئلة شائعة عن الروم والإشمام', '| السكون المحض | الروم | الإشمام', '/blog/la-tamanna-yusuf-ishmam-hafs/'),
+        }
+        for slug, (heading, table, link) in faq.items():
+            post = Post.objects.get(slug=slug)
+            self.assertEqual(post.status, 'published')
+            self.assertIn(heading, post.content, slug)
+            self.assertIn(table, post.content, slug)
+            self.assertIn(link, post.content, slug)
+            self.assertNotIn('{{a:', post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            rev = SearchRevision.objects.filter(post=post).first()
+            if rev:  # الوصف المنشور لجوجل مايتغيرش مع تحديث المحتوى
+                self.assertEqual(post.meta_description, rev.description)
+        self.assertIn('[النمل: 22]', Post.objects.get(slug='idgham-mutajanisayn').content)
+        links = {
+            'idgham-mutajanisayn': ['idgham-with-and-without-ghunnah', 'shidda-rakhawa-letters'],
+            'ghunnah-five-levels': ['noon-sakinah-tanween-rules', 'meem-sakinah-rules'],
+            'rawm-ishmam-waqf-guide': ['quran-waqf-signs-meaning', 'taa-maftuha-marbuta-waqf'],
+        }
+        for target, sources in links.items():
+            for src in sources:
+                self.assertIn(f'/blog/{target}/', Post.objects.get(slug=src).content, src)
