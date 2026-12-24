@@ -4463,3 +4463,18 @@ class WeeklyContent20261224Tests(TestCase):
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
         fixed = Post.objects.get(slug='tafsir-ayah-walaqad-yassarna-al-quran-lidh-dhikr').content
         self.assertNotIn('والقاف الساكنة **قلقلة صغرى**', fixed)
+
+
+class EveningContent20261224Tests(TestCase):
+    def test_for_you_is_your_religion_article_published_and_linked(self):
+        from blog.models import Post
+        slug = 'for-you-is-your-religion-quran-109-6'
+        post = Post.objects.get(slug=slug, status='published')
+        self.assertIn('## Frequently asked questions', post.content)
+        self.assertIn('(Quran 109:6)', post.content)
+        self.assertIn('/quran/109/tajweed/', post.content)
+        self.assertIn('/contact/', post.content)
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ['surah-al-kafirun-full-tafsir-english', 'surah-al-kafirun-for-kids-english',
+                    'quran-verses-explained-english-index']:
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
