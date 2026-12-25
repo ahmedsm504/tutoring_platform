@@ -4512,3 +4512,24 @@ class ArticleUpgrades20261225Tests(TestCase):
         ra = Post.objects.get(slug='surahs-ending-with-ra').content
         self.assertNotIn('لا. سورة ###', ra)  # سؤال شائع كان مكسور
         self.assertNotIn('كلها تقريبًا بحرف الراء', Post.objects.get(slug='tafsir-surat-al-qamar-kamila').content)
+
+
+class WeeklyContent20261225Tests(TestCase):
+    def test_hafs_special_word_articles_published_and_linked(self):
+        from blog.models import Post
+        cases = {
+            'majreha-hud-imala-hafs': ('[هود: 41]', '/quran/11/tajweed/',
+                                       ['imala-and-taqlil-in-qiraat', 'tafsir-surat-hud-kamila']),
+            'aajamiyy-fussilat-tasheel-hafs': ('[فصلت: 44]', '/quran/41/tajweed/',
+                                               ['two-hamzas-in-qiraat', 'madd-al-farq-aalthakarayn']),
+        }
+        for slug, (ref, tajweed, sources) in cases.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'tajweed')
+            self.assertIn('## أسئلة شائعة', post.content, slug)
+            self.assertIn(ref, post.content, slug)
+            self.assertIn(tajweed, post.content, slug)
+            self.assertIn('/contact/', post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
