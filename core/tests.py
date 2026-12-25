@@ -4478,3 +4478,37 @@ class EveningContent20261224Tests(TestCase):
         for src in ['surah-al-kafirun-full-tafsir-english', 'surah-al-kafirun-for-kids-english',
                     'quran-verses-explained-english-index']:
             self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class ArticleUpgrades20261225Tests(TestCase):
+    def test_upgraded_articles_have_new_faq_tables_and_links(self):
+        from blog.models import Post, SearchRevision
+        cases = {
+            'surahs-ending-with-ra': (
+                ['### كم عدد السور التي تنتهي بحرف الراء؟', '## رابعًا: السور التي ينتهي اسمها بحرف الراء'],
+                '| صيغة السؤال |', '/quran/54/tajweed/', ['tafsir-surat-al-qamar-kamila']),
+            'surahs-named-after-prophets': (
+                ['## ما السورة التي جاءت فيها قصة نبي كاملة في موضع واحد؟',
+                 '### أليست سورة نوح كلها عن نوح؟ فلماذا لا تكون هي الجواب؟'],
+                '| السؤال | الجواب |', '/blog/surat-yusuf-for-kids/', ['tafsir-surat-yusuf-kamila']),
+            'surah-al-bayyinah-full-tafsir-english': (
+                ['## Surah Al-Bayyinah in English: All 8 Verses',
+                 '### Where can I read Surah Al-Bayyinah in English?'],
+                '| Verse | Transliteration | English meaning |', '/quran/98/tajweed/',
+                ['surah-az-zalzalah-full-tafsir-english']),
+        }
+        for slug, (headings, table, link, sources) in cases.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for h in headings:
+                self.assertIn(h, post.content, slug)
+            self.assertIn(table, post.content, slug)
+            self.assertIn(link, post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            rev = SearchRevision.objects.filter(post=post).first()
+            if rev:  # الوصف المنشور لجوجل مايتغيرش مع تحديث المحتوى
+                self.assertEqual(post.meta_description, rev.description)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        ra = Post.objects.get(slug='surahs-ending-with-ra').content
+        self.assertNotIn('لا. سورة ###', ra)  # سؤال شائع كان مكسور
+        self.assertNotIn('كلها تقريبًا بحرف الراء', Post.objects.get(slug='tafsir-surat-al-qamar-kamila').content)
