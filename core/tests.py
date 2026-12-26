@@ -4567,3 +4567,24 @@ class WeeklyContent20261226Tests(TestCase):
                          'ihdina-as-sirat-al-mustaqim-tafsir')
         m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
         self.assertEqual(m['tafsir-ayah-ihdina-as-sirat-al-mustaqim'], 'ihdina-as-sirat-al-mustaqim-tafsir')
+
+
+class EveningContent20261226Tests(TestCase):
+    def test_ikhfa_comparison_article_published_and_linked(self):
+        from blog.models import Post
+        slug = 'ikhfa-haqiqi-vs-ikhfa-shafawi'
+        post = Post.objects.get(slug=slug, status='published')
+        self.assertEqual(post.category.slug, 'tajweed')
+        for text in ('## أسئلة شائعة', '## جدول المقارنة بين الإخفاء الحقيقي والإخفاء الشفوي', '[الفيل: 4]',
+                     '/quran/105/tajweed/', '/contact/'):
+            self.assertIn(text, post.content)
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('noon-sakinah-tanween-rules', 'meem-sakinah-rules'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_ikhfa_question_redirects_to_article(self):
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        q = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'question_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(q['ما-الفرق-بين-الإخفاء-الحقيقي-والإخفاء-الشفوي'], 'ikhfa-haqiqi-vs-ikhfa-shafawi')
