@@ -4533,3 +4533,37 @@ class WeeklyContent20261225Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class WeeklyContent20261226Tests(TestCase):
+    def test_sirat_and_atoms_weight_articles_published_and_linked(self):
+        from blog.models import Post
+        cases = {
+            'ihdina-as-sirat-al-mustaqim-tafsir': ('quran-life', '## أسئلة شائعة', '[الفاتحة: 6-7]', '/quran/1/tajweed/',
+                                                   ['tafsir-surat-al-fatiha-kamila', 'common-mistakes-surat-al-fatiha']),
+            'atoms-weight-of-good-quran-99-7-8': ('english', '## Frequently asked questions', '(Quran 99:7-8)',
+                                                  '/quran/99/tajweed/',
+                                                  ['surah-az-zalzalah-full-tafsir-english',
+                                                   'quran-verses-explained-english-index']),
+        }
+        for slug, (cat, faq, ref, tajweed, sources) in cases.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            self.assertIn(faq, post.content, slug)
+            self.assertIn(ref, post.content, slug)
+            self.assertIn(tajweed, post.content, slug)
+            self.assertIn('/contact/', post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_sirat_question_and_old_slug_redirect_to_new_article(self):
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        base = Path(settings.BASE_DIR) / 'content_seed'
+        q = json.loads((base / 'question_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(q['ما-معنى-الصراط-المستقيم-في-سورة-الفاتحة-وما-أقوال-المفسرين-فيه'],
+                         'ihdina-as-sirat-al-mustaqim-tafsir')
+        m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(m['tafsir-ayah-ihdina-as-sirat-al-mustaqim'], 'ihdina-as-sirat-al-mustaqim-tafsir')
