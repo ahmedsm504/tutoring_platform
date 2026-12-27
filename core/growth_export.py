@@ -20,25 +20,33 @@ PATH = 'stats.enc.json'
 log = logging.getLogger(__name__)
 
 
-def build_stats(limit=400):
-    import re
+def build_stats(limit=600):
     from core.gsc_status import bookings_by_path
     from core.models import GscPagePerformance, SerpTitleTest
     from urllib.parse import unquote, urlparse
     bookings = bookings_by_path()
-    # تجارب العناوين: المقال اللي عليه تجربة شغالة مايتعدلش لحد ما تخلص (عشان المقارنة تفضل عادلة)
+    from core.models import SerpOverride
+    # تجارب العناوين والأوصاف (أي صفحة): الصفحة اللي عليها تجربة شغالة ماتتعدلش لحد ما تخلص (عشان المقارنة
+    # تفضل عادلة). «kept:YYYY-MM-DD» = آخر تغيير اتثبت وإمتى، عشان المهام تعرف تبني عليه وإمتى ينفع تجرب تاني.
     tests = {}
-    for slug, status in SerpTitleTest.objects.filter(
-            status__in=(SerpTitleTest.ACTIVE, SerpTitleTest.KEPT)).values_list('post__slug', 'status'):
-        if tests.get(slug) != SerpTitleTest.ACTIVE:
-            tests[slug] = status
+    for path, slug, status, decided in SerpTitleTest.objects.filter(
+            status__in=(SerpTitleTest.ACTIVE, SerpTitleTest.KEPT)).order_by('started_at').values_list(
+            'path', 'post__slug', 'status', 'decided_at'):
+        key = path or (f'/blog/{slug}/' if slug else '')
+        if key and tests.get(key) != SerpTitleTest.ACTIVE:
+            tests[key] = status if status == SerpTitleTest.ACTIVE else f'kept:{decided.date() if decided else ""}'
+    from blog.models import Post
+    overrides = {o.path: o for o in SerpOverride.objects.all()}
+    post_titles = {f'/blog/{slug}/': t for slug, t in Post.objects.exclude(serp_title='').values_list('slug', 'serp_title')}
     pages = []
     for p in GscPagePerformance.objects.order_by('-impressions')[:limit]:
         path = unquote(urlparse(p.url).path)
-        m = re.match(r'^/blog/([^/]+)/$', path)
+        o = overrides.get(path)
         pages.append({'path': path, 'impressions': p.impressions, 'clicks': p.clicks, 'ctr': p.ctr,
                       'position': p.position, 'status': p.page_status, 'queries': p.top_queries,
-                      'bookings_90d': bookings.get(path, 0), 'title_test': tests.get(m.group(1), '') if m else ''})
+                      'bookings_90d': bookings.get(path, 0), 'title_test': tests.get(path, ''),
+                      'serp_title': (o.title if o else '') or post_titles.get(path, ''),
+                      'serp_description': o.description if o else ''})
     return {'generated_at': timezone.now().isoformat(), 'window_days': 28, 'pages': pages}
 
 

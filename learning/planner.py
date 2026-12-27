@@ -155,6 +155,8 @@ AR_DAYS = {3: '3 أيام', 7: 'أسبوع (7 أيام)', 10: '10 أيام', 15:
            40: '40 يوم', 60: 'شهرين (60 يوم)', 90: '3 شهور (90 يوم)', 365: 'سنة'}
 EN_DAYS = {3: '3 Days', 7: '7 Days (One Week)', 10: '10 Days', 15: '15 Days', 20: '20 Days', 30: '30 Days',
            40: '40 Days', 60: '60 Days', 90: '90 Days', 365: 'One Year'}
+AR_DAYS_TITLE = {3: '3 أيام', 7: '7 أيام (أسبوع)', 10: '10 أيام', 15: '15 يوم', 20: '20 يوم', 30: 'شهر (30 يوم)',
+                 40: '40 يوم', 60: 'شهرين (60 يوم)', 90: '3 شهور (90 يوم)', 365: 'سنة'}
 AR_KH = {1: 'ختمة', 2: 'ختمتين', 3: '3 ختمات'}
 EN_KH = {1: 'one khatam', 2: 'two khatams', 3: 'three khatams'}
 
@@ -167,7 +169,8 @@ def khatma_title(slug, en=False):
         return 'جدول ختم القرآن في رمضان' if kh == 1 else f'جدول {AR_KH[kh]} في رمضان'
     if en:
         return f'Finish the Quran in {EN_DAYS[days]}'
-    return f'ختم القرآن في {AR_DAYS[days]}'
+    # الناس بتكتب «جدول ختم القرآن في 7 أيام» بالرقم، فالعنوان والروابط بنفس الصيغة
+    return f'جدول ختم القرآن في {AR_DAYS_TITLE[days]}'
 
 
 def khatma_links(en=False):

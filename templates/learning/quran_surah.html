@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static content_tags %}
-{% block title %}سورة {{ meta.name }} مكتوبة كاملة بالتشكيل واستماع بصوت الحصري | العجمي{% endblock %}
-{% block meta_description %}سورة {{ meta.name }} مكتوبة كاملة بالرسم العثماني ({{ meta.count|ayat_n }}، {% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}) مع استماع آية بآية بصوت الحصري والمنشاوي وعبد الباسط والعفاسي، وتكرار الآيات لتسهيل الحفظ.{% endblock %}
+{% block title %}{% if meta.id >= 46 or meta.id == 1 %}سورة {{ meta.name }} مكتوبة كاملة بالتشكيل للأطفال مع الاستماع{% else %}سورة {{ meta.name }} مكتوبة كاملة بالتشكيل مع الاستماع بصوت الحصري{% endif %} | العجمي{% endblock %}
+{% block meta_description %}{% if meta.id >= 46 or meta.id == 1 %}سورة {{ meta.name }} مكتوبة كاملة بالتشكيل للأطفال والكبار ({{ meta.count|ayat_n }}، {% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}): استماع آية بآية بصوت الحصري والمنشاوي والعفاسي، وتكرار كل آية حتى يسهل حفظها.{% else %}سورة {{ meta.name }} مكتوبة كاملة بالتشكيل والرسم العثماني ({{ meta.count|ayat_n }}، {% if meta.type == 'meccan' %}مكية{% else %}مدنية{% endif %}) مع استماع آية بآية بصوت الحصري والمنشاوي وعبد الباسط والعفاسي، وتكرار الآيات لتسهيل الحفظ.{% endif %}{% endblock %}
 {% block meta_keywords %}سورة {{ meta.name }}, سورة {{ meta.name }} مكتوبة, سورة {{ meta.name }} بصوت الحصري, سورة {{ meta.name }} المنشاوي, حفظ سورة {{ meta.name }}, سورة {{ meta.name }} مكررة, سورة {{ meta.name }} للأطفال{% endblock %}
 {% block og_title %}سورة {{ meta.name }} مكتوبة واستماع آية بآية{% endblock %}
 {% block og_description %}اقرأ واسمع سورة {{ meta.name }} بصوت الحصري وكبار القراء، مع تكرار كل آية لتسهيل الحفظ.{% endblock %}
@@ -41,7 +41,7 @@
 {% block content %}
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_index' %}">القرآن الكريم</a></li><li aria-current="page">سورة {{ meta.name }}</li></ol>
-  <h1>سورة {{ meta.name }} مكتوبة واستماع آية بآية</h1>
+  <h1>سورة {{ meta.name }} مكتوبة كاملة بالتشكيل واستماع آية بآية</h1>
   <p>اضغط على أي آية تسمعها، واختار الشيخ، وكرر الآية كذا مرة لحد ما تحفظها. وتحت المصحف تلاقي تفسير كل آية لوحدها.</p>
   <ul class="surah-facts"><li>رقمها في المصحف: {{ meta.id }}</li><li>{{ meta.count|ayat_n }}</li><li>{{ facts.kind }}</li><li>{{ facts.juz_txt }}</li></ul>
 </div></header>

@@ -41,20 +41,34 @@ def _faq_ld(faq):
 # ------------------------------------------------------------------ الختمة
 
 
+def _pages_ar(x):
+    """عدد الصفحات بتمييزه الصح: 3–10 صفحات، 11 صفحة فأكتر، والكسور «صفحة»"""
+    n = str(int(round(x))) if x >= 10 else P._num(x)  # «86 صفحة» أوضح في العنوان من «86.3»
+    if n.isdigit() and 3 <= int(n) <= 10:
+        return f'{n} صفحات'
+    return f'{n} صفحة'
+
+
 def khatma_ar(slug=None):
     days, kh = P.KHATMA_PRESETS.get(slug, (30, 1))
     st = P.khatma_stats(days, kh)
     ramadan = bool(slug and slug.startswith('ramadan'))
     if slug:
         h1 = P.khatma_title(slug)
-        title = f'{h1}: {st["pages_per_day_txt"]} صفحة يوميًا | جدول جاهز للطباعة'
-        meta = (f'{h1}: {st["pages_per_day_txt"]} صفحة يوميًا ({_juz_ar(st)} تقريبًا)، '
-                f'جدول يوم بيوم بالصفحات والسور والآيات، وتقسيم على الصلوات، مع حاسبة لخطتك.')
+        pages = _pages_ar(st['pages_per_day'])
+        if ramadan:
+            options = [f'{h1}: {pages} يوميًا ({st["per_prayer_txt"]} بعد كل صلاة)']
+        else:
+            options = [f'{h1}: {pages} يوميًا PDF للطباعة', f'{h1}: {pages} يوميًا PDF']
+        title = next((t for t in options if len(t) <= 60), f'{h1}: {pages} يوميًا')
+        meta = (f'{h1} جاهز للطباعة PDF: {pages} يوميًا ({_juz_ar(st)} تقريبًا)، من أي صفحة تبدأ وعند أي آية '
+                f'تقف كل يوم')
+        meta += '، مع تقسيم الورد على الصلوات الخمس.' if len(meta) <= 124 else '.'
     else:
         h1 = 'حاسبة ختم القرآن: اعمل جدول ختمتك يوم بيوم'
-        title = 'حاسبة ختم القرآن وجدول الختمة اليومي (رمضان، شهر، أسبوع) | العجمي'
-        meta = ('حاسبة مجانية لختم القرآن: اختر عدد الأيام والختمات، واحصل على جدول يومي بالصفحات والسور، '
-                'وتقسيم على الصلوات الخمس، للطباعة والمشاركة على واتساب.')
+        title = 'جدول ختم القرآن وحاسبة الختمة: في رمضان أو شهر أو أسبوع'
+        meta = ('اعمل جدول ختم القرآن بنفسك: اختر عدد الأيام والختمات، واحصل على جدول يومي بالصفحات والسور، '
+                'وتقسيم على الصلوات الخمس، جاهز للطباعة PDF والمشاركة على واتساب.')
     intro = []
     if ramadan:
         intro.append(f'تريد أن تختم القرآن {P.AR_KH[kh]} في رمضان؟ القرآن في مصحف المدينة 604 صفحة، فـ{P.AR_KH[kh]} '
@@ -101,7 +115,7 @@ def khatma_ar(slug=None):
                        'وبعض الناس يبدأون الخطة على 29 يومًا احتياطًا ثم يجعلون اليوم الأخير للمراجعة والدعاء.'))
     if days <= 7:
         faq.append(('هل يجوز ختم القرآن في أقل من ثلاثة أيام؟', HADITH_3_AR))
-    return {'h1': h1, 'title': title, 'meta': meta[:160], 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
+    return {'h1': h1, 'title': title, 'meta': meta, 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
             'stats': st, 'days': days, 'khatmas': kh}
 
 
@@ -167,7 +181,7 @@ def khatma_en(slug=None):
                        'and keep the last day for revision and du\'a.'))
     if days <= 7:
         faq.append(('Is it allowed to finish the Quran in less than three days?', HADITH_3_EN))
-    return {'h1': h1, 'title': title, 'meta': meta[:160], 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
+    return {'h1': h1, 'title': title, 'meta': meta, 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
             'stats': st, 'days': days, 'khatmas': kh}
 
 
@@ -178,19 +192,24 @@ def EN_KH_TXT(kh):
 # ------------------------------------------------------------------ الحفظ
 
 
+def _lines_ar(n):
+    n = int(n)
+    return f'{n} أسطر' if 3 <= n <= 10 else f'{n} سطرًا'
+
+
 def hifz_ar(years=None):
     y = years or 3
     st = P.hifz_stats(y)
     if years:
-        h1 = f'خطة حفظ القرآن في {P.HIFZ_PRESETS[y]}'
-        title = f'{h1}: {st["pages_per_day_txt"]} صفحة يوميًا | جدول شهري جاهز'
-        meta = (f'{h1}: {st["pages_per_day_txt"]} صفحة ({st["lines_per_day"]} سطرًا) يوميًا 5 أيام في الأسبوع، '
-                f'وجدول شهري بالسور والأجزاء، ونظام مراجعة، وحاسبة لخطتك.')
+        h1 = f'جدول حفظ القرآن في {P.HIFZ_PRESETS[y]}'
+        title = f'{h1} PDF: {_lines_ar(st["lines_per_day"])} يوميًا وخطة شهرية'
+        meta = (f'{h1} جاهز للطباعة PDF: {st["pages_per_day_txt"]} صفحة ({_lines_ar(st["lines_per_day"])}) يوميًا '
+                f'5 أيام في الأسبوع، وخطة شهرية بالسور والأجزاء، ونظام مراجعة.')
     else:
-        h1 = 'حاسبة خطة حفظ القرآن الكريم'
-        title = 'حاسبة خطة حفظ القرآن: كم صفحة يوميًا؟ جدول شهري جاهز | العجمي'
-        meta = ('حاسبة مجانية لخطة حفظ القرآن: اختر المدة وأيام الحفظ في الأسبوع والبداية، واحصل على مقدار الحفظ اليومي '
-                'وجدول شهري بالسور والأجزاء.')
+        h1 = 'حاسبة حفظ القرآن الكريم: خطة وجدول حفظ يومي'
+        title = 'حاسبة حفظ القرآن: جدول حفظ القرآن اليومي بالصفحات والأسطر'
+        meta = ('حاسبة حفظ القرآن مجانًا: اختر المدة (من سنة إلى 8 سنوات) وأيام الحفظ في الأسبوع، '
+                'واحصل على مقدار الحفظ اليومي بالصفحات والأسطر وجدول شهري بالسور والأجزاء.')
     intro = []
     if years:
         intro.append(f'لحفظ القرآن الكريم كاملًا في {P.HIFZ_PRESETS[y]} مع الحفظ 5 أيام في الأسبوع، تحتاج إلى حفظ '
@@ -222,7 +241,7 @@ def hifz_ar(years=None):
         ('ماذا لو تأخرت عن الخطة؟',
          'لا تضاعف الحفظ الجديد لتلحق. أعد حساب الخطة من الموضع الذي وصلت إليه بمدة أطول قليلًا، واحرص على الاستمرار.'),
     ]
-    return {'h1': h1, 'title': title, 'meta': meta[:160], 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
+    return {'h1': h1, 'title': title, 'meta': meta, 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
             'stats': st, 'years': y}
 
 
@@ -270,5 +289,5 @@ def hifz_en(years=None):
         ('What if I fall behind the plan?',
          'Don\'t double your new memorization to catch up. Recalculate from where you are with a slightly longer time frame, and keep going.'),
     ]
-    return {'h1': h1, 'title': title, 'meta': meta[:160], 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
+    return {'h1': h1, 'title': title, 'meta': meta, 'intro': intro, 'tips': tips, 'faq': faq, 'faq_ld': _faq_ld(faq),
             'stats': st, 'years': y}

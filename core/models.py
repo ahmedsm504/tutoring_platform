@@ -1130,14 +1130,45 @@ class GscPageSnapshot(models.Model):
         verbose_name_plural = 'لقطات الأداء الأسبوعية'
 
 
+class SerpOverride(models.Model):
+    """عنوان ووصف نتيجة جوجل لأي صفحة (سؤال، أداة، صفحة رئيسية، أو مقال) من غير ما نعدّل القالب.
+    محسّن نسبة النقر بيحطه وقت التجربة، ويسيبه لو الأرقام اتحسنت ويرجّع اللي قبله لو لأ."""
+    path = models.CharField('الرابط', max_length=500, unique=True)
+    title = models.CharField('العنوان', max_length=120, blank=True)
+    description = models.CharField('الوصف', max_length=200, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'عنوان ووصف في جوجل'
+        verbose_name_plural = 'عناوين وأوصاف جوجل (لأي صفحة)'
+
+    def __str__(self):
+        return self.path
+
+
+def _clear_serp_cache(**kwargs):
+    from core import serp
+    serp.clear()
+
+
+models.signals.post_save.connect(_clear_serp_cache, sender=SerpOverride, dispatch_uid='serp_override_saved')
+models.signals.post_delete.connect(_clear_serp_cache, sender=SerpOverride, dispatch_uid='serp_override_deleted')
+
+
 class SerpTitleTest(models.Model):
-    """تجربة عنوان جديد لنتيجة جوجل: لو الصفحة بتظهر كتير ومحدش بيدوس عليها وكلمة البحث مش في عنوانها،
-    محسّن نسبة النقر بيحط الكلمة في أول العنوان، وبعد 15 يوم يقارن النتيجة: يكمّل لو اتحسنت ويرجّع لو لأ."""
+    """تجربة عنوان (ووصف) جديد لنتيجة جوجل: لو الصفحة بتظهر كتير ومحدش بيدوس عليها، محسّن نسبة النقر
+    بيجرب عنوان أوضح، وبعد 15 يوم يقارن النتيجة: يكمّل لو اتحسنت ويرجّع لو لأ.
+    تجربة المقال بتعدّل post.serp_title؛ تجربة أي صفحة تانية (path) بتعدّل SerpOverride."""
     ACTIVE, KEPT, REVERTED = 'active', 'kept', 'reverted'
-    post = models.ForeignKey('blog.Post', on_delete=models.CASCADE, related_name='serp_tests')
+    post = models.ForeignKey('blog.Post', on_delete=models.CASCADE, related_name='serp_tests', null=True, blank=True)
+    path = models.CharField('الرابط', max_length=500, blank=True, db_index=True)
+    source = models.CharField('المصدر', max_length=10, default='auto',
+                              choices=[('auto', 'تلقائي من كلمة البحث'), ('writer', 'مكتوب بالمراجعة')])
     query = models.CharField('كلمة البحث', max_length=200)
     old_title = models.CharField('العنوان القديم', max_length=200)
-    new_title = models.CharField('العنوان الجديد', max_length=200)
+    new_title = models.CharField('العنوان الجديد', max_length=200, blank=True)
+    old_description = models.CharField('الوصف القديم', max_length=200, blank=True)
+    new_description = models.CharField('الوصف الجديد', max_length=200, blank=True)
     base_impressions = models.PositiveIntegerField('ظهور قبل', default=0)
     base_ctr = models.FloatField('نسبة النقر قبل %', default=0)
     base_position = models.FloatField('الترتيب قبل', default=0)

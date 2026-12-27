@@ -281,14 +281,21 @@ class GscPagePerformanceAdmin(admin.ModelAdmin):
         return False
 
 
-from .models import SerpTitleTest  # noqa: E402
+from .models import SerpOverride, SerpTitleTest  # noqa: E402
 
 
 @admin.register(SerpTitleTest)
 class SerpTitleTestAdmin(admin.ModelAdmin):
-    """تجارب العناوين اللي محسّن نسبة النقر عملها لوحده، ونتيجة كل واحدة بعد 28 يوم"""
-    list_display = ('new_title', 'old_title', 'query', 'status', 'base_ctr', 'result_ctr', 'base_position',
+    """تجارب العناوين والأوصاف اللي محسّن نسبة النقر عملها لوحده، ونتيجة كل واحدة بعد 15 يوم"""
+    list_display = ('new_title', 'path', 'source', 'query', 'status', 'base_ctr', 'result_ctr', 'base_position',
                     'result_position', 'started_at')
-    list_filter = ('status',)
-    search_fields = ('new_title', 'old_title', 'query')
+    list_filter = ('status', 'source')
+    search_fields = ('new_title', 'old_title', 'new_description', 'query', 'path')
     raw_id_fields = ('post',)
+
+
+@admin.register(SerpOverride)
+class SerpOverrideAdmin(admin.ModelAdmin):
+    """العنوان والوصف اللي بيظهروا في جوجل بدل عنوان ووصف القالب. امسح الصف يرجع القالب الأصلي."""
+    list_display = ('path', 'title', 'description', 'updated_at')
+    search_fields = ('path', 'title', 'description')

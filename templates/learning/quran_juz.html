@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}الجزء {{ d.j }}{% if d.famous %} ({{ d.famous }}){% endif %} من القرآن مكتوب كامل بالتشكيل | العجمي{% endblock %}
+{% block title %}الجزء {{ d.ord }}{% if d.famous %} ({{ d.famous }}){% endif %} من القرآن الكريم مكتوب كامل بالتشكيل | العجمي{% endblock %}
 {% block meta_description %}الجزء {{ d.ord }} من القرآن الكريم{% if d.famous %} ({{ d.famous }}){% endif %} مكتوب كامل بالرسم العثماني: من سورة {{ d.start_name }} آية {{ d.start.1 }} إلى سورة {{ d.end_name }} آية {{ d.end.1 }}، صفحة {{ d.pages.0 }}–{{ d.pages.1 }}، مع تفسير كل آية.{% endblock %}
 {% block meta_keywords %}الجزء {{ d.j }} من القرآن, الجزء {{ d.ord }} مكتوب, جزء {{ d.first_words }}{% if d.famous %}, {{ d.famous }} مكتوب, {{ d.famous }} كامل{% endif %}{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{% url 'quran_juz' d.j %}{% endblock %}
