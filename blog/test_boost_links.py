@@ -1,0 +1,27 @@
+from django.test import TestCase
+
+
+class BoostLinks20261227Tests(TestCase):
+    """روابط داخلية جديدة للصفحات القريبة من المراكز الأولى، موجودة في الصفحات المنشورة للمقالات المصدر."""
+    LINKS = {
+        'tahzib-al-quran-fami-bishawq': '/quran/khatma/7-days/',
+        'khatm-count-in-ramadan': '/quran/khatma/10-days/',
+        'family-quran-quiz-for-kids': '/kids/questions/printable/',
+        'tafsir-surat-luqman-kamila': '/blog/luqman-advice-children/',
+        'surat-al-mumtahina-for-kids': '/blog/surat-al-hashr-for-kids/',
+        'surat-an-najm-for-kids': '/blog/surat-al-qamar-for-kids/',
+        'animals-in-quran-for-kids': '/blog/surat-al-baqara-for-kids/',
+        'al-muawwidhat-meaning-and-virtues': '/adhkar/evening/',
+        'tafsir-surat-at-talaq-kamila': '/blog/surat-at-talaq-for-kids/',
+        'surat-al-waqia-for-kids': '/blog/surat-ar-rahman-for-kids/',
+    }
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS.items():
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in set(self.LINKS.values()):
+            self.assertEqual(self.client.get(target).status_code, 200, target)
