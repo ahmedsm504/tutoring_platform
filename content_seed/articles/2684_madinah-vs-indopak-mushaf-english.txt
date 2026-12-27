@@ -76,7 +76,7 @@ Both use small letters above the text to guide stopping and continuing, but the 
 IndoPak editions often contain **more pause signs**, including some (such as ط, ز and ص) that reflect classical South Asian teaching traditions. Madinah editions use a smaller, standardised set. If you switch between them, take a few minutes to learn the key at the back of the Mushaf.
 
 ## Difference 6: Divisions in the Margin
-- **Madinah**: divides the Quran into **30 juz'**, each juz' into **two hizb**, and each hizb into **quarters**, marked with a decorative sign (۞) in the text and labels in the margin.
+- **Madinah**: divides the Quran into **30 juz'** (see [how many juz are in the Quran](/blog/30-juz-of-the-quran-guide-english/) and where each one starts), each juz' into **two hizb**, and each hizb into **quarters**, marked with a decorative sign (۞) in the text and labels in the margin.
 - **IndoPak**: also uses the 30 juz', but is well known for the **ruku'** divisions, marked in the margin with the letter **'Ayn (ع)** and numbers. A ruku' is a passage of related verses, traditionally used to decide how much to recite in each unit of prayer, especially in Taraweeh. Many IndoPak editions also mark the **seven manzils**, a division for completing the Quran in a week.
 
 ## Difference 7: Page Layout
