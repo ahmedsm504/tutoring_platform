@@ -527,6 +527,13 @@ class JobSitemap(Sitemap):
         from django.urls import reverse
         return reverse('careers:list') if obj == '__list__' else obj.get_absolute_url()
 
+    def lastmod(self, obj):
+        from django.db.models import Max
+        from careers.models import JobOpening
+        if obj == '__list__':  # صفحة كل الوظائف بتتغير مع أي وظيفة
+            return JobOpening.objects.filter(is_active=True).aggregate(m=Max('updated_at'))['m']
+        return obj.updated_at
+
 
 class VideoSitemap(Sitemap):
     """صفحة لكل فيديو (عليها VideoObject) + صفحة الفيديوهات"""

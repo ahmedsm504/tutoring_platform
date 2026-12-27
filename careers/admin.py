@@ -44,7 +44,7 @@ class QuestionInline(admin.StackedInline):
 
 @admin.register(JobOpening)
 class JobOpeningAdmin(admin.ModelAdmin):
-    list_display = ('title', 'is_active', 'page_link', 'n_questions', 'n_apps', 'new_apps', 'order')
+    list_display = ('title', 'is_active', 'page_link', 'n_questions', 'n_apps', 'new_apps', 'google_index_note', 'order')
     list_editable = ('is_active', 'order')
     prepopulated_fields = {}
     inlines = [StepInline, QuestionInline]

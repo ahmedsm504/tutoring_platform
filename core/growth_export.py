@@ -47,7 +47,14 @@ def build_stats(limit=1200):
                       'bookings_90d': bookings.get(path, 0), 'title_test': tests.get(path, ''),
                       'serp_title': (o.title if o else '') or post_titles.get(path, ''),
                       'serp_description': o.description if o else ''})
-    return {'generated_at': timezone.now().isoformat(), 'window_days': 28, 'pages': pages}
+    try:  # حالة إبلاغ جوجل بصفحات الوظائف (careers/google_jobs.py)
+        from careers.models import JobOpening
+        jobs = [{'path': j.get_absolute_url(), 'active': j.is_active, 'google': j.google_index_note,
+                 'indexed_at': j.google_indexed_at.isoformat() if j.google_indexed_at else None}
+                for j in JobOpening.objects.order_by('order', 'pk')]
+    except Exception:
+        jobs = []
+    return {'generated_at': timezone.now().isoformat(), 'window_days': 28, 'pages': pages, 'google_jobs': jobs}
 
 
 def encrypt(data):

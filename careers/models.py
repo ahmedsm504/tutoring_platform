@@ -55,6 +55,10 @@ class JobOpening(models.Model):
     requires_degree = models.BooleanField('يشترط مؤهل جامعي', default=True)
     date_posted = models.DateField('تاريخ النشر')
     valid_through = models.DateField('آخر موعد للتقديم (لجوجل)', null=True, blank=True)
+    updated_at = models.DateTimeField('آخر تعديل', auto_now=True)
+    google_indexed_at = models.DateTimeField('آخر إبلاغ لجوجل', null=True, blank=True, editable=False)
+    google_index_note = models.CharField('جوجل', max_length=200, blank=True, editable=False,
+                                         help_text='نتيجة آخر إبلاغ لجوجل (Indexing API).')
 
     class Meta:
         verbose_name = 'وظيفة'
