@@ -129,14 +129,14 @@ html:not(.js) .ja-recbtn,html:not(.js) .ja-timer,html:not(.js) .ja-or,.ja-norec 
       {% if job.subtitle %}<p class="ja-sub">{{ job.subtitle }}</p>{% endif %}
       {% if job.intro %}<p>{{ job.intro|linebreaksbr }}</p>{% endif %}
       {% if not job.is_active %}<p class="notice notice-error">هذه الوظيفة مغلقة حاليًا (تظهر للإدارة فقط).</p>{% endif %}
-      <div class="ja-cta"><a class="btn btn-primary" href="#apply">ابدئي التقديم</a>{% if job.requirements %}<a class="btn btn-ghost" href="#requirements">الاطلاع على الشروط</a>{% endif %}</div>
+      <div class="ja-cta"><a class="btn btn-primary" href="#apply">{{ w.start }}</a>{% if job.requirements %}<a class="btn btn-ghost" href="#requirements">الاطلاع على الشروط</a>{% endif %}</div>
       {% with fl=job.features_list %}{% if fl %}<div class="ja-mini">{% for i, t, d in fl %}<div><strong>{{ i }} {{ t }}</strong>{{ d }}</div>{% endfor %}</div>{% endif %}{% endwith %}
     </div>
     <aside class="ja-sum" aria-labelledby="sum-h">
       <h2 id="sum-h"><img src="{% static 'images/logo.jpeg' %}" alt="" width="44" height="44">ملخص سريع</h2>
       <ul>{% for p in job.summary_list %}<li>{{ p }}</li>{% endfor %}</ul>
       {% if job.important_note %}<div class="ja-note"><strong>معلومة مهمة:</strong><br>{{ job.important_note }}</div>{% endif %}
-      <a class="btn btn-primary btn-block" href="#apply">ابدئي الآن</a>
+      <a class="btn btn-primary btn-block" href="#apply">{{ w.start_now }}</a>
     </aside>
   </div>
 </div></header>
@@ -150,12 +150,12 @@ html:not(.js) .ja-recbtn,html:not(.js) .ja-timer,html:not(.js) .ja-or,.ja-norec 
 <section class="section" id="apply" style="padding-top:0"><div class="container">
   <div class="form-card">
     <h2 style="font-size:1.5rem;margin-bottom:4px">نموذج التقديم: {{ job.title }}</h2>
-    <p style="color:var(--muted);margin-top:0">املئي البيانات بدقة. الحقول المعلَّمة بـ <span style="color:var(--danger)">*</span> مطلوبة.</p>
+    <p style="color:var(--muted);margin-top:0">{{ w.fill }} الحقول المعلَّمة بـ <span style="color:var(--danger)">*</span> مطلوبة.</p>
     <ol class="ja-steps-nav" style="grid-template-columns:repeat({{ n_steps }},1fr)" aria-label="خطوات التقديم">{% for s in steps %}<li data-i="{{ forloop.counter }}"{% if forloop.first %} class="on"{% endif %}><b>{{ forloop.counter }}</b><span>{{ s.step.title }}</span></li>{% endfor %}</ol>
-    <div class="notice notice-error" id="ja-top-err" role="alert"{% if not errors %} hidden{% endif %}>{% if top_error %}{{ top_error }}{% else %}من فضلك راجعي الحقول اللي عليها ملاحظة.{% if bound %} (لو كنتِ رفعتِ ملفات، ارفعيها مرة أخرى){% endif %}{% endif %}</div>
-    <form method="post" enctype="multipart/form-data" novalidate id="ja-form" action="{{ job.get_absolute_url }}" data-slug="{{ job.slug }}">
+    <div class="notice notice-error" id="ja-top-err" role="alert"{% if not errors %} hidden{% endif %}>{% if top_error %}{{ top_error }}{% else %}{{ w.review }}{% if bound %} {{ w.reupload }}{% endif %}{% endif %}</div>
+    <form method="post" enctype="multipart/form-data" novalidate id="ja-form" action="{{ job.get_absolute_url }}" data-slug="{{ job.slug }}"{% if job.audience == 'all' %} data-masc="1"{% endif %}>
       {% csrf_token %}
-      <div class="hp-field" aria-hidden="true"><label>اتركي هذا الحقل فارغًا<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="hp-field" aria-hidden="true"><label>{{ w.honeypot }}<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       {% for s in steps %}
       <fieldset class="ja-step{% if forloop.first %} on{% endif %}" data-step="{{ forloop.counter }}">
         <div class="ja-step-h"><h3>{{ s.step.title }}</h3><small>الخطوة {{ forloop.counter }} من {{ n_steps }}</small></div>
@@ -176,7 +176,7 @@ html:not(.js) .ja-recbtn,html:not(.js) .ja-timer,html:not(.js) .ja-or,.ja-norec 
   <div class="ja-faq">{% for q, a in fq %}<details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>{% endif %}{% endwith %}
   {% if others %}<h2 style="margin-top:34px">وظائف أخرى متاحة</h2>
   <div class="ja-others">{% for o in others %}<a href="{{ o.get_absolute_url }}"><b>{{ o.icon }} {{ o.title }}</b><br><span style="color:var(--muted);font-size:.93rem">{{ o.card_text }}</span></a>{% endfor %}</div>{% endif %}
-  <p style="margin-top:24px">تعرّفي أكثر على <a href="{% url 'about' %}">مؤسسة العجمي</a> و<a href="{% url 'quality_standards' %}">مواثيق الجودة</a>، أو شاهدي <a href="{% url 'careers:list' %}">كل الوظائف المتاحة</a>.</p>
+  <p style="margin-top:24px">{{ w.learn }} <a href="{% url 'about' %}">مؤسسة العجمي</a> و<a href="{% url 'quality_standards' %}">مواثيق الجودة</a>، {{ w.see }} <a href="{% url 'careers:list' %}">كل الوظائف المتاحة</a>.</p>
 </div></section>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/job-apply.js' %}" defer></script>{% endblock %}

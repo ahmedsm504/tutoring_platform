@@ -12,11 +12,14 @@ LINES_HELP = 'كل بند في سطر.'
 
 class JobOpening(models.Model):
     EMPLOYMENT = [('PART_TIME', 'دوام جزئي'), ('FULL_TIME', 'دوام كامل'), ('CONTRACTOR', 'تعاقد / بالساعة')]
+    AUDIENCE = [('women', 'نساء فقط (الخطاب بالمؤنث)'), ('all', 'للجنسين (الخطاب بالمذكر)')]
     UNIT = [('HOUR', 'للساعة'), ('MONTH', 'شهريًا')]
 
     title = models.CharField('اسم الوظيفة', max_length=120, help_text='مثال: معلمة قرآن وتجويد أونلاين')
     slug = models.SlugField('الرابط', max_length=60, unique=True, help_text='بالإنجليزي، مثال: quran-teacher ← alagme.com/jobs/quran-teacher/')
     is_active = models.BooleanField('مفتوحة للتقديم', default=True)
+    audience = models.CharField('المتقدمون', max_length=6, choices=AUDIENCE, default='women',
+                                help_text='بيغيّر صيغة الخطاب في الصفحة والنموذج (ابدئي / ابدأ).')
     order = models.PositiveSmallIntegerField('الترتيب', default=0)
 
     # الصفحة
@@ -63,6 +66,10 @@ class JobOpening(models.Model):
 
     def get_absolute_url(self):
         return reverse('careers:apply', args=[self.slug])
+
+    def words(self):
+        from .words import words
+        return words(self.audience)
 
     @staticmethod
     def _rows(text, parts=2):

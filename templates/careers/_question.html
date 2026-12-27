@@ -14,11 +14,11 @@
   {% if q.help_text %}<p>{{ q.help_text }}</p>{% endif %}{% if q.intro %}<p>{{ q.intro|linebreaksbr }}</p>{% endif %}
   {% if q.qtype == 'audio' %}
     {% if q.verses %}<details><summary class="ja-sum-link">📖 عرض الآيات للقراءة منها أثناء التسجيل</summary><div class="ja-mushaf" dir="rtl" lang="ar">{% for a, t in q.verses %}{{ t }} <sup>﴿{{ a }}﴾</sup> {% endfor %}</div></details>{% endif %}
-    <div class="ja-rec"><button type="button" class="ja-recbtn" data-rec><i></i><span>ابدئي التسجيل</span></button><span class="ja-timer">00:00</span><span class="ja-or">أو</span>
-    <label class="ja-pick">🎵 ارفعي ملفًا صوتيًا<input type="file" name="{{ q.key }}" accept="audio/*,.mp3,.m4a,.ogg,.opus,.webm,.wav,.aac,.amr"></label></div>
+    <div class="ja-rec"><button type="button" class="ja-recbtn" data-rec><i></i><span>{{ w.rec }}</span></button><span class="ja-timer">00:00</span><span class="ja-or">أو</span>
+    <label class="ja-pick">🎵 {{ w.upload_audio }}<input type="file" name="{{ q.key }}" accept="audio/*,.mp3,.m4a,.ogg,.opus,.webm,.wav,.aac,.amr"></label></div>
     <div class="ja-audio"></div>
   {% else %}
-    <label class="ja-pick">📎 {% if q.max_files > 1 %}اختاري الصور أو الملفات · حتى {{ q.max_files }}{% else %}اختاري الملف{% endif %}<input type="file" name="{{ q.key }}" accept="{% if q.file_kind == 'docs' %}.pdf,.doc,.docx,image/*{% else %}image/*,.pdf{% endif %}"{% if q.max_files > 1 %} multiple{% endif %}></label>
+    <label class="ja-pick">📎 {% if q.max_files > 1 %}{{ w.pick_files }} · حتى {{ q.max_files }}{% else %}{{ w.pick_file }}{% endif %}<input type="file" name="{{ q.key }}" accept="{% if q.file_kind == 'docs' %}.pdf,.doc,.docx,image/*{% else %}image/*,.pdf{% endif %}"{% if q.max_files > 1 %} multiple{% endif %}></label>
     <div class="ja-thumbs"></div>
   {% endif %}
 {% else %}
