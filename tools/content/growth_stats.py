@@ -1,7 +1,8 @@
 """يقرا بيانات النمو المشفّرة من فرع growth-data (core/growth_export.py) ويطبع ملخص للمهام المجدولة.
 
-الاستخدام: GROWTH_PRIVATE_KEY_FILE=/path/key.pem python3 tools/content/growth_stats.py [--json]
+الاستخدام: GROWTH_PRIVATE_KEY_FILE=/path/key.pem python3 tools/content/growth_stats.py [--json | --serp]
 بيطبع: الأسئلة اللي ليها ظهور (لسه noindex = أولوية للتوسيع أو مقال)، والصفحات في المراكز 4-20 (فرص)، وكلماتها.
+--serp: الصفحات اللي محتاجة عنوان/وصف مكتوب بالمراجعة (core/data/serp_writer.json)، مرتبة بالنقرات الضايعة.
 """
 import base64, json, os, subprocess, sys
 from cryptography.hazmat.primitives import hashes, serialization
@@ -17,6 +18,27 @@ aes = key.decrypt(d(blob['key']), padding.OAEP(mgf=padding.MGF1(hashes.SHA256())
 stats = json.loads(AESGCM(aes).decrypt(d(blob['nonce']), d(blob['data']), None))
 if '--json' in sys.argv:
     print(json.dumps(stats, ensure_ascii=False, indent=1)); sys.exit()
+if '--serp' in sys.argv:
+    # نفس منطق core/ctr_optimizer: نسبة النقر أقل من 80% من المتوقع لترتيبها (1–20)، ومفيش تجربة شغالة.
+    # «kept:DATE» ينفع يتجرب تاني بعد 14 يوم من التاريخ ده (المحسّن نفسه بيتجاهل أي اقتراح بدري).
+    from datetime import date
+    EXP = {1: 28, 2: 15, 3: 11, 4: 8, 5: 6, 6: 4.5, 7: 3.5, 8: 3, 9: 2.5, 10: 2}
+    exp = lambda pos: EXP.get(max(1, int(round(pos or 99))), 1.0 if (pos or 99) <= 20.5 else 0.3)
+    rows = []
+    for p in stats['pages']:
+        tt = p.get('title_test') or ''
+        if tt == 'active' or p['status'] not in ('live', '') or p['impressions'] < 30 or not 1 <= p['position'] <= 20:
+            continue
+        if tt.startswith('kept:') and tt[5:] and (date.today() - date.fromisoformat(tt[5:])).days < 14:
+            continue
+        if p['ctr'] / max(0.1, exp(p['position'])) >= 0.8:
+            continue
+        rows.append((p['impressions'] * (exp(p['position']) - p['ctr']) / 100, p))
+    for miss, p in sorted(rows, key=lambda x: -x[0]):
+        print(json.dumps({'path': p['path'], 'missed_clicks': round(miss, 1), 'impressions': p['impressions'],
+                          'ctr': p['ctr'], 'position': p['position'], 'title_test': p.get('title_test', ''),
+                          'serp_title': p.get('serp_title', ''), 'queries': p['queries']}, ensure_ascii=False))
+    sys.exit()
 print('generated', stats['generated_at'])
 pages = stats['pages']
 print('\n## Questions with impressions (noindex -> expand answer or write article)')

@@ -2611,6 +2611,21 @@ class GrowthStatsExportTests(TestCase):
         self.assertEqual(pages['/blog/gs-b/']['title_test'], '')
         self.assertEqual(pages['/quran/2/255/']['title_test'], '')
 
+    def test_stats_show_tests_and_overrides_of_any_page(self):
+        from django.utils import timezone
+        from core.growth_export import build_stats
+        from core.models import GscPagePerformance, SerpOverride, SerpTitleTest
+        GscPagePerformance.objects.create(url='https://alagme.com/adhkar/sleep/', impressions=450, position=8)
+        GscPagePerformance.objects.create(url='https://alagme.com/quran/109/', impressions=900, position=9)
+        SerpTitleTest.objects.create(path='/adhkar/sleep/', query='q', old_title='', new_title='جديد',
+                                     status=SerpTitleTest.KEPT, decided_at=timezone.now())
+        SerpTitleTest.objects.create(path='/quran/109/', query='q', old_title='', new_title='تجربة')
+        SerpOverride.objects.create(path='/adhkar/sleep/', title='جديد', description='')
+        pages = {p['path']: p for p in build_stats()['pages']}
+        self.assertTrue(pages['/adhkar/sleep/']['title_test'].startswith('kept:2'))
+        self.assertEqual(pages['/adhkar/sleep/']['serp_title'], 'جديد')
+        self.assertEqual(pages['/quran/109/']['title_test'], 'active')
+
 
 class ExpandExistingTests(TestCase):
     def test_article_ayat_have_listen_buttons(self):
@@ -4631,3 +4646,101 @@ class WeeklyContent20261227Tests(TestCase):
         m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
         for old in ('tafsir-ayah-amana-ar-rasul', 'tafsir-ayah-la-yukallifu-allahu-nafsan'):
             self.assertEqual(m[old], 'amana-ar-rasul-khawatim-al-baqarah-tafsir')
+
+
+class SerpOverrideAndWriterTests(TestCase):
+    """عنوان/وصف جوجل لأي صفحة، وتجارب محسّن نسبة النقر على الأسئلة والصفحات الرئيسية"""
+
+    def _perf(self, path, ctr, pos, impr=400, queries='اذكار النوم مع عداد (215)'):
+        from urllib.parse import quote
+        from core.models import GscPagePerformance
+        GscPagePerformance.objects.update_or_create(url='https://alagme.com' + quote(path), defaults=dict(
+            impressions=impr, clicks=int(impr * ctr / 100), ctr=ctr, position=pos, opportunity=10,
+            top_queries=queries))
+
+    def _age(self, days):
+        from datetime import timedelta
+        from django.utils import timezone
+        from core.models import SerpTitleTest
+        SerpTitleTest.objects.filter(status='active').update(started_at=timezone.now() - timedelta(days=days))
+
+    def test_override_replaces_title_and_description(self):
+        from core.models import SerpOverride
+        SerpOverride.objects.create(path='/adhkar/sleep/', title='عنوان تجربة لأذكار النوم مع عداد',
+                                    description='وصف تجربة لأذكار النوم مع عداد إلكتروني يحسب لك كل ذكر، مكتوبة كاملة من القرآن والسنة الصحيحة.')
+        r = self.client.get('/adhkar/sleep/')
+        self.assertContains(r, '<title>عنوان تجربة لأذكار النوم مع عداد')
+        self.assertContains(r, 'content="وصف تجربة لأذكار النوم مع عداد')
+        SerpOverride.objects.all().delete()
+        r = self.client.get('/adhkar/sleep/')
+        self.assertNotContains(r, 'عنوان تجربة')
+        self.assertContains(r, '<title>أذكار النوم مع عداد')
+
+    def test_question_gets_auto_title_test_and_reverts(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from qna.models import PublicQuestion
+        from core import ctr_optimizer
+        from core.models import SerpOverride, SerpTitleTest
+        q = PublicQuestion.objects.create(visitor_name='زائر', title='ما حكم قراءة القرآن من الهاتف بدون وضوء؟',
+                                          question_text='سؤال', status='approved', slug='phone-wudu')
+        PublicQuestion.objects.filter(pk=q.pk).update(updated_at=timezone.now() - timedelta(days=60))
+        path = '/questions/question/phone-wudu/'
+        self._perf(path, 0.3, 6.5, queries='مس المصحف للحائض والجنب (120)، وضوء (10)')
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None, entries=[]), 1)
+        t = SerpTitleTest.objects.get()
+        self.assertEqual((t.path, t.post_id), (path, None))
+        self.assertTrue(SerpOverride.objects.get(path=path).title.startswith('مس المصحف للحائض والجنب'))
+        self.assertContains(self.client.get(path), '<title>' + SerpOverride.objects.get(path=path).title)
+        self._age(29)
+        self._perf(path, 0.3, 6.5)
+        self.assertEqual(ctr_optimizer.evaluate(write=lambda *_: None), 1)
+        self.assertEqual(SerpTitleTest.objects.get().status, 'reverted')
+        self.assertFalse(SerpOverride.objects.filter(path=path).exists())
+
+    def test_writer_test_on_tool_page_then_retest_restores_kept_version(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from core import ctr_optimizer
+        from core.models import SerpOverride, SerpTitleTest
+        path = '/adhkar/sleep/'
+        desc = 'أذكار النوم مع عداد إلكتروني: آية الكرسي والمعوذات وخواتيم البقرة، اضغط على الذكر والعداد يحسب لك.'
+        first = [{'path': path, 'title': 'أذكار النوم مع عداد: مكتوبة كاملة من القرآن والسنة', 'description': desc,
+                  'query': 'اذكار النوم مع عداد'}]
+        self._perf(path, 0.2, 8.4)
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None, entries=first), 1)
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None, entries=first), 0)  # تجربة شغالة
+        self.assertEqual(SerpOverride.objects.get(path=path).description, desc)
+        self._age(29)
+        self._perf(path, 2.5, 8.0)
+        ctr_optimizer.evaluate(write=lambda *_: None)
+        self.assertEqual(SerpTitleTest.objects.get().status, 'kept')
+        second = [{'path': path, 'title': 'أذكار النوم بالعداد: اضغط والعداد يحسب لك', 'query': 'اذكار النوم بالعداد'}]
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None, entries=second), 0)  # بدري
+        SerpTitleTest.objects.update(decided_at=timezone.now() - timedelta(days=15))
+        self.assertEqual(ctr_optimizer.start_tests(write=lambda *_: None, entries=first + second), 1)
+        self.assertEqual(SerpOverride.objects.get(path=path).title, second[0]['title'])
+        self._age(29)
+        self._perf(path, 1.0, 8.0)
+        ctr_optimizer.evaluate(write=lambda *_: None)
+        o = SerpOverride.objects.get(path=path)
+        self.assertEqual((o.title, o.description), (first[0]['title'], desc))
+
+    def test_position_gain_with_more_clicks_counts_as_better(self):
+        from core.ctr_optimizer import better
+        self.assertTrue(better(1.0, 9.0, 1.2, 6.5))
+        self.assertFalse(better(1.0, 9.0, 0.9, 6.5))
+        self.assertFalse(better(2.0, 8.0, 2.0, 8.0))
+
+    def test_writer_file_entries_are_valid(self):
+        from django.urls import resolve
+        from core import ctr_optimizer
+        entries = ctr_optimizer.writer_entries()
+        seen = set()
+        for e in entries:
+            clean = ctr_optimizer.clean_writer_entry(e)
+            self.assertTrue(clean, e)
+            resolve(clean[0])
+            key = (clean[0], clean[1], clean[2])
+            self.assertNotIn(key, seen)
+            seen.add(key)

@@ -11,7 +11,11 @@ def seo(request):
     if page.isdigit() and int(page) > 1:
         canonical += f'?page={int(page)}'
     wa = getattr(settings, 'WHATSAPP_PUBLIC_NUMBER', '')
+    # عنوان/وصف جوجل المعدّل للرابط ده (محسّن نسبة النقر أو المراجعة)، للصفحة الأولى بس مش صفحات الترقيم
+    from core import serp
+    override = None if page.isdigit() and int(page) > 1 else serp.for_path(request.path)
     return {
+        'SERP_OVERRIDE': override,
         'SITE_URL': site_url,
         'canonical_url': canonical,
         'SITE_NAME': getattr(settings, 'SITE_NAME', ''),

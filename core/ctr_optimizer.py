@@ -1,27 +1,39 @@
 """محسّن نسبة النقر التلقائي (بيشتغل لوحده يوميًا بعد سحب بيانات Search Console، من غير ما حد يفتح الأدمن).
 
-الفكرة: صفحة بتظهر في جوجل في الترتيب 3 لـ 15 بمرات ظهور كتير، ونسبة النقر عليها أقل بكتير من المتوقع
-لترتيبها، وأهم كلمة بيكتبها الناس مش موجودة في عنوانها → نجرب عنوان جديد يبدأ بكلمة البحث نفسها
-(بنفس إملاء المقال)، ونحفظ الأرقام قبل التغيير. بعد 28 يوم (نافذة بيانات جوجل كلها بقت بعد التغيير)
-نقارن نسبة النقر بالنسبة للمتوقع لترتيبها: لو اتحسنت 10% أو أكتر العنوان يتثبت، لو لأ يرجع زي ما كان
-والكلمة دي ماتتجربش تاني، وبعد 28 يوم نجرّب كلمة بحث تانية للصفحة.
+نوعين تجارب، والاتنين بيتحسموا بنفس الطريقة:
+1) تلقائي: مقال أو سؤال بيظهر في جوجل (الترتيب 1 لـ 20) ونسبة النقر عليه أقل من 80% من المتوقع لترتيبه،
+   وأهم كلمة بيكتبها الناس مش موجودة في عنوانه → نجرب عنوان يبدأ بكلمة البحث نفسها (بإملاء الصفحة).
+2) مكتوب بالمراجعة (core/data/serp_writer.json): عنوان و/أو وصف جديد لأي صفحة (أداة، صفحة رئيسية، سؤال،
+   مقال) بتكتبهم المهام اليومية من كلمات البحث الحقيقية. ده اللي بيكمّل تحسين الصفحة بعد ما تجربة نجحت
+   أو لما الكلمة موجودة في العنوان والنقر لسه ضعيف، لحد ما الصفحة توصل للمراكز الأولى.
 
-التقييم بيستخدم أرقام الصفحة من يوم بعد التغيير بس (بيانات يومية من Search Console)، مش آخر 28 يوم
-المخلوطة بأيام ما قبل التغيير، عشان 15 يوم كفاية للحكم."""
+المقال بيتعدل عنوانه في post.serp_title، وأي صفحة تانية (ووصف المقال) في core.SerpOverride.
+بعد 15 يوم نقارن أرقام الأيام اللي بعد التغيير بس (بيانات يومية من Search Console): لو نسبة النقر بالنسبة
+لترتيبها اتحسنت 5%، أو الصفحة طلعت مركز كامل لفوق ونسبة النقر نفسها زادت، التغيير يتثبت؛ لو لأ يرجع
+اللي كان قبله (آخر عنوان/وصف اتثبت، أو قالب الصفحة الأصلي). الصفحة اللي اتثبت لها تغيير ينفع تتجرب تاني
+بعد 14 يوم، واللي اترجعت بعد 28 يوم."""
+import json
 import re
 from datetime import timedelta
+from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
+from django.conf import settings
 from django.utils import timezone
 
-MIN_IMPRESSIONS = 100
-POSITION_RANGE = (2.5, 15)
-CTR_RATIO = 0.6          # أقل من 60% من النقر المتوقع لترتيبها = فرصة
+MIN_IMPRESSIONS = 60
+POSITION_RANGE = (1.0, 20)
+CTR_RATIO = 0.8          # أقل من 80% من النقر المتوقع لترتيبها = فرصة
 TEST_DAYS = 15
-RETRY_AFTER_DAYS = 28    # بعد ما التجربة تتحسم وبيانات جوجل (28 يوم) تتنضف من أيام التجربة
+RETRY_AFTER_KEPT = 14    # أيام التجربة نفسها كانت بالعنوان اللي اتثبت، فبيانات الـ28 يوم بتبقى نضيفة بسرعة
+RETRY_AFTER_DAYS = 28    # بعد ما تجربة اترجعت: لحد ما بيانات جوجل (28 يوم) تتنضف من أيامها
 MAX_NEW_PER_DAY = 100
+MAX_WRITER_PER_DAY = 60
+WRITER_MIN_IMPRESSIONS = 30
+STALE_DAYS = 60          # صفحة ظهورها قليل أوي: نحسم تجربتها بعد شهرين بأي بيانات موجودة
 IMPROVE_BY = 1.05
 BRAND = ('عجمي', 'العجمي', 'agmi', 'alagme', 'alagmi')
+WRITER_FILE = Path(settings.BASE_DIR) / 'core' / 'data' / 'serp_writer.json'
 
 _AR_MARKS = re.compile(r'[ً-ٰٟـ]')
 
@@ -104,15 +116,131 @@ def build_title(query, post_title):
     return new
 
 
+
+
 def _ratio(ctr, position):
     from core.gsc import expected_ctr
     return (ctr or 0) / max(0.1, expected_ctr(position))
 
 
+def better(base_ctr, base_position, ctr, position):
+    """التغيير نجح؟ نسبة النقر أحسن من المتوقع لترتيبها الجديد، أو الصفحة طلعت مركز كامل أو أكتر
+    لفوق ونسبة النقر نفسها زادت (المقارنة بالنسبة للمتوقع لوحدها كانت بتعاقب الصفحة لما ترتيبها يتحسن)."""
+    if _ratio(ctr, position) >= _ratio(base_ctr, base_position) * IMPROVE_BY:
+        return True
+    return bool(ctr and position and base_position and position <= base_position - 1
+                and ctr >= (base_ctr or 0) * IMPROVE_BY)
+
+
+_POST = re.compile(r'^/blog/([^/]+)/$')
+_QUESTION = re.compile(r'^/questions/question/([^/]+)/$')
+
+
+def _path_of(url):
+    return unquote(urlparse(url).path)
+
+
+def _target(path):
+    """الصفحات اللي ليها عنوان في قاعدة البيانات: ('post', مقال منشور) أو ('question', سؤال معتمد)"""
+    m = _POST.match(path)
+    if m:
+        from blog.models import Post
+        post = Post.objects.filter(slug=m.group(1), status='published').first()
+        return ('post', post) if post else None
+    m = _QUESTION.match(path)
+    if m:
+        from qna.models import PublicQuestion
+        q = PublicQuestion.objects.filter(slug=m.group(1), status='approved').first()
+        return ('question', q) if q else None
+    return None
+
+
 def _post_for(url):
-    from blog.models import Post
-    m = re.match(r'^/blog/([^/]+)/$', unquote(urlparse(url).path))
-    return Post.objects.filter(slug=m.group(1), status='published').first() if m else None
+    t = _target(_path_of(url))
+    return t[1] if t and t[0] == 'post' else None
+
+
+def _is_latin(text):
+    return bool(re.search(r'[A-Za-z]', text or '')) and not re.search(r'[\u0600-\u06FF]', text or '')
+
+
+def _shown_title(target, override):
+    """العنوان اللي ظاهر دلوقتي (من غير اسم الموقع)"""
+    from core.templatetags.content_tags import serp_title
+    if override and override.title:
+        return override.title
+    kind, obj = target
+    if kind == 'post' and obj.serp_title:
+        return obj.serp_title
+    return serp_title(obj.title)
+
+
+def test_path(t):
+    if t.path:
+        return t.path
+    return f'/blog/{t.post.slug}/' if t.post_id else ''
+
+
+def _perf_for(path):
+    from django.db.models import Q
+    from core.models import GscPagePerformance
+    site = getattr(settings, 'CANONICAL_URL', 'https://alagme.com').rstrip('/')
+    urls = {site + path, site + quote(path), 'https://alagme.com' + path, 'https://alagme.com' + quote(path)}
+    return GscPagePerformance.objects.filter(Q(url__in=urls)).order_by('-impressions').first()
+
+
+def _set_override(path, **fields):
+    from core.models import SerpOverride
+    o = SerpOverride.objects.filter(path=path).first() or SerpOverride(path=path)
+    for k, v in fields.items():
+        setattr(o, k, v or '')
+    if o.title or o.description:
+        o.save()
+    elif o.pk:
+        o.delete()
+
+
+def _apply(t):
+    path = test_path(t)
+    if t.post_id:
+        if t.new_title:
+            t.post.serp_title = t.new_title
+            t.post.save(update_fields=['serp_title'])
+        if t.new_description:
+            _set_override(path, description=t.new_description)
+        return
+    fields = {}
+    if t.new_title:
+        fields['title'] = t.new_title
+    if t.new_description:
+        fields['description'] = t.new_description
+    _set_override(path, **fields)
+
+
+def _previous(t, field):
+    """آخر عنوان/وصف اتثبت لنفس الصفحة قبل التجربة دي ('' = قالب الصفحة الأصلي)"""
+    from core.models import SerpTitleTest
+    qs = SerpTitleTest.objects.filter(status=SerpTitleTest.KEPT, started_at__lt=t.started_at).exclude(pk=t.pk)
+    qs = qs.filter(post=t.post) if t.post_id else qs.filter(path=t.path, post__isnull=True)
+    prev = qs.exclude(**{field: ''}).order_by('-started_at').first()
+    return getattr(prev, field) if prev else ''
+
+
+def _restore(t):
+    path = test_path(t)
+    if t.post_id:
+        if t.new_title:
+            t.post.serp_title = _previous(t, 'new_title')
+            t.post.save(update_fields=['serp_title'])
+        if t.new_description:
+            _set_override(path, description=_previous(t, 'new_description'))
+        return
+    fields = {}
+    if t.new_title:
+        fields['title'] = _previous(t, 'new_title')
+    if t.new_description:
+        fields['description'] = _previous(t, 'new_description')
+    _set_override(path, **fields)
 
 
 def _la_date(dt):
@@ -128,11 +256,11 @@ def _index_rows(rows):
     return idx
 
 
-def _post_change_stats(idx, slug, since):
+def _change_stats(idx, path, since):
     """نقرات وظهور وترتيب الصفحة من تاريخ `since` (شامل) بس"""
     clicks = impr = 0
     pos_w = 0.0
-    for page, d, cl, im, pos in idx.get(f'/blog/{slug}/', []):
+    for page, d, cl, im, pos in idx.get(path, []):
         if d >= since:
             clicks += cl
             impr += im
@@ -141,92 +269,188 @@ def _post_change_stats(idx, slug, since):
 
 
 def evaluate(now=None, write=print, fetch=None):
-    """fetch(start_date, end_date) → صفوف يومية من Search Analytics. من غيرها بنقارن بأرقام آخر 28 يوم
-    (ومش بنحسم غير التجارب اللي عدّى عليها 28 يوم، لأن الأرقام قبلها مخلوطة بأيام ما قبل التغيير)."""
-    from django.db.models import Q
-    from core.models import GscPagePerformance, SerpTitleTest
+    """fetch(start_date, end_date) → صفوف يومية من Search Analytics للتجارب اللي عدّى عليها 15–28 يوم.
+    التجارب الأقدم من 28 يوم بتتقارن بأرقام آخر 28 يوم (كلها بقت بعد التغيير)."""
+    from core.models import SerpTitleTest
     now = now or timezone.now()
     due = list(SerpTitleTest.objects.select_related('post').filter(
         status=SerpTitleTest.ACTIVE, started_at__lte=now - timedelta(days=TEST_DAYS)))
+    fresh = [t for t in due if t.started_at > now - timedelta(days=28)]
     idx = None
-    if due and fetch:
+    if fresh and fetch:
         try:
             from core.gsc import performance_period
-            first = min(_la_date(t.started_at) for t in due) + timedelta(days=1)
+            first = min(_la_date(t.started_at) for t in fresh) + timedelta(days=1)
             idx = _index_rows(fetch(first, performance_period(1)[1]))
         except Exception as e:  # بدون بيانات يومية منحسمش على أرقام مخلوطة
             write(f'CTR: سحب البيانات اليومية فشل: {e}')
     done = 0
     for t in due:
-        slug = t.post.slug  # روابط جوجل محفوظة مشفّرة (%D8..) للعناوين العربي
-        if idx is not None:
-            clicks, impr, position = _post_change_stats(idx, slug, str(_la_date(t.started_at) + timedelta(days=1)))
+        path = test_path(t)
+        if not path:
+            continue
+        if t.started_at > now - timedelta(days=28):
+            if idx is None:
+                continue
+            clicks, impr, position = _change_stats(idx, path, str(_la_date(t.started_at) + timedelta(days=1)))
             ctr = round(100.0 * clicks / impr, 2) if impr else 0
         else:
-            if t.started_at > now - timedelta(days=28):
-                continue
-            perf = GscPagePerformance.objects.filter(
-                Q(url__endswith=f'/blog/{slug}/') | Q(url__endswith=f'/blog/{quote(slug)}/')).first()
-            if not perf:
-                continue
-            impr, ctr, position = perf.impressions, perf.ctr, perf.position
-        if impr < 30:
+            perf = _perf_for(path)
+            impr, ctr, position = (perf.impressions, perf.ctr, perf.position) if perf else (0, 0, 0)
+        stale = t.started_at <= now - timedelta(days=STALE_DAYS)
+        if impr < 30 and not stale:
             continue  # لسه مفيش بيانات كفاية: نستنى
-        t.result_ctr, t.result_position, t.decided_at = ctr, position, now
-        better = _ratio(ctr, position) >= _ratio(t.base_ctr, t.base_position) * IMPROVE_BY
-        if better:
+        t.result_ctr, t.result_position, t.decided_at = ctr, position or None, now
+        if impr >= 30:
+            ok = better(t.base_ctr, t.base_position, ctr, position)
+        else:  # شهرين والصفحة مابتظهرش تقريبًا: المكتوب بالمراجعة يفضل، والتلقائي يرجع
+            ok = t.source == 'writer'
+        if ok:
             t.status = SerpTitleTest.KEPT
         else:
             t.status = SerpTitleTest.REVERTED
-            t.post.serp_title = ''
-            t.post.save(update_fields=['serp_title'])
+            _restore(t)
         t.save()
         done += 1
-        write(f"CTR: {'✅ اتثبت' if better else '↩️ اترجع'} {t.new_title} ({t.base_ctr}% ← {ctr}%)")
+        label = t.new_title or t.new_description[:50]
+        write(f"CTR: {'✅ اتثبت' if ok else '↩️ اترجع'} {label} ({t.base_ctr}% ← {ctr}%، ترتيب {t.base_position} ← {round(position or 0, 1)})")
     return done
 
 
-def start_tests(now=None, write=print, limit=MAX_NEW_PER_DAY):
-    from core.models import GscPagePerformance, SerpTitleTest
+def _history(path, post, now):
+    """(التجارب القديمة للصفحة، هل ممنوع نبدأ تجربة دلوقتي)"""
+    from core.models import SerpTitleTest
+    qs = SerpTitleTest.objects.filter(post=post) if post else SerpTitleTest.objects.filter(path=path, post__isnull=True)
+    past = list(qs)
+    for t in past:
+        if t.status == SerpTitleTest.ACTIVE:
+            return past, True
+        wait = RETRY_AFTER_KEPT if t.status == SerpTitleTest.KEPT else RETRY_AFTER_DAYS
+        if (t.decided_at or t.started_at) > now - timedelta(days=wait):
+            return past, True
+    return past, False
+
+
+def _create(now, perf, **kw):
+    from core.models import SerpTitleTest
+    t = SerpTitleTest.objects.create(base_impressions=perf.impressions, base_ctr=perf.ctr,
+                                     base_position=perf.position, started_at=now, **kw)
+    _apply(t)
+    return t
+
+
+def writer_entries(path=None):
+    """اقتراحات العناوين والأوصاف المكتوبة بالمراجعة. كل اقتراح بيتجرب مرة واحدة بس."""
+    try:
+        data = json.loads(Path(path or WRITER_FILE).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    return [e for e in data if isinstance(e, dict)] if isinstance(data, list) else []
+
+
+def clean_writer_entry(e):
+    """(path, title, description, query) أو None لو الاقتراح مش صالح"""
+    path = (e.get('path') or '').strip()
+    title = ' '.join((e.get('title') or '').split())
+    desc = ' '.join((e.get('description') or '').split())
+    if not path.startswith('/') or not path.endswith('/') or '?' in path or '#' in path:
+        return None
+    if not title and not desc:
+        return None
+    if title and not (15 <= len(title) <= 65):
+        return None
+    if desc and not (70 <= len(desc) <= 160):
+        return None
+    return path, title, desc, ' '.join((e.get('query') or '').split())[:200]
+
+
+def _start_writer(now, write, limit, entries=None):
+    from core.models import SerpOverride
+    started = 0
+    for e in (writer_entries() if entries is None else entries):
+        if started >= limit:
+            break
+        clean = clean_writer_entry(e)
+        if not clean:
+            continue
+        path, title, desc, query = clean
+        perf = _perf_for(path)
+        if not perf or perf.impressions < WRITER_MIN_IMPRESSIONS or perf.page_status not in ('live', ''):
+            continue
+        target = _target(path)
+        if (path.startswith('/blog/') or path.startswith('/questions/question/')) and not target:
+            continue  # مقال/سؤال اتنقل أو اتشال
+        if target and target[1].updated_at and target[1].updated_at > now - timedelta(days=TEST_DAYS):
+            continue  # المحتوى اتعدل جوه فترة البيانات: نستنى (الاقتراح بيفضل في الملف ويتجرب بعدين)
+        post = target[1] if target and target[0] == 'post' else None
+        past, blocked = _history(path, post, now)
+        if blocked:
+            continue
+        if any(_norm(t.new_title) == _norm(title) and _norm(t.new_description) == _norm(desc) for t in past):
+            continue  # الاقتراح ده اتجرب قبل كده
+        override = SerpOverride.objects.filter(path=path).first()
+        old_title = _shown_title(target, override) if target else (override.title if override else '')
+        old_desc = override.description if override else ''
+        if title and _norm(title) == _norm(old_title):
+            title = ''
+        if desc and _norm(desc) == _norm(old_desc):
+            desc = ''
+        if not title and not desc:
+            continue
+        _create(now, perf, post=post, path=path, source='writer', query=query or '-', old_title=old_title[:200],
+                new_title=title, old_description=old_desc, new_description=desc)
+        started += 1
+        write(f'CTR: تجربة مكتوبة «{title or desc[:60]}» لـ {path}')
+    return started
+
+
+def _start_auto(now, write, limit):
+    from core.models import GscPagePerformance, SerpOverride
     from core.templatetags.content_tags import serp_title
-    now = now or timezone.now()
     started = 0
     qs = GscPagePerformance.objects.filter(impressions__gte=MIN_IMPRESSIONS, position__gte=POSITION_RANGE[0],
                                            position__lte=POSITION_RANGE[1]).order_by('-opportunity')
-    for perf in qs[:2000]:
+    for perf in qs[:3000]:
         if started >= limit:
             break
         if _ratio(perf.ctr, perf.position) >= CTR_RATIO:
             continue  # نسبة النقر كويسة لترتيبها
         if perf.page_status not in ('live', ''):
             continue
-        post = _post_for(perf.url)
-        if not post or post.serp_title:
+        path = _path_of(perf.url)
+        target = _target(path)
+        if not target:
             continue
-        if post.updated_at and post.updated_at > now - timedelta(days=TEST_DAYS):
-            continue  # المقال اتعدل جوه فترة البيانات: أرقامه القديمة مش أساس عادل للمقارنة
-        past = list(SerpTitleTest.objects.filter(post=post))
-        if any(t.status in (SerpTitleTest.ACTIVE, SerpTitleTest.KEPT) for t in past):
-            continue  # فيه تجربة شغالة، أو عنوان نجح واتثبت
-        if any((t.decided_at or t.started_at) > now - timedelta(days=RETRY_AFTER_DAYS) for t in past):
+        kind, obj = target
+        if kind == 'post' and obj.serp_title:
+            continue  # عنوان اتثبت قبل كده: تحسينه بعد كده بيبقى مكتوب بالمراجعة
+        override = SerpOverride.objects.filter(path=path).first()
+        if override and override.title:
+            continue
+        if obj.updated_at and obj.updated_at > now - timedelta(days=TEST_DAYS):
+            continue  # الصفحة اتعدلت جوه فترة البيانات: أرقامها القديمة مش أساس عادل للمقارنة
+        post = obj if kind == 'post' else None
+        past, blocked = _history(path, post, now)
+        if blocked:
             continue
         tried = {_norm(t.query) for t in past}
-        current = serp_title(post.title)
+        current = serp_title(obj.title)
         query = next((q for q in _top_queries(perf.top_queries)
-                      if _norm(q) not in tried and usable_query(q, post.title) and not query_covered(q, current)), '')
+                      if _norm(q) not in tried and usable_query(q, obj.title) and not query_covered(q, current)), '')
         if not query:
             continue
-        new = build_title(query, post.title)
+        new = build_title(query, obj.title)
         if not new or _norm(new) == _norm(current) or not query_covered(query, new):
             continue
-        SerpTitleTest.objects.create(post=post, query=query, old_title=current, new_title=new,
-                                     base_impressions=perf.impressions, base_ctr=perf.ctr,
-                                     base_position=perf.position, started_at=now)
-        post.serp_title = new
-        post.save(update_fields=['serp_title'])
+        _create(now, perf, post=post, path=path, query=query, old_title=current, new_title=new)
         started += 1
         write(f'CTR: تجربة جديدة «{new}» بدل «{current}» (كلمة البحث: {query})')
     return started
+
+
+def start_tests(now=None, write=print, limit=MAX_NEW_PER_DAY, writer_limit=MAX_WRITER_PER_DAY, entries=None):
+    now = now or timezone.now()
+    return _start_writer(now, write, writer_limit, entries) + _start_auto(now, write, limit)
 
 
 def run(write=print, fetch=None):
