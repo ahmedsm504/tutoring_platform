@@ -54,8 +54,7 @@
         {% else %}<div class="answer-body">{{ q.official_answer.answer_text|rich }}</div>{% endif %}
       </article>
       {% if AUTO_ADS and forloop.counter in ad_breaks and forloop.revcounter > 2 %}
-        {% if ADSENSE_SLOTS.display %}{% include "includes/ad_unit.html" %}
-        {% else %}{% include "includes/ad_in_article.html" %}{% endif %}
+        {% include "includes/ad_in_article.html" %}
       {% endif %}
       {% endfor %}
 

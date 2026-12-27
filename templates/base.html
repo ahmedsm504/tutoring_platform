@@ -216,7 +216,7 @@
     <div class="promo-bar" data-promo="{{ PROMO_BAR.key }}"><a href="{{ PROMO_BAR.href }}">{{ PROMO_BAR.promo }} {% if LANG == 'en' %}→{% else %}←{% endif %}</a><button type="button" class="promo-x" aria-label="{% if LANG == 'en' %}Hide{% else %}إخفاء{% endif %}">×</button></div>
     <script>(function(){var b=document.currentScript.previousElementSibling,k='promo-hide-'+b.dataset.promo;try{if(localStorage.getItem(k)){b.remove();return;}}catch(e){}b.querySelector('.promo-x').addEventListener('click',function(){try{localStorage.setItem(k,'1');}catch(e){}b.remove();});b.querySelector('a').addEventListener('click',function(){if(window.gtag)gtag('event','promo_bar_click',{tool:b.dataset.promo});});})();</script>{% endif %}
     <main id="main">
-      {% block content %}{% endblock %}
+      {% with_display_ad %}{% block content %}{% endblock %}{% endwith_display_ad %}
     </main>
     {% page_video %}
     {% block multiplex %}{% if AUTO_ADS or MANUAL_ADS %}{% if ADSENSE_SLOTS.multiplex %}

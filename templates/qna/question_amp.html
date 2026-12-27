@@ -37,7 +37,7 @@
     <article>
       <h1>{{ question.title }}</h1>
       {% if question.question_text %}<div class="q">{{ question.question_text|striptags|linebreaksbr }}</div>{% endif %}
-      <div>{{ answer.answer_text|rich|surah_links }}</div>
+      <div>{% amp_display_ad answer.answer_text|rich|surah_links 'answer' en %}</div>
     </article>
     {% if ADSENSE_SLOTS.multiplex %}
     <aside class="amp-sponsor" data-nosnippet><p>{% if en %}Advertisements{% else %}إعلانات{% endif %}</p>

@@ -2462,9 +2462,12 @@ class AdUnitTests(TestCase):
                     self.assertEqual(out.count('data-ad-slot="5825621754"'), 1)
 
     def test_display_ad_uses_column_width(self):
+        # وحدة العرض بقت البانر اللي تحت العنوان (مقاسات ثابتة جوه عرض الصفحة)، ونص الصفحة فاضل «داخل المقال»
         html = self.client.get(reverse('qna:topic_hub', args=['hifz'])).content.decode()
-        self.assertIn('data-ad-slot="5055786369"', html)
-        self.assertIn('data-full-width-responsive="false"', html)
+        self.assertEqual(html.count('data-ad-slot="5055786369"'), 1)
+        self.assertIn('class="ad-slot ad-top"', html)
+        self.assertNotIn('data-full-width-responsive="true"', html)
+        self.assertIn('data-ad-slot="5825621754"', html)
 
     def test_post_list_has_one_unit_only(self):
         u = get_user_model().objects.create_user('f2', 'f2@example.com', 'x')
@@ -2472,7 +2475,9 @@ class AdUnitTests(TestCase):
             Post.objects.create(title=f'مقال {i}', slug=f'list-{i}', author=u, content='كلام ' * 400, status='published')
         html = self.client.get('/blog/').content.decode()
         self.assertEqual(html.count('data-ad-slot="6177296341"'), 1)
-        self.assertNotIn('data-ad-slot="5055786369"', html)
+        # ووحدة العرض بانر واحد تحت عنوان الصفحة، قبل القايمة
+        self.assertEqual(html.count('data-ad-slot="5055786369"'), 1)
+        self.assertLess(html.index('data-ad-slot="5055786369"'), html.index('class="posts"'))
 
     def test_article_has_no_extra_display_unit_after_text(self):
         u = get_user_model().objects.create_user('f3', 'f3@example.com', 'x')
@@ -2480,7 +2485,9 @@ class AdUnitTests(TestCase):
                             content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 50}\n\n' for i in range(6)))
         html = self.client.get('/blog/one-ad-post/').content.decode()
         self.assertEqual(html.count('data-ad-slot="5825621754"'), 1)   # 1500 كلمة: وحدة واحدة جوه المقال
-        self.assertNotIn('data-ad-slot="5055786369"', html)
+        # وحدة العرض مرة واحدة: بانر تحت العنوان قبل نص المقال، مش بعد النص
+        self.assertEqual(html.count('data-ad-slot="5055786369"'), 1)
+        self.assertLess(html.index('data-ad-slot="5055786369"'), html.index('class="article"'))
 
     def test_public_pages_without_ads_before_now_have_them(self):
         for path in ('/quran/tajweed/', '/quran/1/tajweed/', '/link-to-us/', '/en/link-to-us/'):
@@ -4744,3 +4751,82 @@ class SerpOverrideAndWriterTests(TestCase):
             key = (clean[0], clean[1], clean[2])
             self.assertNotIn(key, seen)
             seen.add(key)
+
+
+class DisplayAdUnitTests(TestCase):
+    """وحدة العرض «جديد» (8891448381): وحدة واحدة في كل صفحة عليها إعلانات. بانر رفيع تحت عنوان صفحات القراءة
+    والأدوات والوظائف، وبعد المحتوى في صفحات الحجز والتعريف والصفحات التفاعلية واليدوية، ومش موجودة في الصفحات المقفولة"""
+    slot = 'data-ad-slot="8891448381"'
+
+    def page(self, path):
+        r = self.client.get(path, follow=True)
+        self.assertEqual(r.status_code, 200, path)
+        return r.content.decode()
+
+    def test_slot_is_the_new_unit(self):
+        from django.conf import settings
+        self.assertEqual(settings.ADSENSE_SLOTS['display'], '8891448381')
+
+    def test_banner_right_under_page_title(self):
+        from learning import adhkar
+        for path in ('/quran/36/', '/quran/khatma/', '/quran/hifz-plan/', '/questions/', '/blog/', '/jobs/',
+                     '/jobs/video-editor/', '/jobs/quran-teacher/', '/free-tools/', '/en/blog/', '/videos/', '/adhkar/'):
+            with self.subTest(path=path):
+                html = self.page(path)
+                self.assertEqual(html.count(self.slot), 1)
+                i = html.index(self.slot)
+                head = html.index('class="page-head"')
+                self.assertLess(head, i)
+                self.assertEqual(html.count('class="ad-slot ad-top"'), 1)
+                self.assertGreater(html.index('class="ad-slot ad-top"'), html.index('</header>', head))
+                self.assertLess(i, html.index('</main>'))
+                self.assertNotIn('data-full-width-responsive="true"', html)
+                self.assertEqual(html.count('adsbygoogle.js'), 1)  # المكتبة مرة واحدة في الصفحة
+        job = self.page('/jobs/video-editor/')
+        self.assertLess(job.index(self.slot), job.index('<form'))  # بره فورم التقديم
+
+    def test_after_content_on_booking_interactive_and_manual_pages(self):
+        from learning import adhkar
+        for path in ('/', '/pricing/', '/about/', '/en/', '/adhkar/tasbeeh/', '/questions/ask/',
+                     f'/adhkar/{adhkar.SLUG_ORDER[0]}/', '/kids/surahs/'):
+            with self.subTest(path=path):
+                html = self.page(path)
+                self.assertEqual(html.count(self.slot), 1)
+                self.assertNotIn('ad-slot ad-top', html)
+                i = html.index(self.slot)
+                main_end = html.index('</main>')
+                self.assertLess(i, main_end)
+                self.assertNotIn('<section', html[i:main_end])  # بعد كل أقسام الصفحة
+
+    def test_no_unit_where_ads_are_off(self):
+        for path in ('/contact/', '/login/', '/jobs/video-editor/done/'):
+            with self.subTest(path=path):
+                self.assertNotIn(self.slot, self.client.get(path, follow=True).content.decode())
+        missing = self.client.get('/blog/no-such-article-here/')
+        self.assertEqual(missing.status_code, 404)
+        self.assertNotIn(self.slot, missing.content.decode())
+        self.assertNotIn('adsbygoogle', missing.content.decode())
+
+    def test_banner_goes_after_article_cover(self):
+        from core.templatetags.content_tags import _after_page_head
+        head = '<header class="page-head"><div class="container"><h1>t</h1><header>x</header></div></header>'
+        cover = '\n<div class="container"><figure class="article-cover" style="margin-bottom:0;"><img src="a.jpg"></figure></div>'
+        self.assertEqual(_after_page_head(head + '<p>x</p>'), len(head))
+        self.assertEqual(_after_page_head(head + cover + '<p>x</p>'), len(head + cover))
+        self.assertIsNone(_after_page_head('<section><h1>t</h1></section>'))
+
+    def test_amp_pages_carry_the_unit_inside_the_text(self):
+        u = get_user_model().objects.create_user('amp-d', 'amp-d@example.com', 'x')
+        Post.objects.create(title='مقال', slug='amp-display', author=u, status='published',
+                            content=''.join(f'## عنوان {i}\n\n{"كلام مفيد عن القرآن والتجويد. " * 60}\n\n' for i in range(6)))
+        amp = self.client.get('/blog/amp-display/amp/').content.decode()
+        self.assertEqual(amp.count(self.slot), 1)
+        self.assertIn('data-auto-format="rspv"', amp)
+        self.assertLess(amp.index('<h1>'), amp.index(self.slot))
+        self.assertLess(amp.index(self.slot), amp.index('</article>'))
+        self.assertLess(amp.index(self.slot), amp.rindex('<h2'))  # في نص المقال مش في آخره
+        self.assertEqual(amp.count('data-ad-slot="8338579341"'), 1)
+        question = _question_with_answer('\n\n'.join(f'## عنوان {i}\n\n{"راجع ما حفظته كل يوم. " * 20}' for i in range(4)))
+        qamp = self.client.get(question.get_absolute_url() + 'amp/').content.decode()
+        self.assertEqual(qamp.count(self.slot), 1)
+        self.assertLess(qamp.index(self.slot), qamp.index('</article>'))
