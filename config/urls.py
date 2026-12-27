@@ -108,6 +108,9 @@ urlpatterns = [
 
     # صفحة التواصل الأساسية بقت /contact/ - الرابط القديم بيتحول عليها (من غير صفحتين مكررتين)
     path('accounts/contact/', RedirectView.as_view(pattern_name='contact', permanent=True)),
+    # رابط بحث قديم (/search?q=...) كان بيرجع 404 في Search Console: يروح للبحث في القرآن بنفس الكلمة
+    path('search', RedirectView.as_view(url='/quran/search/', query_string=True, permanent=True)),
+    path('search/', RedirectView.as_view(url='/quran/search/', query_string=True, permanent=True)),
 
     path('en/', include('core.urls_en')),
     path('fr/', include('core.urls_fr')),
