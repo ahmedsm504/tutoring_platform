@@ -291,3 +291,87 @@ class MoreJobsTests(TestCase):
         errs = r.json()['errors']
         self.assertEqual(errs[hours.key], 'يشترط التفرغ 6 ساعات يوميًا.')
         self.assertIn('6 أشهر', errs[months.key])
+
+
+class GoogleJobsIndexingTests(TestCase):
+    """إبلاغ جوجل بصفحات الوظائف (Indexing API): الجديدة والمتعدلة، وشيل المقفولة."""
+
+    class Fake:
+        def __init__(self, status=200, body=None):
+            self.calls, self.status, self.body = [], status, body or {}
+
+        def post(self, url, json=None, timeout=None):
+            self.calls.append(json)
+            fake = self
+
+            class R:
+                status_code = fake.status
+
+                def json(self):
+                    return fake.body
+                text = ''
+            return R()
+
+    def test_notifies_new_and_changed_jobs_then_removes_closed_ones(self):
+        from datetime import timedelta
+        from .google_jobs import sync
+        s = self.Fake()
+        n = sync(write=lambda *_: None, session=s)
+        active = JobOpening.objects.filter(is_active=True).count()
+        self.assertEqual(n, active)
+        self.assertTrue(all(c['type'] == 'URL_UPDATED' for c in s.calls))
+        self.assertIn({'url': 'https://alagme.com/jobs/video-editor/', 'type': 'URL_UPDATED'}, s.calls)
+        self.assertFalse(JobOpening.objects.filter(is_active=True, google_indexed_at__isnull=True).exists())
+        self.assertEqual(sync(write=lambda *_: None, session=self.Fake()), 0)  # مفيش جديد
+        job = JobOpening.objects.get(slug='video-editor')
+        job.card_text = 'وصف جديد'
+        job.save()  # آخر تعديل بعد آخر إبلاغ → يتبلّغ تاني
+        JobOpening.objects.filter(pk=job.pk).update(google_indexed_at=job.updated_at - timedelta(minutes=1))
+        s = self.Fake()
+        self.assertEqual(sync(write=lambda *_: None, session=s), 1)
+        JobOpening.objects.filter(slug='customer-service').update(is_active=False)
+        s = self.Fake()
+        sync(write=lambda *_: None, session=s)
+        self.assertEqual(s.calls, [{'url': 'https://alagme.com/jobs/customer-service/', 'type': 'URL_DELETED'}])
+        self.assertIsNone(JobOpening.objects.get(slug='customer-service').google_indexed_at)
+
+    def test_disabled_api_is_recorded_once_and_retried_later(self):
+        from .google_jobs import sync
+        s = self.Fake(403, {'error': {'message': 'Web Search Indexing API has not been used in project 1 before or it is disabled.'}})
+        self.assertEqual(sync(write=lambda *_: None, session=s), 0)
+        self.assertEqual(len(s.calls), 1)  # نفس الرد لكل الروابط: مفيش داعي نكمّل
+        self.assertTrue(JobOpening.objects.filter(google_index_note__startswith='403').exists())
+        self.assertFalse(JobOpening.objects.filter(google_indexed_at__isnull=False).exists())
+
+    def test_command_without_key_does_not_break_deploy(self):
+        from io import StringIO
+        from django.core.management import call_command
+        out = StringIO()
+        call_command('google_index_jobs', stdout=out, stderr=out)
+        self.assertIn('Google Jobs', out.getvalue())
+
+    def test_jobs_sitemap_has_last_modified_dates(self):
+        r = self.client.get('/sitemap-jobs.xml', secure=True)
+        if r.status_code == 404:
+            r = self.client.get('/sitemap.xml', secure=True)
+        self.assertEqual(r.status_code, 200)
+        from config.sitemaps import JobSitemap
+        sm = JobSitemap()
+        items = sm.items()
+        self.assertIsNotNone(sm.lastmod(items[0]))
+        self.assertIsNotNone(sm.lastmod(items[1]))
+
+    def test_command_exports_status_only_when_it_changes(self):
+        from io import StringIO
+        from unittest import mock
+        from django.core.management import call_command
+        with mock.patch('careers.google_jobs._session', return_value=self.Fake()), \
+                mock.patch('core.growth_export.safe_export') as exp:
+            call_command('google_index_jobs', stdout=StringIO(), stderr=StringIO())
+            self.assertEqual(exp.call_count, 1)
+            call_command('google_index_jobs', stdout=StringIO(), stderr=StringIO())  # مفيش جديد
+            self.assertEqual(exp.call_count, 1)
+        from core.growth_export import build_stats
+        jobs = {j['path']: j for j in build_stats()['google_jobs']}
+        self.assertTrue(jobs['/jobs/video-editor/']['indexed_at'])
+        self.assertTrue(jobs['/jobs/video-editor/']['google'].startswith('اتبلّغ جوجل'))

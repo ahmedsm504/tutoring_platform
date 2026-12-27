@@ -334,6 +334,11 @@ def run(limit=None, submit=True, report=True, stdout=None):
             write(f'GSC: محسّن نسبة النقر: اتحسم {ev} تجربة، وبدأ {st} تجربة جديدة')
         except Exception as e:
             write(f'GSC: محسّن نسبة النقر فشل: {e}')
+    try:  # الوظائف اللي اتضافت أو اتعدلت أو اتقفلت من الأدمن: جوجل يعرف خلال يوم
+        from careers.google_jobs import sync as sync_jobs
+        sync_jobs(write=write)
+    except Exception as e:
+        write(f'GSC: إبلاغ جوجل بالوظائف فشل: {e}')
     found = sitemap_urls()
     todo = pick_urls(found, limit or DAILY_INSPECTIONS)
     checked = 0
