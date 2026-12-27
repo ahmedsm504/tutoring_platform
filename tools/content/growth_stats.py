@@ -1,8 +1,9 @@
 """يقرا بيانات النمو المشفّرة من فرع growth-data (core/growth_export.py) ويطبع ملخص للمهام المجدولة.
 
-الاستخدام: GROWTH_PRIVATE_KEY_FILE=/path/key.pem python3 tools/content/growth_stats.py [--json | --serp]
+الاستخدام: GROWTH_PRIVATE_KEY_FILE=/path/key.pem python3 tools/content/growth_stats.py [--json | --serp] [--lane K/N]
 بيطبع: الأسئلة اللي ليها ظهور (لسه noindex = أولوية للتوسيع أو مقال)، والصفحات في المراكز 4-20 (فرص)، وكلماتها.
 --serp: الصفحات اللي محتاجة عنوان/وصف مكتوب بالمراجعة (core/data/serp_writer.json)، مرتبة بالنقرات الضايعة.
+--lane K/N: الصفحات اللي (md5 الرابط) % N == K بس، عشان المهام اللي شغالة في نفس الوقت ماتختارش نفس الصفحة.
 """
 import base64, json, os, subprocess, sys
 from cryptography.hazmat.primitives import hashes, serialization
@@ -16,6 +17,12 @@ key = serialization.load_pem_private_key(open(os.environ['GROWTH_PRIVATE_KEY_FIL
 d = lambda s: base64.b64decode(s)
 aes = key.decrypt(d(blob['key']), padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
 stats = json.loads(AESGCM(aes).decrypt(d(blob['nonce']), d(blob['data']), None))
+for i, a in enumerate(sys.argv):
+    if a == '--lane' and i + 1 < len(sys.argv):
+        import hashlib
+        k, n = (int(x) for x in sys.argv[i + 1].split('/'))
+        stats['pages'] = [p for p in stats['pages']
+                          if int(hashlib.md5(p['path'].encode()).hexdigest(), 16) % n == k]
 if '--json' in sys.argv:
     print(json.dumps(stats, ensure_ascii=False, indent=1)); sys.exit()
 if '--serp' in sys.argv:

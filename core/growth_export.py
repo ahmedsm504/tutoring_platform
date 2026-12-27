@@ -20,7 +20,7 @@ PATH = 'stats.enc.json'
 log = logging.getLogger(__name__)
 
 
-def build_stats(limit=600):
+def build_stats(limit=1200):
     from core.gsc_status import bookings_by_path
     from core.models import GscPagePerformance, SerpTitleTest
     from urllib.parse import unquote, urlparse
