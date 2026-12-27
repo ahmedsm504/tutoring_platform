@@ -73,6 +73,6 @@
   </div>
   {% include 'includes/share_bar.html' with title=ay.title %}
   {% include 'includes/surah_links.html' with links=surah_links heading='تعلّم السورة بطرق تانية' %}
-  <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز تقرأ سورة {{ ay.name }} صح بالتجويد وتفهم معانيها؟</strong> حصص فردية أونلاين مع معلمة، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=ayah-{{ ay.s }}-{{ ay.a }}&amp;note={{ 'سورة '|add:ay.name|urlencode }}">احجز حلقة تجريبية مجانية</a></div>
+  <div class="inline-cta" style="margin-top:28px;"><p><strong>عايز تقرأ سورة {{ ay.name }} صح بالتجويد وتفهم معانيها؟</strong> حصص فردية أونلاين مع معلمة، وأول حلقة مجانية.</p><a class="btn btn-gold" rel="nofollow" href="{% url 'contact' %}?program=sufaraa&amp;ref=ayah-{{ ay.s }}-{{ ay.a }}&amp;note={{ 'سورة '|add:ay.name|urlencode }}">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}

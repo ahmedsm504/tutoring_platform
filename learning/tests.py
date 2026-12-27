@@ -853,6 +853,9 @@ class AyahPagesTests(TestCase):
         self.assertIn('href="/quran/2/254/"', html)
         self.assertIn('href="/quran/2/256/"', html)
         self.assertIn('ref=ayah-2-255', html)
+        # رابط حجز لكل آية (12 ألف رابط مختلف بالعربي والإنجليزي): nofollow عشان جوجل ميزحفش عليهم كلهم
+        self.assertIn('rel="nofollow" href="/contact/?program=sufaraa&amp;ref=ayah-2-255', html)
+        self.assertIn('rel="nofollow" href="/en/contact/?ref=en-ayah-2-255"', self.client.get('/en/quran/2/255/').content.decode())
         import re
         desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
         self.assertLessEqual(len(desc), 160)
