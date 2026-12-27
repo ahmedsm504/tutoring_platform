@@ -47,7 +47,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="العجمي">
+    {# أيقونة مربعة (القبة على الأزرق) بمقاسات من مضاعفات 48 زي ما جوجل بيطلب: هي اللي بتظهر جنب اسم الموقع في نتائج البحث #}
+    <link rel="icon" href="{% static 'images/favicon.ico' %}" sizes="48x48">
     <link rel="icon" type="image/png" sizes="48x48" href="{% static 'images/favicon.png' %}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{% static 'images/favicon-96.png' %}">
     <link rel="icon" type="image/png" sizes="192x192" href="{% static 'images/icon-192.png' %}">
     <link rel="apple-touch-icon" href="{% static 'images/icon-192.png' %}">
     <link rel="manifest" href="{% static 'site.webmanifest' %}">
@@ -126,7 +129,8 @@
           "@type": "WebSite",
           "@id": "{{ SITE_URL }}/#website",
           "url": "{{ SITE_URL }}/",
-          "name": "مؤسسة العجمي لتحفيظ القرآن الكريم",
+          "name": "مؤسسة العجمي",
+          "alternateName": ["مؤسسة العجمي لتحفيظ القرآن الكريم", "منصة العجمي", "Al-Agmi Quran Academy", "Alagme"],
           "inLanguage": ["ar", "en"],
           "publisher": {"@id": "{{ SITE_URL }}/#organization"},
           "potentialAction": {

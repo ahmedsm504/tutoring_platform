@@ -10,9 +10,18 @@ PRIVATE_PATHS = [
     '/questions/verify-community/', '/questions/delete-community/',
     '/ramadan/competition/p/', '/ramadan/competition/me/', '/ramadan/competition/certificate/', '/reminders/',
     '/blog/?search=', '/questions/?search=', '/*?sort=',
-    # روابط فيها باراميترات تتبع/حاسبات، ليها canonical للرابط النضيف؛ بنقفلها عشان جوجل يصرف الزحف على المقالات
-    '/contact/?', '/en/contact/?', '/fr/contact/?', '/*?*kh=', '/*?*years=', '/blog/?category=', '/questions/?filter=',
+    # روابط فيها باراميترات حاسبات، ليها canonical للرابط النضيف؛ بنقفلها عشان جوجل يصرف الزحف على المقالات
+    '/*?*kh=', '/*?*years=', '/blog/?category=', '/questions/?filter=',
+    # عدّاد المشاهدات (POST بس) وأول خطوة في فورم الحجز: جوجل كان بيزحف عليهم ويرجعله 405
+    # («تم حظر الوصول بسبب مشكلة 4xx» في Search Console)
+    '/hit/', '/contact/start/',
 ]
+
+# روابط التواصل اللي فيها ?program=&ref=&note= (من أزرار الحجز في كل الصفحات) كانت مقفولة هنا، فجوجل
+# فهرس حوالي 1400 منها «على الرغم من حظرها بواسطة robots.txt» من غير ما يشوف الـ canonical.
+# دلوقتي مفتوحة: جوجل بيزحف عليها ويشوف canonical لـ /contact/ فيشيلها ويجمع قوة الروابط في الصفحة الأصلية.
+# /accounts/contact/ بيتحول 301 لـ /contact/، لازم يتفتح عشان جوجل يشوف التحويل (الباقي من /accounts/ مقفول).
+ALLOWED_PATHS = ['/accounts/contact/']
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -20,6 +29,7 @@ PRIVATE_PATHS = [
 def robots_txt(request):
     site = getattr(settings, 'CANONICAL_URL', 'https://alagme.com').rstrip('/')
     lines = ["User-agent: *", "Allow: /"]
+    lines += [f"Allow: {p}" for p in ALLOWED_PATHS]
     lines += [f"Disallow: {p}" for p in PRIVATE_PATHS]
     lines += ["", f"Sitemap: {site}/sitemap.xml", f"Sitemap: {site}/sitemap-index.xml", ""]
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")

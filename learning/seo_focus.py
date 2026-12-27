@@ -5,7 +5,8 @@
 على صفحات محدش بيدوّر عليها وبيأخر فهرسة المقالات والإجابات الجديدة.
 
 القاعدة: صفحة الآية (عربي وإنجليزي مع بعض عشان روابط hreflang تفضل سليمة) بتفضل مفتوحة لجوجل
-لو الآية مشهورة (ayah.NAMES) أو لو أي نسخة منها ظهرت في البحث آخر 6 شهور (GscVisiblePath)،
+لو الآية مشهورة (ayah.NAMES) أو لو أي نسخة منها ظهرت في البحث ولو مرة (GscVisiblePath: بيتجدد من آخر 6 شهور
+ومبيتمسحش منه حاجة، عشان الصفحة اللي ظهرت مرة متتقفلش بعد كده)،
 وصفحة المصحف لو ظهرت. الباقي noindex, follow (الروابط بتفضل شغالة) وبرا السايت ماب.
 
 لو مفيش بيانات من Search Console (أول تشغيل، أو السحب واقف) كل الصفحات بتفضل مفتوحة زي الأول.
@@ -24,14 +25,31 @@ def reset():
 
 
 def visible():
-    """مجموعة المسارات اللي ظهرت في جوجل، أو None لو مفيش بيانات كفاية"""
+    """مجموعة المسارات اللي ظهرت في جوجل أو اتفهرست فيه، أو None لو مفيش بيانات كفاية"""
     now = time.monotonic()
     if _memo['at'] is None or now - _memo['at'] > TTL:
         from core.models import GscVisiblePath
         paths = set(GscVisiblePath.objects.values_list('path', flat=True))
-        _memo['data'] = paths if len(paths) >= MIN_ROWS else None
+        if len(paths) >= MIN_ROWS:
+            paths |= indexed_bulk_paths()
+            _memo['data'] = paths
+        else:
+            _memo['data'] = None
         _memo['at'] = now
     return _memo['data']
+
+
+def indexed_bulk_paths():
+    """صفحات الآيات والمصحف اللي فحص Search Console (URL Inspection) لقاها مفهرسة: جوجل اختارها بنفسه،
+    فمنقفلهاش noindex حتى لو لسه مجابتش ظهور (من 18 لـ 21 ديسمبر جوجل فهرس آلاف صفحات آيات مرة واحدة)"""
+    from urllib.parse import urlsplit
+    from core.models import GscUrlStatus
+    out = set()
+    for url in GscUrlStatus.objects.filter(verdict='PASS').values_list('url', flat=True).iterator(chunk_size=2000):
+        path = urlsplit(url).path
+        if BULK.match(path):
+            out.add(path)
+    return out
 
 
 def _ayah(v, s, a):

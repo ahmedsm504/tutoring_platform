@@ -638,8 +638,11 @@ def topic_hub(request, slug, page=1):
     questions = hub_questions(category)
     total = questions.count()
     pages = num_pages(total)
-    if not total or page < 1 or page > pages:
+    if not total or page < 1 or page > pages + 10:
         raise Http404
+    if page > pages:
+        # أسئلة اتحولت لمقالات فالتصنيف قصر وآخر صفحاته بقت 404 (Search Console): نحوّل لآخر صفحة موجودة
+        return redirect(hub_url(category, pages), permanent=True)
     items = questions[(page - 1) * PER_PAGE:page * PER_PAGE]
     others = (QuestionCategory.objects.exclude(pk=category.pk)
               .filter(Exists(hub_questions(OuterRef('pk')))).order_by('order', 'name'))

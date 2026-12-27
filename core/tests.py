@@ -1814,9 +1814,10 @@ class BookingAndPricingTests(TestCase):
         self.assertEqual(sess.sent[0]['dimensions'], ['page'])
         self.assertEqual(GscVisiblePath.objects.get(path='/quran/2/255/').impressions, 100)
         self.assertTrue(GscVisiblePath.objects.filter(path='/blog/a/').exists())
-        self.assertFalse(GscVisiblePath.objects.filter(path='/old/').exists())
+        # صفحة ظهرت قبل كده وخرجت من النافذة بتفضل (عشان صفحة الآية متتقفلش noindex)
+        self.assertTrue(GscVisiblePath.objects.filter(path='/old/').exists())
         self.assertEqual(gsc.sync_visible(S({'rows': []})), 0)   # رد فاضي: منمسحش اللي عندنا
-        self.assertEqual(GscVisiblePath.objects.count(), 2)
+        self.assertEqual(GscVisiblePath.objects.count(), 3)
 
     def test_article_cta_matches_topic(self):
         from types import SimpleNamespace
