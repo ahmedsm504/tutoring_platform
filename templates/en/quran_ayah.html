@@ -40,7 +40,7 @@
   <ul class="eq-near">{% for i in near %}<li><a href="{% url 'en_quran_ayah' s.id i %}">{{ s.id }}:{{ i }}</a></li>{% endfor %}</ul>{% endif %}
   <p class="eq-tools" style="margin-top:18px;"><a class="btn btn-primary" href="{% url 'en_quran_surah' s.id %}">📖 Read the whole Surah {{ s.en }}</a> <a class="btn" href="{% url 'quran_ayah' s.id a %}" hreflang="ar" lang="ar">التفسير الميسر بالعربي</a></p>
   {% include 'includes/share_bar.html' with title=title en=1 %}
-  <div class="inline-cta" style="margin-top:24px;"><p><strong>Learn to read and memorise the Quran with Tajweed.</strong> One-to-one online classes with a certified teacher. Your first class is free.</p><a class="btn btn-gold" href="{% url 'en_contact' %}?ref=en-ayah-{{ s.id }}-{{ a }}">Book a free trial class</a></div>
+  <div class="inline-cta" style="margin-top:24px;"><p><strong>Learn to read and memorise the Quran with Tajweed.</strong> One-to-one online classes with a certified teacher. Your first class is free.</p><a class="btn btn-gold" rel="nofollow" href="{% url 'en_contact' %}?ref=en-ayah-{{ s.id }}-{{ a }}">Book a free trial class</a></div>
 </div></section>
 <audio id="eq-audio" preload="none"></audio>
 {% endblock %}
