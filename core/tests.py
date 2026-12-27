@@ -4606,3 +4606,28 @@ class UpgradedAnswersDec27Tests(TestCase):
             q = PublicQuestion.objects.get(slug=slug)
             self.assertIn(heading, q.official_answer.answer_text, slug)
             self.assertTrue(q.is_indexable, slug)
+
+
+class WeeklyContent20261227Tests(TestCase):
+    def test_amana_ar_rasul_article_published_and_linked(self):
+        from blog.models import Post
+        slug = 'amana-ar-rasul-khawatim-al-baqarah-tafsir'
+        post = Post.objects.get(slug=slug, status='published')
+        self.assertEqual(post.category.slug, 'quran-life')
+        for text in ('## أسئلة شائعة', '## الجواب المختصر', '[البقرة: 285]', '[البقرة: 286]', '/quran/2/tajweed/',
+                     '/contact/'):
+            self.assertIn(text, post.content)
+        self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+        for src in ('tafsir-surat-al-baqarah-kamila', 'tafsir-ayah-udkhulu-fis-silmi-kaffa'):
+            self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_khawatim_question_and_old_slugs_redirect_to_article(self):
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        base = Path(settings.BASE_DIR) / 'content_seed'
+        q = json.loads((base / 'question_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(q['ما-فضل-آخر-آيتين-من-سورة-البقرة'], 'amana-ar-rasul-khawatim-al-baqarah-tafsir')
+        m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
+        for old in ('tafsir-ayah-amana-ar-rasul', 'tafsir-ayah-la-yukallifu-allahu-nafsan'):
+            self.assertEqual(m[old], 'amana-ar-rasul-khawatim-al-baqarah-tafsir')
