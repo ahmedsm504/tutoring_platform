@@ -3,6 +3,8 @@
   'use strict';
   var form = document.getElementById('ja-form');
   if (!form) return;
+  var M = form.dataset.masc === '1'; // وظائف الجنسين: الخطاب بالمذكر
+  function T(f, m) { return M ? m : f; }
   var steps = Array.prototype.slice.call(form.querySelectorAll('.ja-step'));
   var nav = Array.prototype.slice.call(document.querySelectorAll('.ja-steps-nav li'));
   var topErr = document.getElementById('ja-top-err');
@@ -36,15 +38,15 @@
   }
   function check(box) {
     var t = box.dataset.type, v = fieldVal(box), d = box.dataset, msg = '';
-    if (!v) { if (d.req) msg = t === 'agree' ? (d.msg || 'من فضلك وافقي على هذا الشرط للمتابعة.') : (t === 'audio' ? 'من فضلك سجّلي أو ارفعي الملف الصوتي.' : (t === 'files' ? 'من فضلك ارفعي الملف المطلوب.' : (['radio', 'yesno', 'select', 'checkboxes'].indexOf(t) >= 0 ? 'من فضلك اختاري إجابة.' : 'هذا الحقل مطلوب.'))); }
+    if (!v) { if (d.req) msg = t === 'agree' ? (d.msg || T('من فضلك وافقي على هذا الشرط للمتابعة.', 'من فضلك وافق على هذا الشرط للمتابعة.')) : (t === 'audio' ? T('من فضلك سجّلي أو ارفعي الملف الصوتي.', 'من فضلك سجّل أو ارفع الملف الصوتي.') : (t === 'files' ? T('من فضلك ارفعي الملف المطلوب.', 'من فضلك ارفع الملف المطلوب.') : (['radio', 'yesno', 'select', 'checkboxes'].indexOf(t) >= 0 ? T('من فضلك اختاري إجابة.', 'من فضلك اختر إجابة.') : 'هذا الحقل مطلوب.'))); }
     else if (t === 'number') {
       var m = digits(v).match(/\d+/), n = m ? parseInt(m[0], 10) : NaN;
-      if (isNaN(n) || (d.min !== undefined && n < +d.min) || (d.max !== undefined && n > +d.max)) msg = (!isNaN(n) && d.msg) ? d.msg : 'اكتبي رقمًا صحيحًا بالأرقام.';
+      if (isNaN(n) || (d.min !== undefined && n < +d.min) || (d.max !== undefined && n > +d.max)) msg = (!isNaN(n) && d.msg) ? d.msg : T('اكتبي رقمًا صحيحًا بالأرقام.', 'اكتب رقمًا صحيحًا بالأرقام.');
     } else if (t === 'phone') {
       var p = digits(v).replace(/[\s\-()]/g, '').replace(/^00/, '+');
-      if (!/^\+?\d{9,15}$/.test(p)) msg = 'اكتبي رقمًا صحيحًا (مثال: 01012345678).';
-    } else if (d.words && v.split(/\s+/).length < +d.words) msg = +d.words === 3 ? 'من فضلك اكتبي الاسم ثلاثيًا.' : 'اكتبي ' + d.words + ' كلمات على الأقل.';
-    else if (d.minlen && v.length < +d.minlen) msg = 'من فضلك اكتبي إجابة أكثر تفصيلًا (' + v.length + ' / ' + d.minlen + ' حرفًا).';
+      if (!/^\+?\d{9,15}$/.test(p)) msg = T('اكتبي رقمًا صحيحًا (مثال: 01012345678).', 'اكتب رقمًا صحيحًا (مثال: 01012345678).');
+    } else if (d.words && v.split(/\s+/).length < +d.words) msg = +d.words === 3 ? T('من فضلك اكتبي الاسم ثلاثيًا.', 'من فضلك اكتب الاسم ثلاثيًا.') : T('اكتبي ', 'اكتب ') + d.words + ' كلمات على الأقل.';
+    else if (d.minlen && v.length < +d.minlen) msg = T('من فضلك اكتبي إجابة أكثر تفصيلًا (', 'من فضلك اكتب إجابة أكثر تفصيلًا (') + v.length + ' / ' + d.minlen + ' حرفًا).';
     if (!msg && d.must && v && v !== d.must) msg = d.reject || 'هذا شرط أساسي.';
     setErr(box, msg);
     return !msg;
@@ -168,13 +170,13 @@
           var type = (rec.mimeType || mime || 'audio/webm').split(';')[0];
           var ext = type.indexOf('mp4') >= 0 ? 'm4a' : (type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
           var blob = new File(chunks, box.dataset.name + '-recording.' + ext, { type: type });
-          setAudio(box, blob, 'تسجيل مدته ' + timer.textContent + ' — استمعي له قبل الإرسال');
+          setAudio(box, blob, 'تسجيل مدته ' + timer.textContent + T(' — استمعي له قبل الإرسال', ' — استمع له قبل الإرسال'));
         };
         rec.start(1000); t0 = Date.now(); timer.textContent = '00:00';
         btn.classList.add('stop', 'live'); btn.querySelector('span').textContent = 'إيقاف التسجيل';
         tick = setInterval(function () { var sec = Math.floor((Date.now() - t0) / 1000); timer.textContent = fmt(sec); if (sec >= 600) rec.stop(); }, 500);
       }).catch(function () {
-        setErr(box, 'لم نتمكن من الوصول للميكروفون. اسمحي للمتصفح باستخدام الميكروفون، أو سجّلي من تطبيق التسجيل في هاتفك وارفعي الملف.');
+        setErr(box, T('لم نتمكن من الوصول للميكروفون. اسمحي للمتصفح باستخدام الميكروفون، أو سجّلي من تطبيق التسجيل في هاتفك وارفعي الملف.', 'لم نتمكن من الوصول للميكروفون. اسمح للمتصفح باستخدام الميكروفون، أو سجّل من تطبيق التسجيل في هاتفك وارفع الملف.'));
       });
     });
   });
@@ -220,11 +222,11 @@
           if (x.status >= 500 && attempt < 3) return setTimeout(function () { uploadOne(j, idx, attempt + 1).then(resolve, reject); }, 2000 * (attempt + 1));
           var box = form.querySelector('.field[data-name="' + j.name + '"]');
           if (box && r && r.error) { setErr(box, r.error); show(steps.indexOf(box.closest('.ja-step'))); }
-          reject((r && r.error) || 'تعذر رفع أحد الملفات. حاولي مرة أخرى.');
+          reject((r && r.error) || T('تعذر رفع أحد الملفات. حاولي مرة أخرى.', 'تعذر رفع أحد الملفات. حاول مرة أخرى.'));
         };
         x.onerror = x.ontimeout = function () {
           if (attempt < 3) return setTimeout(function () { uploadOne(j, idx, attempt + 1).then(resolve, reject); }, 2000 * (attempt + 1));
-          reject('انقطع الاتصال أثناء رفع الملفات بعد أكتر من محاولة. لو على بيانات الموبايل جربي واي فاي، ثم اضغطي إرسال تاني (الملفات اللي اترفعت مش هتترفع من الأول، وإجاباتك محفوظة).');
+          reject(T('انقطع الاتصال أثناء رفع الملفات بعد أكتر من محاولة. لو على بيانات الموبايل جربي واي فاي، ثم اضغطي إرسال تاني (الملفات اللي اترفعت مش هتترفع من الأول، وإجاباتك محفوظة).', 'انقطع الاتصال أثناء رفع الملفات بعد أكتر من محاولة. لو على بيانات الموبايل جرب واي فاي، ثم اضغط إرسال تاني (الملفات اللي اترفعت مش هتترفع من الأول، وإجاباتك محفوظة).'));
         };
         x.send(fd1);
       });
@@ -248,7 +250,7 @@
         if (r && r.ok) { ls(KEY, null); location.href = r.redirect; return; }
         if (!r && xhr.status >= 500 && attempt < 2) return setTimeout(function () { sendForm(attempt + 1); }, 2000);
         submitBtn.disabled = false; prog.classList.remove('on');
-        var errs = (r && r.errors) || { __all__: 'حدث خطأ أثناء الإرسال. تأكدي من الإنترنت وحاولي مرة أخرى.' };
+        var errs = (r && r.errors) || { __all__: T('حدث خطأ أثناء الإرسال. تأكدي من الإنترنت وحاولي مرة أخرى.', 'حدث خطأ أثناء الإرسال. تأكد من الإنترنت وحاول مرة أخرى.') };
         var firstStep = null;
         Object.keys(errs).forEach(function (k) {
           if (k === '__all__') return;
@@ -256,13 +258,13 @@
           setErr(box, errs[k]);
           var st = steps.indexOf(box.closest('.ja-step')); if (firstStep === null || st < firstStep) firstStep = st;
         });
-        topErr.textContent = errs.__all__ || 'من فضلك راجعي الحقول اللي عليها ملاحظة.';
+        topErr.textContent = errs.__all__ || T('من فضلك راجعي الحقول اللي عليها ملاحظة.', 'من فضلك راجع الحقول اللي عليها ملاحظة.');
         topErr.hidden = false;
         show(firstStep === null ? cur : firstStep);
       };
       xhr.onerror = function () {
         if (attempt < 2) return setTimeout(function () { sendForm(attempt + 1); }, 2000);
-        fail('انقطع الاتصال أثناء الإرسال. تأكدي من الإنترنت واضغطي إرسال تاني (الملفات اترفعت خلاص، وإجاباتك محفوظة).');
+        fail(T('انقطع الاتصال أثناء الإرسال. تأكدي من الإنترنت واضغطي إرسال تاني (الملفات اترفعت خلاص، وإجاباتك محفوظة).', 'انقطع الاتصال أثناء الإرسال. تأكد من الإنترنت واضغط إرسال تاني (الملفات اترفعت خلاص، وإجاباتك محفوظة).'));
       };
       xhr.send(fd);
     }

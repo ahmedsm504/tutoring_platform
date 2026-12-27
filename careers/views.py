@@ -110,7 +110,7 @@ def upload_file(request, slug):
         return JsonResponse({'ok': False, 'error': 'ملف غير صالح.'}, status=400)
     rate_key = f'careers-upload-rate:{_ip(request)}'
     if cache.get(rate_key, 0) >= UPLOAD_RATE:
-        return JsonResponse({'ok': False, 'error': 'ملفات كثيرة من هذا الجهاز. حاولي بعد ساعة.'}, status=429)
+        return JsonResponse({'ok': False, 'error': job.words()['rate_files']}, status=429)
     audio = q.qtype == 'audio'
     allowed = AUDIO_EXT if audio else EXT_SETS.get(q.file_kind, EXT_SETS['images'])
     if not _file_ext(f, allowed, audio):
@@ -149,6 +149,7 @@ def apply(request, slug):
         raise Http404
     ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
     questions = _questions(job)
+    w = job.words()
     errors, posted = {}, {}
     if request.method == 'POST':
         done_url = reverse('careers:done', args=[job.slug])
@@ -156,10 +157,10 @@ def apply(request, slug):
             return JsonResponse({'ok': True, 'redirect': done_url}) if ajax else redirect(done_url)
         rate_key = f'careers-rate:{_ip(request)}'
         if cache.get(rate_key, 0) >= RATE:
-            errors = {'__all__': 'تم إرسال طلبات كثيرة من هذا الجهاز. حاولي مرة أخرى بعد ساعة.'}
+            errors = {'__all__': w['rate']}
         else:
             all_files, used_uploads = _with_uploads(job, request.POST, request.FILES)
-            answers, files, meta, errors = validate(questions, request.POST, all_files)
+            answers, files, meta, errors = validate(questions, request.POST, all_files, w)
             if not errors:
                 with transaction.atomic():
                     app = Application.objects.create(job=job, answers=answers, ip=_ip(request),
@@ -203,13 +204,13 @@ def apply(request, slug):
     others = JobOpening.objects.filter(is_active=True).exclude(pk=job.pk)
     return render(request, 'careers/apply.html', {
         'job': job, 'steps': steps, 'n_steps': len(steps), 'errors': errors, 'top_error': errors.get('__all__', ''), 'bound': bool(posted),
-        'ldjson': lds, 'others': others,
+        'ldjson': lds, 'others': others, 'w': w,
     })
 
 
 def done(request, slug):
     job = get_object_or_404(JobOpening, slug=slug)
-    return render(request, 'careers/done.html', {'job': job})
+    return render(request, 'careers/done.html', {'job': job, 'w': job.words()})
 
 
 @staff_member_required

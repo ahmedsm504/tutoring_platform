@@ -50,7 +50,10 @@ class CareersTests(TestCase):
         return data
 
     def test_seeded_jobs_and_pages(self):
-        self.assertEqual(set(JobOpening.objects.values_list('slug', flat=True)), {'quran-teacher', 'quran-supervisor'})
+        self.assertEqual(set(JobOpening.objects.values_list('slug', flat=True)), {
+            'quran-teacher', 'quran-supervisor', 'quran-teacher-english', 'arabic-teacher-non-native',
+            'islamic-content-writer', 'video-content-creator', 'video-editor', 'social-media-specialist',
+            'community-moderator', 'customer-service'})
         r = self.client.get('/jobs/')
         self.assertContains(r, 'معلمة قرآن كريم وتجويد أونلاين')
         self.assertContains(r, 'مشرفة حلقات قرآن')
@@ -198,3 +201,93 @@ class CareersTests(TestCase):
         r = self.client.post('/jobs/quran-teacher/', {'website': 'spam'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertTrue(r.json()['ok'])
         self.assertFalse(Application.objects.exists())
+
+
+LONG = ('السلام عليكم ورحمة الله، أهلًا بحضرتك في مؤسسة العجمي. نعم عندنا معلمات متخصصات في تعليم الأطفال من سن صغيرة، '
+        'ونبدأ بحلقة تجريبية مجانية تتعرفون فيها على المعلمة وطريقة الحلقة، وبعدها توضح المشرفة كل التفاصيل. ') * 4
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class MoreJobsTests(TestCase):
+    """الوظائف الجديدة: معلمات (إنجليزي / عربي لغير العرب) + وظائف للجنسين بخطاب المذكر."""
+    MIXED = ('islamic-content-writer', 'video-content-creator', 'video-editor', 'social-media-specialist',
+             'community-moderator', 'customer-service')
+
+    def setUp(self):
+        cache.clear()
+
+    def _payload(self, job):
+        data = {}
+        for q in job.questions.filter(is_active=True):
+            if q.qtype == 'files':
+                if q.required:
+                    data[q.key] = SimpleUploadedFile('cv.pdf', b'%PDF-1.4 ' + b'0' * 500, content_type='application/pdf') \
+                        if q.file_kind == 'docs' else SimpleUploadedFile('a.jpg', b'\xff\xd8\xff\xe0' + b'0' * 500, content_type='image/jpeg')
+            elif q.qtype == 'audio':
+                data[q.key] = SimpleUploadedFile('rec', b'\x1aE\xdf\xa3' + b'0' * 500, content_type='audio/webm;codecs=opus')
+            elif q.qtype == 'textarea':
+                data[q.key] = LONG
+            else:
+                v = _answer(q)
+                if v is not None:
+                    data[q.key] = v
+        return data
+
+    def test_all_pages_render_with_the_right_wording(self):
+        r = self.client.get('/jobs/')
+        for title in ('كاتب / كاتبة محتوى إسلامي', 'صانع / صانعة محتوى فيديو', 'مودريتور', 'خدمة عملاء واتساب',
+                      'معلمة قرآن وتجويد بالإنجليزي', 'معلمة لغة عربية لغير الناطقين بها'):
+            self.assertContains(r, title)
+        self.assertContains(r, 'قدّم الآن')
+        self.assertContains(r, 'قدّمي الآن')
+        for job in JobOpening.objects.all():
+            r = self.client.get(f'/jobs/{job.slug}/')
+            self.assertEqual(r.status_code, 200, job.slug)
+            html = r.content.decode()
+            self.assertIn('"@type": "JobPosting"', html.replace('"@type":"JobPosting"', '"@type": "JobPosting"'))
+            if job.slug in self.MIXED:
+                self.assertEqual(job.audience, 'all')
+                self.assertIn('ابدأ التقديم', html)
+                self.assertIn('data-masc="1"', html)
+                self.assertNotIn('ابدئي', html)
+            else:
+                self.assertEqual(job.audience, 'women')
+                self.assertIn('ابدئي التقديم', html)
+                self.assertNotIn('data-masc', html)
+            for word in ('جنيه', 'ريال', 'دولار', 'ساعة الواحدة'):
+                self.assertNotIn(word, job.requirements + job.faq + job.summary)  # من غير مرتبات على الصفحة
+
+    def test_mixed_job_errors_are_masculine_and_teacher_errors_feminine(self):
+        r = self.client.post('/jobs/customer-service/', {}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        errs = ' '.join(r.json()['errors'].values())
+        self.assertIn('من فضلك اختر إجابة.', errs)
+        self.assertIn('من فضلك وافق على حفظ بياناتك', errs)
+        self.assertNotIn('اختاري', errs)
+        r = self.client.post('/jobs/quran-teacher-english/', {}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertIn('من فضلك اختاري إجابة.', ' '.join(r.json()['errors'].values()))
+
+    def test_submissions_for_new_jobs(self):
+        from .models import Application
+        for slug in ('customer-service', 'islamic-content-writer', 'video-content-creator', 'quran-teacher-english',
+                     'arabic-teacher-non-native', 'community-moderator', 'video-editor', 'social-media-specialist'):
+            cache.clear()
+            job = JobOpening.objects.get(slug=slug)
+            r = self.client.post(f'/jobs/{slug}/', self._payload(job), HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+            self.assertEqual(r.status_code, 200, (slug, r.content.decode()[:300]))
+            app = Application.objects.filter(job=job).get()
+            self.assertEqual((app.name, app.phone), ('فاطمة أحمد محمد', '+201012345678'))
+        r = self.client.get('/jobs/customer-service/done/')
+        self.assertContains(r, 'جزاك الله خيرًا على اهتمامك بالانضمام إلى فريقنا')
+        self.assertContains(r, 'تأكد أن رقم الواتساب')
+
+    def test_basic_conditions_block_mixed_jobs(self):
+        job = JobOpening.objects.get(slug='customer-service')
+        data = self._payload(job)
+        hours = job.questions.get(label='هل يمكنك التفرغ 6 ساعات يوميًا؟')
+        data[hours.key] = 'لا'
+        months = job.questions.get(qtype='number', label__contains='شهور الخبرة')
+        data[months.key] = '3'
+        r = self.client.post('/jobs/customer-service/', data, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        errs = r.json()['errors']
+        self.assertEqual(errs[hours.key], 'يشترط التفرغ 6 ساعات يوميًا.')
+        self.assertIn('6 أشهر', errs[months.key])

@@ -36,10 +36,12 @@ def _file_ext(f, allowed, audio):
     return None
 
 
-def validate(questions, post, files):
+def validate(questions, post, files, w=None):
     """يرجع (answers, files_out, meta, errors).
     answers: [{'q','step','label','type','value'}] ، files_out: [(question, label, name, mime, bytes)]
     meta: {'name','phone','age','city'} ، errors: {key: رسالة}"""
+    from .words import FEM
+    w = w or FEM
     answers, files_out, errors, meta, total = [], [], {}, {}, 0
     for q in questions:
         if q.qtype == 'info':
@@ -50,7 +52,7 @@ def validate(questions, post, files):
             items = [f for f in files.getlist(key) if f and f.size]
             if not items:
                 if q.required:
-                    errors[key] = 'من فضلك سجّلي أو ارفعي الملف الصوتي.' if q.qtype == 'audio' else 'من فضلك ارفعي الملف المطلوب.'
+                    errors[key] = w['need_audio'] if q.qtype == 'audio' else w['need_file']
                 continue
             audio = q.qtype == 'audio'
             limit = 1 if audio else max(1, q.max_files or 1)
@@ -79,23 +81,23 @@ def validate(questions, post, files):
             opts = q.choice_list()
             vals = [v for v in post.getlist(key) if v in opts]
             if not vals and q.required:
-                errors[key] = 'من فضلك اختاري إجابة واحدة على الأقل.'
+                errors[key] = w['pick_some']
                 continue
             value = '، '.join(vals)
         elif q.qtype == 'agree':
             if post.get(key) != 'on':
                 if q.required:
-                    errors[key] = q.reject_message or 'من فضلك وافقي على هذا الشرط للمتابعة.'
+                    errors[key] = q.reject_message or w['agree']
                 continue
             value = 'موافقة ✓'
         else:
             raw = (post.get(key) or '').strip()
             if not raw:
                 if q.required:
-                    errors[key] = 'من فضلك اختاري إجابة.' if q.qtype in ('radio', 'select', 'yesno') else REQ
+                    errors[key] = w['pick'] if q.qtype in ('radio', 'select', 'yesno') else REQ
                 continue
             if q.qtype in ('radio', 'select', 'yesno') and raw not in q.choice_list():
-                errors[key] = 'من فضلك اختاري إجابة من الاختيارات.'
+                errors[key] = w['pick_listed']
                 continue
             if q.qtype == 'number':
                 m = re.search(r'\d+', digits(raw))
@@ -105,7 +107,7 @@ def validate(questions, post, files):
                     if q.min_value is not None and q.max_value is not None:
                         rng = f' (من {q.min_value} إلى {q.max_value})'
                     errors[key] = (q.reject_message if n is not None and q.reject_message
-                                   else f'اكتبي رقمًا صحيحًا بالأرقام{rng}.')
+                                   else w['number'].format(rng=rng))
                     continue
                 raw = str(n)
             elif q.qtype == 'phone':
@@ -113,7 +115,7 @@ def validate(questions, post, files):
                 if v.startswith('00'):
                     v = '+' + v[2:]
                 if not re.fullmatch(r'\+?\d{9,15}', v):
-                    errors[key] = 'اكتبي رقمًا صحيحًا (مثال: 01012345678 أو ‎+201012345678).'
+                    errors[key] = w['phone']
                     continue
                 if re.fullmatch(r'01\d{9}', v):
                     v = '+2' + v
@@ -121,10 +123,10 @@ def validate(questions, post, files):
             else:
                 raw = ' '.join(raw.split()) if q.qtype != 'textarea' else raw
                 if q.min_words and len(raw.split()) < q.min_words:
-                    errors[key] = 'من فضلك اكتبي الاسم ثلاثيًا.' if q.role == 'name' else f'اكتبي {q.min_words} كلمات على الأقل.'
+                    errors[key] = w['name3'] if q.role == 'name' else w['words'].format(n=q.min_words)
                     continue
                 if q.min_length and len(raw) < q.min_length:
-                    errors[key] = 'من فضلك اكتبي إجابة أكثر تفصيلًا.'
+                    errors[key] = w['more']
                     continue
             if q.required_answer and raw != q.required_answer.strip():
                 errors[key] = q.reject_message or f'هذا شرط أساسي: الإجابة المطلوبة «{q.required_answer}».'
@@ -136,5 +138,5 @@ def validate(questions, post, files):
         if q.role and q.role not in meta:
             meta[q.role] = value[:150]
     if total > TOTAL_MAX:
-        errors['__all__'] = 'إجمالي حجم المرفقات كبير جدًا. صغّري الصور أو التسجيلات وحاولي مرة أخرى.'
+        errors['__all__'] = w['too_big']
     return answers, files_out, meta, errors

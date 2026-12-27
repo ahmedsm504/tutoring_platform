@@ -50,7 +50,7 @@ class JobOpeningAdmin(admin.ModelAdmin):
     inlines = [StepInline, QuestionInline]
     save_on_top = True
     fieldsets = (
-        ('الأساسيات', {'fields': (('title', 'slug'), ('is_active', 'order', 'icon'), 'card_text')}),
+        ('الأساسيات', {'fields': (('title', 'slug'), ('is_active', 'order', 'icon'), 'audience', 'card_text')}),
         ('أعلى الصفحة', {'fields': ('chip', 'h1', 'subtitle', 'intro', 'features', 'summary', 'important_note')}),
         ('الشروط والخطوات والأسئلة الشائعة', {'fields': ('requirements', 'process', 'faq', 'thanks_text')}),
         ('جوجل والسيو', {'classes': ['collapse'], 'fields': (
