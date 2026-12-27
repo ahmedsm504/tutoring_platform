@@ -303,7 +303,9 @@ def sync_visible(s, days=180, write=None):
         [GscVisiblePath(path=p, impressions=i, clicks=c, updated_at=now) for p, (i, c) in totals.items()],
         batch_size=1000, update_conflicts=True, unique_fields=['path'],
         update_fields=['impressions', 'clicks', 'updated_at'])
-    GscVisiblePath.objects.filter(updated_at__lt=now).delete()
+    # منمسحش الصفحات اللي ظهرت قبل كده وخرجت من نافذة الـ 6 شهور: صفحة آية بتتقفل noindex لو مش هنا،
+    # والمقفولة مبتظهرش تاني أبدًا، فلو مسحناها الصفحات الموسمية (رمضان، الحج...) هتتقفل واحدة ورا التانية.
+    # updated_at = آخر مرة ظهرت فيها.
     if write:
         write(f'GSC: {len(totals)} صفحة ظهرت في جوجل آخر {days} يوم')
     return len(totals)

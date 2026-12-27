@@ -29,7 +29,7 @@
 {% block extra_meta %}
 <meta property="article:published_time" content="{{ post.published_at|date:'c' }}">
 <meta property="article:modified_time" content="{{ post.updated_at|date:'c' }}">
-{% if post.category %}<meta property="article:section" content="{{ post.category.name }}">{% endif %}
+{% if post.category %}<meta property="article:section" content="{{ post|category_name }}">{% endif %}
 {% endblock %}
 
 {% block extra_ldjson %}
@@ -54,7 +54,7 @@
     ,{
       "@type": "ListItem",
       "position": 3,
-      "name": "{{ post.category.name|escapejs }}",
+      "name": "{{ post|category_name|escapejs }}",
       "item": "{{ SITE_URL }}{% url 'category_posts' post.category.slug %}"
     },
     {
@@ -96,7 +96,7 @@
   "isAccessibleForFree": true,
   "inLanguage": "{% if post.title|is_latin %}en{% else %}ar{% endif %}",
   "wordCount": {{ post.content|wordcount }},
-  {% if post.category %}"articleSection": "{{ post.category.name|escapejs }}",{% endif %}
+  {% if post.category %}"articleSection": "{{ post|category_name|escapejs }}",{% endif %}
   {% if post.keywords %}"keywords": "{{ post.keywords|escapejs }}",{% endif %}
   "author": {
     "@type": "Organization",
@@ -156,7 +156,7 @@
     <ol class="crumbs">
       <li><a href="{% if en %}{% url 'en_home' %}{% else %}{% url 'home' %}{% endif %}">{% if en %}Home{% else %}الرئيسية{% endif %}</a></li>
       <li><a href="{% if en %}{% url 'en_blog_list' %}{% else %}{% url 'blog_list' %}{% endif %}">{% if en %}Blog{% else %}المدونة{% endif %}</a></li>
-      {% if post.category %}<li><a href="{% url 'category_posts' post.category.slug %}">{{ post.category.name }}</a></li>{% endif %}
+      {% if post.category %}<li><a href="{% url 'category_posts' post.category.slug %}">{{ post|category_name }}</a></li>{% endif %}
     </ol>
     <h1>{{ post.title }}</h1>
     <div class="post-meta">

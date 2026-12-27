@@ -12,9 +12,22 @@ class OldVideoSlugRedirectTests(TestCase):
 
     def test_robots_blocks_tracking_params(self):
         robots = self.client.get('/robots.txt').content.decode()
-        for p in ('/contact/?', '/*?*kh=', '/*?*years='):
+        for p in ('/*?*kh=', '/*?*years=', '/hit/', '/contact/start/'):
             self.assertIn(f'Disallow: {p}', robots)
         self.assertNotIn('Disallow: /blog/category/', robots)
+        # روابط الحجز بباراميترات مفتوحة عشان جوجل يشوف الـ canonical («مفهرسة رغم حظرها» في Search Console)
+        for p in ('/contact/?', '/en/contact/?', '/fr/contact/?'):
+            self.assertNotIn(f'Disallow: {p}', robots)
+        self.assertIn('Allow: /accounts/contact/', robots)
+        r = self.client.get('/contact/?program=hifz&ref=surah-1&note=x')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '<link rel="canonical" href="https://alagme.com/contact/">')
+
+    def test_old_video_slug_spelling_variants_redirect(self):
+        for old in ('/videos/علم-يفهم-أثر-يبقي/', '/videos/ربما-تأخر-ما-تتمناهلكن-الله-لا-يؤخر-العطاء-إلا-لخير/'):
+            r = self.client.get(old)
+            self.assertEqual(r.status_code, 301, old)
+        self.assertEqual(self.client.get('/videos/علم-يفهم-أثر-يبقي/')['Location'], '/videos/first-quran-class-free-trial/')
 
 
 class PromoShortsDec2026Tests(TestCase):

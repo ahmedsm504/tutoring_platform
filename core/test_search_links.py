@@ -8,6 +8,16 @@ class SearchLinksTests(TestCase):
             self.assertRedirects(self.client.get(url), target, status_code=301, fetch_redirect_response=False)
         self.assertEqual(self.client.get('/questions/topic/tajweed/99999/').status_code, 404)
 
+    def test_topic_hub_page_past_the_end_redirects_to_last_page(self):
+        """أسئلة بتتحول لمقالات فالتصنيف بيقصر: الصفحات الأخيرة القديمة بقت 404 في Search Console"""
+        from qna.hubs import hub_questions, hub_url, num_pages
+        from qna.models import QuestionCategory
+        cat = next(c for c in QuestionCategory.objects.all() if hub_questions(c).exists())
+        last = num_pages(hub_questions(cat).count())
+        r = self.client.get(f'/questions/topic/{cat.slug}/{last + 2}/')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r['Location'], hub_url(cat, last))
+
     def test_program_reading_links(self):
         from core.program_pages import PAGES
         from core.templatetags.content_tags import is_latin

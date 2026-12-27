@@ -104,7 +104,7 @@ urlpatterns = [
     path('robots.txt', robots_txt, name='robots'),
     path('llms.txt', llms_txt, name='llms_txt'),
     path(f'{settings.INDEXNOW_KEY}.txt', indexnow_key),
-    path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'images/favicon.png', permanent=True)),
+    path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'images/favicon.ico', permanent=True)),
 
     # صفحة التواصل الأساسية بقت /contact/ - الرابط القديم بيتحول عليها (من غير صفحتين مكررتين)
     path('accounts/contact/', RedirectView.as_view(pattern_name='contact', permanent=True)),

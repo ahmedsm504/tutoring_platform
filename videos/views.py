@@ -46,12 +46,21 @@ OLD_SLUGS = {
 }
 
 
+def _loose(slug):
+    """الروابط القديمة اتنشرت بأكتر من كتابة: «يبقي» بدل «يبقى»، و«تتمناهلكن» من غير شرطة (Search Console: 404)"""
+    return slug.replace('-', '').replace('ى', 'ي')
+
+
+_OLD_LOOSE = {_loose(k): v for k, v in OLD_SLUGS.items()}
+
+
 def video_detail(request, slug):
     try:
         video = Video.objects.get(slug=slug, is_published=True)
     except Video.DoesNotExist:
-        if slug in OLD_SLUGS:
-            return redirect('video_detail', slug=OLD_SLUGS[slug], permanent=True)
+        target = OLD_SLUGS.get(slug) or _OLD_LOOSE.get(_loose(slug))
+        if target:
+            return redirect('video_detail', slug=target, permanent=True)
         raise Http404
     Video.objects.filter(pk=video.pk).update(views_count=F('views_count') + 1)
     related = list(Video.objects.filter(is_published=True, category=video.category).exclude(pk=video.pk)[:6])

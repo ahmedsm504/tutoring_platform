@@ -168,6 +168,22 @@ def is_latin(text):
     return len(_LATIN.findall(t)) > len(_ARABIC.findall(t))
 
 
+# اسم التصنيف للمقالات الإنجليزية جوه تصنيف اسمه عربي (بيظهر في مسار التنقل في نتائج جوجل)
+EN_CATEGORY_NAMES = {'tajweed': 'Tajweed', 'hifz': 'Quran Memorization', 'kids': 'Quran for Kids',
+                     'quran-life': 'Life with the Quran'}
+
+
+@register.filter
+def category_name(post):
+    """اسم تصنيف المقال بلغة المقال: «أحكام التجويد» للعربي و«Tajweed» للإنجليزي"""
+    cat = getattr(post, 'category', None)
+    if not cat:
+        return ''
+    if is_latin(post.title) and not is_latin(cat.name):
+        return EN_CATEGORY_NAMES.get(cat.slug, cat.name)
+    return cat.name
+
+
 @register.filter
 def translation_of(slug):
     """رابط المقال المترجم (عربي ⇄ إنجليزي) لو موجود في content_seed"""

@@ -1526,3 +1526,17 @@ class SeoFocusTests(TestCase):
         self.assertIn('/en/quran/3/5/', en)
         self.assertIn('/en/quran/2/', en)
         self.assertEqual(MushafPagesSitemap().items(), ['/quran/page/', '/quran/page/42/'])
+
+    def test_pages_google_already_indexed_stay_open(self):
+        """فحص Search Console لقى الصفحة مفهرسة (PASS): متتقفلش حتى لو لسه مجابتش ظهور"""
+        from config.sitemaps import AyahSitemap, MushafPagesSitemap
+        from core.models import GscUrlStatus
+        self._visible(['/quran/3/5/'])
+        GscUrlStatus.objects.create(url='https://alagme.com/en/quran/2/7/', verdict='PASS')
+        GscUrlStatus.objects.create(url='https://alagme.com/quran/page/43/', verdict='PASS')
+        GscUrlStatus.objects.create(url='https://alagme.com/quran/2/8/', verdict='NEUTRAL')
+        self.assertContains(self.client.get('/quran/2/7/'), '<meta name="robots" content="index, follow')
+        self.assertContains(self.client.get('/quran/page/43/'), '<meta name="robots" content="index, follow')
+        self.assertContains(self.client.get('/quran/2/8/'), '<meta name="robots" content="noindex, follow">')
+        self.assertIn('/quran/2/7/', AyahSitemap().items())
+        self.assertIn('/quran/page/43/', MushafPagesSitemap().items())

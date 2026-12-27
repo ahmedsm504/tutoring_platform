@@ -49,3 +49,16 @@ class DiscoverPostsTests(TestCase):
         r = self.client.get('/blog/indexed-page/', HTTP_HOST='alagme.com', secure=True)
         self.assertContains(r, 'new-posts-title')
         self.assertContains(r, '/blog/brand-new-')
+
+
+class CategoryNameTests(TestCase):
+    """اسم التصنيف في مسار التنقل بلغة المقال (بيظهر تحت العنوان في نتائج جوجل)"""
+
+    def test_category_label_follows_article_language(self):
+        from types import SimpleNamespace
+        from core.templatetags.content_tags import category_name
+        cat = Category.objects.get(slug='tajweed')
+        self.assertEqual(cat.name, 'أحكام التجويد')
+        self.assertEqual(category_name(SimpleNamespace(title='أنواع المد في التجويد', category=cat)), 'أحكام التجويد')
+        self.assertEqual(category_name(SimpleNamespace(title='Types of Madd in Tajweed', category=cat)), 'Tajweed')
+        self.assertEqual(category_name(SimpleNamespace(title='x', category=None)), '')
