@@ -4588,3 +4588,20 @@ class EveningContent20261226Tests(TestCase):
         from django.conf import settings
         q = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'question_redirects.json').read_text(encoding='utf-8'))
         self.assertEqual(q['ما-الفرق-بين-الإخفاء-الحقيقي-والإخفاء-الشفوي'], 'ikhfa-haqiqi-vs-ikhfa-shafawi')
+
+
+class UpgradedAnswersDec27Tests(TestCase):
+    """إجابات اتحسنت لكلمات البحث (27 ديسمبر): كل واحدة فيها عنوانها الجديد"""
+
+    def test_upgraded_answers_have_new_headings(self):
+        cases = {
+            'ما-الفرق-بين-الصفر-المستدير-والصفر-المستطيل-فوق-الحروف-في-المصحف': '## الفرق بين الصفر المستدير وعلامة السكون',
+            'متى-أفخم-اللام-في-لفظ-الجلالة-الله-ومتى-أرققها': '## متى تفخم اللام ومتى ترقق في رواية حفص؟',
+            'ما-الفرق-بين-الإظهار-الحلقي-والإظهار-الشفوي': '## أوجه التشابه بين الإظهار الحلقي والإظهار الشفوي',
+            'كيف-أقرأ-لا-تأمنا-في-سورة-يوسف': '## كيف تقرأ «لا تأمنا على يوسف»؟ الوجهان لحفص',
+            'لماذا-تفخم-الراء-في-مرصادا-وترقق-في-مرفقا': '## حكم الراء في كلمة «لبالمرصاد»',
+        }
+        for slug, heading in cases.items():
+            q = PublicQuestion.objects.get(slug=slug)
+            self.assertIn(heading, q.official_answer.answer_text, slug)
+            self.assertTrue(q.is_indexable, slug)
