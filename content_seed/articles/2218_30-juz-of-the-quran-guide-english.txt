@@ -1,16 +1,55 @@
 title: The 30 Juz of the Quran: A Complete Guide to Every Juz, Its Start and Themes
 category: english
 excerpt: A complete map of the 30 juz (parts) of the Quran: the popular name of each juz, its first verse, where it starts and ends, its pages in the Madinah Mushaf and its main themes, with a link to the full English guide for every juz and tips for using the map in reading, memorizing and revising.
-meta: All 30 juz of the Quran in one guide: the name, first verse, start and end, Madinah Mushaf pages and main themes of every juz, from Al-Fatiha and Sayaqul to Tabarak and Juz Amma, with links to each juz summary.
+meta: There are 30 juz in the Quran, each about 20 pages. See every juz with its name, first verse, start and end, Madinah Mushaf pages and main themes.
 keywords: 30 juz of the quran, juz of the quran, quran juz list, juz names, how many juz in the quran, juz summary, quran parts, juz start and end
 reading: 14
 translation_of: quran-30-juz-complete-guide
 ---
 The Quran has **114 surahs**. To make reading and memorization easier, scholars divided it into **30 roughly equal parts**, each called a **juz** (plural **ajza'**). Each juz is split into **two hizbs**, and each hizb into **four quarters**, giving **60 hizbs** and **240 quarters**. In the standard Madinah Mushaf the Quran fills **604 pages**, and a juz usually covers **20 pages**.
 
-The juz division is a **practical arrangement** made for ease of reading. The order of verses within each surah, by contrast, was fixed by the Prophet ﷺ. That is why some juz begin in the middle of a surah, and occasionally in the middle of a story.
+> **Quick answer:** There are **30 juz** in the Quran. A juz (Arabic *juz'*, "part"; called a **para** or **sipara** in South Asia) is one thirtieth of the Quran, about 20 pages of the Madinah Mushaf. Juz 1 begins with Al-Fatiha, and Juz 30, known as Juz 'Amma, runs from Surah An-Naba' to Surah An-Nas. The full list of where each juz starts and ends is in the table below.
 
-This guide is a **complete map** of all thirty: the popular name memorizers use for each juz, its opening verse, its boundaries, its pages in the Madinah Mushaf, and its main themes in a few lines. Under each juz you will find a link to a **full English guide** to that juz, covering its sections, key verses, tajweed points, similar verses and memorization tips.
+## What is a juz in the Quran?
+The word *juz'* simply means "a part" or "a portion". The juz division is a **practical arrangement** made for ease of reading. The order of verses within each surah, by contrast, was fixed by the Prophet ﷺ. That is why some juz begin in the middle of a surah, and occasionally in the middle of a story. The parts are close in length, measured roughly by the number of letters, which is why most of them fill exactly 20 pages in the Madinah Mushaf.
+
+## Quran 30 juz list: where every juz starts and ends
+This table is the quick answer to "where does Juz X start?". Verse references are surah:verse; pages are those of the Madinah Mushaf. To read any juz in full, open the [juz reader](/en/quran/juz/).
+
+| Juz | Popular name | Starts | Ends | Pages |
+|---|---|---|---|---|
+| 1 | Al-Fatiha / Alif Lam Mim | 1:1 | 2:141 | 1-21 |
+| 2 | Sayaqul | 2:142 | 2:252 | 22-41 |
+| 3 | Tilka ar-Rusul | 2:253 | 3:92 | 42-61 |
+| 4 | Lan Tanalu | 3:93 | 4:23 | 62-81 |
+| 5 | Wal-Muhsanat | 4:24 | 4:147 | 82-101 |
+| 6 | La Yuhibbullah | 4:148 | 5:81 | 102-120 |
+| 7 | Latajidanna | 5:82 | 6:110 | 121-141 |
+| 8 | Wa Law Annana | 6:111 | 7:87 | 142-161 |
+| 9 | Qal al-Mala' | 7:88 | 8:40 | 162-181 |
+| 10 | Wa'lamu | 8:41 | 9:92 | 182-200 |
+| 11 | Ya'tadhirun | 9:93 | 11:5 | 201-221 |
+| 12 | Wa Ma Min Dabbah | 11:6 | 12:52 | 222-241 |
+| 13 | Wa Ma Ubarri'u | 12:53 | 14:52 | 242-261 |
+| 14 | Rubama | 15:1 | 16:128 | 262-281 |
+| 15 | Subhan | 17:1 | 18:74 | 282-301 |
+| 16 | Qal Alam | 18:75 | 20:135 | 302-321 |
+| 17 | Iqtaraba | 21:1 | 22:78 | 322-341 |
+| 18 | Qad Aflaha | 23:1 | 25:20 | 342-361 |
+| 19 | Wa Qala Alladhina | 25:21 | 27:55 | 362-381 |
+| 20 | Amman Khalaq | 27:56 | 29:45 | 382-401 |
+| 21 | Wa La Tujadilu | 29:46 | 33:30 | 402-421 |
+| 22 | Wa Man Yaqnut | 33:31 | 36:27 | 422-441 |
+| 23 | Wa Mali | 36:28 | 39:31 | 442-461 |
+| 24 | Fa Man Azlam | 39:32 | 41:46 | 462-481 |
+| 25 | Ilayhi Yuradd | 41:47 | 45:37 | 482-501 |
+| 26 | Al-Ahqaf | 46:1 | 51:30 | 502-521 |
+| 27 | Qala Fama Khatbukum | 51:31 | 57:29 | 522-541 |
+| 28 | Qad Sami' | 58:1 | 66:12 | 542-561 |
+| 29 | Tabarak | 67:1 | 77:50 | 562-581 |
+| 30 | 'Amma | 78:1 | 114:6 | 582-604 |
+
+Below, the guide walks through all thirty one by one: the popular name memorizers use for each juz, its opening verse, its boundaries, its pages in the Madinah Mushaf, and its main themes in a few lines. Under each juz you will find a link to a **full English guide** to that juz, covering its sections, key verses, tajweed points, similar verses and memorization tips.
 
 ## Why a map of the juz helps
 - **For reading**: reading one juz a day completes the Quran in a month, the most popular khatm in Ramadan. Knowing the themes of a juz before you read it turns reading into reflection. See [How to Finish the Quran: Khatm Schedules for a Year, a Month or a Week](/blog/learning-arabic-through-quran-english/#How-to-Finish-the-Quran-Khatm-Schedules-for-a-Year-a-Month-o).
@@ -236,40 +275,6 @@ Its themes are scenes of the Resurrection, faith and trial, the soul and its two
 
 Read the full guide: [Juz 30 of the Quran (Juz Amma): Summary, Themes and Key Verses](/blog/juz-30-of-the-quran-summary-english/).
 
-## Quick reference table
-| Juz | Popular name | Starts | Ends | Pages |
-|---|---|---|---|---|
-| 1 | Al-Fatiha / Alif Lam Mim | 1:1 | 2:141 | 1-21 |
-| 2 | Sayaqul | 2:142 | 2:252 | 22-41 |
-| 3 | Tilka ar-Rusul | 2:253 | 3:92 | 42-61 |
-| 4 | Lan Tanalu | 3:93 | 4:23 | 62-81 |
-| 5 | Wal-Muhsanat | 4:24 | 4:147 | 82-101 |
-| 6 | La Yuhibbullah | 4:148 | 5:81 | 102-120 |
-| 7 | Latajidanna | 5:82 | 6:110 | 121-141 |
-| 8 | Wa Law Annana | 6:111 | 7:87 | 142-161 |
-| 9 | Qal al-Mala' | 7:88 | 8:40 | 162-181 |
-| 10 | Wa'lamu | 8:41 | 9:92 | 182-200 |
-| 11 | Ya'tadhirun | 9:93 | 11:5 | 201-221 |
-| 12 | Wa Ma Min Dabbah | 11:6 | 12:52 | 222-241 |
-| 13 | Wa Ma Ubarri'u | 12:53 | 14:52 | 242-261 |
-| 14 | Rubama | 15:1 | 16:128 | 262-281 |
-| 15 | Subhan | 17:1 | 18:74 | 282-301 |
-| 16 | Qal Alam | 18:75 | 20:135 | 302-321 |
-| 17 | Iqtaraba | 21:1 | 22:78 | 322-341 |
-| 18 | Qad Aflaha | 23:1 | 25:20 | 342-361 |
-| 19 | Wa Qala Alladhina | 25:21 | 27:55 | 362-381 |
-| 20 | Amman Khalaq | 27:56 | 29:45 | 382-401 |
-| 21 | Wa La Tujadilu | 29:46 | 33:30 | 402-421 |
-| 22 | Wa Man Yaqnut | 33:31 | 36:27 | 422-441 |
-| 23 | Wa Mali | 36:28 | 39:31 | 442-461 |
-| 24 | Fa Man Azlam | 39:32 | 41:46 | 462-481 |
-| 25 | Ilayhi Yuradd | 41:47 | 45:37 | 482-501 |
-| 26 | Al-Ahqaf | 46:1 | 51:30 | 502-521 |
-| 27 | Qala Fama Khatbukum | 51:31 | 57:29 | 522-541 |
-| 28 | Qad Sami' | 58:1 | 66:12 | 542-561 |
-| 29 | Tabarak | 67:1 | 77:50 | 562-581 |
-| 30 | 'Amma | 78:1 | 114:6 | 582-604 |
-
 ## Patterns worth noticing
 - **Parts that begin with a new surah**: Juz 1 (Al-Fatiha), 14 (Al-Hijr), 15 (Al-Isra'), 17 (Al-Anbiya'), 18 (Al-Mu'minun), 26 (Al-Ahqaf), 28 (Al-Mujadilah), 29 (Al-Mulk) and 30 (An-Naba'). Their starts are the easiest to remember.
 - **Parts that lie within a single surah**: Juz 2 (Al-Baqarah) and Juz 5 (An-Nisa).
@@ -279,7 +284,7 @@ Read the full guide: [Juz 30 of the Quran (Juz Amma): Summary, Themes and Key Ve
 
 ## How to use this guide
 ### For a Ramadan khatm
-Before each juz, spend five minutes reading its **guide**: the big idea and the main sections. Then read the juz knowing where you are in its argument. Reading becomes a little slower but far deeper, and the famous verses become landmarks you look out for. For other paces (a week, two weeks, two months), see [How to Finish the Quran: Khatm Schedules for a Year, a Month or a Week](/blog/learning-arabic-through-quran-english/#How-to-Finish-the-Quran-Khatm-Schedules-for-a-Year-a-Month-o).
+Reading one juz a day finishes the Quran in thirty days; for daily page targets see [How to Finish the Quran in Ramadan](/blog/finish-quran-in-ramadan-english/). Before each juz, spend five minutes reading its **guide**: the big idea and the main sections. Then read the juz knowing where you are in its argument. Reading becomes a little slower but far deeper, and the famous verses become landmarks you look out for. For other paces (a week, two weeks, two months), see [How to Finish the Quran: Khatm Schedules for a Year, a Month or a Week](/blog/learning-arabic-through-quran-english/#How-to-Finish-the-Quran-Khatm-Schedules-for-a-Year-a-Month-o).
 
 ### For memorization
 Start where it suits you. Many memorizers begin with **Juz 'Amma**, then **Tabarak**, then **Qad Sami'**, and then go back to the start of the Mushaf. Before memorizing a juz, read its guide: knowing the meaning binds the verses together and reduces confusion between similar passages. If you are just starting out, read [10 Mistakes Beginner Quran Memorizers Make (and How to Fix Them)](/blog/arabic-letters-pronunciation-for-non-arabs/#10-Mistakes-Beginner-Quran-Memorizers-Make-and-How-to-Fix-Th), and choose a recitation to follow with [how to choose a reciter for memorization](/blog/arabic-letters-pronunciation-for-non-arabs/#Which-Reciter-Should-You-Listen-to-for-Memorizing-the-Quran).
@@ -291,6 +296,12 @@ Make a **card** for every juz with its name, first verse, main sections and the 
 Turn the juz starts into a family game: say a juz number and let your child recite its first verse, or the other way round. Over time the whole Mushaf becomes a map in their mind. With younger children, start with the last three parts.
 
 ## Frequently asked questions
+### Is a para the same as a juz?
+Yes. *Para* (from Persian) and *sipara* ("thirty parts") are the names used in India, Pakistan and Bangladesh for the same thirty parts. So "Para 12" is Juz 12, which runs from Hud 11:6 to Yusuf 12:52. IndoPak Mushafs also mark smaller units called ruku', explained in [Madinah vs IndoPak Mushaf](/blog/madinah-vs-indopak-mushaf-english/).
+
+### Which juz is Surah Al-Kahf, Ya-Sin or Al-Mulk in?
+Al-Kahf is split between Juz 15 (verses 1 to 74) and Juz 16 (verses 75 to 110). Ya-Sin is split between Juz 22 (verses 1 to 27) and Juz 23 (verses 28 to 83). Al-Mulk opens Juz 29. Al-Baqarah covers Juz 1 to 3, and Ar-Rahman and Al-Waqi'ah are both in Juz 27.
+
 ### How many juz are there in the Quran?
 Thirty, divided into sixty hizbs and 240 quarters. The division is a practical arrangement for ease of reading, while the surahs and the order of their verses were fixed by the Prophet ﷺ.
 
