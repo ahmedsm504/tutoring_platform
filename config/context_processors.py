@@ -119,6 +119,17 @@ AUTO_AD_PAGES = frozenset('''
 MANUAL_AD_PAGES = frozenset('adhkar_page kids_surah_quiz kids_adab kids_adhkar'.split())
 
 
+# وحدة العرض (ADSENSE_SLOTS['display']): وحدة واحدة في كل صفحة عليها إعلانات. بانر رفيع تحت عنوان الصفحة
+# في صفحات القراءة والأدوات والوظائف، وبعد المحتوى في: صفحات الحجز والتعريف (ماتشدّش الزائر بعيد عن الحجز)،
+# والصفحات التفاعلية والألعاب والفورمات (منعًا للضغط بالغلط)، وصفحات الإعلانات اليدوية (MANUAL_AD_PAGES).
+DISPLAY_AD_AT_END = frozenset('''
+    home pricing program_page country_page countries courses_index c_landing tajweed_course ramadan
+    about quality_standards link_to_us privacy terms editorial_policy site_index
+    ask level_test juz_amma_challenge kids_games weekly_quiz quran_tasmee quran_review adhkar_tasbeeh
+    quran_tracker journey ramadan_competition course_final c_final quran_search quran_certificate
+'''.split())
+
+
 def ads(request):
     """رقم ناشر أدسنس وأرقام الوحدات الإعلانية للقوالب"""
     from django.conf import settings
@@ -129,4 +140,8 @@ def ads(request):
         or getattr(match, 'view_name', '') in {'careers:list', 'careers:apply'}
     )
     manual = not public_content and name.removeprefix('en_').removeprefix('fr_') in MANUAL_AD_PAGES
-    return {'AUTO_ADS': public_content, 'MANUAL_ADS': manual, 'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}
+    display = ''
+    if (public_content or manual) and settings.ADSENSE_SLOTS.get('display'):
+        display = 'end' if manual or name.removeprefix('en_').removeprefix('fr_') in DISPLAY_AD_AT_END else 'top'
+    return {'AUTO_ADS': public_content, 'MANUAL_ADS': manual, 'DISPLAY_AD': display,
+            'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS}

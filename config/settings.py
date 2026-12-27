@@ -168,10 +168,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Public AdSense IDs. Display and feed units stay off until configured.
+# Public AdSense IDs. The feed unit stays off until configured.
 ADSENSE_CLIENT = 'ca-pub-4253419170065458'
 ADSENSE_SLOTS = {
-    'display': os.environ.get('ADSENSE_DISPLAY_SLOT', '').strip(),
+    'display': os.environ.get('ADSENSE_DISPLAY_SLOT', '').strip() or '8891448381',  # وحدة العرض «جديد»
     'in_article': '2968451133',
     'in_feed': os.environ.get('ADSENSE_IN_FEED_SLOT', '').strip(),
     'multiplex': '8338579341',

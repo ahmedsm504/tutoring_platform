@@ -693,3 +693,75 @@ def cardify(value):
     """كل عنوان h2 واللي تحته يبقى كارت (core/cardify.py)"""
     from core.cardify import cardify as _cardify
     return _cardify(value)
+
+
+_PAGE_HEAD = re.compile(r'<header\b[^>]*\bclass="(?:[^"]*\s)?page-head(?:\s[^"]*)?"[^>]*>', re.I)
+_HEADER_TAG = re.compile(r'<(/?)header\b', re.I)
+# صورة المقال طالعة لفوق على العنوان (margin سالب): البانر ييجي بعدها مش بينهم
+_COVER_AFTER_HEAD = re.compile(r'\s*<div class="container"><figure class="article-cover"[\s\S]*?</figure>\s*</div>')
+
+
+def _after_page_head(html):
+    """مكان نهاية <header class="page-head"> الأول (عنوان الصفحة)، أو None"""
+    m = _PAGE_HEAD.search(html)
+    if not m:
+        return None
+    depth = 1
+    for tag in _HEADER_TAG.finditer(html, m.end()):
+        depth += -1 if tag.group(1) else 1
+        if depth == 0:
+            end = html.find('>', tag.end())
+            if end == -1:
+                return None
+            cover = _COVER_AFTER_HEAD.match(html, end + 1)
+            return cover.end() if cover else end + 1
+    return None
+
+
+def _ads_switched_off(context):
+    """الصفحة قافلة الإعلانات ({% block adsense %}{% endblock %} فاضي، زي 404 والدخول والتواصل)"""
+    from django.template.base import TextNode
+    from django.template.loader_tags import BLOCK_CONTEXT_KEY
+    blocks = context.render_context.get(BLOCK_CONTEXT_KEY)
+    block = blocks.get_block('adsense') if blocks else None
+    return block is not None and all(isinstance(n, TextNode) and not n.s.strip() for n in block.nodelist)
+
+
+class DisplayAdNode(template.Node):
+    def __init__(self, nodelist):
+        self.nodelist = nodelist
+
+    def render(self, context):
+        html = self.nodelist.render(context)
+        where = context.get('DISPLAY_AD')
+        if not where or _ads_switched_off(context):
+            return html
+        engine = context.template.engine
+        if where == 'top':
+            pos = _after_page_head(html)
+            if pos is not None:
+                return mark_safe(html[:pos] + engine.get_template('includes/ad_top.html').render(context) + html[pos:])
+        return mark_safe(html + engine.get_template('includes/ad_end.html').render(context))
+
+
+@register.tag
+def with_display_ad(parser, token):
+    """{% with_display_ad %}محتوى الصفحة{% endwith_display_ad %}: وحدة العرض الواحدة في مكانها (انظر ads() في context_processors)"""
+    nodelist = parser.parse(('endwith_display_ad',))
+    parser.delete_first_token()
+    return DisplayAdNode(nodelist)
+
+
+@register.simple_tag
+def amp_display_ad(html, mode='article', en=False):
+    """صفحات AMP: وحدة العرض في أول وقفة قراءة في النص (نفس منطق الإعلان داخل المقال)، أو بعده لو قصير"""
+    from django.conf import settings
+    from django.template.loader import render_to_string
+    text = str(html)
+    if not settings.ADSENSE_SLOTS.get('display'):
+        return mark_safe(text)
+    ad = render_to_string('includes/amp_display_ad.html', {
+        'ADSENSE_CLIENT': settings.ADSENSE_CLIENT, 'ADSENSE_SLOTS': settings.ADSENSE_SLOTS, 'en': en})
+    cuts = _reading_cuts(text, mode)
+    pos = cuts[0] if cuts else len(text)
+    return mark_safe(text[:pos] + ad + text[pos:])
