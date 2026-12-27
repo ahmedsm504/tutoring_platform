@@ -1,0 +1,39 @@
+import json
+from pathlib import Path
+
+from django.conf import settings
+from django.test import TestCase
+
+
+class BoostArticlesB20261227Tests(TestCase):
+    ARTICLES = {
+        'wa-idha-saalaka-ibadi-tafsir': (
+            ('[البقرة: 186]', '/quran/2/tajweed/', '/quran/2/186/', '/blog/ya-zawaid-hafs-atani/'),
+            ('tafsir-surat-al-baqarah-kamila', 'tafsir-ayah-ashaddu-hubban-lillah'),
+        ),
+        'zahara-al-fasad-fil-barr-wal-bahr-tafsir': (
+            ('[الروم: 41]', '/quran/30/tajweed/', '/quran/30/41/', '/blog/tafsir-surat-ar-rum-kamila/'),
+            ('tafsir-surat-ar-rum-kamila', 'tafsir-surat-al-ankabut'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'quran-life')
+            for text in ('## الجواب المختصر', '## أسئلة شائعة', '/contact/') + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_question_and_old_merged_slugs_point_to_articles(self):
+        base = Path(settings.BASE_DIR) / 'content_seed'
+        q = json.loads((base / 'question_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(q['ما-معنى-ظهر-الفساد-في-البر-والبحر-بما-كسبت-أيدي-الناس'],
+                         'zahara-al-fasad-fil-barr-wal-bahr-tafsir')
+        m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(m['tafsir-ayah-wa-idha-saalaka-ibadi'], 'wa-idha-saalaka-ibadi-tafsir')
+        self.assertEqual(m['tafsir-ayah-zahara-al-fasadu'], 'zahara-al-fasad-fil-barr-wal-bahr-tafsir')
