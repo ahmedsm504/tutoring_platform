@@ -37,3 +37,30 @@ class BoostArticlesB20261227Tests(TestCase):
         m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
         self.assertEqual(m['tafsir-ayah-wa-idha-saalaka-ibadi'], 'wa-idha-saalaka-ibadi-tafsir')
         self.assertEqual(m['tafsir-ayah-zahara-al-fasadu'], 'zahara-al-fasad-fil-barr-wal-bahr-tafsir')
+
+
+class BoostArticlesB20261228Tests(TestCase):
+    ARTICLES = {
+        'hatta-idha-daqat-alayhimu-al-ard-tafsir': (
+            ('[التوبة: 118]', '[التوبة: 117]', 'البخاري (4418)', '/quran/9/tajweed/', '/quran/9/118/',
+             '/blog/tafsir-surat-at-tawbah-kamila/'),
+            ('tafsir-surat-at-tawbah-kamila', 'tafsir-surat-al-anfal'),
+        ),
+        'fasayakfikahumu-allah-tafsir': (
+            ('[البقرة: 137]', '[البقرة: 136]', '## إعراب', '/quran/2/tajweed/', '/quran/2/137/',
+             '/blog/tafsir-ayah-alaysa-allahu-bikafin-abdah/'),
+            ('allah-name-al-jabbar-meaning',),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'quran-life')
+            for text in ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '/contact/') + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
