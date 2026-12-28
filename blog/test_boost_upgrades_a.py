@@ -43,3 +43,43 @@ class BoostUpgradesA20261228Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostUpgradesA20261229Tests(TestCase):
+    """تحسين الطلاق للأطفال، ميم الجمع عند حفص، Surah Al-Masad in English، وتفسير سورة القيامة كاملة."""
+    ARTICLES = {
+        'surat-at-talaq-for-kids': (
+            ('### كم مرة ذُكرت التقوى في سورة الطلاق؟', '> **الجواب المختصر:**', '## تفسير سورة الطلاق للأطفال باختصار',
+             '/quran/65/tajweed/', '/videos/wa-lasawfa-yutika-rabbuka/', '/blog/tafsir-surat-at-talaq-kamila/'),
+            ('tafsir-ayah-man-yattaqi-allah-makhraja', 'surat-at-taghabun-for-kids'),
+        ),
+        'silat-mim-al-jam-qiraat': (
+            ('### هل تُمد ميم الجمع عند حفص؟', '> **الجواب المختصر:**', '## ميم الجمع عند حفص باختصار',
+             '/quran/2/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/', '/blog/meem-sakinah-rules/'),
+            ('meem-sakinah-rules',),
+        ),
+        'surah-al-masad-full-tafsir-english': (
+            ('### Why is Surah Al-Masad also called Surah Tabbat or Al-Lahab?', '> **Short answer:**',
+             '## About Whom Was Surah Al-Masad Revealed?', '/quran/111/tajweed/',
+             '/blog/surah-al-ikhlas-full-tafsir-english/'),
+            ('surah-an-nasr-full-tafsir-english', 'surah-al-masad-for-kids-english'),
+        ),
+        'tafsir-surat-al-qiyamah-kamila': (
+            ('### هل «لا» في «لا أقسم بيوم القيامة» نافية؟', '> **الجواب المختصر:**', '## شرح مفردات سورة القيامة',
+             '/quran/75/tajweed/', '/videos/prayer-is-your-connection-with-allah/'),
+            ('juz-29-themes-and-summary', 'nafs-types-in-the-quran'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertNotIn('يعتصم بالله', post.content)
+            self.assertNotIn('سورة النساء الصغرى', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
