@@ -64,3 +64,20 @@ class BoostArticlesB20261228Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class SihrArticle20261228Tests(TestCase):
+    SLUG = 'ma-jitum-bihi-as-sihr-tafsir'
+
+    def test_article_published_complete_and_linked(self):
+        from blog.models import Post
+        post = Post.objects.get(slug=self.SLUG, status='published')
+        self.assertEqual(post.category.slug, 'quran-life')
+        for text in ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '/contact/', '[يونس: 81-82]',
+                     '[طه: 69]', 'البخاري 2766', 'مسلم 2200',
+                     '/quran/10/tajweed/', '/quran/10/81/', '/blog/ruqyah-shariyyah-self/'):
+            self.assertIn(text, post.content)
+        self.assertNotIn('{{a:', post.content)
+        self.assertEqual(self.client.get(f'/blog/{self.SLUG}/').status_code, 200)
+        for src in ('tafsir-surat-yunus-kamila', 'hell-in-the-quran'):
+            self.assertIn(f'/blog/{self.SLUG}/', Post.objects.get(slug=src).content, src)
