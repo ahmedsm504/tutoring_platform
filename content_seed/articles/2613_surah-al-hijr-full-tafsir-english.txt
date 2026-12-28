@@ -1,7 +1,7 @@
 title: Surah Al-Hijr Full Tafsir in English: We Will Preserve the Quran
 category: english
 excerpt: A complete English tafsir of Surah Al-Hijr: the promise "Indeed, We sent down the Reminder and indeed We will be its guardian", the treasures of everything with Allah, the creation of Adam and Iblis's refusal, the believers without resentment in their hearts, the guests of Ibrahim and Lut, the people of al-Hijr, the Seven Oft-Repeated verses, and "Worship your Lord until certainty comes to you".
-meta: Surah Al-Hijr in English: We will preserve the Quran, Iblis and Adam, hearts free of resentment, the Seven Oft-Repeated, and worship until certainty.
+meta: "Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian" is Surah Al-Hijr 15:9. Its meaning, plus the full surah explained.
 keywords: surah al hijr tafsir english, surah hijr meaning, inna nahnu nazzalnadh dhikra wa inna lahu lahafizun, sab'an minal mathani, wa'bud rabbaka hatta ya'tiyakal yaqin, people of al hijr, surah 15 explanation
 reading: 21
 translation_of: tafsir-surat-al-hijr-kamila
@@ -9,6 +9,42 @@ translation_of: tafsir-surat-al-hijr-kamila
 Surah Al-Hijr contains one of the most important promises in the Quran: "Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian." Fourteen centuries later, the Quran is recited letter for letter in every land, memorised by millions, unchanged. The surah was revealed in Makkah when the Prophet ﷺ was mocked and pressured, and it ends with comfort and a lifelong instruction: "And We already know that your breast is constrained by what they say. So exalt with praise of your Lord and be of those who prostrate. And worship your Lord until certainty comes to you." In between, it tells the story of Adam and Iblis, describes the believers in Paradise with hearts cleansed of resentment, and recounts the destruction of the people of al-Hijr, who carved homes into mountains and felt secure.
 
 This guide explains Surah Al-Hijr section by section in English, with authentic hadith and practical lessons.
+
+> **Quick answer:** The verse "Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian" is **verse 9 of Surah Al-Hijr**, the 15th surah of the Quran, at the start of **Juz 14** (page 262 of the Madinah Mushaf). "The Reminder" (*adh-Dhikr*) is the Quran, and in this verse Allah promises that He Himself will protect it from any change, loss or addition until the end of time.
+
+## In Which Surah Is "Indeed, It Is We Who Sent Down the Reminder"?
+
+| Detail | Answer |
+|---|---|
+| **Arabic** | ﴿إِنَّا نَحۡنُ نَزَّلۡنَا ٱلذِّكۡرَ وَإِنَّا لَهُۥ لَحَٰفِظُونَ﴾ (Quran 15:9) |
+| **Transliteration** | *Inna nahnu nazzalnadh-dhikra wa inna lahu lahafizun* |
+| **Translation** | "Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian." |
+| **Reference** | Surah Al-Hijr (15), verse 9 |
+| **Juz and page** | Juz 14, page 262 of the Madinah Mushaf |
+| **Revealed in** | Makkah |
+
+You can open the verse with its recitation at [Quran 15:9](/quran/15/9/).
+
+## Meaning of "Indeed, We Sent Down the Reminder and We Will Be Its Guardian"
+
+**Why does the verse say "We"?** Arabic uses the plural "We" (*nahnu*) for majesty and greatness, as kings do. It never implies more than one god: the Quran states in many places that Allah is One. The verse also stacks emphasis: *inna* ("indeed"), *nahnu* ("it is We"), *inna* again, and the *la-* in *lahafizun*. The Arabic could hardly state the promise more firmly.
+
+**What is "the Reminder"?** It is the Quran. A few verses earlier, the disbelievers mocked the Prophet ﷺ with the same word:
+
+﴿وَقَالُواْ يَـٰٓأَيُّهَا ٱلَّذِي نُزِّلَ عَلَيۡهِ ٱلذِّكۡرُ إِنَّكَ لَمَجۡنُونࣱ﴾ (Quran 15:6)
+
+"And they say, 'O you upon whom the Reminder has been sent down, indeed you are mad.'" Verse 9 answers them: the One who sent the Reminder down is Allah, and He will guard it.
+
+**How has the promise been kept?** Earlier communities were entrusted with keeping their scriptures (Quran 5:44 describes the rabbis and scholars as those "entrusted with the protection of the Scripture of Allah"), and changes entered those texts. The Quran's protection Allah took upon Himself, and He made the means for it:
+- **In hearts**: from the Companions to today, millions of memorisers recite it letter for letter, and every generation corrects the next through a connected chain of teachers.
+- **In writing**: it was written down during the Prophet's ﷺ life, gathered into one volume under Abu Bakr, and copied into standard mushafs under 'Uthman (both reports are in Sahih al-Bukhari). The full story is in [the compilation of the Quran](/blog/compilation-of-the-quran-english/).
+- **In its recitation**: even the way each letter is pronounced, the rules of tajweed, was transmitted with the text.
+
+Another verse describes the same protection:
+
+﴿لَّا يَأۡتِيهِ ٱلۡبَٰطِلُ مِنۢ بَيۡنِ يَدَيۡهِ وَلَا مِنۡ خَلۡفِهِۦۖ تَنزِيلࣱ مِّنۡ حَكِيمٍ حَمِيدٖ﴾ (Quran 41:42)
+
+"Falsehood cannot approach it from before it or from behind it; it is a revelation from a Wise and Praiseworthy One." (Quran 41:42)
 
 ## Quick Facts About Surah Al-Hijr
 - **Number of verses**: 99.
@@ -24,7 +60,7 @@ This guide explains Surah Al-Hijr section by section in English, with authentic 
 
 ﴿إِنَّا نَحۡنُ نَزَّلۡنَا ٱلذِّكۡرَ وَإِنَّا لَهُۥ لَحَٰفِظُونَ﴾ (Quran 15:9)
 
-**"Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian."** Previous scriptures were entrusted to their people to preserve; the Quran's preservation Allah took upon Himself. It has been preserved in hearts and in writing, in its words and its recitation.
+**"Indeed, it is We who sent down the Reminder, and indeed, We will be its guardian."** This is the central promise of the surah, explained in detail above.
 
 ﴿وَلَوۡ فَتَحۡنَا عَلَيۡهِم بَابٗا مِّنَ ٱلسَّمَآءِ فَظَلُّواْ فِيهِ يَعۡرُجُونَ﴾ ﴿لَقَالُوٓاْ إِنَّمَا سُكِّرَتۡ أَبۡصَٰرُنَا بَلۡ نَحۡنُ قَوۡمࣱ مَّسۡحُورُونَ﴾ (Quran 15:14-15)
 
@@ -121,6 +157,8 @@ They were sent to Lut's people, who rushed to his house rejoicing at the guests.
 - **Madd lazim harfi**: in *Alif Lam Ra*, the lam stretched six counts and the ra' two.
 - **Ghunnah**: in *inna nahnu* (verse 9), on the noon with shaddah.
 - **Idgham with ghunnah**: in *shihabun mubin* (verse 18), the tanween merges into the meem.
+
+For every rule in the surah, verse by verse, see [the tajweed of Surah Al-Hijr](/quran/15/tajweed/).
 - **Izhar**: in *ikhwanan 'ala* (verse 47), the tanween before the throat letter 'ayn is pronounced clearly.
 - **Qalqalah sughra**: in *ashab al-hijr* (verse 80), the jim sakinah bounces lightly.
 
@@ -151,11 +189,17 @@ Surah Ibrahim before it ended with "This is notification for the people", and Al
 - **Teach them that Al-Fatihah is the "Seven Oft-Repeated".**
 
 ## Frequently Asked Questions
-### What does al-Hijr refer to?
-The rocky region where the people of Thamud lived, carving homes into mountains.
+### In which surah is the verse "Indeed, it is We who sent down the Reminder"?
+In Surah Al-Hijr, the 15th surah of the Quran, verse 9. It is at the beginning of Juz 14, on page 262 of the Madinah Mushaf.
+
+### What is the meaning of Al-Hijr?
+*Al-Hijr* means "the rocky tract". It is the region in north-west Arabia, on the old route between Madinah and Syria, where the people of Thamud carved their homes into the mountains. The surah takes its name from verse 80, which mentions "the companions of al-Hijr".
+
+### Who is "We" in "Indeed, it is We who sent down the Reminder"?
+Allah alone. The plural is the "We" of majesty that Arabic uses for the great and powerful; it does not mean more than one.
 
 ### What does verse 9 promise?
-That Allah sent down the Quran and will preserve it from change.
+That Allah sent down the Quran and will Himself preserve it from any change, loss or addition, in hearts, in writing and in its recitation.
 
 ### What are "the seven oft-repeated"?
 Surah Al-Fatihah, as the Prophet ﷺ said in Sahih al-Bukhari.
