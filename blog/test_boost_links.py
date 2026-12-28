@@ -25,3 +25,30 @@ class BoostLinks20261227Tests(TestCase):
     def test_targets_are_live(self):
         for target in set(self.LINKS.values()):
             self.assertEqual(self.client.get(target).status_code, 200, target)
+
+
+class BoostLinks20261228Tests(TestCase):
+    """روابط سياقية جديدة لسور الحديد والنجم والواقعة والمجادلة للأطفال وجدول 15 يوم وأسئلة الأطفال والتجويد."""
+    LINKS = {
+        'tafsir-surat-al-hadid-kamila': '/blog/surat-al-hadid-for-kids/',
+        'surat-al-mujadila-for-kids': '/blog/surat-al-hadid-for-kids/',
+        'after-completing-hifz': '/quran/khatma/15-days/',
+        'surat-at-tur-for-kids': '/blog/surat-an-najm-for-kids/',
+        'hud-story-for-kids': '/kids/questions/prophets/',
+        'ashab-al-fil-story-for-kids': '/kids/questions/seerah/',
+        'surat-al-hadid-for-kids': '/blog/surat-al-waqia-for-kids/',
+        'surat-al-hashr-for-kids': '/blog/surat-al-mujadila-for-kids/',
+        'tafsir-surat-al-asr-kamila': '/questions/question/ما-الفرق-بين-مد-البدل-في-آمنوا-والمد-المتصل-في-جاء/',
+        'mushaf-symbols-explained': '/questions/question/ما-الفرق-بين-الصفر-المستدير-والصفر-المستطيل-فوق-الحروف-في-المصحف/',
+        'common-mistakes-surat-al-fatiha': '/questions/question/كم-حركة-أمد-المد-العارض-للسكون-في-آخر-الآية/',
+    }
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS.items():
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in set(self.LINKS.values()):
+            self.assertEqual(self.client.get(target).status_code, 200, target)
