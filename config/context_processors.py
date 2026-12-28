@@ -140,6 +140,9 @@ def ads(request):
         or getattr(match, 'view_name', '') in {'careers:list', 'careers:apply'}
     )
     manual = not public_content and name.removeprefix('en_').removeprefix('fr_') in MANUAL_AD_PAGES
+    # فريق الموقع مايشوفش إعلانات: مشاهدات وضغطات صاحب الموقع بتتحسب زيارات غير صالحة
+    if (public_content or manual) and getattr(getattr(request, 'user', None), 'is_staff', False):
+        public_content = manual = False
     display = ''
     if (public_content or manual) and settings.ADSENSE_SLOTS.get('display'):
         display = 'end' if manual or name.removeprefix('en_').removeprefix('fr_') in DISPLAY_AD_AT_END else 'top'

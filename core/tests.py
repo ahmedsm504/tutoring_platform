@@ -4830,3 +4830,19 @@ class DisplayAdUnitTests(TestCase):
         qamp = self.client.get(question.get_absolute_url() + 'amp/').content.decode()
         self.assertEqual(qamp.count(self.slot), 1)
         self.assertLess(qamp.index(self.slot), qamp.index('</article>'))
+
+
+class InvalidTrafficGuardTests(TestCase):
+    """حماية أدسنس: فريق الموقع من غير إعلانات، ومقاسات شاشة البوت بتستنى تفاعل حقيقي"""
+
+    def test_staff_never_get_ads(self):
+        self.assertContains(self.client.get('/blog/'), 'adsbygoogle.js', count=1)
+        u = get_user_model().objects.create_user('boss-ads', 'boss-ads@example.com', 'x', is_staff=True)
+        self.client.force_login(u)
+        for path in ('/blog/', '/quran/36/', '/jobs/'):
+            self.assertNotContains(self.client.get(path), 'adsbygoogle', msg_prefix=path)
+
+    def test_bot_screen_waits_for_interaction(self):
+        html = self.client.get('/blog/').content.decode()
+        self.assertIn("'375x812'", html)
+        self.assertIn('isTrusted', html)
