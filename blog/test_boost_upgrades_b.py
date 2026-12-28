@@ -39,3 +39,42 @@ class BoostUpgradesB20261228Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostUpgradesB20261228bTests(TestCase):
+    """دفعة B الثانية (28 ديسمبر): هاء الكناية، مد البدل، مراتب الغنة، Surah Al-Balad: سؤال شائع جديد وروابط وروابط داخلة."""
+    ARTICLES = {
+        'ha-al-kinaya-rules': (
+            ('## أسئلة شائعة عن هاء الكناية عند حفص', '### ما هي استثناءات حفص في هاء الكناية؟',
+             '## استثناءات هاء الكناية عند حفص', '## أنواع الهاءات في القرآن عند حفص', '/quran/25/tajweed/'),
+            ('haa-al-kinaya-in-qiraat',),
+        ),
+        'madd-al-badal': (
+            ('## أسئلة شائعة عن مد البدل', '## نوع المد في كلمة آمنوا', '## أمثلة على مد البدل من جزء عم',
+             '/quran/106/tajweed/'),
+            ('madd-al-farq-aalthakarayn', 'usul-and-farsh-in-qiraat'),
+        ),
+        'ghunnah-five-levels': (
+            ('## أسئلة شائعة عن مراتب الغنة', '### ما هي مراتب الغنة الخمسة بالترتيب؟', '/quran/114/tajweed/',
+             '/videos/tajweed-class-noon-sakinah-recording/'),
+            ('noon-sakinah-tanween-rules', 'meem-ikhfa-lips-gap'),
+        ),
+        'surah-al-balad-full-tafsir-english': (
+            ('## Surah Al-Balad FAQ', '### What is Surah Al-Balad about?', '> **Short answer:**',
+             '/quran/90/tajweed/'),
+            ('surah-ash-shams-full-tafsir-english', 'surah-al-fajr-full-tafsir-english'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertLessEqual(len(post.meta_description), 160)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        self.assertNotIn('بضمة مختلسة', Post.objects.get(slug='ha-al-kinaya-rules').content)
