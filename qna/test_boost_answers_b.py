@@ -50,3 +50,22 @@ class BoostAnswersBDec29Tests(TestCase):
             self.assertNotIn('{{a:', q.official_answer.answer_text, slug)
         zina = PublicQuestion.objects.get(slug=next(iter(self.CASES))).official_answer.answer_text
         self.assertIn('للمبالغة في النهي عن الفعل ودواعيه ومقدماته', zina.split('\n')[0])
+
+
+class BoostAnswersBDec29EveningTests(TestCase):
+    """إجابات اتحسنت لكلمات البحث (مساء 29 ديسمبر): كل واحدة فيها عنوانها الجديد"""
+
+    def test_upgraded_answers_have_new_headings(self):
+        cases = {
+            'كيف-أقرأ-يلهث-ذلك-واركب-معنا-برواية-حفص': '## ما حكم «يلهث ذلك» عند حفص؟',
+            'ما-السور-التي-نزلت-كاملة-مرة-واحدة': '## ما اشتهر ولم يثبت',
+            'كيف-أقرأ-التنوين-إذا-جاء-بعده-همزة-وصل-مثل-نوح-ابنه': '## هل «نوح ابنه» من التقاء الساكنين؟',
+        }
+        for slug, heading in cases.items():
+            q = PublicQuestion.objects.get(slug=slug)
+            text = q.official_answer.answer_text
+            self.assertIn(heading, text, slug)
+            self.assertTrue(q.is_indexable, slug)
+            self.assertNotIn('{{a:', text, slug)
+        self.assertIn('/quran/11/tajweed/', PublicQuestion.objects.get(
+            slug='كيف-أقرأ-يلهث-ذلك-واركب-معنا-برواية-حفص').official_answer.answer_text)
