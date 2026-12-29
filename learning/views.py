@@ -643,7 +643,16 @@ def adhkar_page(request, slug):
     if not p:
         raise Http404
     others = [x for x in adhkar.all_pages() if x['slug'] != slug]
-    return render(request, 'learning/adhkar_page.html', {'p': p, 'others': others})
+    faq = adhkar.faq(slug)
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
+    from blog.models import Post
+    wanted = adhkar.ARTICLES.get(slug, [])
+    found = {x.slug: x for x in Post.objects.filter(slug__in=wanted, status='published').only('slug', 'title')}
+    return render(request, 'learning/adhkar_page.html', {
+        'p': p, 'others': others, 'faq': faq, 'steps': adhkar.steps(slug),
+        'faq_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
+        'articles': [found[x] for x in wanted if x in found]})
 
 
 def adhkar_tasbeeh(request):

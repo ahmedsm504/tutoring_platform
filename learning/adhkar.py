@@ -164,25 +164,25 @@ PAGES = {
     'morning': dict(
         key='sabah', items='sabah', emoji='🌅', name='أذكار الصباح',
         title='أذكار الصباح بالعداد مكتوبة كاملة: اضغط والعدّاد يحسب لك',
-        h1='أذكار الصباح مكتوبة كاملة بالعدّاد',
+        h1='أذكار الصباح بالعداد مكتوبة كاملة',
         desc='أذكار الصباح بالعداد مكتوبة كاملة من القرآن والسنة الصحيحة: اضغط على الذكر والعدّاد يحسب لك لحد ما يخلص، مع مصدر كل حديث وفضله.',
         when='وقتها من بعد صلاة الفجر حتى طلوع الشمس، ومن فاته ذلك قالها في أول النهار.'),
     'evening': dict(
         key='masaa', items='masaa', emoji='🌇', name='أذكار المساء',
         title='أذكار المساء بالعداد مكتوبة كاملة: اضغط والعدّاد يحسب لك',
-        h1='أذكار المساء مكتوبة كاملة بالعدّاد',
+        h1='أذكار المساء بالعداد مكتوبة كاملة',
         desc='أذكار المساء بالعداد مكتوبة كاملة من القرآن والسنة الصحيحة: اضغط على الذكر والعدّاد يحسب لك لحد ما يخلص، مع مصدر كل حديث وفضله.',
         when='وقتها عند كثير من العلماء من بعد صلاة العصر حتى غروب الشمس، ويمتد عند بعضهم إلى أول الليل.'),
     'after-prayer': dict(
         key='salah', items='salah', emoji='🕌', name='الأذكار بعد الصلاة',
         title='أذكار بعد الصلاة بالعداد مكتوبة بالترتيب: اضغط والعدّاد يحسب',
-        h1='الأذكار بعد الصلاة مكتوبة بالعدّاد',
+        h1='الأذكار بعد الصلاة بالعداد مكتوبة بالترتيب',
         desc='أذكار ما بعد الصلاة المكتوبة بالترتيب: الاستغفار، والتسبيح 33 والتحميد والتكبير، وآية الكرسي والمعوذات، مع عدّاد ومصدر كل ذكر.',
         when='تقال بعد السلام من كل صلاة مفروضة، والأفضل قبل أن تقوم من مكانك.'),
     'sleep': dict(
         key='nawm', items='nawm', emoji='🌙', name='أذكار النوم',
         title='أذكار النوم مع عداد مكتوبة كاملة: اضغط والعدّاد يحسب لك',
-        h1='أذكار النوم مكتوبة كاملة بالعدّاد',
+        h1='أذكار النوم مع عداد مكتوبة كاملة',
         desc='أذكار النوم مع عداد مكتوبة كاملة: آية الكرسي والمعوذات وخواتيم البقرة وباسمك اللهم أموت وأحيا، اضغط والعدّاد يحسب لك، مع مصدر وفضل كل ذكر.',
         when='تقال عند النوم بعد أن تأوي إلى فراشك، ومن السنة أن تنام على وضوء وعلى شقك الأيمن.'),
 }
@@ -228,8 +228,108 @@ def page(slug):
     p = PAGES.get(slug)
     if not p:
         return None
-    return dict(p, slug=slug, list=items(p['items']))
+    lst = items(p['items'])
+    return dict(p, slug=slug, list=lst, n_label=_num(len(lst)))
 
 
 def all_pages():
     return [dict(PAGES[s], slug=s, n=len(items(PAGES[s]['items']))) for s in SLUG_ORDER]
+
+
+# مقالات قريبة من كل صفحة (بتظهر بس لو المقال منشور)
+ARTICLES = {
+    'morning': ['al-muawwidhat-meaning-and-virtues', 'tafsir-surat-al-ikhlas-kamila', 'ayat-al-kursi-tajweed'],
+    'evening': ['al-muawwidhat-meaning-and-virtues', 'tafsir-surat-al-ikhlas-kamila', 'ayat-al-kursi-tajweed'],
+    'after-prayer': ['al-muawwidhat-meaning-and-virtues', 'ayat-al-kursi-tajweed', 'tafsir-surat-al-ikhlas-kamila'],
+    'sleep': ['amana-ar-rasul-khawatim-al-baqarah-tafsir', 'al-muawwidhat-meaning-and-virtues',
+              'playing-quran-at-home-and-sleep'],
+}
+
+
+def _by_id(kind, did):
+    return next(d for d in items(kind) if d['id'] == did)
+
+
+def _total(kind):
+    return sum(d['count'] for d in items(kind))
+
+
+def _num(k):
+    """عدد الأذكار بتمييز صحيح: ذكر واحد، ذكران، 3 أذكار، 14 ذكرًا"""
+    if k == 1:
+        return 'ذكر واحد'
+    if k == 2:
+        return 'ذكران'
+    return f'{k} أذكار' if k <= 10 else f'{k} ذكرًا'
+
+
+def _counts(kind):
+    """«8 أذكار مرة واحدة، و3 أذكار 3 مرات» من بيانات الصفحة نفسها"""
+    from collections import Counter
+    c = Counter(d['count'] for d in items(kind))
+    parts = []
+    for k in sorted(c):
+        times = 'مرة واحدة' if k == 1 else ('3 مرات' if k == 3 else f'{k} مرة')
+        parts.append(f'{_num(c[k])} {times}')
+    return '، و'.join(parts)
+
+
+def _counter_answer(name):
+    return (f'اضغط على كارت الذكر نفسه أو على الزرار اللي تحته، والرقم بيقل مع كل ضغطة لحد ما يخلص عدد المرات، '
+            f'وساعتها الذكر بيتعلّم وتنزل الصفحة على اللي بعده. تقدّمك في {name} بيتحفظ على جهازك لحد آخر اليوم، '
+            f'وزرار ↺ يرجّعك من الأول، وزرار ا+ يكبّر الخط.')
+
+
+@lru_cache(maxsize=8)
+def faq(slug):
+    """أسئلة شائعة لكل صفحة: الإجابات مبنية على بيانات الصفحة (العدد والوقت ونص الحديث ومصدره)"""
+    p = PAGES.get(slug)
+    if not p:
+        return ()
+    kind, name = p['items'], p['name']
+    n = len(items(kind))
+    out = [(f'كم عدد {name}؟',
+            f'في الصفحة دي {_num(n)} من القرآن والسنة الصحيحة: {_counts(kind)}، '
+            f'يعني مجموع ما تقوله {_total(kind)} مرة، وكل ذكر مكتوب معاه مصدره.'),
+           (f'متى وقت {name}؟', p['when'])]
+    if slug in ('morning', 'evening'):
+        sayyid = _by_id(kind, 'sayyid')
+        out.append(('هل يجب قراءة الأذكار بنفس الترتيب؟',
+                    'لا يُشترط ترتيب معيّن بين الأذكار، فكل ذكر عبادة مستقلة. الترتيب هنا للتسهيل فقط: '
+                    'نبدأ بالآيات، وتقدر تقول أي ذكر قبل التاني وتضغط عليه في مكانه.'))
+        if slug == 'evening':
+            out.append(('ماذا أقول في المساء بدل «أصبحنا وأصبح الملك لله»؟',
+                        f'تقول: «{_by_id(kind, "mulk")["text"]}» ({_by_id(kind, "mulk")["src"]}). '
+                        f'وكذلك تقول: «{_by_id(kind, "bika")["text"]}».'))
+        out.append(('ما هو سيد الاستغفار وما فضله؟',
+                    f'«{sayyid["text"]}» ({sayyid["src"]}). وفضله: {sayyid["fadl"]}'))
+    elif slug == 'sleep':
+        aslamt, kursi = _by_id(kind, 'aslamt'), _by_id(kind, 'kursi')
+        out.append(('ما آخر ما يقال قبل النوم؟',
+                    f'قال النبي ﷺ للبراء بن عازب رضي الله عنه: {aslamt["fadl"]} والذكر هو: «{aslamt["text"]}» '
+                    f'({aslamt["src"]}).'))
+        out.append(('ما فضل قراءة آية الكرسي عند النوم؟', f'ورد في الحديث: {kursi["fadl"]} ({kursi["src"]}).'))
+        out.append(('كم مرة التسبيح والتحميد والتكبير عند النوم؟',
+                    'سبحان الله 33 مرة، والحمد لله 33 مرة، والله أكبر 34 مرة (متفق عليه)، '
+                    'وهو غير تسبيح ما بعد الصلاة الذي يُختم بـ«لا إله إلا الله وحده لا شريك له» تمام المائة.'))
+    elif slug == 'after-prayer':
+        s33 = _by_id(kind, 'subhan33')
+        out.append(('كم مرة التسبيح بعد الصلاة؟',
+                    f'سبحان الله 33، والحمد لله 33، والله أكبر 33، ثم تمام المائة: '
+                    f'«{_by_id(kind, "tamam")["text"]}» ({s33["src"]}). وفضله: {s33["fadl"]}'))
+        out.append(('ماذا أقول أول ما أسلّم من الصلاة؟',
+                    f'«{_by_id(kind, "salam")["text"]}» ({_by_id(kind, "salam")["src"]}).'))
+    out.append((f'إزاي أستخدم عداد {name}؟', _counter_answer(name)))
+    return tuple(out)
+
+
+def steps(slug):
+    """خطوات قراءة الأذكار بالعداد"""
+    p = PAGES[slug]
+    n = len(items(p['items']))
+    return (
+        f'اعرف وقتها: {p["when"]}',
+        'ابدأ بأول ذكر واقرأه، واضغط مع كل مرة لحد ما العدّاد يوصل صفر.',
+        f'الصفحة بتنزل لوحدها على الذكر اللي بعده، والشريط اللي فوق بيوريك خلصت كام من {n}.',
+        'لو اتقطعت في النص، ارجع للصفحة في نفس اليوم هتلاقي تقدّمك زي ما هو.',
+    )
