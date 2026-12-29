@@ -1,68 +1,66 @@
 ## Short answer
 
-**The longest verse** is the **Verse of Debt** (Ayat ad-Dayn), **Surah Al-Baqarah, verse 282**. It fills almost a full page in the Madinah Mushaf and deals with recording loans and having them witnessed.
+**The longest verse in the Quran is Surah Al-Baqarah, verse 282 (2:282)**, known as the **Verse of Debt** (Ayat ad-Dayn, also called Ayat al-Mudayanah). It has **128 words** and fills almost an entire page of the standard Madinah Mushaf. It gives detailed guidance on writing down loans and having them witnessed.
 
 ﴿يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ إِذَا تَدَايَنتُم بِدَيۡنٍ إِلَىٰٓ أَجَلٖ مُّسَمّٗى فَٱكۡتُبُوهُۚ وَلۡيَكۡتُب بَّيۡنَكُمۡ كَاتِبُۢ بِٱلۡعَدۡلِۚ وَلَا يَأۡبَ كَاتِبٌ أَن يَكۡتُبَ كَمَا عَلَّمَهُ ٱللَّهُۚ فَلۡيَكۡتُبۡ وَلۡيُمۡلِلِ ٱلَّذِي عَلَيۡهِ ٱلۡحَقُّ وَلۡيَتَّقِ ٱللَّهَ رَبَّهُۥ وَلَا يَبۡخَسۡ مِنۡهُ شَيۡـٔٗاۚ فَإِن كَانَ ٱلَّذِي عَلَيۡهِ ٱلۡحَقُّ سَفِيهًا أَوۡ ضَعِيفًا أَوۡ لَا يَسۡتَطِيعُ أَن يُمِلَّ هُوَ فَلۡيُمۡلِلۡ وَلِيُّهُۥ بِٱلۡعَدۡلِۚ وَٱسۡتَشۡهِدُواْ شَهِيدَيۡنِ مِن رِّجَالِكُمۡۖ فَإِن لَّمۡ يَكُونَا رَجُلَيۡنِ فَرَجُلࣱ وَٱمۡرَأَتَانِ مِمَّن تَرۡضَوۡنَ مِنَ ٱلشُّهَدَآءِ أَن تَضِلَّ إِحۡدَىٰهُمَا فَتُذَكِّرَ إِحۡدَىٰهُمَا ٱلۡأُخۡرَىٰۚ وَلَا يَأۡبَ ٱلشُّهَدَآءُ إِذَا مَا دُعُواْۚ وَلَا تَسۡـَٔمُوٓاْ أَن تَكۡتُبُوهُ صَغِيرًا أَوۡ كَبِيرًا إِلَىٰٓ أَجَلِهِۦۚ ذَٰلِكُمۡ أَقۡسَطُ عِندَ ٱللَّهِ وَأَقۡوَمُ لِلشَّهَٰدَةِ وَأَدۡنَىٰٓ أَلَّا تَرۡتَابُوٓاْ إِلَّآ أَن تَكُونَ تِجَٰرَةً حَاضِرَةٗ تُدِيرُونَهَا بَيۡنَكُمۡ فَلَيۡسَ عَلَيۡكُمۡ جُنَاحٌ أَلَّا تَكۡتُبُوهَاۗ وَأَشۡهِدُوٓاْ إِذَا تَبَايَعۡتُمۡۚ وَلَا يُضَآرَّ كَاتِبࣱ وَلَا شَهِيدࣱۚ وَإِن تَفۡعَلُواْ فَإِنَّهُۥ فُسُوقُۢ بِكُمۡۗ وَٱتَّقُواْ ٱللَّهَۖ وَيُعَلِّمُكُمُ ٱللَّهُۗ وَٱللَّهُ بِكُلِّ شَيۡءٍ عَلِيمࣱ﴾ [البقرة: 282]
 
-## The shortest verses
+## The longest verses in the Quran at a glance
 
-The shortest verses are made of **a single word**, for example:
+The next longest verses are far shorter than the Verse of Debt. Word counts below follow the standard Uthmani text used in the Madinah Mushaf (words separated by spaces), so other counting methods may give slightly different numbers.
 
-- **مدهامتان** (Ar-Rahman 64), meaning "two deep-green gardens".
-- **والضحى**, the first verse of Surah Ad-Duha.
-- **والفجر**, the first verse of Surah Al-Fajr.
+| Rank | Verse | Words | Topic |
+|---|---|---|---|
+| 1 | Al-Baqarah 2:282 | 128 | Recording debts, scribes and witnesses |
+| 2 | An-Nisa 4:12 | 88 | Shares of inheritance for spouses and siblings |
+| 3 | An-Nur 24:31 | 78 | Modesty and the rulings of dress for believing women |
+| 3 | Al-Muzzammil 73:20 | 78 | Easing the night prayer: "recite what is easy of it" |
+| 5 | An-Nur 24:61 | 76 | Eating in relatives' and friends' houses |
 
-Scholars differ on which single verse is "the shortest", depending on how letters are counted and whether the disconnected letters (like Ta Ha) count as verses.
+Notice that the longest verses are almost all **legal verses**: rulings on money, inheritance and family life are given in full detail so that nothing is left vague.
 
-## What the Verse of Debt teaches
+## What does the Verse of Debt say?
 
-| Teaching | Explanation |
+The verse sets out a complete system for protecting both lender and borrower:
+
+| Ruling in 2:282 | What it means |
 |---|---|
-| Write it down | Debts with a fixed term should be recorded |
-| Use a trustworthy scribe | A fair person should write it |
-| Witnesses | Two witnesses protect the rights of both sides |
-| Fear Allah | The one who owes must not diminish anything |
-| Flexibility | Small immediate transactions do not need the same writing |
+| Write it down | A debt with a fixed term should be recorded in writing |
+| A fair scribe | The writer records it with justice and must not refuse to write |
+| The debtor dictates | The one who owes dictates, fears Allah and leaves nothing out |
+| A guardian if needed | If the debtor is incapable or unable to dictate, his guardian dictates for him |
+| Two witnesses | Two men, or one man and two women, from witnesses both sides accept |
+| Witnesses must come | Witnesses should not refuse when they are called |
+| Small or large | Do not be too weary to write it, whether the amount is small or large |
+| Exception | Hand-to-hand trade done on the spot need not be written |
+| No harm | Neither the scribe nor the witness may be harmed |
 
-This single verse shows how Islam values clarity, honesty and protection of rights, and how the Quran addresses practical life, not only worship.
+The verse ends with a beautiful reminder: "Fear Allah, and Allah teaches you." The next verse (2:283) completes the topic: when travelling with no scribe available, a **pledge (collateral)** can be taken instead.
 
-## Why the length matters for memorizers
+## Longest verse vs greatest verse
 
-The Verse of Debt is a challenge to memorize because of its length and its detailed phrases. Memorizers often divide it into small sections:
+People often mix these up. The **longest** verse is 2:282, but the **greatest** verse is **Ayat al-Kursi (2:255)**. The Prophet ﷺ asked Ubayy ibn Ka'b which verse in the Book of Allah is the greatest, and when he answered Ayat al-Kursi, the Prophet ﷺ praised his knowledge (Sahih Muslim 810). Both verses are in Surah Al-Baqarah, which is also the **longest surah** in the Quran (286 verses), while **Al-Kawthar** is the shortest surah (3 verses).
 
-1. **The command to write the debt.**
-2. **The role of the scribe.**
-3. **The one who owes dictates.**
-4. **The witnesses.**
-5. **The exceptions and conclusion.**
+## What is the shortest verse in the Quran?
 
-Practising each section and then joining them helps.
+In the Kufan verse count that the Hafs Mushaf follows, the shortest verses are the opening letters that count as a verse on their own: **Ta Ha** (20:1), **Ya Sin** (36:1) and **Ha Mim** at the start of the seven surahs from Ghafir to Al-Ahqaf (40 to 46). Each is written with two letters. Among verses made of ordinary words, **Mudhammatan** ("two dark-green gardens", Ar-Rahman 55:64) is a single word, and **Thumma nazar** ("Then he looked", Al-Muddaththir 74:21) is only five letters. Not every opening letter is a verse: Sad, Qaf and Nun are part of the first verse of their surahs.
 
-## Fun activity for families
+## Tips for memorizing a very long verse
 
-Make it a game: "Who can find a one-word verse?" It is a fun way for kids to explore the Mushaf. For more ideas, see how the verse count and layout of the Quran are explained in the linked guide.
-
-## Other long verses
-
-- **Ayat al-Kursi** (2:255) is shorter than the Verse of Debt but is one of the most famous verses.
-- **Verses in Al-Baqarah and An-Nisa** that deal with laws are often longer than average.
-
-## Tips for reciting a long verse
-
-- **Take a breath at natural pauses** according to the stopping signs.
-- **Keep a steady pace** so you do not rush.
-- **Learn the meaning** of each part to help recall.
-- **Revise it often**, because long verses fade quickly.
+- **Split it into its rulings** using the table above: writing, the scribe, dictation, witnesses, the exception, the closing reminder.
+- **Stop only where the stop marks allow**, then continue from a meaningful point, not mid-phrase.
+- **Learn the meaning of each part first**; the logical order of the rulings is the best memory aid.
+- **Revise it daily for the first weeks**, because long verses fade faster than short ones.
 
 ## FAQ
 
-**Is the longest verse really a full page?** In the Madinah Mushaf it takes almost a full page, though the layout can vary slightly between printings.
+**Which is the longest ayah in the Holy Quran?** Verse 282 of Surah Al-Baqarah, the Verse of Debt, with 128 words.
 
-**Why does the Quran include such a detailed legal verse?** Because the Quran guides all aspects of life, including financial dealings, and protects people from disputes.
+**Is the longest verse really a whole page?** Almost: in the 604-page Madinah Mushaf it takes up nearly a full page on its own. Other printings may break the lines differently.
+
+**Is Ayat al-Kursi the longest verse?** No. It is the greatest verse in virtue, but at about 50 words it is less than half the length of 2:282.
 
 ## Read more
 
+- [Ayat al-Kursi Explained: Meaning, Virtue and How to Memorize It](/blog/ayat-al-kursi-explained-english/)
 - [How Many Verses Are in the Quran? Why It Is 6,236, Not 6,666, and Why Counts Differ](/blog/how-many-verses-in-the-quran-english/)
-- [How to Memorize Surah Al-Baqarah in 100 Days: Page Plan, Revision System and Theme Map](/blog/surah-baqarah-memorization-plan-english/)
-- [Read and listen to the Quran](/en/quran/)
-- [Quran games for kids](/en/kids/games/)
+- [How to Memorize Surah Al-Baqarah in 100 Days](/blog/surah-baqarah-memorization-plan-english/)
