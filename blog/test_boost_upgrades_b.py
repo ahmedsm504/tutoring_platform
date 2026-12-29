@@ -78,3 +78,47 @@ class BoostUpgradesB20261228bTests(TestCase):
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
         self.assertNotIn('بضمة مختلسة', Post.objects.get(slug='ha-al-kinaya-rules').content)
+
+
+class BoostUpgradesB20261229Tests(TestCase):
+    """تحسين مقالات المركز 7–17 (دفعة B، 29 ديسمبر): الكهف 7 وفاطر 2 والكهف 10 والحجرات 12."""
+    ARTICLES = {
+        'tafsir-ayah-ja-alna-ma-ala-al-ardi-zinatan': (
+            ('## أسئلة شائعة عن «إنا جعلنا ما على الأرض زينة لها»', '## ما الحكمة من جعل ما على الأرض زينة لها؟',
+             '> **الجواب المختصر:**', '/quran/18/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/',
+             '/blog/tafsir-surat-al-mulk-kamila/'),
+            ('tafsir-surat-al-kahf-kamila', 'tafsir-ayah-innama-al-hayatu-ad-dunya-laibun'),
+        ),
+        'tafsir-ayah-ma-yaftahi-allahu-linnasi': (
+            ('## أسئلة شائعة عن «ما يفتح الله للناس من رحمة»',
+             '### هل الآية «وما ينزل الله من رحمة فلا ممسك لها»؟', '> **الجواب المختصر:**', '/quran/35/tajweed/',
+             '/videos/wa-lasawfa-yutika-rabbuka/', '/blog/tafsir-surat-fatir-kamila/', '[الزمر: 38]'),
+            ('rahma-mercy-in-the-quran', 'tafsir-ayah-hasbiya-allahu'),
+        ),
+        'tafsir-ayah-rabbana-atina-min-ladunka-rahma': (
+            ('## أسئلة شائعة عن دعاء «ربنا آتنا من لدنك رحمة»',
+             '### من قال «ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدا»؟', '> **الجواب المختصر:**',
+             '/quran/18/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/', '/blog/hifz-surah-kahf-four-weeks/'),
+            ('tafsir-surat-al-kahf-kamila', 'ashab-al-kahf-story-for-kids'),
+        ),
+        'tafsir-ayah-ijtanibu-kathiran-min-az-zann': (
+            ('## أسئلة شائعة عن «إن بعض الظن إثم»', '### هل «إن بعض الظن إثم» آية أم حديث؟',
+             '## معنى «ولا تجسسوا»', '> **الجواب المختصر:**', '/quran/49/tajweed/',
+             '/videos/adab-al-hiwar-quran-class/', '/blog/tafsir-surat-al-hujurat-kamila/'),
+            ('surat-al-hujurat-for-kids',),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertNotIn('/blog/tafsir-surat-saba/#', post.content)
+            self.assertLessEqual(len(post.meta_description), 160)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        self.assertNotIn('ختمت آيات بقوله', Post.objects.get(slug='tafsir-ayah-ijtanibu-kathiran-min-az-zann').content)
