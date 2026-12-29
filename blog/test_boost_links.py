@@ -52,3 +52,30 @@ class BoostLinks20261228Tests(TestCase):
     def test_targets_are_live(self):
         for target in set(self.LINKS.values()):
             self.assertEqual(self.client.get(target).status_code, 200, target)
+
+
+class BoostLinks20261229Tests(TestCase):
+    """روابط سياقية جديدة لسور يوم الجمعة وعدد آيات القرآن وحفص وشعبة وتفاسير التغابن والعلق والجن والبروج وسورة عبس مكتوبة والمطففين للأطفال وحروف الصفير."""
+    LINKS = {
+        'tafsir-surat-al-jumuah-kamila': '/blog/friday-surahs-sunnah/',
+        'anam-ten-commandments': '/blog/friday-surahs-sunnah/',
+        'asbab-al-nuzul-explained': '/blog/number-of-quran-verses-6236/',
+        'qiraa-riwaya-tariq-difference': '/blog/shuba-and-hafs-differences/',
+        'juz-28-themes-and-summary': '/blog/tafsir-surat-at-taghabun-kamila/',
+        'tajweed-applied-surat-abasa': '/quran/80/',
+        'tafsir-surat-al-mutaffifin-kamila': '/blog/surat-al-mutaffifin-for-kids/',
+        'olive-in-the-quran': '/blog/tafsir-surat-al-alaq-kamila/',
+        'tafsir-surat-al-ahqaf-kamila': '/blog/tafsir-surat-al-jinn-kamila/',
+        'juz-30-themes-and-summary': '/blog/tafsir-surat-al-buruj-kamila/',
+        'small-letters-in-mushaf': '/blog/safir-letters-sad-zay-sin/',
+    }
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS.items():
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in set(self.LINKS.values()):
+            self.assertEqual(self.client.get(target).status_code, 200, target)
