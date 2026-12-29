@@ -25,3 +25,29 @@ class BoostArticlesA20261228Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostArticlesA20261229Tests(TestCase):
+    ARTICLES = {
+        'qul-ya-ibadiya-alladhina-asrafu-tafsir': (
+            ('[الزمر: 53]', '[النساء: 48]', '/quran/39/tajweed/', '/quran/39/53/', 'البخاري في صحيحه (4810)'),
+            ('tafsir-surat-az-zumar-kamila', 'tafsir-ayah-tubu-ila-allah-tawbatan-nasuha'),
+        ),
+        'qul-allahumma-fatir-as-samawat-tafsir': (
+            ('[الزمر: 46]', '[الزمر: 45]', '/quran/39/tajweed/', '/quran/39/46/', 'مسلم في صحيحه (770)'),
+            ('tafsir-surat-az-zumar-kamila',),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'quran-life')
+            for text in ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '/contact/') + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertGreaterEqual(len(post.content.split()), 2000)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
