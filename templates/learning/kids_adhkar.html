@@ -13,8 +13,8 @@
 {% block content %}
 <header class="page-head kd-hero"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'kids_corner' %}">ركن الأطفال</a></li><li aria-current="page">أذكاري</li></ol>
-  <h1>أذكاري اليومية 🤲</h1>
-  <p>ذكر الله يحفظك ويفرّح قلبك. كلما قلت ذكرًا اليوم، علّم عليه ✓. الجدول يبدأ من جديد كل يوم، وأيامك المتتالية تُحسب لك.</p>
+  <h1>أذكار الأطفال اليومية 🤲</h1>
+  <p>أذكار الصباح والنوم والطعام والخروج للأطفال مكتوبة بخط واضح. ذكر الله يحفظك ويفرّح قلبك. كلما قلت ذكرًا اليوم، علّم عليه ✓. الجدول يبدأ من جديد كل يوم، وأيامك المتتالية تُحسب لك.</p>
   {% include 'learning/kids/_score.html' %}
 </div></header>
 <section class="section"><div class="container" id="kids" data-cert="{{ cert_stars }}" data-max="{{ max_stars }}">
@@ -49,7 +49,7 @@
     </ol>
     <p>الأذكار هنا من القرآن الكريم ومن صحيحي البخاري ومسلم، وما كان من غيرهما كتبنا من رواه ومن صحّحه.</p>
   </div>
-  <p style="margin-top:18px;"><a class="btn" href="{% url 'adhkar_index' %}">📿 أذكار الكبار: الصباح والمساء والنوم بالعدّاد</a></p>
+  <p style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;"><a class="btn" href="/kids/worksheets/adhkar-chart/">🖨️ جدول الأذكار الأسبوعي للطباعة</a> <a class="btn" href="{% url 'adhkar_page' 'morning' %}">🌅 أذكار الصباح بالعداد</a> <a class="btn" href="{% url 'adhkar_page' 'sleep' %}">🌙 أذكار النوم مع عداد</a> <a class="btn" href="{% url 'adhkar_index' %}">📿 كل الأذكار اليومية للكبار</a></p>
 </div></section>
 {{ quiz_data|json_script:"kd-data" }}
 {% endblock %}

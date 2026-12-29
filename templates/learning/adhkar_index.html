@@ -12,7 +12,7 @@
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li aria-current="page">الأذكار اليومية</li></ol>
   <h1>الأذكار اليومية مكتوبة بالعدّاد</h1>
-  <p>أذكار الصباح والمساء والنوم وبعد الصلاة من القرآن والسنة الصحيحة. كل ذكر معاه عدده ومصدره وفضله، واضغط عليه يعدّ لوحده.</p>
+  <p>أذكار الصباح والمساء والنوم وبعد الصلاة من القرآن والسنة الصحيحة. كل ذكر معاه عدده ومصدره وفضله، واضغط عليه يعدّ لوحده، وتقدر تكبّر الخط لحد ما يبقى مريح للقراءة.</p>
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
   <ul class="dk-cards">
@@ -20,6 +20,11 @@
     <li><a href="{% url 'adhkar_tasbeeh' %}"><span class="e">📿</span><strong>السبحة الإلكترونية</strong><small>عدّاد تسبيح على الموبايل: اختار الذكر والهدف (33 أو 100) وعدّ بالضغط.</small></a></li>
     <li><a href="{% url 'kids_adhkar' %}"><span class="e">🧒</span><strong>أذكار الطفل اليومية</strong><small>أذكار مبسطة للأطفال مع أسئلة ونجوم.</small></a></li>
   </ul>
+  <h2 style="font-size:1.25rem;margin-top:28px;">جدول الأذكار اليومية: إمتى تقول كل ذكر؟</h2>
+  <div class="table-wrap" style="overflow-x:auto;"><table class="dk-table" style="width:100%;border-collapse:collapse;">
+    <thead><tr><th scope="col" style="text-align:start;padding:8px;border-bottom:1px solid var(--line);">الأذكار</th><th scope="col" style="text-align:start;padding:8px;border-bottom:1px solid var(--line);">وقتها</th><th scope="col" style="text-align:start;padding:8px;border-bottom:1px solid var(--line);">عدد الأذكار</th></tr></thead>
+    <tbody>{% for o in pages %}<tr><td style="padding:8px;border-bottom:1px solid var(--line);"><a href="{% url 'adhkar_page' o.slug %}">{{ o.emoji }} {{ o.name }}</a></td><td style="padding:8px;border-bottom:1px solid var(--line);">{{ o.when }}</td><td style="padding:8px;border-bottom:1px solid var(--line);">{{ o.n }}</td></tr>{% endfor %}</tbody>
+  </table></div>
   <h2 style="font-size:1.25rem;margin-top:28px;">ليه الصفحة دي مختلفة؟</h2>
   <ul>
     <li><strong>الآيات من المصحف نفسه</strong> بالرسم العثماني، ومع كل آية لينك لتفسيرها الميسر.</li>
