@@ -1,68 +1,59 @@
-## Short answer
+**Al-Mu'awwidhat** means "the surahs of seeking refuge". The word comes from *a'udhu*, "I seek refuge", and the two surahs of refuge, **Al-Mu'awwidhatayn**, are **Surah Al-Falaq (113)** and **Surah An-Nas (114)**, which both open with "Say: I seek refuge in the Lord of…". In many hadiths the plural Al-Mu'awwidhat also includes **Surah Al-Ikhlas (112)**, because the three are recited together.
 
-**Al-Muawwidhatan** ("the two seeking refuge") are **Surah Al-Falaq** and **Surah An-Nas**, both beginning with "Say: I seek refuge". The term **Al-Muawwidhat** often includes **Al-Ikhlas** as well. They are special because of authentic reports that the Prophet ﷺ recited them every night before sleeping, over himself when he was ill, and in the morning and evening.
+## What does Al-Mu'awwidhat mean?
+
+*Mu'awwidhah* (plural *mu'awwidhat*) is "something that gives refuge" or "a means of seeking protection". The dual form *al-mu'awwidhatayn* (often spelled *muawwidhatain*, *muawwidzatain* or *muawwizatain*) refers to exactly two surahs: Al-Falaq and An-Nas. They take the name from their opening words:
 
 ﴿قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ﴾ [الفلق: 1]
 
 ﴿قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ﴾ [الناس: 1]
 
-## Authentic virtues
+## Al-Mu'awwidhatayn vs Al-Mu'awwidhat at a glance
 
-- The Prophet ﷺ said: "Have you not seen verses revealed tonight, the like of which has never been seen? Say: I seek refuge in the Lord of the daybreak, and Say: I seek refuge in the Lord of mankind." (Muslim)
-- Every night before sleeping, the Prophet ﷺ would cup his hands, blow lightly into them, recite Al-Ikhlas, Al-Falaq and An-Nas, then wipe over as much of his body as he could, starting with his head and face. He did this three times. (Bukhari)
-- He also recited them over himself when he was ill (Bukhari and Muslim).
+| Term | Which surahs | Where you meet it |
+|---|---|---|
+| **Al-Mu'awwidhatayn** (dual) | Al-Falaq and An-Nas | "Say Qul huwa Allahu ahad and al-mu'awwidhatayn…" in the morning and evening hadith |
+| **Al-Mu'awwidhat** (plural) | Al-Falaq and An-Nas, often with Al-Ikhlas | Aisha's report that the Prophet ﷺ recited al-mu'awwidhat over himself when ill |
+| **The three Quls** | Al-Ikhlas, Al-Falaq, An-Nas | Popular name for the bedtime and morning-evening recitation |
+
+## What each surah asks protection from
+
+- **Al-Falaq** seeks refuge in the Lord of daybreak from **outside harms**: the evil of what He created, darkness when it settles, those who blow on knots (sorcery), and the envier when he envies.
+- **An-Nas** seeks refuge in the Lord, King and God of mankind from an **inner harm**: the whisperer who withdraws, whether from jinn or from people.
+
+﴿مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ﴾ [الناس: 4]
+
+So Al-Falaq covers harms that reach you from outside, and An-Nas covers the whispering that reaches the heart. **Al-Ikhlas** adds pure tawhid: the One you seek refuge in is Allah alone.
+
+## Why they are special: authentic virtues
+
+- **Nothing like them.** The Prophet ﷺ said: "Have you not seen verses revealed tonight, the like of which has never been seen? *Qul a'udhu bi-rabbil-falaq* and *Qul a'udhu bi-rabbin-nas*." (Muslim, from Uqbah ibn Amir)
+- **Every night before sleep.** The Prophet ﷺ would join his palms, blow lightly into them, recite Al-Ikhlas, Al-Falaq and An-Nas, then wipe over as much of his body as he could, starting with his head and face, doing this three times. (Bukhari, from Aisha)
+- **When ill.** He recited al-mu'awwidhat over himself and blew, and in his last illness Aisha recited them and wiped with his own hand. (Bukhari and Muslim)
+- **Morning and evening.** He told Abdullah ibn Khubayb: "Say Qul huwa Allahu ahad and al-mu'awwidhatayn in the evening and in the morning three times; they will suffice you against everything." (Abu Dawud and Tirmidhi; Tirmidhi called it hasan sahih)
+- **After every prayer.** Uqbah ibn Amir said the Prophet ﷺ commanded him to recite the mu'awwidhat after every prayer. (Abu Dawud, Tirmidhi and Nasa'i; graded sahih by al-Albani)
 
 ## When to recite them
 
-| Time | How |
-|---|---|
-| Before sleep | As described, three times, with wiping over the body |
-| Morning and evening | Three times each (Abu Dawud and Tirmidhi, graded authentic by scholars) |
-| After prayers | Reported in some narrations, commonly practised |
-| When ill | Reciting over oneself as the Prophet ﷺ did |
-
-## What they teach
-
-1. **Seeking refuge in Allah alone.** We turn to Him from every harm.
-2. **Awareness of harms.** Al-Falaq mentions the evil of what He created, the darkness when it settles, those who blow on knots, and the envier. An-Nas mentions the whisperer who withdraws.
-3. **Trust and tawhid.** Al-Ikhlas affirms Allah's oneness, and the other two ask Him for protection.
-
-## For children
-
-They are usually among the first surahs children memorize.
-
-- They are short and rhythmic.
-- They can be recited before sleep as part of a loving bedtime routine.
-- You can explain: "We ask Allah to protect us."
-- Make a bedtime chart and tick each night.
-
-## A simple bedtime routine
-
-1. **Wash and prepare for bed.**
-2. **Say Ayat al-Kursi** and the other adhkar.
-3. **Recite the three surahs** in cupped hands.
-4. **Wipe over the body** as in the hadith.
-5. **Make a short dua** and sleep.
-
-## Common misunderstandings
-
-- **Thinking they are magic.** They are acts of worship that rely on Allah's protection.
-- **Reciting without understanding.** Learn the meaning to feel their effect.
-- **Neglecting daily consistency.** The reward is in regularity.
-
-## Listening and learning
-
-You can listen to the recitation, follow along in the Mushaf, and read a children-friendly explanation of each surah.
+| Time | How many times | Source |
+|---|---|---|
+| Before sleep | Three times, with blowing into the palms and wiping over the body | Bukhari |
+| Morning and evening | Three times each, with Al-Ikhlas | Abu Dawud, Tirmidhi |
+| After each obligatory prayer | Once each | Abu Dawud, Tirmidhi, Nasa'i |
+| When ill or as ruqyah | Recite and blow over yourself or the sick person | Bukhari, Muslim |
 
 ## FAQ
 
-**Are they only for protection from evil eye?** They are a general protection and seeking refuge from harm, including envy and whispers.
+**Are the two surahs of refuge only for the evil eye?** No. They are general protection from every harm: envy and the evil eye, sorcery, the dangers of the night and the whispers of Shaytan.
 
-**How many times should I recite them?** Three times in the morning, the evening and before sleep, as reported.
+**Is Al-Ikhlas one of the mu'awwidhatayn?** Strictly, no: the dual means Al-Falaq and An-Nas only. But hadiths that say "al-mu'awwidhat" in the plural, and the bedtime hadith, include Al-Ikhlas with them.
+
+**Do they work like a charm?** They are acts of worship and supplication. Their effect comes from Allah, so recite them with understanding, trust and regularity, not as words to hang or carry.
+
+**Can children learn them first?** Yes. They are short and rhythmic, and reciting them together at bedtime is an easy daily habit: "We ask Allah to protect us tonight."
 
 ## Read more
 
-- [Surah Al-Falaq for Kids: Seeking Refuge in the Lord of Daybreak, and Helping Children Feel Safe](/blog/surah-al-falaq-for-kids-english/)
-- [The Six Verses of Healing (Ayat al-Shifa): What They Are, Their Origin, and How to Use Them](/blog/ayat-al-shifa-english/)
-- [Daily duas for kids](/en/kids/adhkar/)
-- [Surahs explained for kids](/en/quran/for-kids/)
+- [Surah Al-Falaq: full tafsir in English](/blog/surah-al-falaq-full-tafsir-english/)
+- [Surah An-Nas: full tafsir in English](/blog/surah-an-nas-full-tafsir-english/)
+- [Surah Al-Falaq for kids](/blog/surah-al-falaq-for-kids-english/)
