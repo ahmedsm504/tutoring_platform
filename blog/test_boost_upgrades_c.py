@@ -92,3 +92,55 @@ class BoostUpgradesC20261228Tests(TestCase):
         idgham = Post.objects.get(slug='idgham-kamil-and-naqis').content
         self.assertNotIn('وابن مهران', idgham)
         self.assertNotIn('مِنۡ وَالٍ', idgham)
+
+
+class BoostUpgradesC20261229Tests(TestCase):
+    """دفعة C (29 ديسمبر): الإدغام بغنة وبغير غنة، تفسير سورة المزمل، ما بين الأنفال والتوبة، والتاء المبسوطة (رحمت)."""
+    ARTICLES = {
+        'idgham-with-and-without-ghunnah': (
+            ('### هل يكون الإدغام بغنة في كلمة واحدة؟', '## كيف تفرق بين الإدغام بغنة وبغير غنة وأنت تقرأ؟',
+             '/quran/2/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/', '/blog/izhar-yasin-nun-hafs/'),
+            ('teaching-kids-noon-rules-simply', 'izhar-yasin-nun-hafs'),
+        ),
+        'tafsir-surat-al-muzzammil-kamila': (
+            ('### ما سبب نزول سورة المزمل؟', '## سورة المزمل مكتوبة كاملة بالتشكيل', '## الفرق بين سورة المزمل وسورة المدثر',
+             '/quran/73/tajweed/', '/videos/quran-surahs-explained-for-kids/', '/blog/tafsir-surat-al-muddaththir-kamila/'),
+            ('tafsir-surat-al-muddaththir-kamila', 'tafsir-ayah-wa-min-al-layli-fatahajjad'),
+        ),
+        'between-anfal-and-tawbah': (
+            ('### ما أوجه قراءة البسملة بين سورتي الأنفال والتوبة؟', '## ثالثًا: أوجه القراءة بين الأنفال والتوبة',
+             '/quran/9/tajweed/', '/blog/four-sakt-positions-hafs/'),
+            ('tafsir-surat-al-anfal-kamila', 'linking-surah-endings-beginnings'),
+        ),
+        'taa-maftuha-marbuta-waqf': (
+            ('### هل كُتبت كلمة رحمت بالتاء المفتوحة في سبعة مواضع؟', '## التاءات المبسوطة في القرآن في جدول',
+             '## صواب أم خطأ؟', '/quran/43/tajweed/', '/blog/rawm-ishmam-waqf-guide/'),
+            ('letters-written-not-pronounced', 'tafsir-ayah-ahum-yaqsimuna-rahmata-rabbik'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertIn('> **الجواب المختصر:**', post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_corrections_and_cuts(self):
+        from blog.models import Post
+        idgham = Post.objects.get(slug='idgham-with-and-without-ghunnah').content
+        self.assertNotIn('في بعض الطبعات التي تميز الناقص', idgham)
+        self.assertEqual(idgham.count('> **الجواب المختصر:**'), 1)
+        anfal = Post.objects.get(slug='between-anfal-and-tawbah').content
+        self.assertNotIn('من له الوجهان كورش', anfal)
+        self.assertNotIn('## عاشرًا: نصائح للأئمة', anfal)
+        taa = Post.objects.get(slug='taa-maftuha-marbuta-waqf').content
+        self.assertIn('رحمةً للعالمين', taa)
+        self.assertNotIn('## ثامنًا: التاء المبسوطة في المقدمة الجزرية', taa)
+        muz = Post.objects.get(slug='tafsir-surat-al-muzzammil-kamila').content
+        self.assertNotIn('## وقفات تدبرية في سورة المزمل', muz)
