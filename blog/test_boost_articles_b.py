@@ -81,3 +81,40 @@ class SihrArticle20261228Tests(TestCase):
         self.assertEqual(self.client.get(f'/blog/{self.SLUG}/').status_code, 200)
         for src in ('tafsir-surat-yunus-kamila', 'hell-in-the-quran'):
             self.assertIn(f'/blog/{self.SLUG}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostArticlesB20261229Tests(TestCase):
+    ARTICLES = {
+        'innama-ashku-baththi-wa-huzni-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[يوسف: 86]', '[يوسف: 87]',
+             'البخاري (1303)', '/quran/12/tajweed/', '/quran/12/86/', '/blog/tafsir-surat-yusuf-kamila/'),
+            ('tafsir-surat-yusuf-kamila', 'tafsir-surat-yusuf'),
+        ),
+        'they-prefer-others-over-themselves-quran-59-9': (
+            'english',
+            ('## Quick summary', '## Frequently asked questions', '(Quran 59:9)', '(Quran 59:8-10)',
+             'al-Bukhari (3798, 4889)', '/quran/59/tajweed/', '/en/quran/59/9/',
+             '/blog/surah-al-hashr-full-tafsir-english/'),
+            ('surah-al-hashr-full-tafsir-english', 'kullu-man-alayha-fan-meaning-english'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (cat, texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in ('/contact/',) + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_slugs_point_to_new_articles(self):
+        base = Path(settings.BASE_DIR) / 'content_seed'
+        m = json.loads((base / 'merged_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(m['tafsir-ayah-innama-ashku-baththi-wa-huzni'], 'innama-ashku-baththi-wa-huzni-tafsir')
+        self.assertEqual(m['wa-yuthiruna-ala-anfusihim-meaning-english'],
+                         'they-prefer-others-over-themselves-quran-59-9')
