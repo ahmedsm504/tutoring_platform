@@ -1,7 +1,7 @@
 title: Surahs Al-Hajj to An-Nur: Key Verses Explained
 category: english
 excerpt: This page gathers 11 explanations of key verses from Surahs Al-Hajj to An-Nur, in mushaf order. Each section quotes the verse, explains its meaning with reference to the classical works of tafsir, and draws out practical lessons.
-meta: Surahs Al-Hajj to An-Nur: Key Verses Explained, Surah Al-Hajj Meaning, Whoever Honours the Symbols of Allah, It Is from the Piety of Hearts, Allah Defends…
+meta: Al-Hajj means "The Pilgrimage": Surah 22, 78 verses, all in Juz (para) 17. Its meaning and key verses explained, with Al-Muminun and An-Nur.
 keywords: surah al hajj meaning, quran 22 32 meaning, quran 22 38 meaning, quran 22 46 meaning, surah al muminun meaning, quran 23 115 meaning, quran 24 22 meaning, quran 24 27 meaning, quran 24 31 meaning
 reading: 13
 ---
@@ -20,9 +20,24 @@ In this page:
 - **Surah An-Nur Meaning**: The meaning of Surah An-Nur in English: the rulings on slander and modesty, the incident of the lie and the innocence of Aisha, asking permission before entering homes, the famous Verse of…
 - **Allah Is the Light of the Heavens and the Earth**: An English explanation of the Verse of Light, Quran 24:35: the meaning of Allah as Light, the parable of the niche, lamp, glass and blessed olive tree, "light upon light", and guidance as…
 
+## What Does Al-Hajj Mean?
+
+> **Short answer:** *Al-Hajj* (الحج) means **"The Pilgrimage"**. Surah Al-Hajj is the 22nd surah of the Quran, with 78 verses, and it lies entirely in **Juz (para) 17**, right after Surah Al-Anbiya. It is named after verse 27, where Allah commands Ibrahim to call mankind to the pilgrimage, and its message joins the terror of the Day of Resurrection with the rites of Hajj, whose aim is taqwa of the heart.
+
+### The three surahs on this page at a glance
+
+| Surah | Meaning of the name | Number | Verses | Juz (para) | Revealed in |
+|---|---|---|---|---|---|
+| Al-Hajj | The Pilgrimage | 22 | 78 | 17 | Medinan in the Madinah Mushaf; scholars differ, as it contains Meccan and Medinan verses |
+| Al-Muminun | The Believers | 23 | 118 | 18 | Meccan |
+| An-Nur | The Light | 24 | 64 | 18 | Medinan |
+
 ## Surah Al-Hajj Meaning: The Call to Pilgrimage and Hearts That See
 
 **Surah Al-Hajj** (The Pilgrimage, 78 ayat) combines warnings of the Hour with the rituals of Hajj.
+
+### Why is it called Al-Hajj?
+- Because it records the call to Hajj that Allah gave to Ibrahim after showing him the site of the House (22:26-27), and it describes the rites that follow: circling the Ancient House, remembering Allah's name over the sacrificial animals, and honouring the sanctities and symbols of Allah.
 
 ### The earthquake of the Hour
 - It opens: *O mankind, fear your Lord. Indeed the convulsion of the Hour is a tremendous thing*, so terrible that a nursing mother forgets her infant.
@@ -32,7 +47,7 @@ In this page:
 
 ### Ibrahim's call
 ﴿وَأَذِّن فِي ٱلنَّاسِ بِٱلۡحَجِّ يَأۡتُوكَ رِجَالٗا وَعَلَىٰ كُلِّ ضَامِرٖ يَأۡتِينَ مِن كُلِّ فَجٍّ عَمِيقٖ﴾
-- People still answer this call from every corner of the earth.
+- *And proclaim to the people the Hajj; they will come to you on foot and on every lean camel, coming from every distant pass* (22:27). People still answer this call from every corner of the earth, and the pilgrims' cry *Labbayk Allahumma labbayk*, "Here I am, O Allah, here I am", is the answer to it. Our short reminder [Labbayk: returning to Allah](/videos/return-to-allah-reminder/) carries the same meaning.
 
 ### The meaning of sacrifice
 - *Their meat will not reach Allah, nor their blood, but what reaches Him is piety from you.*
@@ -46,6 +61,8 @@ In this page:
 ### Lessons
 - **Rituals are about the heart**: piety, not the outward act alone.
 - **Reflection is sight**: travel and look with an understanding heart.
+
+To recite the surah correctly, open the [tajweed of Surah Al-Hajj verse by verse](/quran/22/tajweed/); to see where it sits in its juz, read the [Juz 17 summary](/blog/juz-17-of-the-quran-summary-english/).
 
 Read [Surah Al-Muminun Meaning](/blog/surah-al-hajj-meaning-english/#Surah-Al-Muminun-Meaning-The-Qualities-of-Successful-Believe) and [Surah Al-Anbiya Meaning](/blog/quran-not-sent-for-distress-20-2-meaning-english/#Surah-Al-Anbiya-Meaning-The-Prophets-and-a-Mercy-to-the-Worl).
 
@@ -334,5 +351,22 @@ Read [Surah Al-Furqan Meaning](/blog/wa-tawakkal-ala-al-hayy-meaning-english/#Su
 - **Pray**: *O Allah, place light in my heart* (narrated by al-Bukhari and Muslim).
 
 Read [Surah An-Nur Meaning](/blog/surah-al-hajj-meaning-english/#Surah-An-Nur-Meaning-Light-Modesty-and-a-Protected-Society) and [Quran 17:82 Explained](/blog/surah-an-nahl-meaning-english/#We-Send-Down-of-the-Quran-What-Is-Healing-and-Mercy-Quran-17).
+
+## FAQ
+
+### What does Al-Hajj mean?
+*Al-Hajj* is Arabic for "the pilgrimage", the journey to the Ka'bah in Mecca at a set time to perform the rites of Hajj. The word comes from a root meaning "to set out for" a respected place. The surah carries this name because it records Allah's command to Ibrahim to call people to the pilgrimage.
+
+### Surah Al-Hajj is in which para?
+Surah Al-Hajj is entirely in **para (juz) 17**. The juz begins with Surah Al-Anbiya (21:1) and ends with the last verse of Al-Hajj (22:78), so Al-Hajj is the second half of the juz.
+
+### Is Surah Al-Hajj Meccan or Medinan?
+The Madinah Mushaf labels it Medinan. Scholars have long differed about it, because it contains passages that resemble Meccan surahs, such as the scenes of the Hour, and others revealed in Madinah, such as the permission to fight in 22:39. Many describe it as a mixed surah.
+
+### What is the main message of Surah Al-Hajj?
+Fear the Day of Resurrection, worship Allah alone, and perform the rites of worship with a heart full of taqwa: *Their meat will not reach Allah, nor their blood, but what reaches Him is piety from you* (22:37).
+
+### Where can I read a full verse-by-verse tafsir?
+This page explains the surah's meaning and three key verses. For every verse in order, read the complete tafsir below.
 
 > **Read the complete tafsir:** [Surah Al-Hajj Full Tafsir in English: The Call to the House](/blog/surah-al-hajj-full-tafsir-english/)

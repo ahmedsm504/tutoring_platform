@@ -83,3 +83,48 @@ class BoostUpgradesA20261229Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostUpgradesA20261230Tests(TestCase):
+    """تحسين Surah Al-Fil in English، تفسير سورة العاديات (الكنود)، معنى «لا تلهكم»، وSurah Al-Hajj meaning."""
+    ARTICLES = {
+        'surah-al-fil-full-tafsir-english': (
+            ('### What does Al-Fil mean in English?', '### Is it Surah Al-Fil or Surah Feel?', '> **Short answer:**',
+             '## What Does Surah Al-Fil Mean?', '## Tafsir of Surah Al-Fil Verse by Verse', '/quran/105/tajweed/',
+             '/videos/quran-surahs-explained-for-kids/', '/blog/surah-quraysh-full-tafsir-english/'),
+            ('surah-quraysh-full-tafsir-english', 'surah-al-fil-for-kids-english'),
+        ),
+        'tafsir-surat-al-adiyat-kamila': (
+            ('### ما معنى كنود في سورة العاديات؟', '### هل صح حديث في تفسير الكنود؟', '> **الجواب المختصر:**',
+             '## تفسير «إن الإنسان لربه لكنود» ومعنى كنود في سورة العاديات', '/quran/100/tajweed/',
+             '/videos/quran-surahs-explained-for-kids/', '/blog/tafsir-surat-az-zalzalah-kamila/'),
+            ('tafsir-surat-az-zalzalah-kamila', 'shukr-gratitude-in-the-quran'),
+        ),
+        'tafsir-ayah-la-tulhikum-amwalukum-wa-la-awladukum': (
+            ('### ما المقصود بذكر الله في الآية؟', '> **الجواب المختصر:**',
+             '## ما معنى كلمة «لا تلهكم» الواردة في الآيات؟', '/quran/63/tajweed/',
+             '/videos/prayer-is-your-connection-with-allah/', '/blog/tafsir-surat-al-munafiqun-kamila/'),
+            ('tafsir-surat-at-takathur-kamila',),
+        ),
+        'surah-al-hajj-meaning-english': (
+            ('### Surah Al-Hajj is in which para?', '### What does Al-Hajj mean?', '> **Short answer:**',
+             '## What Does Al-Hajj Mean?', '/quran/22/tajweed/', '/videos/return-to-allah-reminder/',
+             '/blog/juz-17-of-the-quran-summary-english/'),
+            ('surah-al-hajj-full-tafsir-english',),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        self.assertNotIn('/blog/tafsir-surat-as-saff/#',
+                         Post.objects.get(slug='tafsir-ayah-la-tulhikum-amwalukum-wa-la-awladukum').content)
+        self.assertNotIn('/blog/tafsir-surat-al-bayyina/#',
+                         Post.objects.get(slug='shukr-gratitude-in-the-quran').content)
