@@ -79,3 +79,29 @@ class BoostLinks20261229Tests(TestCase):
     def test_targets_are_live(self):
         for target in set(self.LINKS.values()):
             self.assertEqual(self.client.get(target).status_code, 200, target)
+
+
+class BoostLinks20261230Tests(TestCase):
+    """روابط سياقية جديدة لسور العصر والممتحنة ويس والدخان والمنافقون والنحل للأطفال، وحفظ صفحة يوميًا، وأسئلة الراء والتاء المربوطة و«يلهث ذلك»."""
+    LINKS = {
+        'tafsir-surat-al-asr-kamila': '/blog/surat-al-asr-for-kids/',
+        'juz-qad-samia-plan': '/blog/surat-al-mumtahina-for-kids/',
+        'juz-22-themes-and-summary': '/blog/surat-ya-sin-for-kids/',
+        'juz-25-themes-and-summary': '/blog/surat-ad-dukhan-for-kids/',
+        'tafsir-surat-al-munafiqun-kamila': '/blog/surat-al-munafiqun-for-kids/',
+        'surat-al-hijr-for-kids': '/blog/surat-an-nahl-for-kids/',
+        'hifz-for-university-students': '/blog/quran-one-page-daily/',
+        'raa-two-ways-hafs': '/questions/question/كيف-أعرف-إن-كانت-الراء-مفخمة-أم-مرققة-بسرعة/',
+        'mushaf-symbols-explained': '/questions/question/كيف-أقف-على-الكلمة-المنتهية-بتاء-مربوطة/',
+        'idgham-mutajanisayn': '/questions/question/كيف-أقرأ-يلهث-ذلك-واركب-معنا-برواية-حفص/',
+    }
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS.items():
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in set(self.LINKS.values()):
+            self.assertEqual(self.client.get(target).status_code, 200, target)
