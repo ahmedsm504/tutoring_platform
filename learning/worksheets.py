@@ -129,8 +129,33 @@ def surah_sheet(n):
     return {'n': n, 'name': info['name'], 'count': info['count'], 'type': info['type'], 'verses': verses,
             'blanks': blanks, 'bank': bank, 'facts': facts, 'quiz': quiz, 'slug': _slug(n), 'tr': SURAH_EN[n - 1][0],
             'url': f'/kids/worksheets/{_slug(n)}/', 'kids_article': f'/blog/surat-{slug}-for-kids/' if quiz else '',
-            'seo_title': f'ورقة عمل سورة {info["name"]} للأطفال للطباعة مع الإجابات',
-            'description': f'ورقة عمل سورة {info["name"]} للأطفال: نص السورة، وأكمل الكلمة الناقصة، وأسئلة عن السورة، وورقة الإجابات. جاهزة للطباعة أو PDF مجانًا.'}
+            'prev_name': prev_name, 'next_name': next_name,
+            # الناس بتدوّر «سورة X للاطفال مكتوبة» أكتر من «ورقة عمل سورة X»، فالعنوان بيبدأ بصيغة البحث
+            'seo_title': f'سورة {info["name"]} للأطفال مكتوبة: ورقة عمل للطباعة مع الإجابات',
+            'description': f'سورة {info["name"]} للأطفال مكتوبة بالتشكيل في ورقة عمل للطباعة أو PDF: نص السورة، وأكمل الكلمة الناقصة، وأسئلة عن السورة مع ورقة الإجابات. مجانًا.'}
+
+
+def surah_faq(sheet):
+    """أسئلة شائعة لورقة سورة، من بيانات المصحف بس (عدد الآيات، مكية/مدنية، الترتيب، اللي قبلها وبعدها):
+    [(سؤال، إجابة نص)] — نفسها بتتعرض في الصفحة وفي FAQPage"""
+    name, c, n = sheet['name'], sheet['count'], sheet['n']
+    cnt = f'{c} آيات' if 3 <= c <= 10 else f'{c} آية'
+    kind = 'مكية' if sheet['type'] == 'meccan' else 'مدنية'
+    prev, nxt = sheet.get('prev_name'), sheet.get('next_name')
+    if not prev:
+        around = f'سورة {name} أول سورة في المصحف، والسورة التي بعدها سورة {nxt}.'
+    elif not nxt:
+        around = f'سورة {name} آخر سورة في المصحف، والسورة التي قبلها سورة {prev}.'
+    else:
+        around = f'قبلها في المصحف سورة {prev}، وبعدها سورة {nxt}.'
+    return [
+        (f'كم عدد آيات سورة {name}؟', f'سورة {name} {cnt}، وهي سورة {kind}، وترتيبها {n} في المصحف.'),
+        (f'ما السورة التي قبل سورة {name} والتي بعدها؟', around),
+        (f'كيف أطبع سورة {name} للأطفال مكتوبة PDF؟',
+         'اضغط زر «اطبع / احفظ PDF» أعلى الورقة، ثم اختر الطابعة أو «حفظ بصيغة PDF». في الورقة نص السورة كاملًا '
+         'بالتشكيل، ثم تمرين أكمل الكلمة الناقصة والأسئلة، وفي آخرها ورقة الإجابات لولي الأمر أو المعلم، '
+         'ويمكنك إلغاء طباعة الإجابات من الخانة التي بجوار الزر.'),
+    ]
 
 
 def _forms(ch):

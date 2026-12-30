@@ -39,7 +39,7 @@ def surah_links(n, exclude=()):
             if day:
                 out.append(('hifz', day, f'احفظ سورة {name} في كورس الحفظ المجاني', '🎓'))
     if 'sheet' not in exclude and n in m['sheets']:
-        out.append(('sheet', f'/kids/worksheets/{ws._slug(n)}/', f'ورقة عمل سورة {name} للطباعة', '🖨️'))
+        out.append(('sheet', f'/kids/worksheets/{ws._slug(n)}/', f'سورة {name} للأطفال مكتوبة: ورقة عمل للطباعة', '🖨️'))
     if 'kids' not in exclude:
         art = quran.kids_articles().get(n)
         if art:

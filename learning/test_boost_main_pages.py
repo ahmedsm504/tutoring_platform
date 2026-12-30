@@ -73,3 +73,67 @@ class AdhkarPagesBoostTests(TestCase):
         self.assertIn('/kids/worksheets/adhkar-chart/', kids)
         self.assertIn('/adhkar/sleep/', kids)
         self.get('/kids/worksheets/adhkar-chart/')
+
+
+class KidsWorksheetsBoostTests(TestCase):
+    """الأربعاء: أوراق عمل السور بصيغة البحث «سورة X للأطفال مكتوبة»، وأسئلة شائعة من بيانات المصحف + FAQPage،
+    وسؤالا «في أي شهر يأتي عيد الأضحى» و«كم ركعة في صلاة العيد» في بنك الأسئلة"""
+    PATHS = ['/kids/worksheets/surat-al-fatihah/', '/kids/worksheets/surat-al-humazah/', '/kids/worksheets/surat-an-nas/',
+             '/kids/worksheets/surat-al-maun/']
+
+    def setUp(self):
+        from django.test import Client
+        self.c = Client(HTTP_HOST='alagme.com')
+
+    def test_h1_and_intro_match_queries(self):
+        from learning import quran
+        for p in self.PATHS:
+            html = self.c.get(p, secure=True).content.decode()
+            h1 = re.search(r'<h1>(.*?)</h1>', html, re.S).group(1)
+            self.assertRegex(h1, r'^سورة \S+( \S+)? للأطفال مكتوبة: ورقة عمل للطباعة$', p)
+            self.assertIn('مكتوبة كاملة بالتشكيل', html)
+        info = quran.index()[103]
+        html = self.c.get('/kids/worksheets/surat-al-humazah/', secure=True).content.decode()
+        self.assertIn(f'({info["count"]} آيات، مكية)', html)
+
+    def test_faq_from_mushaf_data_and_jsonld(self):
+        from learning import quran
+        idx = quran.index()
+        for p in self.PATHS:
+            html = self.c.get(p, secure=True).content.decode()
+            ld = _ld(html, 'FAQPage')
+            self.assertIsNotNone(ld, p)
+            self.assertEqual(html.count('"FAQPage"'), 1)
+            self.assertEqual(len(ld['mainEntity']), 3)
+            for q in ld['mainEntity']:  # كل سؤال في الـ JSON-LD ظاهر في الصفحة
+                self.assertIn(f'<summary>{q["name"]}</summary>', html)
+        html = self.c.get('/kids/worksheets/surat-an-nas/', secure=True).content.decode()
+        self.assertIn(f'سورة الناس {idx[113]["count"]} آيات، وهي سورة مكية، وترتيبها 114 في المصحف.', html)
+        self.assertIn('آخر سورة في المصحف، والسورة التي قبلها سورة الفلق', html)
+        html = self.c.get('/kids/worksheets/surat-al-fatihah/', secure=True).content.decode()
+        self.assertIn('أول سورة في المصحف، والسورة التي بعدها سورة البقرة', html)
+        html = self.c.get('/kids/worksheets/surat-al-maun/', secure=True).content.decode()
+        self.assertIn('قبلها في المصحف سورة قريش، وبعدها سورة الكوثر', html)
+
+    def test_general_sheets_unchanged(self):
+        html = self.c.get('/kids/worksheets/prayer-chart/', secure=True).content.decode()
+        self.assertIsNone(_ld(html, 'FAQPage'))
+        self.assertNotIn('ws-faq-h', html)
+
+    def test_surah_page_links_with_search_wording(self):
+        html = self.c.get('/quran/104/', secure=True).content.decode()
+        self.assertIn('href="/kids/worksheets/surat-al-humazah/"', html)
+        self.assertIn('سورة الهمزة للأطفال مكتوبة: ورقة عمل للطباعة', html)
+
+    def test_eid_questions_in_bank(self):
+        from learning import qbank
+        hajj = {q['q']: q for q in qbank.topic('hajj-eid')['questions']}
+        q = hajj['في أي شهر هجري يأتي عيد الأضحى؟']
+        self.assertEqual(q['right'], 'ذو الحجة')
+        self.assertEqual(q['id'], 'qb-hajj-eid-8')  # نفس الـ id: نجوم الطفل القديمة محفوظة
+        worship = qbank.topic('worship')['questions']
+        self.assertEqual(worship[-1]['q'], 'كم ركعة في صلاة العيد؟')
+        self.assertEqual(worship[-1]['right'], 'ركعتان')
+        self.assertIn('رواه البخاري ومسلم', worship[-1]['why'])
+        html = self.c.get('/kids/questions/worship/', secure=True).content.decode()
+        self.assertIn('كم ركعة في صلاة العيد؟', html)

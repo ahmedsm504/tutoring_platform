@@ -870,7 +870,10 @@ def kids_worksheet(request, slug):
     idx = ws.SURAH_SHEETS.index(n)
     near = [ws.surah_sheet(m) for m in ws.SURAH_SHEETS[max(0, idx - 3):idx + 4] if m != n]
     from .links import surah_links
-    return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near,
+    from .planner_content import _faq_ld
+    faq = ws.surah_faq(sheet)
+    return render(request, 'learning/worksheet.html', {'w': dict(sheet, kind='surah'), 'near': near, 'faq': faq,
+                                                       'faq_ld': json.dumps(_faq_ld(faq), ensure_ascii=False).replace('<', '\\u003c'),
                                                        'surah_links': surah_links(n, exclude=('sheet',))})
 
 
