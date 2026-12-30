@@ -1,7 +1,7 @@
 title: Juz 20 of the Quran: Summary, Themes and Key Verses
 category: english
 excerpt: A complete English guide to Juz 20 of the Quran: the close of An-Naml with its questions "Is there a god with Allah?", Surah Al-Qasas with Musa's life from infancy to Madyan and the story of Qarun, and the start of Al-'Ankabut on trials and the spider's house, plus tajweed and similar verses.
-meta: Juz 20 of the Quran summarized in English: "Who answers the distressed", Surah Al-Qasas, the mother of Musa, Musa in Madyan, "I am in need of whatever good You send me", Qarun, Surah Al-Ankabut, trials of faith and the spider's house.
+meta: Juz 20 (Para 20) starts at An-Naml 27:56 and ends at Al-Ankabut 29:45, pages 382-401: its first and last verses, surahs, themes and key verses in English.
 keywords: juz 20 summary, juz 20 of the quran, amman khalaq juz, twentieth juz of quran, surah al-qasas summary, surah al-ankabut summary, quran juz themes english
 reading: 12
 translation_of: juz-20-themes-and-summary
@@ -9,6 +9,31 @@ translation_of: juz-20-themes-and-summary
 Juz 20 begins with ﴿۞فَمَا كَانَ جَوَابَ قَوۡمِهِۦٓ إِلَّآ أَن قَالُوٓاْ أَخۡرِجُوٓاْ ءَالَ لُوطٖ مِّن قَرۡيَتِكُمۡۖ﴾, "The only answer of his people was to say: expel the family of Lut from your town", and is popularly known as **Juz Amman Khalaq** because its first pages contain ﴿أَمَّنۡ خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَ﴾, "Or who created the heavens and the earth?" It runs from **An-Naml 27:56 to Al-'Ankabut 29:45**, with all of **Surah Al-Qasas** (88 verses) in between. In the Madinah Mushaf it fills **pages 382 to 401**.
 
 This is the juz of **oppression and empowerment, trial and steadfastness**. It opens with questions of monotheism, shows in Al-Qasas how Allah provides for His oppressed servants from where they never expected, and establishes in Al-'Ankabut that faith must be tested.
+
+> **Short answer:** Juz 20 (Para 20, "Amman Khalaq") **starts at Surah An-Naml 27:56** and **ends at Surah Al-'Ankabut 29:45**. It contains the last 38 verses of An-Naml, all 88 verses of Al-Qasas and the first 45 verses of Al-'Ankabut, 171 verses in all, on pages 382 to 401 of the standard Madinah Mushaf. Juz 21 then begins at Al-'Ankabut 29:46.
+
+## Juz 20 Start and End: The Exact Verses
+
+**Where Juz 20 starts:** the first verse of the juz is An-Naml 56, right after Lut tells his people they are "a people behaving ignorantly":
+
+﴿۞فَمَا كَانَ جَوَابَ قَوۡمِهِۦٓ إِلَّآ أَن قَالُوٓاْ أَخۡرِجُوٓاْ ءَالَ لُوطٖ مِّن قَرۡيَتِكُمۡۖ إِنَّهُمۡ أُنَاسࣱ يَتَطَهَّرُونَ﴾ (Quran 27:56)
+
+"But the answer of his people was only that they said: Expel the family of Lut from your city. Indeed, they are people who keep themselves pure."
+
+**Where Juz 20 ends:** the last verse of the juz is Al-'Ankabut 45, the command to recite the Book and establish prayer:
+
+﴿ٱتۡلُ مَآ أُوحِيَ إِلَيۡكَ مِنَ ٱلۡكِتَٰبِ وَأَقِمِ ٱلصَّلَوٰةَۖ إِنَّ ٱلصَّلَوٰةَ تَنۡهَىٰ عَنِ ٱلۡفَحۡشَآءِ وَٱلۡمُنكَرِۗ وَلَذِكۡرُ ٱللَّهِ أَكۡبَرُۗ وَٱللَّهُ يَعۡلَمُ مَا تَصۡنَعُونَ﴾ (Quran 29:45)
+
+"Recite what has been revealed to you of the Book and establish prayer. Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater. And Allah knows what you do."
+
+| | Surah and verse | Page (Madinah Mushaf) |
+|---|---|---|
+| Juz 20 start | An-Naml 27:56 | 382 |
+| Hizb 40 start (middle of the juz) | Al-Qasas 28:51 | 392 |
+| Juz 20 end | Al-'Ankabut 29:45 | 401 |
+| Juz 21 start | Al-'Ankabut 29:46 | 402 |
+
+To read the whole part in Arabic with its quarter marks, open [Juz 20 in the Quran reader](/quran/juz/20/).
 
 ## Juz 20 at a glance
 
@@ -120,7 +145,7 @@ Then the rule: ﴿تِلۡكَ ٱلدَّارُ ٱلۡأٓخِرَةُ نَجۡ�
 
 ## Part three: the start of Surah Al-'Ankabut (1-45)
 
-Al-'Ankabut is Makki, with 69 verses, 45 of which fall in this juz. For the whole surah see [Surah Al-Ankabut Meaning in English](/blog/surah-al-qasas-meaning-english/#Surah-Al-Ankabut-Meaning-Faith-Is-Tested-and-the-Spider-s-Fr).
+Al-'Ankabut is Makki, with 69 verses, 45 of which fall in this juz. For the whole surah see the full tafsir linked at the end of this section.
 
 ### 1. The law of trial (1-13)
 ﴿الٓمٓ﴾ "Do people think they will be left to say 'we believe' without being tested?" ﴿وَلَقَدۡ فَتَنَّا ٱلَّذِينَ مِن قَبۡلِهِمۡۖ فَلَيَعۡلَمَنَّ ٱللَّهُ ٱلَّذِينَ صَدَقُواْ وَلَيَعۡلَمَنَّ ٱلۡكَٰذِبِينَ﴾, "We tested those before them, and Allah will surely make evident those who are truthful and those who are liars." Then: ﴿وَمَن جَٰهَدَ فَإِنَّمَا يُجَٰهِدُ لِنَفۡسِهِۦٓۚ إِنَّ ٱللَّهَ لَغَنِيٌّ عَنِ ٱلۡعَٰلَمِينَ﴾, "Whoever strives only strives for himself; Allah is free of need of the worlds."
@@ -161,6 +186,8 @@ Then the last verse of the juz: ﴿ٱتۡلُ مَآ أُوحِيَ إِلَيۡ
 | 9 | 29:14-45 | The steadfast and the spider's house | Weakest of houses |
 
 ## Tajweed points in Juz 20
+For every rule of the longest surah in this juz marked verse by verse, see the [tajweed of Surah Al-Qasas](/quran/28/tajweed/).
+
 
 ### ﴿ءَآللَّهُ خَيۡرٌ﴾ in An-Naml 59
 An interrogative hamzah enters on the connecting hamzah of the divine name. The connecting hamzah is changed into an alif and lengthened six counts (a necessary madd); easing it (*tas-hil*) is also permitted, but the lengthened alif is more common.
@@ -210,7 +237,7 @@ As in Ash-Shu'ara': Ta two counts, Sin and Mim six counts, with the noon of Sin 
 4. **Qarun's five pieces of advice**: do not exult, seek the Hereafter, do not forget your share, do good, do not spread corruption.
 5. **Al-'Ankabut**: order the stories: Nuh, Ibrahim, Lut, Shu'ayb, 'Ad and Thamud, Qarun, Pharaoh and Haman.
 
-For technique see [How to Memorize the Quran Step by Step](/blog/how-to-memorize-quran-step-by-step/).
+For technique see [How to Memorize the Quran Step by Step](/blog/how-to-memorize-quran-step-by-step/), and to test yourself on each section by reciting it from memory, watch how the [Quran tasmee tool](/videos/quran-tasmee-recite-from-memory/) hides the verses and checks you word by word.
 
 ## Practical lessons from Juz 20
 
@@ -228,6 +255,16 @@ For technique see [How to Memorize the Quran Step by Step](/blog/how-to-memorize
 - **Establish prayer**: it forbids indecency and wrongdoing.
 
 ## Frequently asked questions
+
+### What is Para 20 of the Quran?
+Para 20 is the same as Juz 20: "para" (from Persian *sipara*) is the word used in South Asia for a juz. It is called **Amman Khalaq** and runs from An-Naml 27:56 to Al-'Ankabut 29:45.
+
+### Which surahs are in Juz 20?
+Three surahs: the end of **An-Naml** (verses 56 to 93), the whole of **Al-Qasas** (verses 1 to 88) and the beginning of **Al-'Ankabut** (verses 1 to 45). All three are Makki.
+
+### How many pages is Juz 20?
+Twenty pages in the standard 604-page Madinah Mushaf, pages 382 to 401, like most juz in that print.
+
 
 ### Why is Juz 20 called "Amman Khalaq"?
 Because its first pages contain ﴿أَمَّنۡ خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَ﴾; its first verse is ﴿۞فَمَا كَانَ جَوَابَ قَوۡمِهِۦٓ﴾.

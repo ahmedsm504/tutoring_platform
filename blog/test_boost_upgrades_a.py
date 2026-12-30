@@ -128,3 +128,57 @@ class BoostUpgradesA20261230Tests(TestCase):
                          Post.objects.get(slug='tafsir-ayah-la-tulhikum-amwalukum-wa-la-awladukum').content)
         self.assertNotIn('/blog/tafsir-surat-al-bayyina/#',
                          Post.objects.get(slug='shukr-gratitude-in-the-quran').content)
+
+
+class BoostUpgradesA20261231Tests(TestCase):
+    """دفعة A (31 ديسمبر): ويطعمون الطعام على حبه، تفسير سورة الحجرات، وفي أنفسكم أفلا تبصرون، وJuz 20 in English."""
+    ARTICLES = {
+        'tafsir-ayah-wa-yutimuna-at-taam': (
+            ('### هل توجد آيات تقرأ على الطعام للمحبة؟', '### هل الآية «الذين يطعمون الطعام على حبه»؟',
+             '> **الجواب المختصر:**', '## آيات تقرأ على الطعام للمحبة: ما الصحيح؟', '## الآيتان في جدول',
+             '/quran/76/tajweed/', '/videos/islamic-manners-for-kids/', '/blog/tafsir-surat-al-insan-kamila/'),
+            ('tafsir-surat-al-jinn', 'kids-family-ties-from-quran'),
+        ),
+        'tafsir-surat-al-hujurat-kamila': (
+            ('### ما هي السورة التي تسمى سورة الآداب؟', '### ما آداب سورة الحجرات؟', '> **الجواب المختصر:**',
+             '## آداب سورة الحجرات في جدول', '## تفسير سورة الحجرات مكتوبة آية آية',
+             '## معاني كلمات سورة الحجرات كاملة', '## تفسير سورة الحجرات للأطفال', '[الحجرات: 16]',
+             '[الحجرات: 18]', '/quran/49/tajweed/', '/videos/adab-al-hiwar-quran-class/',
+             '/blog/surat-al-hujurat-for-kids/'),
+            ('surat-al-hujurat-for-kids',),
+        ),
+        'tafsir-ayah-wa-fi-anfusikum': (
+            ('### هل الآية «وفي أنفسكم أفلا تعقلون» أم «أفلا تبصرون»؟', '### في أي سورة «وفي أنفسكم أفلا تبصرون»؟',
+             '> **الجواب المختصر:**', '## تفسير «وفي أنفسكم أفلا تبصرون وفي السماء رزقكم وما توعدون»',
+             '/quran/51/tajweed/', '/videos/wa-lasawfa-yutika-rabbuka/', '/blog/tafsir-surat-adh-dhariyat-kamila/'),
+            ('surat-adh-dhariyat-for-kids', 'tafsir-ayah-allahu-yatawaffa-al-anfusa'),
+        ),
+        'juz-20-of-the-quran-summary-english': (
+            ('### What is Para 20 of the Quran?', '### Which surahs are in Juz 20?', '> **Short answer:**',
+             '## Juz 20 Start and End: The Exact Verses', '(Quran 29:45)', '/quran/juz/20/', '/quran/28/tajweed/',
+             '/videos/quran-tasmee-recite-from-memory/', '/blog/surah-al-ankabut-full-tafsir-english/'),
+            ('surah-al-qasas-full-tafsir-english', 'surah-al-ankabut-full-tafsir-english'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertNotIn('/blog/tafsir-surat-al-jinn/#', post.content)
+            self.assertNotIn('/blog/tafsir-surat-qaf/#', post.content)
+            self.assertNotIn('#Surah-Al-Ankabut-Meaning', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_linked_pages_exist(self):
+        for url in ('/quran/76/tajweed/', '/quran/49/tajweed/', '/quran/51/tajweed/', '/quran/28/tajweed/',
+                    '/quran/juz/20/', '/videos/islamic-manners-for-kids/', '/videos/adab-al-hiwar-quran-class/',
+                    '/videos/wa-lasawfa-yutika-rabbuka/', '/videos/quran-tasmee-recite-from-memory/',
+                    '/blog/surat-al-hujurat-for-kids/', '/blog/tafsir-surat-adh-dhariyat-kamila/',
+                    '/blog/tafsir-surat-al-insan-kamila/', '/blog/tajweed-applied-hujurat-ending/'):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
