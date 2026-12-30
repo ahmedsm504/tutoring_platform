@@ -144,3 +144,51 @@ class BoostUpgradesC20261229Tests(TestCase):
         self.assertNotIn('## ثامنًا: التاء المبسوطة في المقدمة الجزرية', taa)
         muz = Post.objects.get(slug='tafsir-surat-al-muzzammil-kamila').content
         self.assertNotIn('## وقفات تدبرية في سورة المزمل', muz)
+
+
+class BoostUpgradesC20261230Tests(TestCase):
+    """دفعة C (30 ديسمبر): خطة حفظ البقرة بالأرباع، الفرق بين قالون وحفص، «فالله خير حافظا»، وAt-Takathur in English."""
+    ARTICLES = {
+        'surah-al-baqarah-hifz-plan': (
+            ('## أسئلة شائعة عن تقسيم سورة البقرة وجدول حفظها', '### كم ربعًا وحزبًا في سورة البقرة؟',
+             '## تقسيم سورة البقرة للحفظ بالأرباع: خطة 100 يوم', '/quran/2/tajweed/',
+             '/videos/quran-tasmee-recite-from-memory/', '/blog/memorizing-juz-and-hizb-starts/'),
+            ('surat-al-baqara-for-kids', 'memorizing-juz-and-hizb-starts'),
+        ),
+        'qalun-riwaya-usul': (
+            ('## أسئلة شائعة عن رواية قالون وحفص', '## الفرق بين رواية قالون وحفص في جدول', '> **الجواب المختصر:**',
+             '## الفرق بين قالون وورش: لماذا اختلف تلميذا نافع؟', '/quran/1/tajweed/', '/blog/hafs-and-warsh-differences/'),
+            ('usul-and-farsh-in-qiraat', 'ifrad-and-jam-al-qiraat'),
+        ),
+        'tafsir-ayah-fallahu-khayrun-hafiza': (
+            ('## أسئلة شائعة عن «فالله خير حافظا وهو أرحم الراحمين»', '### هل «حافظا» أم «حفظا»؟',
+             '## الآية في سطور', '/quran/12/tajweed/', 'أستودع الله دينك وأمانتك وخواتيم عملك'),
+            ('allah-name-al-barr-meaning', 'tafsir-ayah-wa-ayyuba-idh-nada-rabbah'),
+        ),
+        'surah-at-takathur-full-tafsir-english': (
+            ('## Surah Takathur Meaning: Frequently Asked Questions', '### What is Surah At-Takathur in English?',
+             '## Surah At-Takathur in English: Full Text, Transliteration and Translation', '/quran/102/tajweed/',
+             '/blog/surah-al-asr-full-tafsir-english/'),
+            ('surah-at-takathur-for-kids-english', 'surah-al-asr-full-tafsir-english'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_corrections(self):
+        from blog.models import Post
+        tak = Post.objects.get(slug='surah-at-takathur-full-tafsir-english').content
+        self.assertNotIn('at the verse endings *al-maqabir*', tak)
+        hafiza = Post.objects.get(slug='tafsir-ayah-fallahu-khayrun-hafiza').content
+        self.assertNotIn('## ثمرات التأمل في هذه الآية', hafiza)
+        self.assertNotIn('[تفسير آية «فصبر جميل»]', hafiza)
+        self.assertIn('«هارٍ»', Post.objects.get(slug='qalun-riwaya-usul').content)
