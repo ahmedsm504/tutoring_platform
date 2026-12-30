@@ -122,3 +122,46 @@ class BoostUpgradesB20261229Tests(TestCase):
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
         self.assertNotIn('ختمت آيات بقوله', Post.objects.get(slug='tafsir-ayah-ijtanibu-kathiran-min-az-zann').content)
+
+
+class BoostUpgradesB20261230Tests(TestCase):
+    """تحسين 4 مقالات (دفعة B، 30 ديسمبر): أم الكتاب، السور المسماة بأسماء الأنبياء، «ماليه هلك»، ورواية الدوري."""
+    ARTICLES = {
+        'umm-al-kitab-meaning': (
+            ('### ما هي السورة التي تسمى أم الكتاب؟', '> **الجواب المختصر:**',
+             '## أم الكتاب: أي سورة هي؟ ولماذا سميت الفاتحة أم الكتاب؟', '/quran/1/tajweed/',
+             '/videos/prayer-is-your-connection-with-allah/'),
+            ('common-mistakes-surat-al-fatiha',),
+        ),
+        'surahs-named-after-prophets': (
+            ('### هل سورة القصص فيها قصة موسى كاملة؟', '> **الجواب المختصر:**',
+             '## أين تجد قصة كل نبي مفصلة في القرآن؟', '/quran/12/tajweed/',
+             '/videos/alagme-educational-games-for-kids/'),
+            ('surat-yusuf-for-kids',),
+        ),
+        'maliyah-halak': (
+            ('### هل «ماليه هلك» إدغام مثلين؟', '> **الجواب المختصر:**',
+             '## حكم ماليه هلك في جدول', '/quran/69/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/'),
+            ('four-sakt-positions-hafs',),
+        ),
+        'duri-abu-amr-riwaya-usul': (
+            ('### ما هي قراءة أهل السودان؟', '> **الجواب المختصر:**',
+             '## الفرق بين رواية الدوري والسوسي وحفص في جدول', '| المد المنفصل | 4 أو 5 حركات | القصر أو التوسط | القصر فقط |',
+             '/quran/114/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/'),
+            ('imala-and-taqlil-in-qiraat',),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertEqual(post.content.count('> **الجواب المختصر:**'), 1, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertLessEqual(len(post.meta_description), 160)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        self.assertNotIn('| قصر أو توسط | قصر أو توسط |', Post.objects.get(slug='duri-abu-amr-riwaya-usul').content)
