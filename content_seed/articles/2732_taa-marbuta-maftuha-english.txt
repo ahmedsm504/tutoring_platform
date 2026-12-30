@@ -11,7 +11,7 @@ As you read the Mushaf, you may notice a familiar word written in an unfamiliar 
 This topic belongs to the sciences of **the Uthmani script** (*rasm*) and **stopping** (*waqf*), and every reciter needs it, because how you stop depends on how the word is written. This guide explains the two forms of ta, the best-known words written with the open ta, how Hafs stops on them, the wisdom scholars suggested, and the most common mistakes.
 
 ## The Two Forms of Ta
-**Ta marbuta** (the "tied" ta, ة) looks like a ha with two dots above it. It usually appears at the end of feminine nouns: *rahmah* (mercy), *ni'mah* (blessing), *jannah* (garden), *shajarah* (tree). It is **pronounced "t" when you continue** and **changes to a silent "h" when you stop**. So you say *rahmatan min rabbik* when continuing, and *rahmah* when stopping.
+**Ta marbuta** (the "tied" ta, ة) looks like a ha with two dots above it. It usually appears at the end of feminine nouns: *rahmah* (mercy), *ni'mah* (blessing), *jannah* (garden), *shajarah* (tree). It is **pronounced "t" when you continue** and **changes to a silent "h" when you stop**. So you say *rahmatan min rabbik* when continuing, and *rahmah* when stopping. That final sound is the soft Ha (ه), not the squeezed Ḥa (ح); see [Ḥa (ح) vs Ha (ه)](/blog/haa-vs-ha-english/) for the difference.
 
 **Ta maftuha** or **mabsuta** (the "open" or "long" ta, ت) is written stretched out. It normally appears in verbs such as *qalat* (she said), in sound feminine plurals such as *al-mu'minat* (the believing women), and in some nouns such as *bayt* (house). It is **pronounced "t" whether you continue or stop**.
 
