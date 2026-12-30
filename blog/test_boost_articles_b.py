@@ -118,3 +118,32 @@ class BoostArticlesB20261229Tests(TestCase):
         self.assertEqual(m['tafsir-ayah-innama-ashku-baththi-wa-huzni'], 'innama-ashku-baththi-wa-huzni-tafsir')
         self.assertEqual(m['wa-yuthiruna-ala-anfusihim-meaning-english'],
                          'they-prefer-others-over-themselves-quran-59-9')
+
+
+class BoostArticlesB20261230Tests(TestCase):
+    ARTICLES = {
+        'wa-jaat-sakratu-al-mawti-bil-haqq-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[ق: 19]', '[ق: 16]',
+             'البخاري (4449، 6510)', '/quran/50/tajweed/', '/quran/50/19/', '/blog/tafsir-surat-qaf-kamila/'),
+            ('tafsir-surat-qaf-kamila', 'tafsir-ayah-innaka-mayyitun-wa-innahum-mayyitun'),
+        ),
+        'thumma-istawa-ila-as-samai-wahiya-dukhan-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[فصلت: 11]', '[النازعات: 27-31]',
+             'ابن عباس', '/quran/41/tajweed/', '/quran/41/11/', '/blog/tafsir-surat-fussilat-kamila/'),
+            ('tafsir-surat-fussilat-kamila', 'surat-fussilat-for-kids'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (cat, texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in ('/contact/',) + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
