@@ -1,13 +1,26 @@
 title: Ḥa (ح) vs Ha (ه): How to Pronounce the Two H Sounds in Quran Recitation
 category: english
-excerpt: Arabic has two "h" letters, and English speakers usually pronounce both like the English "h". This guide explains the deep, soft Ha (ه) and the squeezed, breathy Ḥa (ح), where each comes from in the throat, why mixing them changes words like rahim and rahim, five exercises, practice words from Al-Fatihah and short surahs, and the most common mistakes.
-meta: Ḥa (ح) vs Ha (ه) in Quran recitation: where each comes from in the throat, minimal pairs, exercises, practice words from Al-Fatihah and common mistakes.
+excerpt: Arabic has two "h" letters, and English speakers usually pronounce both like the English "h". This guide explains the deep, soft Ha (ه) and the squeezed, breathy Ḥa (ح), where each comes from in the throat, why mixing them changes words, how to pronounce a final Ha when stopping, five exercises, practice words from Al-Fatihah and short surahs, and the most common mistakes.
+meta: ه (Ha) is a soft, relaxed h from the deepest throat; ح (Ḥa) is a squeezed, raspy h from the mid-throat. How to say both, final Ha, exercises and mistakes.
 keywords: ha vs haa arabic, how to pronounce ح, arabic letter haa pronunciation, ح and ه difference, tajweed throat letters, alhamdulillah pronunciation, rahman pronunciation, quran pronunciation english speakers
 reading: 15
 ---
 Say "Alhamdulillah" the way most English speakers do, and you will probably use an ordinary English "h". But the "h" in *al-ḥamdu* is not the English "h" at all. It is the Arabic letter **Ḥa (ح)**, a squeezed, breathy sound from the middle of the throat. Arabic also has another "h", **Ha (ه)**, which is much closer to English. Because English has only one "h", learners tend to pronounce both Arabic letters the same way, and that changes words.
 
 This guide explains the two letters, how to produce each one, how to tell them apart, and how to practise with the words you recite every day.
+
+> **Quick answer:** ه (Ha) comes from the **deepest part of the throat** and is a soft, relaxed breath, almost exactly the English "h" in "hat". ح (Ḥa) comes from the **middle of the throat**, the same place as ع (Ayn): you tighten the throat and push the breath through a narrow gap, giving a strong, raspy whisper that English does not have. So *Allāh* and *ihdinā* have the soft ه, while *ar-Raḥmān*, *ar-Raḥīm* and *al-ḥamdu* have the squeezed ح.
+
+## ح vs ه at a Glance
+| | ه (Ha) | ح (Ḥa) |
+|---|---|---|
+| Name and transliteration | Hāʾ, written *h* | Ḥāʾ, written *ḥ* (h with a dot) |
+| Where it comes from | Deepest part of the throat | Middle of the throat |
+| How it feels | Relaxed, open, soft breath | Tight, squeezed, raspy breath |
+| Closest English sound | "h" in *hat* | None; a forced whisper, like breathing hard on glasses |
+| Letter it is paired with | Hamzah (ء) | Ayn (ع), its voiced twin |
+| Typical mistake | Dropped at the end of a word | Said like English "h" or pushed up into خ |
+| Words to practise | *Allāh*, *ihdinā*, *huwa*, *lahab* | *ar-Raḥmān*, *al-ḥamdu*, *aḥad*, *ḥablun* |
 
 ## Why It Matters
 Mixing Ḥa and Ha changes the word:
@@ -53,16 +66,17 @@ Both letters are **whispered** (*hams*) and **light**. The difference is mainly 
 3. Alternate: ha, ḥa, ha, ḥa.
 
 ### Exercise 2: From Ayn to Ḥa
-If you have learned Ayn (ع), you already know the place of Ḥa. Say Ayn, then remove your voice and keep the breath: the result is Ḥa. Ayn and Ḥa are twins: same place, but Ayn is voiced and Ḥa is breathy.
+If you have learned Ayn (ع) (see [how to pronounce the letter Ayn](/blog/letter-ayn-pronunciation-english/)), you already know the place of Ḥa. Say Ayn, then remove your voice and keep the breath: the result is Ḥa. Ayn and Ḥa are twins: same place, but Ayn is voiced and Ḥa is breathy.
 
 ### Exercise 3: The mirror and the hand
 Hold your hand in front of your mouth. With Ha you feel a soft, warm breath. With Ḥa you feel a stronger, more forced stream of air, and you can hear a rasp.
 
 ### Exercise 4: Ḥa with sukun
 Ḥa with sukun is where many learners lose it. Practise:
-- *Al-ḥamdu* (الْحَمْدُ): Ḥa with sukun, after the lam.
+- *Ar-Raḥmān* (الرَّحْمَٰن): Ḥa with sukun between the Ra and the Meem. This is the one you say most often.
 - *Yuḥyi* (يُحْيِي): Ḥa with sukun before Ya.
-- *Fa-sabbiḥ* (فَسَبِّحْ) when stopping: Ḥa with sukun at the end.
+- *Alam nashraḥ laka* (أَلَمْ نَشْرَحْ لَكَ), the first verse of Surah Ash-Sharh: Ḥa with sukun before the Lam.
+- *Fa-sabbiḥ* (فَسَبِّحْ) in Surah An-Nasr: Ḥa with sukun before the Ba of *bi-ḥamdi*.
 
 Hold the raspy breath for a moment; do not let it disappear.
 
@@ -70,13 +84,13 @@ Hold the raspy breath for a moment; do not let it disappear.
 Ha at the end of a word, especially when stopping, is often dropped by English speakers because English "h" never comes at the end:
 - *Allah* (اللّٰه) when stopping: the final Ha must be heard as a soft breath.
 - *'alayh* (عليه) when stopping.
-- *Rabbih* (ربه) when stopping, as in Al-'Adiyat and Al-Bayyinah.
+- *Rabbah* (رَبَّهُ) when stopping at the end of Al-Bayyinah, and *yarah* (يَرَهُ) at the end of Az-Zalzalah.
 
 ## Practice Words from Al-Fatihah
 ﴿بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ﴾ ﴿ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ﴾ ﴿ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ﴾ (Quran 1:1-3)
 
-- **Bismillah ar-Raḥman ar-Raḥim**: both *Raḥman* and *Raḥim* have **Ḥa**, squeezed and strong. Many learners say "Rahman" with an English "h". Correcting this alone improves every recitation of the Basmalah.
-- **Al-ḥamdu lillah**: Ḥa with sukun.
+- **Bismillah ar-Raḥman ar-Raḥim**: both *Raḥman* and *Raḥim* have **Ḥa**, squeezed and strong; in *Raḥmān* it even carries a sukun, so it must be heard on its own. Many learners say "Rahman" with an English "h". Correcting this alone improves every recitation of the Basmalah.
+- **Al-ḥamdu lillah**: Ḥa with fatha, straight after a silent Lam. Do not let the silent Lam swallow it.
 - **Lillah**: ends with a soft Ha.
 
 ﴿ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ﴾ ﴿صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ﴾ (Quran 1:6-7)
@@ -90,8 +104,8 @@ Ha at the end of a word, especially when stopping, is often dropped by English s
 | أَحَد (aḥad) | Ḥa | Al-Ikhlas |
 | هُوَ (huwa) | Ha | Al-Ikhlas |
 | فَسَبِّحْ (fasabbiḥ) | Ḥa | An-Nasr |
-| رَبِّهِم (rabbihim) | Ha | Al-'Adiyat |
-| الْحَاسِد (al-ḥasid) | Ḥa | Al-Falaq |
+| رَبَّهُم (rabbahum) | Ha | Al-'Adiyat |
+| حَاسِد (ḥāsid) | Ḥa | Al-Falaq |
 | حَمَّالَة (ḥammalah) | Ḥa | Al-Masad |
 | لَهَب (lahab) | Ha | Al-Masad |
 
@@ -119,6 +133,14 @@ Adding voice to Ḥa so that *aḥad* sounds like *a'ad*. Ḥa is whispered; kee
 - **Days 5-6**: Ḥa with sukun: *al-ḥamdu*, *yuḥyi*, *fasabbiḥ*.
 - **Days 7-8**: Ha at the end of words: *Allah*, *'alayh*, *rabbih*.
 - **Days 9-10**: Recite Al-Fatihah, Al-Ikhlas and Al-Masad slowly, focusing only on the two letters, then recite them to a teacher.
+
+## The Final Ha: Stopping on ه and on ة
+Many learners search for "final ha" because the end of a word is where the soft ه is most often lost. Two cases matter in the Quran:
+
+1. **A real Ha (ه) at the end of the word.** When you stop on *Allāh*, *ʿalayh* or *rabbah*, the last sound is a soft breath from the deepest throat. Finish the word with a gentle, audible "h", without adding a vowel after it and without turning it into ح.
+2. **Ta Marbutah (ة) when you stop.** A word ending in ة is read with a *t* when you join it to the next word, but when you stop on it, it turns into a silent **Ha (ه)**: *raḥmatun* becomes *raḥmah*, *al-jannah* ends in a soft h. It never becomes ح.
+
+So in *raḥmah* you hear both letters in one word: the squeezed ح in the middle and the soft ه at the end. That makes it a perfect practice word. For the spelling side of this (why some words like *raḥmat* are written with an open ت and how to stop on them), see [Ta Marbuta vs Ta Maftuha](/blog/taa-marbuta-maftuha-english/).
 
 ## Learn by Listening
 Listen to a skilled reciter recite the Basmalah slowly, and pay attention only to *Raḥman* and *Raḥim*. Then listen to *Ihdina* and *'alayhim*. Your ear will begin to separate the two sounds, and your tongue will follow. A teacher can then confirm whether your Ḥa is in the right place, which is very hard to judge alone.
@@ -169,14 +191,19 @@ It marks *silah*: the vowel of the pronoun Ha is lengthened by two counts when i
 ### Is the h in Allah ح or ه?
 It is ه (Ha), the soft letter, and it should be clearly heard when you stop on the name.
 
+### How do you pronounce a final Ha (ه) when stopping?
+End the word with a soft, audible breath from the deepest part of the throat: *Allāh*, *ʿalayh*, *yarah*. Do not drop it, do not add a vowel after it, and do not squeeze it into ح.
+
+### Is the ة at the end of a word pronounced as Ha?
+Only when you stop on it. Joined to the next word it is a *t* (*raḥmatan*); at a stop it becomes a silent soft ه (*raḥmah*), never ح.
+
 ### Can I learn these letters without a teacher?
 You can make good progress alone with the exercises and by listening to a skilled reciter, but a teacher can confirm your pronunciation much faster.
-
-### Why do Arabs from some regions pronounce Ḥa differently?
-Everyday dialects vary, but in Quran recitation both letters are pronounced from their proper places as transmitted by the reciters.
 
 ### How long does it take to learn Ḥa?
 Most learners can produce a clear Ḥa within a week or two of daily practice, especially if they have already learned Ayn.
 
 ## Conclusion
 Ha (ه) is the soft "h" you already know; Ḥa (ح) is a new sound, squeezed and raspy, from the middle of the throat. The difference runs through the most recited words in Islam: *ar-Raḥman, ar-Raḥim, al-ḥamdu*. Train the two breaths, practise Ḥa with sukun and Ha at the end of words, use Al-Fatihah and Al-Masad as your daily practice, and let a teacher confirm your progress. When *al-ḥamdu lillah* finally carries its true Ḥa, your praise will sound the way it was revealed.
+
+If you would like a teacher to listen to your ح and ه and correct them live, you can [book a free trial class](/en/contact/) with one of our tutors.
