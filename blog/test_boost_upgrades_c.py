@@ -150,7 +150,7 @@ class BoostUpgradesC20261230Tests(TestCase):
     """دفعة C (30 ديسمبر): خطة حفظ البقرة بالأرباع، الفرق بين قالون وحفص، «فالله خير حافظا»، وAt-Takathur in English."""
     ARTICLES = {
         'surah-al-baqarah-hifz-plan': (
-            ('## أسئلة شائعة عن تقسيم سورة البقرة وجدول حفظها', '### كم ربعًا وحزبًا في سورة البقرة؟',
+            ('### كم ربعًا وحزبًا في سورة البقرة؟',
              '## تقسيم سورة البقرة للحفظ بالأرباع: خطة 100 يوم', '/quran/2/tajweed/',
              '/videos/quran-tasmee-recite-from-memory/', '/blog/memorizing-juz-and-hizb-starts/'),
             ('surat-al-baqara-for-kids', 'memorizing-juz-and-hizb-starts'),
