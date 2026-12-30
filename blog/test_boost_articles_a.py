@@ -111,3 +111,25 @@ class BoostArticlesA20261230Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostArticlesA20261230YaAyyuhaTests(TestCase):
+    SLUG = 'ya-ayyuha-madd-muttasil-or-munfasil'
+
+    def test_article_published_complete_and_linked(self):
+        from blog.models import Post
+        post = Post.objects.get(slug=self.SLUG, status='published')
+        self.assertEqual(post.category.slug, 'tajweed')
+        for text in ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '/contact/', '[البقرة: 21]',
+                     '[آل عمران: 66]', '[البقرة: 35]', '/quran/2/tajweed/', '/quran/3/tajweed/',
+                     '/blog/madd-al-badal/', '/blog/hafs-tayyiba-qasr-munfasil/', 'منفصلًا حكميًّا'):
+            self.assertIn(text, post.content)
+        self.assertNotIn('{{a:', post.content)
+        self.assertGreaterEqual(len(post.content.split()), 2000)
+        self.assertEqual(self.client.get(f'/blog/{self.SLUG}/').status_code, 200)
+        for src in ('hafs-tayyiba-qasr-munfasil', 'alifs-dropped-in-wasl', 'tafsir-ayah-ya-ayyuha-al-muddaththir'):
+            self.assertIn(f'/blog/{self.SLUG}/', Post.objects.get(slug=src).content, src)
+
+    def test_site_question_redirects_to_article(self):
+        from qna.views import question_redirects
+        self.assertEqual(question_redirects()['هل-المد-في-يا-أيها-منفصل-أم-متصل'], self.SLUG)
