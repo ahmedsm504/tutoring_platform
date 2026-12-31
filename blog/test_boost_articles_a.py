@@ -133,3 +133,40 @@ class BoostArticlesA20261230YaAyyuhaTests(TestCase):
     def test_site_question_redirects_to_article(self):
         from qna.views import question_redirects
         self.assertEqual(question_redirects()['هل-المد-في-يا-أيها-منفصل-أم-متصل'], self.SLUG)
+
+
+class BoostArticlesA20261231QarunSamawatTests(TestCase):
+    ARTICLES = {
+        'qarun-story-in-the-quran': (
+            ('## قصة قارون مختصرة', '## جدول ملخص لقصة قارون', '## أسئلة شائعة', '[القصص: 76]', '[القصص: 81]',
+             '[العنكبوت: 39-40]', '[غافر: 23-24]', '/quran/28/tajweed/', '/blog/qarun-story-for-kids/',
+             'البخاري 5789 ومسلم 2088', 'البخاري 73 ومسلم 816'),
+            ('qarun-story-for-kids', 'tafsir-surat-al-qasas-kamila'),
+        ),
+        'inna-fi-khalq-as-samawat-tafsir': (
+            ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[آل عمران: 190-191]', '[البقرة: 164]',
+             '[آل عمران: 195]', '/quran/3/tajweed/', '/quran/3/190/', '/blog/tafsir-surat-al-imran-kamila/',
+             'البخاري 183 ومسلم 763'),
+            ('tafsir-surat-al-imran-kamila', 'tafsir-ayah-waltakun-minkum-ummatun'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'quran-life')
+            for text in ('/contact/',) + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertGreaterEqual(len(post.content.split()), 2000)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_slug_points_to_new_article(self):
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        redirects = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'merged_redirects.json').read_text('utf-8'))
+        self.assertEqual(redirects['tafsir-ayah-inna-fi-khalq-as-samawat'], 'inna-fi-khalq-as-samawat-tafsir')
