@@ -137,3 +137,77 @@ class KidsWorksheetsBoostTests(TestCase):
         self.assertIn('رواه البخاري ومسلم', worship[-1]['why'])
         html = self.c.get('/kids/questions/worship/', secure=True).content.decode()
         self.assertIn('كم ركعة في صلاة العيد؟', html)
+
+
+class JuzTafsirPagesBoostTests(TestCase):
+    """الخميس: صفحات الأجزاء (H1 بصيغة «الجزء X من القرآن الكريم مكتوب»، تكبير الخط، أسئلة من بيانات المصحف + FAQPage،
+    روابط ملخص الجزء)، وفهرس الأجزاء (أسماؤها بالترتيب + FAQPage)، وزر «تفسير السورة للأطفال» في صفحات التفسير"""
+
+    def get(self, path):
+        r = self.client.get(path, HTTP_HOST='alagme.com', secure=True)
+        self.assertEqual(r.status_code, 200, path)
+        return r.content.decode()
+
+    def test_juz_h1_title_untouched_and_font_control(self):
+        html = self.get('/quran/juz/6/')
+        self.assertEqual(html.count('<h1'), 1)
+        self.assertIn('الجزء السادس من القرآن الكريم مكتوب كامل', re.search(r'<h1>(.*?)</h1>', html, re.S).group(1))
+        self.assertIn('الجزء السادس من القرآن الكريم مكتوب كامل بالتشكيل', re.search(r'<title>(.*?)</title>', html, re.S).group(1))
+        self.assertIn('class="jz-fs"', html)
+        self.assertIn('aria-label="تكبير الخط"', html)
+        self.assertIn('جزء عمّ', re.search(r'<h1>(.*?)</h1>', self.get('/quran/juz/30/'), re.S).group(1))
+
+    def test_juz_faq_matches_mushaf_data(self):
+        from learning import ayah, juz_info
+        total = 0
+        for j in range(1, 31):
+            d = ayah.juz(j)
+            faq = juz_info.faq(j)
+            self.assertEqual(len(faq), 4)
+            self.assertIn(f'من صفحة {d["pages"][0]} إلى صفحة {d["pages"][1]}', faq[1][1])
+            for g in d['segs']:
+                self.assertIn(g['name'], faq[2][1])
+            total += len(juz_info.sajdas(j))
+        self.assertEqual(total, 15)   # سجدات التلاوة في مصحف المدينة
+        self.assertEqual(juz_info.sajdas(17), [(22, 'الحج', 18), (22, 'الحج', 77)])
+        self.assertTrue(juz_info.faq(6)[3][1].startswith('لا،'))
+        self.assertIn('110 آيات', juz_info.faq(6)[1][1])
+        self.assertIn('سورتين', juz_info.faq(1)[2][1])
+        self.assertIn('من سورة المائدة الآية 82', juz_info.faq(6)[0][1])
+
+    def test_juz_faq_jsonld_equals_visible_text(self):
+        from learning import juz_info
+        for j in (1, 14, 30):
+            html = self.get(f'/quran/juz/{j}/')
+            ld = _ld(html, 'FAQPage')
+            self.assertIsNotNone(ld, j)
+            self.assertEqual([q['name'] for q in ld['mainEntity']], [q for q, _ in juz_info.faq(j)])
+            for q, a in juz_info.faq(j):
+                self.assertIn(f'<summary>{q}</summary>', html)
+            self.assertEqual(html.count('"FAQPage"'), 1)
+
+    def test_juz_links_only_published_articles(self):
+        from blog.models import Post
+        html = self.get('/quran/juz/6/')
+        for slug in ('juz-6-themes-and-summary', 'quran-30-juz-complete-guide'):
+            if Post.objects.indexable().filter(slug=slug).exists():
+                self.assertIn(f'href="/blog/{slug}/"', html)
+        Post.objects.filter(slug='juz-6-themes-and-summary').update(status='draft')
+        self.assertNotIn('href="/blog/juz-6-themes-and-summary/"', self.get('/quran/juz/6/'))
+
+    def test_juz_index_faq(self):
+        html = self.get('/quran/juz/')
+        self.assertIn('أجزاء القرآن الكريم الثلاثون مكتوبة وأسماؤها بالترتيب', html)
+        ld = _ld(html, 'FAQPage')
+        self.assertEqual(ld['mainEntity'][0]['name'], 'كم جزء في القرآن الكريم؟')
+        self.assertIn('604 صفحات', ld['mainEntity'][0]['acceptedAnswer']['text'])
+        self.assertIn('60 حزبًا', html)
+
+    def test_tafsir_kids_button(self):
+        from learning import quran
+        kids = quran.kids_articles()
+        for n in (19, 85, 108):
+            html = self.get(f'/quran/{n}/tafsir/')
+            if n in kids:
+                self.assertIn(f'href="{kids[n][0]}"', html)
+                self.assertIn(f'تفسير سورة {quran.surah_name(n)} للأطفال', html)

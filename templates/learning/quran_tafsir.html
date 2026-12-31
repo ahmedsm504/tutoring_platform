@@ -40,6 +40,7 @@
 <section class="section"><div class="container" style="max-width:900px;">
   <div class="tf-tools">
     <a class="btn btn-primary" href="{% url 'quran_surah' meta.id %}">🎧 استمع لسورة {{ meta.name }}</a>
+    {% if kids %}<a class="btn" href="{{ kids.0 }}">🧒 تفسير سورة {{ meta.name }} للأطفال</a>{% endif %}
     {% if hifz_url %}<a class="btn" href="{{ hifz_url }}">📅 طريقة حفظ السورة</a>{% endif %}
     <a class="btn" href="{% url 'quran_tasmee' %}?s={{ meta.id }}">🎙️ سمّع السورة من حفظك</a>
     <a class="btn" href="{% url 'quran_surah_tajweed' meta.id %}">🔍 أحكام التجويد في السورة</a>

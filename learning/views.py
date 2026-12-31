@@ -486,7 +486,8 @@ def quran_surah_tafsir(request, n):
         'has_tafsir': bool(ayah.tafsir(n, 1)),
         'prev': idx[n - 2] if n > 1 else None, 'next': idx[n] if n < 114 else None,
         'blog': quran.surah_articles(n, limit=4), 'cited': ayah.articles_for_surah(n, limit=6),
-        'hifz_url': _hifz_url(n), 'surah_more': _surah_more(n), 'ALT_URL': f'/en/quran/{n}/',
+        'hifz_url': _hifz_url(n), 'surah_more': _surah_more(n), 'kids': quran.kids_articles().get(n),
+        'ALT_URL': f'/en/quran/{n}/',
     })
 
 
@@ -569,7 +570,10 @@ def quran_tafsir_index(request):
 
 def quran_juz_index(request):
     from . import ayah
-    return render(request, 'learning/quran_juz_index.html', {'juzs': ayah.juz_list(), 'ALT_URL': '/en/quran/juz/'})
+    from . import juz_info
+    return render(request, 'learning/quran_juz_index.html', {
+        'juzs': ayah.juz_list(), 'faq': juz_info.index_faq(), 'faq_ld': juz_info.index_jsonld(),
+        'articles': juz_info.index_articles(), 'ALT_URL': '/en/quran/juz/'})
 
 
 def quran_juz(request, j):
@@ -577,9 +581,11 @@ def quran_juz(request, j):
     from . import ayah
     if not 1 <= j <= 30:
         raise Http404
+    from . import juz_info
     d = ayah.juz(j)
     return render(request, 'learning/quran_juz.html', {
         'd': d, 'prev': ayah.juz(j - 1) if j > 1 else None, 'next': ayah.juz(j + 1) if j < 30 else None,
+        'faq': juz_info.faq(j), 'faq_ld': juz_info.faq_jsonld(j), 'articles': juz_info.articles(j),
         'ALT_URL': f'/en/quran/juz/{j}/'})
 
 
