@@ -1,16 +1,18 @@
 title: Juz 4 of the Quran: Summary, Themes and Key Verses
 category: english
-excerpt: A complete English guide to Juz 4 of the Quran, Al Imran 3:93 to An-Nisa 4:23: the Sacred House and Hajj, holding to Allah's rope, the best nation, the Battle of Uhud and its lessons, people of understanding, orphans and inheritance, with tajweed notes and similar verses.
-meta: Juz 4 of the Quran summarized in English: Al Imran 93-200 and An-Nisa 1-23, unity, the best nation, lessons of Uhud, people of understanding, orphans, inheritance and family.
-keywords: juz 4 summary, juz 4 of the quran, lan tanalu juz, fourth juz of quran, battle of uhud in quran, surah an nisa summary, quran juz themes english
+excerpt: Para 4 (Juz 4) of the Quran starts at Al Imran 3:93 and ends at An-Nisa 4:23. A clear English guide to its start and end, its eight quarters, and its themes: the Sacred House, unity, the best nation, Uhud, orphans and inheritance.
+meta: Juz 4 (Para 4) of the Quran starts at Al Imran 3:93 "Kullu at-ta'ami" and ends at An-Nisa 4:23. Summary of its themes: unity, Uhud, orphans, inheritance.
+keywords: para 4, juz 4 start and end, 4th juz of quran, juz 4 summary, juz 4 of the quran, lan tanalu juz, fourth juz of quran, battle of uhud in quran, surah an nisa summary, quran juz themes english
 reading: 12
 translation_of: juz-4-themes-and-summary
 ---
 Juz 4 begins with ﴿۞كُلُّ ٱلطَّعَامِ كَانَ حِلّٗا لِّبَنِيٓ إِسۡرَـٰٓءِيلَ﴾, "All food was lawful to the Children of Israel." Many memorizers call it **Juz Lan Tanalu**, after the famous verse just before it ("You will never attain righteousness..."), while others call it by its first words. It runs from **Al Imran 3:93 to An-Nisa 4:23**, ending with ﴿حُرِّمَتۡ عَلَيۡكُمۡ أُمَّهَٰتُكُمۡ وَبَنَاتُكُمۡ﴾, "Forbidden to you are your mothers and your daughters..." In the Madinah Mushaf it fills **pages 62 to 81**.
 
+> **Quick answer:** Para 4 (Juz 4) of the Quran **starts at Surah Al Imran 3:93**, ﴿۞كُلُّ ٱلطَّعَامِ كَانَ حِلّٗا لِّبَنِيٓ إِسۡرَـٰٓءِيلَ﴾, and **ends at Surah An-Nisa 4:23**, so it covers the last 108 verses of Al Imran and the first 23 verses of An-Nisa. Juz 5 then begins at 4:24, "And forbidden are married women...". Its central themes are unity on Allah's rope, the lessons of the Battle of Uhud, and the rights of orphans and families.
+
 This juz holds the Quran's longest account of the **Battle of Uhud**, with its early victory, its reversal, and its lessons in obedience, leadership and patience. It closes Surah Al Imran with the verses on **people of understanding**, then opens **Surah An-Nisa** with rulings on family, orphans and inheritance.
 
-## Juz 4 at a glance
+## Juz 4 (Para 4) start and end at a glance
 
 | Item | Detail |
 |---|---|
@@ -20,7 +22,28 @@ This juz holds the Quran's longest account of the **Battle of Uhud**, with its e
 | Revelation | Both Madani |
 | Pages (Madinah Mushaf) | 62 to 81 |
 | Hizbs | Hizb 7 starts at 3:93, Hizb 8 at 3:171 |
+| Quarters (rub') | Quarters 25 to 32 of the Quran's 240 |
+| Verses | 131 (Al Imran 93-200 and An-Nisa 1-23) |
 | Highlights | The Sacred House, unity, the best nation, Uhud, people of understanding, inheritance |
+
+To read the whole juz with the Arabic text and an English translation verse by verse, open [Juz 4 of the Quran in Arabic and English](/en/quran/juz/4/).
+
+## Pondering upon Juz 4 quarter by quarter
+
+Many people reflect on the Quran one quarter (rub') at a time. A juz is two hizbs, and each hizb has four quarters, so Juz 4 has eight quarters. This is where each one begins in the Madinah Mushaf, with a question to ponder:
+
+| Quarter | Starts at | Opening words | Question to ponder |
+|---|---|---|---|
+| 1 | 3:93 | Kullu at-ta'ami | Why is the Kaaba "the first house" for mankind? |
+| 2 | 3:113 | Laysu sawa' | Why does the Quran insist the People of the Book are "not all alike"? |
+| 3 | 3:133 | Wa sari'u | Which quality of the God-conscious do I most lack? |
+| 4 | 3:153 | Idh tus'iduna | What did the archers' mistake cost, and why? |
+| 5 | 3:171 | Yastabshiruna | What does it mean that the martyrs are alive? |
+| 6 | 3:186 | Latublawunna | How do I respond when tested in wealth and self? |
+| 7 | 4:1 | Ya ayyuha an-nas ittaqu | Why does the family section open with "one soul"? |
+| 8 | 4:12 | Wa lakum nisfu ma taraka | Why does Allah Himself set the inheritance shares? |
+
+Note that "the fourth quarter of the Quran" is not another name for Juz 4. It can mean the 4th rub' (a short section in Juz 1 that starts at Al-Baqarah 2:60) or the last quarter of the whole Quran (roughly Juz 23 to 30). If you are following a juz-by-juz reflection series, Juz 4 is the table above.
 
 ## The big idea
 
@@ -171,6 +194,8 @@ Calls are frequent in this juz; the separated madd is four or five counts for Ha
 ### ﴿أَفَإِيْن مَّاتَ﴾
 It is written with an extra ya that is not pronounced: read *afa-in mata*. Beginners often stumble on this spelling.
 
+For every tajweed rule in Al Imran marked verse by verse, see [Surah Al Imran tajweed](/quran/3/tajweed/).
+
 ## Similar verses to watch
 
 ### 1. The good news of angels: Al Imran vs Al-Anfal
@@ -199,7 +224,7 @@ Endings such as "Allah knows what is in the breasts", "Allah sees what you do" a
 5. **Understand inheritance before memorizing it**: write a table of shares next to the verses.
 6. **Revise the opening of An-Nisa with Juz 5**, since the family theme continues there.
 
-For a fuller method see [How to Memorize the Quran Step by Step](/blog/how-to-memorize-quran-step-by-step/).
+For a fuller method see [How to Memorize the Quran Step by Step](/blog/how-to-memorize-quran-step-by-step/). To test yourself after each quarter, our short video [reciting the Quran from memory with the tasmee tool](/videos/quran-tasmee-recite-from-memory/) (in Arabic) shows how to check your recitation online.
 
 ## Practical lessons from Juz 4
 
@@ -215,14 +240,24 @@ For a fuller method see [How to Memorize the Quran Step by Step](/blog/how-to-me
 
 ## Frequently asked questions
 
+### Where does Juz 4 start and end?
+Juz 4 starts at Al Imran 3:93, "All food was lawful to the Children of Israel", and ends at An-Nisa 4:23, the verse listing the women one may not marry. In the Madinah Mushaf that is pages 62 to 81.
+
+### Is "para 4" the same as Juz 4?
+Yes. "Para" (from the Persian *parah*, a part) is the name used in South Asia for a juz, so para 4, the 4th juz and Juz 4 are the same thirtieth of the Quran.
+
+### Is Juz 4 the fourth quarter of the Quran?
+No. The Quran is divided into 30 juz, 60 hizb and 240 quarters (rub'). Juz 4 is one thirtieth of the Quran and holds quarters 25 to 32. "The fourth quarter" means either the 4th rub', a short section inside Juz 1, or the last quarter of the whole Quran, which is roughly Juz 23 to 30.
+
+
 ### Why is Juz 4 called "Lan Tanalu"?
 Many memorizers name it after the famous verse just before it, ﴿لَن تَنَالُواْ ٱلۡبِرَّ﴾, while others name it by its first words, ﴿كُلُّ ٱلطَّعَامِ﴾.
 
 ### How many verses discuss the Battle of Uhud?
 The Uhud passage in Al Imran runs from about verse 121 to verse 179, around sixty verses.
 
-### Where does Juz 4 end?
-At An-Nisa 4:23. Juz 5 begins with ﴿۞وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ﴾, "And forbidden are married women..."
+### What comes after Juz 4?
+Juz 5 begins at An-Nisa 4:24 with ﴿۞وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ﴾, "And forbidden are married women..."
 
 ### What is special about the end of Al Imran?
 In Al-Bukhari and Muslim, the Prophet ﷺ recited the last ten verses of Al Imran when he rose at night.
@@ -232,6 +267,6 @@ Because the surah goes on to detail family, kinship and inheritance, so it begin
 
 ## Conclusion
 
-Juz 4 is a school of steadfastness. It teaches that unity rests on taqwa, that excellence is earned by action, that defeat is a lesson rather than an end, that a merciful leader keeps people together, that reflecting on creation leads to prayer and action, and that just families are the foundation of a strong community. Go back to [Juz 3 of the Quran: Summary and Themes](/blog/juz-3-of-the-quran-summary-english/), and continue with [Juz 5 of the Quran: Summary and Themes](/blog/juz-5-of-the-quran-summary-english/).
+Juz 4 is a school of steadfastness. It teaches that unity rests on taqwa, that excellence is earned by action, that defeat is a lesson rather than an end, that a merciful leader keeps people together, that reflecting on creation leads to prayer and action, and that just families are the foundation of a strong community. For the whole surah in depth, read [Surah Al Imran Full Tafsir in English](/blog/surah-al-imran-full-tafsir-english/). Go back to [Juz 3 of the Quran: Summary and Themes](/blog/juz-3-of-the-quran-summary-english/), and continue with [Juz 5 of the Quran: Summary and Themes](/blog/juz-5-of-the-quran-summary-english/).
 
 For a map of all thirty parts with their starts and themes, see [The 30 Juz of the Quran: A Complete Guide to Every Juz, Its Start and Themes](/blog/30-juz-of-the-quran-guide-english/).

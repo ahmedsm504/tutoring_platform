@@ -192,3 +192,47 @@ class BoostUpgradesC20261230Tests(TestCase):
         self.assertNotIn('## ثمرات التأمل في هذه الآية', hafiza)
         self.assertNotIn('[تفسير آية «فصبر جميل»]', hafiza)
         self.assertIn('«هارٍ»', Post.objects.get(slug='qalun-riwaya-usul').content)
+
+
+class BoostUpgradesC20261231Tests(TestCase):
+    """دفعة C (31 ديسمبر): الأنفال 60، مريم 59، الزخرف 67، وJuz 4 in English: سؤال شائع جديد وروابط، ومقالات قريبة بتربط لها."""
+    ARTICLES = {
+        'tafsir-ayah-wa-aiddu-lahum-ma-istatatum': (
+            ('### ما سبب نزول «وأعدوا لهم ما استطعتم من قوة»؟', '## رباط الخيل في القرآن', '> **الجواب المختصر:**',
+             '/quran/8/tajweed/', '/blog/tafsir-surat-al-anfal-kamila/'),
+            ('tafsir-surat-al-anfal-kamila',),
+        ),
+        'tafsir-ayah-fakhalafa-min-badihim-khalfun': (
+            ('### في أي سورة آية «فخلف من بعدهم خلف أضاعوا الصلاة»؟', '## ما معنى «أضاعوا الصلاة واتبعوا الشهوات»؟',
+             '/quran/19/tajweed/', '/videos/prayer-is-your-connection-with-allah/', '/blog/tafsir-surat-maryam-kamila/'),
+            ('tafsir-ayah-aqim-as-salata-li-dhikri',),
+        ),
+        'tafsir-ayah-al-akhillau-yawmaidhin': (
+            ('### في أي سورة آية «الأخلاء يومئذ بعضهم لبعض عدو إلا المتقين»؟', '## معنى الأخلاء ومعاني الكلمات',
+             '/quran/43/tajweed/', '/blog/tafsir-surat-az-zukhruf-kamila/'),
+            ('tafsir-ayah-ittakhadha-ibrahima-khalila',),
+        ),
+        'juz-4-of-the-quran-summary-english': (
+            ('### Where does Juz 4 start and end?', '### Is "para 4" the same as Juz 4?', '> **Quick answer:**',
+             '/quran/3/tajweed/', '/en/quran/juz/4/', '/videos/quran-tasmee-recite-from-memory/'),
+            ('surah-al-imran-full-tafsir-english',),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertLessEqual(len(post.meta_description), 160)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_new_macro_ayat_expanded(self):
+        from blog.models import Post
+        aiddu = Post.objects.get(slug='tafsir-ayah-wa-aiddu-lahum-ma-istatatum').content
+        self.assertIn('[التوبة: 101]', aiddu)
+        self.assertIn('[النحل: 8]', aiddu)
