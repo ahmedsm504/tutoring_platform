@@ -182,3 +182,62 @@ class BoostUpgradesA20261231Tests(TestCase):
                     '/blog/surat-al-hujurat-for-kids/', '/blog/tafsir-surat-adh-dhariyat-kamila/',
                     '/blog/tafsir-surat-al-insan-kamila/', '/blog/tajweed-applied-hujurat-ending/'):
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class BoostUpgradesA20270101Tests(TestCase):
+    """دفعة A (1 يناير 2027): عدد آيات القرآن، اللامات السواكن، تفسير الفاتحة، وتفخيم الألف وترقيقها."""
+    ARTICLES = {
+        'number-of-quran-verses-6236': (
+            ('### كم آية في القرآن الكريم؟', '### كم عدد آيات القرآن الكريم برواية ورش؟', '> **الجواب المختصر:**',
+             '## عدد آيات القرآن في كل عد (جدول)', '| المدني الأخير | 6214 |', '/quran/1/tajweed/',
+             '/blog/sab-al-mathani-meaning/', '/blog/tafsir-surat-al-fatiha-kamila/'),
+            ('tafsir-surat-al-fatiha-kamila', 'ayah-vs-surah-difference'),
+        ),
+        'lamat-in-the-quran-tajweed': (
+            ('### كم عدد اللامات السواكن في القرآن؟', '> **الجواب المختصر:**',
+             '## جدول اللامات السواكن: ملخص الأنواع الخمسة وأحكامها', '## أمثلة على اللامات السواكن في القرآن',
+             'ففيه ثلاث لامات أمر ساكنة', '/quran/112/tajweed/', '/blog/alif-tafkhim-and-tarqiq/',
+             '/blog/teaching-kids-lam-shamsiyya-qamariyya-simply/'),
+            ('teaching-kids-lam-shamsiyya-qamariyya-simply', 'alif-tafkhim-and-tarqiq'),
+        ),
+        'tafsir-surat-al-fatiha-kamila': (
+            ('### ما التفسير المبسط لسورة الفاتحة؟', '> **الجواب المختصر:**',
+             '## تفسير مبسط لسورة الفاتحة في جدول', '## سورة الفاتحة مكتوبة', '/quran/1/tajweed/',
+             '/blog/number-of-quran-verses-6236/', '/blog/al-fatiha-in-the-ten-qiraat/'),
+            ('surat-al-fatiha-for-kids', 'number-of-quran-verses-6236'),
+        ),
+        'alif-tafkhim-and-tarqiq': (
+            ('### هل الألف حرف مفخم أم مرقق؟', '> **الجواب المختصر:**', '### أولًا: حكم الألف في التفخيم والترقيق',
+             '### خامسًا: متى ترقق الألف؟ بعد الحروف المستفلة', '/quran/1/tajweed/',
+             '/videos/dad-letter-pronunciation-kids/', '/blog/lamat-in-the-quran-tajweed/'),
+            ('lamat-in-the-quran-tajweed',),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertNotIn('](/questions/)', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_section_anchors_kept(self):
+        """روابط كتير بتشاور على أقسام صفحة الألف، فعناوينها لازم تفضل زي ما هي."""
+        from blog.models import Post
+        content = Post.objects.get(slug='alif-tafkhim-and-tarqiq').content
+        for heading in ('## الألف بين التفخيم والترقيق: الحرف الذي يتبع ما قبله',
+                        '## الضاد والظاء في القرآن: كيف تفرق بينهما نطقًا ورسمًا؟ مع أشهر كلمات الظاء',
+                        '## اللام الشمسية واللام القمرية: الفرق بينهما وحروف كل منهما بالأمثلة'):
+            self.assertIn(heading, content)
+
+    def test_linked_pages_exist(self):
+        for url in ('/quran/1/tajweed/', '/quran/112/tajweed/', '/videos/dad-letter-pronunciation-kids/',
+                    '/blog/sab-al-mathani-meaning/', '/blog/hafs-and-warsh-differences/',
+                    '/blog/al-fatiha-in-the-ten-qiraat/', '/blog/idgham-mutaqaribayn/',
+                    '/blog/dhal-zay-dha-difference/', '/blog/surat-al-fatiha-for-kids/'):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
