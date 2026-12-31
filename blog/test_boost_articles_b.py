@@ -147,3 +147,37 @@ class BoostArticlesB20261230Tests(TestCase):
             self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+
+class BoostArticlesB20261231Tests(TestCase):
+    ARTICLES = {
+        'qul-bifadli-allahi-wa-birahmatihi-tafsir': (
+            ('[يونس: 58]', '[يونس: 57]', 'البخاري (5027)', '/quran/10/tajweed/', '/quran/10/58/',
+             '/blog/tafsir-surat-yunus-kamila/'),
+            ('tafsir-surat-yunus-kamila', 'tafsir-surat-yunus'),
+        ),
+        'faman-kana-yarju-liqaa-rabbihi-tafsir': (
+            ('[الكهف: 110]', '[الكهف: 103-104]', 'مسلم (2985)', '/quran/18/tajweed/', '/quran/18/110/',
+             '/blog/tafsir-surat-al-kahf-kamila/'),
+            ('tafsir-surat-al-kahf-kamila', 'tafsir-surat-al-kahf'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'quran-life')
+            for text in ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '/contact/') + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_slug_points_to_new_article(self):
+        m = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'merged_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(m['tafsir-ayah-faman-kana-yarju-liqaa-rabbih'], 'faman-kana-yarju-liqaa-rabbihi-tafsir')
+        r = self.client.get('/blog/tafsir-ayah-faman-kana-yarju-liqaa-rabbih/')
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r['Location'].endswith('/blog/faman-kana-yarju-liqaa-rabbihi-tafsir/'))
