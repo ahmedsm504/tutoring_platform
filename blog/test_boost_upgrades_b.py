@@ -165,3 +165,49 @@ class BoostUpgradesB20261230Tests(TestCase):
             for src in sources:
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
         self.assertNotIn('| قصر أو توسط | قصر أو توسط |', Post.objects.get(slug='duri-abu-amr-riwaya-usul').content)
+
+
+class BoostUpgradesB20261231Tests(TestCase):
+    """تحسين 4 مقالات (دفعة B، 31 ديسمبر): «أليس الله بكاف عبده»، Qaf vs Kaf، «لينفق ذو سعة من سعته»، وآيات البخل."""
+    ARTICLES = {
+        'tafsir-ayah-alaysa-allahu-bikafin-abdah': (
+            '> **الجواب المختصر:**',
+            ('### هل تُقرأ «عبده» أم «عباده»؟', '## معنى «ويخوفونك بالذين من دونه» وعلاج الخوف من الناس',
+             '/quran/39/tajweed/', '/videos/wa-lasawfa-yutika-rabbuka/', '/blog/tafsir-surat-az-zumar-kamila/'),
+            ('juz-24-themes-and-summary',),
+        ),
+        'qaf-vs-kaf-english': (
+            '> **Short answer:**',
+            ('### Is Surah Qaf and Surah Al-Kahf the same?', '## Is Surah Qaf the Same as Surah Al-Kahf?',
+             '## What Does ق (Qaf) Mean in the Quran?', '/quran/50/tajweed/', '/videos/dad-letter-pronunciation-kids/'),
+            ('surah-qaf-full-tafsir-english', 'qalqalah-rules-english'),
+        ),
+        'tafsir-ayah-li-yunfiq-dhu-saatin-min-saatih': (
+            '> **الجواب المختصر:**',
+            ('### هل الآية «لينفق كل ذي سعة من سعته»؟', '## معنى «لا يكلف الله نفسا إلا ما آتاها»',
+             '/quran/65/tajweed/', '/videos/wa-lasawfa-yutika-rabbuka/', '/blog/tafsir-surat-at-talaq-kamila/'),
+            ('tafsir-surat-at-talaq-kamila', 'tafsir-ayah-yadaka-maghlulatan'),
+        ),
+        'generosity-and-stinginess-in-the-quran': (
+            '> **الجواب المختصر:**',
+            ('### ما هي آيات البخل في القرآن؟', '### آيات البخل في القرآن بمواضعها',
+             '### خمس آيات جامعة عن الأخلاق الحسنة', '/quran/92/tajweed/', '/videos/islamic-manners-for-kids/'),
+            ('tafsir-ayah-yadaka-maghlulatan',),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (answer, texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertEqual(post.content.count(answer), 1, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertLessEqual(len(post.meta_description), 160)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        self.assertNotIn('والقاف الساكنة في «رزقه» تُقلقل',
+                         Post.objects.get(slug='tafsir-ayah-li-yunfiq-dhu-saatin-min-saatih').content)
+        self.assertNotIn('**hard palate** area', Post.objects.get(slug='qaf-vs-kaf-english').content)
