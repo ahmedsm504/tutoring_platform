@@ -105,3 +105,30 @@ class BoostLinks20261230Tests(TestCase):
     def test_targets_are_live(self):
         for target in set(self.LINKS.values()):
             self.assertEqual(self.client.get(target).status_code, 200, target)
+
+
+class BoostLinks20261231Tests(TestCase):
+    """روابط سياقية جديدة لسؤال «مرصادا» و«مرفقا»، ودرس حفظ سورة الشمس، وأسئلة القرآن للأطفال، وسورة الإسراء للأطفال، وورقة عمل القارعة، وجداول الحفظ في 4 و5 سنوات، وختم 3 أيام، والوقف على «سلاسلا»، وحفظ سورة الرحمن."""
+    LINKS = {
+        'tajweed-applied-fajr-balad': '/questions/question/لماذا-تفخم-الراء-في-مرصادا-وترقق-في-مرفقا/',
+        'tafsir-surat-ash-shams-kamila': '/courses/juz-amma/day-16/',
+        'juz-amma-plan-for-adults': '/courses/juz-amma/day-16/',
+        'teaching-quran-to-siblings': '/kids/questions/quran/',
+        'al-aqsa-in-the-quran': '/blog/surat-al-isra-for-kids/',
+        'tafsir-surat-al-qariah-kamila': '/kids/worksheets/surat-al-qariah/',
+        'choosing-first-surah-for-adults': '/quran/hifz-plan/5-years/',
+        'hifz-summer-intensive-adults': '/quran/hifz-plan/4-years/',
+        'khatm-count-in-ramadan': '/quran/khatma/3-days/',
+        'tafsir-surat-al-insan-kamila': '/questions/question/كيف-أقف-على-سلاسلا-وقواريرا-في-سورة-الإنسان/',
+        'tafsir-surat-ar-rahman-kamila': '/quran/55/hifz/',
+    }
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS.items():
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in set(self.LINKS.values()):
+            self.assertEqual(self.client.get(target).status_code, 200, target)
