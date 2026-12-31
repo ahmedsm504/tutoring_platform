@@ -181,3 +181,27 @@ class BoostArticlesB20261231Tests(TestCase):
         r = self.client.get('/blog/tafsir-ayah-faman-kana-yarju-liqaa-rabbih/')
         self.assertEqual(r.status_code, 301)
         self.assertTrue(r['Location'].endswith('/blog/faman-kana-yarju-liqaa-rabbihi-tafsir/'))
+
+
+class BoostArticlesB20261231EveningTests(TestCase):
+    SLUG = 'wa-tilka-al-ayyamu-nudawiluha-tafsir'
+
+    def test_article_published_complete_and_linked(self):
+        from blog.models import Post
+        post = Post.objects.get(slug=self.SLUG, status='published')
+        self.assertEqual(post.category.slug, 'quran-life')
+        for text in ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '/contact/', '[آل عمران: 140]',
+                     '[آل عمران: 141]', 'البخاري (3039)', 'مسلم (2999)', '/quran/3/tajweed/', '/quran/3/140/',
+                     '/blog/tafsir-surat-al-imran-kamila/', '/blog/madd-al-badal/'):
+            self.assertIn(text, post.content)
+        self.assertNotIn('{{a:', post.content)
+        self.assertEqual(self.client.get(f'/blog/{self.SLUG}/').status_code, 200)
+        for src in ('tafsir-surat-al-imran-kamila', 'tafsir-ayah-waltakun-minkum-ummatun', 'tafsir-ayat-index-by-surah'):
+            self.assertIn(f'/blog/{self.SLUG}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_slug_points_to_new_article(self):
+        m = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'merged_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(m['tafsir-ayah-tilka-al-ayyam-nudawiluha'], self.SLUG)
+        r = self.client.get('/blog/tafsir-ayah-tilka-al-ayyam-nudawiluha/')
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r['Location'].endswith(f'/blog/{self.SLUG}/'))
