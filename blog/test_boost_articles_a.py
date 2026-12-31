@@ -141,7 +141,7 @@ class BoostArticlesA20261231QarunSamawatTests(TestCase):
             ('## قصة قارون مختصرة', '## جدول ملخص لقصة قارون', '## أسئلة شائعة', '[القصص: 76]', '[القصص: 81]',
              '[العنكبوت: 39-40]', '[غافر: 23-24]', '/quran/28/tajweed/', '/blog/qarun-story-for-kids/',
              'البخاري 5789 ومسلم 2088', 'البخاري 73 ومسلم 816'),
-            ('qarun-story-for-kids', 'tafsir-surat-al-qasas-kamila'),
+            ('qarun-story-for-kids', 'tafsir-surat-al-qasas-kamila', 'quran-topics-encyclopedia'),
         ),
         'inna-fi-khalq-as-samawat-tafsir': (
             ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[آل عمران: 190-191]', '[البقرة: 164]',

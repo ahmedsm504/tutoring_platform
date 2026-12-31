@@ -3,12 +3,13 @@ from django.db import migrations
 # مقالان جديدان: «قصة قارون في القرآن مختصرة» (القصص 76-83) وتفسير «إن في خلق السماوات والأرض واختلاف الليل
 # والنهار لآيات لأولي الألباب» (آل عمران 190-191). الرابط القديم tafsir-ayah-inna-fi-khalq-as-samawat بقى يحول للمقال
 # الجديد بدل قسمه في وقفات آل عمران (2). + روابط ليهم من قصة قارون للأطفال وتفسير القصص كاملة وتفسير آل عمران كاملة
-# ووقفات آل عمران (2). الوصف المنشور لجوجل (SearchRevision) بيفضل زي ما هو.
+# ووقفات آل عمران (2) وموسوعة موضوعات القرآن. الوصف المنشور لجوجل (SearchRevision) بيفضل زي ما هو.
 REFRESH = [
     'qarun-story-for-kids',
     'tafsir-surat-al-qasas-kamila',
     'tafsir-surat-al-imran-kamila',
     'tafsir-ayah-waltakun-minkum-ummatun',
+    'quran-topics-encyclopedia',
 ]
 
 
