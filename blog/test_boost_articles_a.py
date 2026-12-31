@@ -170,3 +170,26 @@ class BoostArticlesA20261231QarunSamawatTests(TestCase):
         from django.conf import settings
         redirects = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'merged_redirects.json').read_text('utf-8'))
         self.assertEqual(redirects['tafsir-ayah-inna-fi-khalq-as-samawat'], 'inna-fi-khalq-as-samawat-tafsir')
+
+
+class BoostArticlesA20261231MaddLeenTests(TestCase):
+    SLUG = 'madd-al-leen'
+    QUESTION = 'ما-هو-مد-اللين-وكم-أمده'
+
+    def test_article_published_complete_and_linked(self):
+        from blog.models import Post
+        post = Post.objects.get(slug=self.SLUG, status='published')
+        self.assertEqual(post.category.slug, 'tajweed')
+        for text in ('## الجواب المختصر: ما هو مد اللين وكم حركة يمد؟', '## جدول ملخص مد اللين',
+                     '## التسوية بين مد اللين والمد العارض للسكون', '## أسئلة شائعة', '[قريش: 1-4]',
+                     '[مريم: 1]', '[الشورى: 1-2]', '/quran/106/tajweed/', '/blog/madd-types-tajweed/', '/contact/'):
+            self.assertIn(text, post.content)
+        self.assertNotIn('{{a:', post.content)
+        self.assertGreaterEqual(len(post.content.split()), 2000)
+        self.assertEqual(self.client.get(f'/blog/{self.SLUG}/').status_code, 200)
+        for src in ('madd-types-tajweed', 'tafsir-surat-quraysh-kamila'):
+            self.assertIn(f'/blog/{self.SLUG}/', Post.objects.get(slug=src).content, src)
+
+    def test_site_question_redirects_to_article(self):
+        from qna.views import question_redirects
+        self.assertEqual(question_redirects()[self.QUESTION], self.SLUG)
