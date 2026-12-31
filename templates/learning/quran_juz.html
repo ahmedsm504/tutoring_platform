@@ -9,6 +9,7 @@
 {% if prev %}<link rel="prev" href="{% url 'quran_juz' prev.j %}">{% endif %}{% if next %}<link rel="next" href="{% url 'quran_juz' next.j %}">{% endif %}{% endblock %}
 {% block extra_ldjson %}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"{{ SITE_URL }}/"},{"@type":"ListItem","position":2,"name":"أجزاء القرآن","item":"{{ SITE_URL }}{% url 'quran_juz_index' %}"},{"@type":"ListItem","position":3,"name":"الجزء {{ d.j }}","item":"{{ SITE_URL }}{% url 'quran_juz' d.j %}"}]}</script>
+{% if faq_ld %}<script type="application/ld+json">{{ faq_ld|safe }}</script>{% endif %}
 {% endblock %}
 {% block extra_css %}
 <style>
@@ -19,23 +20,31 @@
 .jz-seg{margin:0 0 18px;padding:16px 18px;border-radius:18px;background:#fffdf7;border:1px solid var(--line);scroll-margin-top:90px}
 .jz-seg h2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.15rem;margin:0 0 10px}
 .jz-seg h2 small{font-size:.85rem;font-weight:600}
-.jz-text{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:1.5rem;line-height:2.4;text-align:justify;margin:0;color:var(--ink)}
+.jz-text{--qp-gold:var(--gold);font-family:'Amiri Quran','Amiri',serif;font-size:calc(1.5rem * var(--jz-scale,1));line-height:2.4;text-align:justify;margin:0;color:var(--ink)}
 .jz-text a.ayah-num{text-decoration:none}
 .jz-basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:1.45rem;color:var(--green);margin:0 0 8px}
 .jz-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 0}
 .jz-nav a{display:block;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
 .jz-nav .nx{grid-column:2}
-@media (max-width:560px){.jz-text{font-size:1.35rem}.jz-seg{padding:14px 12px}}
+@media (max-width:560px){.jz-text{font-size:calc(1.35rem * var(--jz-scale,1))}.jz-seg{padding:14px 12px}}
+.jz-fs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 14px;font-size:.92rem}
+.jz-fs button{min-width:44px;min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.jz-info{margin:26px 0 0}
+.jz-info h2{font-size:1.2rem;margin:0 0 6px}
+.jz-info .faq{max-width:none}
+.jz-info .faq summary{padding-top:14px;padding-bottom:14px;font-size:1rem}
+.jz-info .faq details p{padding-bottom:14px;line-height:2}
 </style>
 {% endblock %}
 {% block content %}
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'quran_juz_index' %}">أجزاء القرآن</a></li><li aria-current="page">الجزء {{ d.j }}</li></ol>
-  <h1>الجزء {{ d.ord }}{% if d.famous %} ({{ d.famous }}){% else %} «{{ d.first_words }}»{% endif %} مكتوب كامل</h1>
-  <p>من سورة {{ d.start_name }} آية {{ d.start.1 }} إلى سورة {{ d.end_name }} آية {{ d.end.1 }}، بالرسم العثماني. اضغط على رقم أي آية تفتح تفسيرها وتسمعها.</p>
+  <h1>الجزء {{ d.ord }} من القرآن الكريم مكتوب كامل {% if d.famous %}({{ d.famous }}){% else %}«{{ d.first_words }}»{% endif %}</h1>
+  <p>الجزء {{ d.ord }} مكتوب بالتشكيل والرسم العثماني من سورة {{ d.start_name }} آية {{ d.start.1 }} إلى سورة {{ d.end_name }} آية {{ d.end.1 }}، وتقدر تكبّر الخط للقراءة المريحة. اضغط على رقم أي آية تفتح تفسيرها وتسمعها.</p>
   <ul class="jz-facts"><li>{{ d.ayat }} آية</li><li>صفحة {{ d.pages.0 }}–{{ d.pages.1 }}</li><li>{{ d.segs|length }} {% if d.segs|length == 1 %}سورة{% else %}سور{% endif %}</li></ul>
 </div></header>
 <section class="section"><div class="container" style="max-width:900px;">
+  <div class="jz-fs" role="group" aria-label="حجم خط الآيات"><span>🔠 حجم الخط:</span><button type="button" data-fs="1" aria-label="تكبير الخط">A+</button><button type="button" data-fs="-1" aria-label="تصغير الخط">A−</button><button type="button" data-fs="0">عادي</button></div>
   {% if d.segs|length > 8 %}<details class="jz-more" style="margin:0 0 18px;"><summary style="cursor:pointer;font-weight:700;">📑 سور الجزء ({{ d.segs|length }} سورة): اضغط تختار</summary><ul class="jz-toc" style="margin-top:10px;">{% for g in d.segs %}<li><a href="#s{{ g.s }}">سورة {{ g.name }}</a></li>{% endfor %}</ul></details>
   {% elif d.segs|length > 1 %}<ul class="jz-toc">{% for g in d.segs %}<li><a href="#s{{ g.s }}">سورة {{ g.name }}</a></li>{% endfor %}</ul>{% endif %}
   {% for g in d.segs %}
@@ -50,9 +59,16 @@
     {% if prev %}<a href="{% url 'quran_juz' prev.j %}">→ الجزء {{ prev.j }}</a>{% endif %}
     {% if next %}<a class="nx" href="{% url 'quran_juz' next.j %}">الجزء {{ next.j }} ←</a>{% endif %}
   </nav>
+  {% if faq %}<section class="jz-info" aria-labelledby="jz-info-h"><h2 id="jz-info-h">معلومات عن الجزء {{ d.ord }} من القرآن</h2>
+    <div class="faq">{% for q, a in faq %}<details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+  </section>{% endif %}
+  {% if articles %}<aside class="related-learn" style="margin-top:18px;"><h2 style="font-size:1.1rem;">مقالات عن هذا الجزء: موضوعاته وتدبره</h2><ul>{% for u, t, lang in articles %}<li><a href="{{ u }}"{% if lang == 'en' %} lang="en" hreflang="en"{% endif %}>{{ t }}</a></li>{% endfor %}</ul></aside>{% endif %}
   <p style="margin-top:16px;"><a class="btn" href="{% url 'quran_juz_index' %}">📚 كل أجزاء القرآن</a> <a class="btn" href="{% url 'khatma_planner' %}">🗓️ حاسبة ختم القرآن</a> <a class="btn" href="{% url 'quran_page' d.pages.0 %}">📄 اقرأ الجزء صفحة صفحة</a></p>
   {% include 'includes/share_bar.html' with title='الجزء '|add:d.ord|add:' من القرآن مكتوب كامل' %}
   <p style="color:var(--muted);font-size:.85rem;margin-top:14px;">نص الآيات: موسوعة القرآن الكريم QuranEnc (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" rel="license noopener" target="_blank">CC BY-SA 4.0</a>). تقسيم الأجزاء والصفحات حسب مصحف المدينة.</p>
+  <script>(function(){var k='jzScale',r=document.documentElement,v=1;try{v=parseFloat(localStorage.getItem(k))||1}catch(e){}
+  function set(x){v=Math.min(1.8,Math.max(.8,Math.round(x*10)/10));r.style.setProperty('--jz-scale',v);try{localStorage.setItem(k,v)}catch(e){}}
+  if(v!==1)set(v);document.querySelectorAll('.jz-fs button').forEach(function(b){b.addEventListener('click',function(){var d=+b.dataset.fs;set(d?v+d*.15:1)})})})();</script>
   <div class="inline-cta" style="margin-top:22px;"><p><strong>عايز تحفظ الجزء ده بالتجويد مع معلمة؟</strong> حصص فردية أونلاين، وأول حلقة مجانية.</p><a class="btn btn-gold" href="{% url 'contact' %}?program=sufaraa&amp;ref=juz-{{ d.j }}">احجز حلقة تجريبية مجانية</a></div>
 </div></section>
 {% endblock %}
