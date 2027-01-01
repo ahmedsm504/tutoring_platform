@@ -211,3 +211,55 @@ class BoostUpgradesB20261231Tests(TestCase):
         self.assertNotIn('والقاف الساكنة في «رزقه» تُقلقل',
                          Post.objects.get(slug='tafsir-ayah-li-yunfiq-dhu-saatin-min-saatih').content)
         self.assertNotIn('**hard palate** area', Post.objects.get(slug='qaf-vs-kaf-english').content)
+
+
+class BoostUpgradesB20270101Tests(TestCase):
+    """تحسين 4 مقالات تفسير (دفعة B، 2027-01-01): سؤال شائع جديد، إجابة مختصرة، جدول، روابط تجويد وفيديو، ومقالات قريبة بتربط لها."""
+    ARTICLES = {
+        'tafsir-ayah-ummatan-wasata': (
+            ('### ما معنى «لتكونوا شهداء على الناس ويكون الرسول عليكم شهيدا»؟',
+             '### في أي سورة «وكذلك جعلناكم أمة وسطا» وما رقمها؟',
+             '## تفسير «وكذلك جعلناكم أمة وسطا لتكونوا شهداء على الناس ويكون الرسول عليكم شهيدا» إجمالًا',
+             '/quran/2/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/',
+             '/blog/tafsir-surat-al-baqarah-kamila/'),
+            ('tafsir-surat-al-baqarah-kamila', 'juz-2-themes-and-summary'),
+        ),
+        'tafsir-ayah-wa-ma-anfaqtum-fahuwa-yukhlifuh': (
+            ('### هل الآية «وما تنفقوا من شيء فهو يخلفه»؟',
+             '## «قل إن ربي يبسط الرزق لمن يشاء ويقدر ولكن أكثر الناس لا يعلمون»: الآية 36',
+             '/quran/34/tajweed/', '/videos/wa-lasawfa-yutika-rabbuka/', '/blog/tafsir-surat-saba-kamila/'),
+            ('tafsir-surat-saba-kamila', 'tafsir-ayah-al-arda-dhalulan'),
+        ),
+        'tafsir-ayah-wabtaghu-ilayhi-al-wasila': (
+            ('### هل الآية «وابتغوا إلى الله الوسيلة»؟',
+             '## تفسير «يا أيها الذين آمنوا اتقوا الله وابتغوا إليه الوسيلة وجاهدوا في سبيله» إجمالًا',
+             '/quran/5/tajweed/', '/videos/return-to-allah-reminder/', '/blog/tafsir-surat-al-maida-kamila/',
+             'وقال الترمذي: حسن صحيح'),
+            ('tafsir-surat-al-maida-kamila', 'juz-6-themes-and-summary'),
+        ),
+        'tafsir-ayah-al-arda-dhalulan': (
+            ('### هل الآية «فاسعوا في مناكبها» أم «فامشوا في مناكبها»؟',
+             '### هل في القرآن «إن أرض الله واسعة فامشوا في مناكبها»؟',
+             '/quran/67/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/',
+             '/blog/tafsir-surat-al-mulk-kamila/'),
+            ('juz-29-themes-and-summary', 'tafsir-ayah-wa-ma-anfaqtum-fahuwa-yukhlifuh'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertEqual(post.content.count('> **الجواب المختصر:**'), 1, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertLessEqual(len(post.meta_description), 160)
+            for old in ('/blog/tafsir-surat-saba/#', '/blog/tafsir-surat-al-maida/#',
+                        '/blog/tafsir-surat-al-baqarah/#', '/blog/tafsir-surat-at-talaq/#'):
+                self.assertNotIn(old, post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        self.assertNotIn('## خطوات عملية من الآية',
+                         Post.objects.get(slug='tafsir-ayah-wa-ma-anfaqtum-fahuwa-yukhlifuh').content)
