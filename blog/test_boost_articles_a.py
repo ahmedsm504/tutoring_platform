@@ -193,3 +193,49 @@ class BoostArticlesA20261231MaddLeenTests(TestCase):
     def test_site_question_redirects_to_article(self):
         from qna.views import question_redirects
         self.assertEqual(question_redirects()[self.QUESTION], self.SLUG)
+
+
+class BoostArticlesA20270101NimatHabLanaTests(TestCase):
+    ARTICLES = {
+        'wa-amma-bi-nimati-rabbika-fahaddith-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص: الآية في سطور', '## أسئلة شائعة', '[الضحى: 11]',
+             '[الضحى: 9-11]', '[النمل: 40]', 'البخاري (4950)', 'الترمذي (2819)', 'البخاري (3464)',
+             '/quran/93/tajweed/', '/quran/93/11/', '/blog/tafsir-surat-ad-duha-kamila/', '/contact/'),
+            ('tafsir-surat-ad-duha-kamila', 'tafsir-ayat-index-by-surah'),
+            'tafsir-ayah-wa-amma-bi-nimati-rabbik',
+        ),
+        'rabbana-hab-lana-min-azwajina-25-74-english': (
+            'english',
+            ('## Quick answer', '## Quick facts about Quran 25:74', '## Frequently asked questions',
+             '(Quran 25:74)', '(Quran 25:63)', 'Muslim 1631', 'Bukhari 5090', '/quran/25/tajweed/',
+             '/en/quran/25/74/', '/blog/surah-al-furqan-full-tafsir-english/', '/en/contact/'),
+            ('surah-al-furqan-full-tafsir-english', 'quranic-duas-with-meaning-english',
+             'quran-verses-explained-english-index'),
+            'hab-lana-min-azwajina-meaning-english',
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (cat, texts, sources, _old) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in texts:
+                self.assertIn(text, post.content, (slug, text))
+            self.assertNotIn('{{a:', post.content)
+            self.assertGreaterEqual(len(post.content.split()), 2000)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_slugs_point_to_new_articles(self):
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        m = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'merged_redirects.json').read_text('utf-8'))
+        for slug, (_c, _t, _s, old) in self.ARTICLES.items():
+            self.assertEqual(m[old], slug)
+            r = self.client.get(f'/blog/{old}/')
+            self.assertEqual(r.status_code, 301)
+            self.assertTrue(r['Location'].endswith(f'/blog/{slug}/'), r['Location'])
