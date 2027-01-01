@@ -29,5 +29,5 @@ def run(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [('blog', '0240_wa_tilka_al_ayyamu_nudawiluha')]
+    dependencies = [('blog', '0241_wa_amma_bi_nimati_and_hab_lana_25_74')]
     operations = [migrations.RunPython(run, migrations.RunPython.noop)]
