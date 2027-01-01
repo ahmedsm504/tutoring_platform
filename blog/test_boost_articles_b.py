@@ -205,3 +205,36 @@ class BoostArticlesB20261231EveningTests(TestCase):
         r = self.client.get('/blog/tafsir-ayah-tilka-al-ayyam-nudawiluha/')
         self.assertEqual(r.status_code, 301)
         self.assertTrue(r['Location'].endswith(f'/blog/{self.SLUG}/'))
+
+
+class BoostArticlesB20270101Tests(TestCase):
+    ARTICLES = {
+        'laqad-nasarakumu-allah-yawma-hunayn-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[التوبة: 25-27]', 'البخاري برقم 2864',
+             'مسلم برقم 1775', '/quran/9/tajweed/', '/quran/9/25/', '/blog/hatta-idha-daqat-alayhimu-al-ard-tafsir/'),
+            ('tafsir-surat-at-tawbah-kamila', 'tafsir-ayah-qul-in-kana-abaukum-wa-abnaukum', 'tafsir-ayat-index-by-surah'),
+        ),
+        'which-prophet-heard-the-ant-quran-27-18': (
+            'english',
+            ('**The short answer:**', '## Quick summary', '## Frequently asked questions', '(Quran 27:18-19)',
+             'al-Bukhari (3019)', '/quran/27/tajweed/', '/en/quran/27/18/', '/blog/surah-an-naml-full-tafsir-english/'),
+            ('surah-an-naml-for-kids-english', 'surah-an-naml-full-tafsir-english', 'quran-verses-explained-english-index'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (cat, texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in ('/contact/',) + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_internal_links_resolve(self):
+        for path in ('/quran/9/25/', '/quran/9/tajweed/', '/en/quran/27/18/', '/en/quran/27/19/', '/quran/27/tajweed/'):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
