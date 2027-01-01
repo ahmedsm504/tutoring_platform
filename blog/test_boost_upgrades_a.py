@@ -241,3 +241,53 @@ class BoostUpgradesA20270101Tests(TestCase):
                     '/blog/al-fatiha-in-the-ten-qiraat/', '/blog/idgham-mutaqaribayn/',
                     '/blog/dhal-zay-dha-difference/', '/blog/surat-al-fatiha-for-kids/'):
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class BoostUpgradesA20270102Tests(TestCase):
+    """تحسين 4 مقالات تفسير (دفعة A، 2 يناير): الفرقان 20 و72، الروم 30، الشورى 38."""
+    ARTICLES = {
+        'tafsir-ayah-jaalna-badakum-libadin-fitnatan': (
+            ('### ما الفرق بين «وجعلنا بعضكم لبعض فتنة» و«وكذلك فتنا بعضهم ببعض»؟', '> **الجواب المختصر:**',
+             '## معنى «أتصبرون» في الآية', '/quran/25/tajweed/', '/videos/tajweed-class-noon-sakinah-recording/',
+             '/blog/tafsir-surat-al-furqan-kamila/'),
+            ('tafsir-surat-al-furqan-kamila', 'juz-18-themes-and-summary'),
+        ),
+        'tafsir-ayah-la-yashhaduna-az-zur': (
+            ('### هل الآية «والذين يشهدون الزور» أم «لا يشهدون الزور»؟', '> **الجواب المختصر:**',
+             '## ما معنى «وإذا مروا باللغو مروا كراما»؟', '/quran/25/tajweed/', '/videos/adab-al-hiwar-quran-class/',
+             '/blog/tafsir-ayah-jaalna-badakum-libadin-fitnatan/'),
+            ('tafsir-surat-al-furqan-kamila', 'juz-19-themes-and-summary'),
+        ),
+        'tafsir-ayah-fitrata-allahi-allati-fatara-an-nas': (
+            ('### هل تُكتب «فطرت الله» أم «فطرة الله»؟', '> **الجواب المختصر:**',
+             '## معنى «لا تبديل لخلق الله»', '/quran/30/tajweed/', '/videos/return-to-allah-reminder/',
+             '/blog/taa-maftuha-marbuta-waqf/', '/blog/tafsir-surat-ar-rum-kamila/'),
+            ('fitra-in-the-quran', 'tafsir-surat-ar-rum-kamila'),
+        ),
+        'tafsir-ayah-wa-amruhum-shura-baynahum': (
+            ('### هل الآية «وأمركم شورى بينكم» أم «وأمرهم شورى بينهم»؟', '> **الجواب المختصر:**',
+             '## معنى «وأمرهم شورى بينهم»', '/quran/42/tajweed/', '/videos/adab-al-hiwar-quran-class/',
+             '/blog/tafsir-surat-ash-shura-kamila/'),
+            ('tafsir-surat-ash-shura-kamila', 'juz-25-themes-and-summary'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_linked_pages_exist(self):
+        for url in ('/quran/25/tajweed/', '/quran/30/tajweed/', '/quran/42/tajweed/',
+                    '/videos/tajweed-class-noon-sakinah-recording/', '/videos/adab-al-hiwar-quran-class/',
+                    '/videos/return-to-allah-reminder/', '/blog/taa-maftuha-marbuta-waqf/',
+                    '/blog/tafsir-ayah-alastu-birabbikum/', '/blog/tafsir-ayah-qad-aflaha-al-muminun-khashiun/',
+                    '/blog/tafsir-surat-al-furqan-kamila/', '/blog/tafsir-surat-ar-rum-kamila/',
+                    '/blog/tafsir-surat-ash-shura-kamila/'):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
