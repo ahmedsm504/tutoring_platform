@@ -132,3 +132,32 @@ class BoostLinks20261231Tests(TestCase):
     def test_targets_are_live(self):
         for target in set(self.LINKS.values()):
             self.assertEqual(self.client.get(target).status_code, 200, target)
+
+
+class BoostLinks20270101Tests(TestCase):
+    """روابط سياقية جديدة للجزء السادس والثاني عشر مكتوبين، وأسئلة الأخلاق للأطفال، وSurah Quraysh for kids، وجدول متابعة جزء تبارك، وسورة فاطر للأطفال، وجدول الحفظ في سنتين، والسور التي نزلت كاملة، وجدول حفظ المائدة."""
+    LINKS = [
+        ('juz-5-themes-and-summary', '/quran/juz/6/'),
+        ('surat-al-hujurat-for-kids', '/kids/questions/manners/'),
+        ('surah-al-fil-for-kids-english', '/blog/surah-quraysh-for-kids-english/'),
+        ('juz-12-themes-and-summary', '/quran/juz/12/'),
+        ('juz-tabarak-plan-for-adults', '/kids/worksheets/juz-tabarak-tracker/'),
+        ('tafsir-surat-fatir-kamila', '/blog/surat-fatir-for-kids/'),
+        ('quran-one-page-daily', '/quran/hifz-plan/2-years/'),
+        ('tafsir-surat-an-nasr-kamila', '/questions/question/ما-السور-التي-نزلت-كاملة-مرة-واحدة/'),
+        ('juz-4-memorization-plan', '/quran/5/hifz/'),
+        ('quran-30-juz-complete-guide', '/quran/juz/6/'),
+        ('juz-11-themes-and-summary', '/quran/juz/12/'),
+        ('tafsir-surat-al-kawthar-kamila', '/questions/question/ما-السور-التي-نزلت-كاملة-مرة-واحدة/'),
+        ('tafsir-surat-al-maida', '/quran/5/hifz/'),
+    ]
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS:
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in {t for _, t in self.LINKS}:
+            self.assertEqual(self.client.get(target).status_code, 200, target)
