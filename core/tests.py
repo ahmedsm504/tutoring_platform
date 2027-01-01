@@ -4846,3 +4846,23 @@ class InvalidTrafficGuardTests(TestCase):
         html = self.client.get('/blog/').content.decode()
         self.assertIn("'375x812'", html)
         self.assertIn('isTrusted', html)
+
+
+class WeeklyContent20270101Tests(TestCase):
+    def test_new_articles_published_and_linked(self):
+        from blog.models import Post
+        cases = {
+            'alif-lam-mim-allah-al-imran-hafs': ('tajweed', '[آل عمران: 1-2]',
+                                                 ('iltiqa-as-sakinayn-tajweed', 'tajweed-applied-shura-opening')),
+            'kulla-yawmin-huwa-fi-shan-tafsir': ('quran-life', '[الرحمن: 29]',
+                                                 ('tafsir-surat-ar-rahman-kamila',
+                                                  'tafsir-ayah-fabiayyi-ala-i-rabbikuma')),
+        }
+        for slug, (cat, ref, sources) in cases.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in ('## أسئلة شائعة', '## الجواب المختصر', ref, '/contact/'):
+                self.assertIn(text, post.content, slug)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
