@@ -1,7 +1,7 @@
 title: Juz 19 of the Quran: Summary, Themes and Key Verses
 category: english
 excerpt: A complete English guide to Juz 19 of the Quran: the rest of Al-Furqan with the traits of the servants of the Most Merciful, Surah Ash-Shu'ara' with seven prophets, Ibrahim's prayer and the sound heart, and the start of An-Naml with Sulayman, the ant, the hoopoe and the Queen of Sheba.
-meta: Juz 19 of the Quran summarized in English: Wa Qala Alladhina, abandoning the Quran, the servants of the Most Merciful, Ash-Shu'ara', Ibrahim and the sound heart, the people who denied the messengers, An-Naml, Sulayman, the ant, the hoopoe and Bilqis.
+meta: Juz 19 (Para 19, Wa Qalallazina) starts at Al-Furqan 25:21 and ends at An-Naml 27:55: 339 verses on pages 362-381. Its key themes summarized in English.
 keywords: juz 19 summary, juz 19 of the quran, wa qala alladhina juz, nineteenth juz of quran, surah ash-shuara summary, ibad ar-rahman, quran juz themes english
 reading: 12
 translation_of: juz-19-themes-and-summary
@@ -10,15 +10,20 @@ Juz 19 begins with ﴿۞وَقَالَ ٱلَّذِينَ لَا يَرۡجُو�
 
 This is the juz of **the message and the messengers**. It opens with the Prophet's complaint ﷺ that the Quran was abandoned, paints the portrait of the servants of the Most Merciful, presents seven prophets in Ash-Shu'ara' in a repeating pattern that fixes the meaning, then opens An-Naml with Sulayman, the grateful prophet-king.
 
+> **Quick answer:** Juz 19 (Para 19, known as *Wa Qalallazina*) **starts at Surah Al-Furqan 25:21** with "Wa qala alladhina la yarjuna liqa'ana" and **ends at Surah An-Naml 27:55**; Juz 20 then begins at An-Naml 27:56. It covers the rest of Al-Furqan, all of Ash-Shu'ara' and the first 55 verses of An-Naml: **339 verses on 20 pages (362 to 381)** of the Madinah Mushaf, with two prostrations of recitation (25:60 and 27:26). Its key themes are the truth of the Quran, the traits of the servants of the Most Merciful, seven prophets with one message, and Sulayman's gratitude.
+
 ## Juz 19 at a glance
 
 | Item | Detail |
 |---|---|
-| Starts | Al-Furqan 25:21 |
-| Ends | An-Naml 27:55 |
+| Also called | Para 19, *Wa Qalallazina* (وَقَالَ الَّذِينَ) |
+| Starts | Al-Furqan 25:21: "And those who do not expect to meet Us said" |
+| Ends | An-Naml 27:55: "...rather, you are a people behaving ignorantly" |
+| Next juz | Juz 20 starts at An-Naml 27:56 |
+| Verses | 339 |
 | Surahs | Rest of Al-Furqan (21-77), all of Ash-Shu'ara' (227), start of An-Naml (1-55) |
 | Revelation | All Makki |
-| Pages (Madinah Mushaf) | 362 to 381 |
+| Pages (Madinah Mushaf) | 20 pages, 362 to 381 |
 | Hizbs | Hizb 37 starts at 25:21, Hizb 38 at 26:111 |
 | Prostrations | Two: Al-Furqan 60 and An-Naml 26 |
 | Highlights | "I wish I had taken a path with the Messenger", "they abandoned this Quran", the two seas, the servants of the Most Merciful, the stories of Ash-Shu'ara', the sound heart, "warn your nearest kin", the ant, the hoopoe, the Queen of Sheba |
@@ -57,7 +62,7 @@ After the idolaters rejected "the Most Merciful", the description of His servant
 5. **Avoiding the major sins**: ﴿وَٱلَّذِينَ لَا يَدۡعُونَ مَعَ ٱللَّهِ إِلَٰهًا ءَاخَرَ وَلَا يَقۡتُلُونَ ٱلنَّفۡسَ ٱلَّتِي حَرَّمَ ٱللَّهُ إِلَّا بِٱلۡحَقِّ وَلَا يَزۡنُونَۚ﴾, "who do not call on another god with Allah, do not kill the soul Allah has forbidden except by right, and do not commit zina", then the door of repentance: ﴿إِلَّا مَن تَابَ وَءَامَنَ وَعَمِلَ عَمَلٗا صَٰلِحٗا فَأُوْلَـٰٓئِكَ يُبَدِّلُ ٱللَّهُ سَيِّـَٔاتِهِمۡ حَسَنَٰتٖۗ﴾, "except whoever repents, believes and does righteous deeds: for them Allah will replace their evil deeds with good ones."
 6. **Shunning falsehood and idle talk**: ﴿وَٱلَّذِينَ لَا يَشۡهَدُونَ ٱلزُّورَ وَإِذَا مَرُّواْ بِٱللَّغۡوِ مَرُّواْ كِرَامٗا﴾, "who do not witness falsehood, and when they pass by idle talk, pass by with dignity."
 7. **Responding to the verses**: ﴿وَٱلَّذِينَ إِذَا ذُكِّرُواْ بِـَٔايَٰتِ رَبِّهِمۡ لَمۡ يَخِرُّواْ عَلَيۡهَا صُمّٗا وَعُمۡيَانٗا﴾, "who, when reminded of their Lord's verses, do not fall upon them deaf and blind."
-8. **Praying for family and leadership in good**: ﴿وَٱلَّذِينَ يَقُولُونَ رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعۡيُنٖ وَٱجۡعَلۡنَا لِلۡمُتَّقِينَ إِمَامًا﴾, "who say: our Lord, grant us from our spouses and children the comfort of our eyes, and make us leaders of the God-conscious."
+8. **Praying for family and leadership in good**: ﴿وَٱلَّذِينَ يَقُولُونَ رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعۡيُنٖ وَٱجۡعَلۡنَا لِلۡمُتَّقِينَ إِمَامًا﴾, "who say: our Lord, grant us from our spouses and children the comfort of our eyes, and make us leaders of the God-conscious." See the full explanation of this du'a in [Rabbana Hab Lana Min Azwajina: Quran 25:74](/blog/rabbana-hab-lana-min-azwajina-25-74-english/).
 
 The reward: they will be given the high chambers for their patience. The close: ﴿قُلۡ مَا يَعۡبَؤُاْ بِكُمۡ رَبِّي لَوۡلَا دُعَآؤُكُمۡۖ﴾, "Say: my Lord would not care for you were it not for your supplication."
 
@@ -92,8 +97,8 @@ Then his prayer: ﴿رَبِّ هَبۡ لِي حُكۡمٗا وَأَلۡحِق
 The sound heart is one free of shirk, doubt and rancour. Read ["Except One Who Comes to Allah with a Sound Heart": Quran 26:87-89 Explained](/blog/wa-tawakkal-ala-al-hayy-meaning-english/#Except-One-Who-Comes-to-Allah-with-a-Sound-Heart-Quran-26-87).
 
 ### 4. Five prophets in one pattern (105-191)
-- **Nuh**: ﴿كَذَّبَتۡ قَوۡمُ نُوحٍ ٱلۡمُرۡسَلِينَ﴾, "The people of Nuh denied the messengers." They objected: shall we believe you when the lowliest follow you? He said: I will not drive away the believers.
-- **Hud**: ﴿كَذَّبَتۡ عَادٌ ٱلۡمُرۡسَلِينَ﴾, with Hizb 38 starting at verse 111. He condemned their building for vanity and their tyranny: do you build a landmark on every height for amusement, and when you strike, strike as tyrants?
+- **Nuh**: ﴿كَذَّبَتۡ قَوۡمُ نُوحٍ ٱلۡمُرۡسَلِينَ﴾, "The people of Nuh denied the messengers." They objected: shall we believe you when the lowliest follow you? (Hizb 38 starts here, at verse 111.) He said: I will not drive away the believers.
+- **Hud**: ﴿كَذَّبَتۡ عَادٌ ٱلۡمُرۡسَلِينَ﴾ (verse 123). He condemned their building for vanity and their tyranny: do you build a landmark on every height for amusement, and when you strike, strike as tyrants?
 - **Salih**: ﴿كَذَّبَتۡ ثَمُودُ ٱلۡمُرۡسَلِينَ﴾, condemning their luxury, carving houses in the mountains with pride, and obeying the extravagant.
 - **Lut**: ﴿كَذَّبَتۡ قَوۡمُ لُوطٍ ٱلۡمُرۡسَلِينَ﴾, condemning their indecency.
 - **Shu'ayb**: ﴿كَذَّبَ أَصۡحَٰبُ لۡـَٔيۡكَةِ ٱلۡمُرۡسَلِينَ﴾, commanding full measure and weighing with a straight balance; the punishment of the Day of the Shadow seized them.
@@ -172,7 +177,7 @@ Written without an alif before the lam, and read in Hafs as *al-aykah*.
 The small waw is pronounced and lengthened by two counts.
 
 ### The two prostrations
-The first at Al-Furqan 60, at ﴿وَزَادَهُمۡ نُفُورٗا﴾; the second at An-Naml 26, at ﴿رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ﴾. See [Sujud al-Tilawah in English](/blog/ghunnah-english/#Sujud-al-Tilawa-The-15-Places-of-Prostration-in-the-Quran).
+The first at Al-Furqan 60, at ﴿وَزَادَهُمۡ نُفُورٗا﴾; the second at An-Naml 26, at ﴿رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ﴾. See [The 15 Verses of Prostration in the Quran](/blog/sajdah-verses-quran-list-english/).
 
 ## Similar verses to watch
 
@@ -217,8 +222,20 @@ For technique see [How to Memorize the Quran Step by Step](/blog/how-to-memorize
 
 ## Frequently asked questions
 
-### Why is Juz 19 called "Wa Qala Alladhina"?
-Because it begins with ﴿۞وَقَالَ ٱلَّذِينَ لَا يَرۡجُونَ لِقَآءَنَا﴾.
+### Where does Juz 19 start and end?
+Juz 19 starts at Surah Al-Furqan, verse 21 (25:21), and ends at Surah An-Naml, verse 55 (27:55). In the Madinah Mushaf that is from page 362 to page 381. You can read the whole juz verse by verse on the [Juz 19 reading page](/en/quran/juz/19/).
+
+### What is Para 19 called?
+In South Asia the juz is usually called a *para* (or *sipara*), and each one is named after its opening words. Para 19 is called **Wa Qalallazina** (also written *Wa Qala Alladhina* or *Wa Qalal Lazina*), after its first words ﴿۞وَقَالَ ٱلَّذِينَ لَا يَرۡجُونَ لِقَآءَنَا﴾.
+
+### How many verses and pages are in Juz 19?
+339 verses on 20 pages: 57 verses of Al-Furqan (21 to 77), all 227 verses of Ash-Shu'ara' and 55 verses of An-Naml.
+
+### Which surahs are in Juz 19?
+Three surahs, all revealed in Makkah: the end of Al-Furqan (25), the whole of Ash-Shu'ara' (26) and the beginning of An-Naml (27).
+
+### What are the key themes of Juz 19?
+The Quran as the criterion and the warning against abandoning it, the eight traits of the servants of the Most Merciful, the unity of the prophets' message in the seven stories of Ash-Shu'ara' ("So fear Allah and obey me"), the sound heart, and gratitude for blessings in the story of Sulayman, the ant, the hoopoe and the Queen of Sheba.
 
 ### How many times does "And your Lord is the Almighty, the Most Merciful" occur in Ash-Shu'ara'?
 Eight times.
@@ -234,6 +251,8 @@ A heart free of shirk, doubt and spiritual disease, the one that benefits its ow
 
 ## Conclusion
 
-Juz 19 warns you against abandoning the Quran, paints the portrait of the servants of the Most Merciful, then presents seven prophets with one call, "So fear Allah and obey me", reminding you eight times that your Lord is Almighty and Merciful. It then shows you Sulayman, the grateful king, smiling at an ant's words and saying: "My Lord, enable me to be grateful for Your favour." Go back to [Juz 18 of the Quran: Summary and Themes](/blog/juz-18-of-the-quran-summary-english/), or continue to [Juz 20 of the Quran: Summary and Themes](/blog/juz-20-of-the-quran-summary-english/).
+Juz 19 warns you against abandoning the Quran, paints the portrait of the servants of the Most Merciful, then presents seven prophets with one call, "So fear Allah and obey me", reminding you eight times that your Lord is Almighty and Merciful. It then shows you Sulayman, the grateful king, smiling at an ant's words and saying: "My Lord, enable me to be grateful for Your favour." If you would like to read and memorise this juz with correct tajweed and a teacher who follows your progress, [book a free trial class](/en/contact/) with Al-Agmi Academy at a time that suits your time zone.
+
+Go back to [Juz 18 of the Quran: Summary and Themes](/blog/juz-18-of-the-quran-summary-english/), or continue to [Juz 20 of the Quran: Summary and Themes](/blog/juz-20-of-the-quran-summary-english/).
 
 For a map of all thirty parts with their starts and themes, see [The 30 Juz of the Quran: A Complete Guide to Every Juz, Its Start and Themes](/blog/30-juz-of-the-quran-guide-english/).
