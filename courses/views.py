@@ -194,9 +194,11 @@ def c_lesson(request, slug, n, lang='ar'):
     if lang == 'ar':
         for sn in (les.get('surahs') or [])[:3]:
             surah_links += _links_mod().surah_links(sn, exclude=('hifz',))
+    from . import hifz_plan
     return render(request, _ctpl('lesson', lang), {
         'c': c, 'm': c.meta, 'les': les, 'total': c.total, 'quiz': quiz, 'final_count': len(c.final_questions()),
         'surah_links': surah_links,
+        'hifz_h1': hifz_plan.h1(les, slug), 'hifz_plan': hifz_plan.plan(les, slug),
         'prev': c.lesson(n - 1) if n > 1 else None, 'next': c.lesson(n + 1)})
 
 
