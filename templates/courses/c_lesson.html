@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static content_tags %}
-{% block title %}{% if les.seo %}{{ les.seo.title }}{% else %}اليوم {{ les.n }}: {{ les.title }} | {{ m.title }}{% endif %}{% endblock %}
+{% block title %}{% if les.seo %}{{ les.seo.title }}{% else %}{% if les.title|slice:':5' != 'اليوم' %}اليوم {{ les.n }}: {% endif %}{{ les.title }} | {{ m.title }}{% endif %}{% endblock %}
 {% block meta_description %}{% if les.seo %}{{ les.seo.description|truncatechars:160 }}{% else %}{{ les.goal }}{% endif %}{% endblock %}
 {% block robots %}{% if les.seo %}index, follow, max-image-preview:large, max-snippet:-1{% else %}noindex, follow{% endif %}{% endblock %}
 {% block canonical_url %}{{ SITE_URL }}{{ les.url }}{% endblock %}
@@ -14,12 +14,13 @@
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% url 'home' %}">الرئيسية</a></li><li><a href="{% url 'courses_index' %}">الكورسات</a></li><li><a href="{{ c.prefix }}">{{ m.short }}</a></li><li aria-current="page">اليوم {{ les.n }}</li></ol>
   <p class="crs-day">اليوم {{ les.n }} من {{ total }}{% if les.kind == 'review' %} · مراجعة{% endif %}</p>
-  <h1>{{ les.title }}</h1>
+  <h1>{% if hifz_h1 %}{{ hifz_h1 }}{% else %}{{ les.title }}{% endif %}</h1>
   <p>🎯 {{ les.goal }}</p>
   <div class="crs-track crs-track-head" aria-hidden="true"><span style="width:{% widthratio les.n total 100 %}%"></span></div>
 </div></header>
 
 <section class="section"><div class="container crs-wrap" id="crs-lesson" data-day="{{ les.n }}" data-total="{{ total }}" data-course-key="course-{{ c.slug }}-v1" data-course-base="{{ c.prefix }}">
+  {% if hifz_plan %}{% include 'courses/_hifz_plan.html' with plan=hifz_plan %}{% endif %}
   <article class="article crs-body">{{ les.body|rich|ayah_audio|surah_links }}</article>
 
   {% if les.examples %}

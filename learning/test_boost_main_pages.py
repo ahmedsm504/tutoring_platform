@@ -211,3 +211,62 @@ class JuzTafsirPagesBoostTests(TestCase):
             if n in kids:
                 self.assertIn(f'href="{kids[n][0]}"', html)
                 self.assertIn(f'تفسير سورة {quran.surah_name(n)} للأطفال', html)
+
+
+class CoursesHifzDaysBoostTests(TestCase):
+    """الجمعة: أيام كورسات حفظ الأجزاء (H1 بصيغة «حفظ سورة X بسهولة»، خطة السورة بالأيام، تربيط المقطع بما قبله
+    من نص المصحف)، وعنوان الأيام غير المفهرسة من غير «اليوم N» مكرر، وأسئلة نور البيان (مكتوب؟ للمعلمات؟)"""
+
+    def get(self, path):
+        r = self.client.get(path, HTTP_HOST='alagme.com', secure=True)
+        self.assertEqual(r.status_code, 200, path)
+        return r.content.decode()
+
+    def h1(self, html):
+        self.assertEqual(html.count('<h1'), 1)
+        return re.search(r'<h1>(.*?)</h1>', html, re.S).group(1)
+
+    def test_h1_matches_hifz_queries(self):
+        for path, h1 in [('/courses/juz-tabarak/day-13/', 'حفظ سورة الجن بسهولة: الآيات 1–15'),
+                         ('/courses/juz-tabarak/day-12/', 'حفظ سورة المزمل بسهولة: الآية 20'),
+                         ('/courses/juz-amma/day-16/', 'حفظ سورة الشمس بسهولة بالصوت'),
+                         ('/courses/juz-amma/day-1/', 'حفظ سورة الناس وسورة الفلق بسهولة'),
+                         ('/courses/juz-qad-sami/day-3/', 'حفظ سورة الطلاق بسهولة: الآيات 1–3')]:
+            self.assertEqual(self.h1(self.get(path)), h1, path)
+        # أيام المراجعة وباقي الكورسات زي ما هي
+        self.assertIn('مراجعة', self.h1(self.get('/courses/juz-tabarak/day-15/')))
+        self.assertNotIn('حفظ سورة', self.h1(self.get('/courses/makharij/day-3/')))
+
+    def test_plan_lists_days_and_links_segments_from_mushaf(self):
+        from learning import quran
+        html = self.get('/courses/juz-tabarak/day-14/')
+        plan = re.search(r'<aside class="crs-plan".*?</aside>', html, re.S).group(0)
+        self.assertIn('مقسومة في الكورس على يومين', plan)
+        self.assertIn('href="/courses/juz-tabarak/day-13/"', plan)
+        self.assertIn('(درس النهارده)', plan)
+        self.assertIn(dict(quran.verses(72, 15, 15))[15], plan)
+        self.assertIn(dict(quran.verses(72, 16, 16))[16], plan)
+        self.assertIn('href="/quran/72/"', plan)
+        self.assertIn('href="/quran/review/"', plan)
+        # سورة المجادلة على 4 أيام، والسورة الكاملة في يوم واحد من غير تربيط
+        self.assertIn('على 4 أيام', self.get('/courses/juz-qad-sami/day-24/'))
+        shams = re.search(r'<aside class="crs-plan".*?</aside>', self.get('/courses/juz-amma/day-16/'), re.S).group(0)
+        self.assertIn('بتحفظها كاملة في درس النهارده', shams)
+        self.assertIn('15 آية', shams)
+        self.assertNotIn('تربيط المقطع', shams)
+        self.assertNotIn('crs-plan', self.get('/courses/juz-tabarak/day-15/'))
+
+    def test_noindex_day_title_not_doubled_and_kept_titles(self):
+        html = self.get('/courses/juz-tabarak/day-14/')
+        title = re.search(r'<title>(.*?)</title>', html, re.S).group(1)
+        self.assertEqual(title.count('اليوم 14'), 1)
+        # عنوان الأيام المفهرسة (تجربة عنوان شغالة) متغيرش
+        self.assertIn('طريقة حفظ سورة الجن', self.get('/courses/juz-tabarak/day-13/'))
+
+    def test_noor_al_bayan_faq(self):
+        html = self.get('/courses/noor-al-bayan/')
+        faq = _ld(html, 'FAQPage')
+        names = [q['name'] for q in faq['mainEntity']]
+        self.assertIn('ينفع كورس نور البيان للمعلمات؟', names)
+        self.assertIn('هل الدروس مكتوبة ولا فيديو؟', names)
+        self.assertIn('مش إجازة ولا ترخيص تدريس', html)

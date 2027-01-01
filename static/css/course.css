@@ -106,3 +106,8 @@
 .crs-card strong { font-size: 1.1rem; color: var(--green-deep, #12306b); }
 .crs-card small { color: #4b5565; line-height: 1.7; font-size: .93rem; }
 .crs-card em { margin-top: auto; font-style: normal; font-weight: 700; color: var(--gold, #c9952b); font-size: .88rem; }
+.crs-plan{background:var(--green-tint);border-radius:var(--radius);padding:14px 18px;margin:0 0 20px}
+.crs-plan h2{font-size:1.1rem;margin:0 0 6px}
+.crs-plan p{margin:6px 0}
+.crs-plan-days{margin:4px 0 8px;padding-inline-start:22px}
+.crs-plan-link .qv{font-family:'Amiri Quran',serif;font-size:1.1em;line-height:2}

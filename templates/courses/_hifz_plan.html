@@ -1,0 +1,11 @@
+{% load content_tags %}{# خطة حفظ السورة في الكورس (courses/hifz_plan.py): plan = [{s, name, count, type, days, split, link, whole_today}] #}
+<aside class="crs-plan" aria-labelledby="crs-plan-title">
+  <h2 id="crs-plan-title">خطة حفظ {% for p in plan %}سورة {{ p.name }}{% if not forloop.last %} و{% endif %}{% endfor %} في الكورس</h2>
+  {% for p in plan %}
+  <p>سورة {{ p.name }} {{ p.type }}، وعدد آياتها {{ p.count|ayat_n }}.
+  {% if p.split %}مقسومة في الكورس على {% if p.days|length == 2 %}يومين{% else %}{{ p.days|length }} أيام{% endif %} عشان تحفظها بسهولة من غير ضغط:{% elif p.whole_today %}بتحفظها كاملة في درس النهارده.{% endif %}</p>
+  {% if p.split %}<ol class="crs-plan-days">{% for d in p.days %}<li>{% if d.current %}<strong>اليوم {{ d.n }}: {% if d.a1 == d.a2 %}الآية {{ d.a1 }}{% else %}الآيات {{ d.a1 }}–{{ d.a2 }}{% endif %}</strong> (درس النهارده){% else %}<a href="{{ d.url }}">اليوم {{ d.n }}: {% if d.a1 == d.a2 %}الآية {{ d.a1 }}{% else %}الآيات {{ d.a1 }}–{{ d.a2 }}{% endif %}</a>{% endif %}</li>{% endfor %}</ol>{% endif %}
+  {% if p.link %}<p class="crs-plan-link"><strong>🔗 تربيط المقطع بما قبله:</strong> قبل ما تبدأ، اقرأ آخر آية حفظتها <span class="qv">﴿{{ p.link.prev }}﴾</span> ({{ p.link.prev_a }}) وكمّل بعدها على طول بأول آية النهارده <span class="qv">﴿{{ p.link.first }}﴾</span> ({{ p.link.first_a }}) من غير ما تقف، وكرر الوصلة دي لحد ما تطلع متصلة. وبعد ما تخلص مقطع النهارده سمّع السورة من أولها لحد آخر آية حفظتها.</p>{% endif %}
+  {% endfor %}
+  <p class="crs-plan-more">عشان متنساش: اسمع {% for p in plan %}<a href="/quran/{{ p.s }}/">سورة {{ p.name }} آية آية مع التكرار</a>{% if not forloop.last %} و{% endif %}{% endfor %}، وبعد ما تحفظ حطها في <a href="/quran/review/">جدول المراجعة</a> يفكّرك بيها قبل ما تضيع.</p>
+</aside>
