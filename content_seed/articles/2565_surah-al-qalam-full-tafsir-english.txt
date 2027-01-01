@@ -1,7 +1,7 @@
 title: Surah Al-Qalam Full Tafsir in English: You Are of a Great Character
 category: english
 excerpt: A complete English tafsir of Surah Al-Qalam: the oath by the pen, Allah's testimony "Indeed, you are of a great moral character", the nine qualities of the habitual liar and slanderer, the story of the owners of the garden who tried to deny the poor their share, the Day when the Shin is uncovered, the companion of the fish, and the evil eye.
-meta: Surah Al-Qalam in English: by the pen, you are of a great character, the owners of the garden, the Day the Shin is uncovered, and the companion of the fish.
+meta: Yes: Surah Al-Qalam 68:10-11 warns against the hammaz, the fault-finder who slanders people and spreads gossip. Full English tafsir of Surah 68.
 keywords: surah al qalam tafsir english, surah qalam meaning, nun wal qalam, wa innaka la'ala khuluqin azim, people of the garden story, yawma yukshafu an saq, surah 68 explanation
 reading: 18
 translation_of: tafsir-surat-al-qalam-kamila
@@ -10,12 +10,19 @@ Surah Al-Qalam is among the earliest surahs revealed. It came when the Prophet �
 
 This guide explains Surah Al-Qalam section by section in English, with authentic hadith and practical lessons.
 
+> **Quick answer:** Yes. Surah Al-Qalam talks about the fault-finder in verses 10-11, where Allah tells the Prophet ﷺ not to obey "every habitual swearer, worthless, a **fault-finder** (*hammaz*), going about with malicious gossip (*mashsha' bi-namim*)". The *hammaz* is the person who keeps attacking and belittling others and hunting for their faults, and the verse lists him among the worst traits of the deniers of Makkah. The same warning comes in Surah Al-Humazah ("Woe to every slanderer and fault-finder") and Surah Al-Hujurat, which forbids spying on people's faults.
+
 ## Quick Facts About Surah Al-Qalam
-- **Number of verses**: 52.
-- **Type**: Meccan.
-- **Position**: Surah 68, in the twenty-ninth juz.
-- **Name**: Al-Qalam means "the pen", from the oath in the first verse. It is also called *Nun*.
-- **Main themes**: defending the Prophet ﷺ and his character, the ugly traits of the deniers, the punishment of stinginess and arrogance, and patience.
+| Question | Answer |
+|---|---|
+| Surah number | 68, in the twenty-ninth juz (Juz Tabarak) |
+| Number of verses | 52 |
+| Type | Meccan, among the earliest revelations |
+| Name | Al-Qalam ("the pen"), from the oath in verse 1; also called *Nun* |
+| Key verse | "And indeed, you are of a great moral character" (68:4) |
+| The fault-finder | Verses 10-11: *hallaf, mahin, hammaz, mashsha' bi-namim* |
+| Main story | The owners of the garden who tried to deny the poor their share (68:17-33) |
+| Ending | Patience, the companion of the fish (Yunus), and the evil eye (68:48-52) |
 
 ## Verses 1–7: You Are Not Mad
 ﴿نٓۚ وَٱلۡقَلَمِ وَمَا يَسۡطُرُونَ﴾ ﴿مَآ أَنتَ بِنِعۡمَةِ رَبِّكَ بِمَجۡنُونٖ﴾ ﴿وَإِنَّ لَكَ لَأَجۡرًا غَيۡرَ مَمۡنُونٖ﴾ ﴿وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٖ﴾ ﴿فَسَتُبۡصِرُ وَيُبۡصِرُونَ﴾ ﴿بِأَييِّكُمُ ٱلۡمَفۡتُونُ﴾ ﴿إِنَّ رَبَّكَ هُوَ أَعۡلَمُ بِمَن ضَلَّ عَن سَبِيلِهِۦ وَهُوَ أَعۡلَمُ بِٱلۡمُهۡتَدِينَ﴾ (Quran 68:1-7)
@@ -35,11 +42,32 @@ This guide explains Surah Al-Qalam section by section in English, with authentic
 
 **"They wish that you would compromise, so they would compromise"**: they wanted the Prophet ﷺ to soften on his religion so they could soften in return, a trade of concessions in belief. Compromise in matters of faith is rejected.
 
-**Nine ugly qualities**:
+## Does Surah Al-Qalam Talk About a Fault-Finder Looking for Sin in Others?
+Yes. Verses 10 and 11 describe him directly:
+
+﴿وَلَا تُطِعۡ كُلَّ حَلَّافٖ مَّهِينٍ﴾ ﴿هَمَّازٖ مَّشَّآءِۭ بِنَمِيمٖ﴾ (Quran 68:10-11)
+
+**What *hammaz* means**: the word comes from *hamz*, to poke, jab and push. The form *hammaz* is intensive: not someone who slipped once, but a person whose habit is to keep attacking people, mocking them, and picking at their faults, in their presence or behind their backs. The next word, *mashsha' bi-namim*, describes the one who carries what he hears from person to person to stir up trouble. Together they paint a person who is always watching others for a slip, then broadcasting it.
+
+**Who it was revealed about**: commentators name leaders of Quraysh who opposed the Prophet ﷺ, most often al-Walid ibn al-Mughirah, and some say al-Akhnas ibn Shariq. But the lesson is general: anyone who takes on these traits is included in the warning.
+
+**Why it matters for us**: the verse comes right after "Indeed, you are of a great moral character" (68:4). The Quran places the Prophet's ﷺ character next to the character of the fault-finder so the reader can see both and choose. The Prophet ﷺ covered people's faults; the *hammaz* exposes them.
+
+**The same warning elsewhere in the Quran**:
+- Surah Al-Humazah opens: "Woe to every *humazah lumazah*", every slanderer and fault-finder, from the same root as *hammaz*. See [Surah Al-Humazah tafsir in English](/blog/surah-al-humazah-full-tafsir-english/).
+- Surah Al-Hujurat forbids the whole chain, from suspicion to spying to backbiting:
+
+﴿يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱجۡتَنِبُواْ كَثِيرٗا مِّنَ ٱلظَّنِّ إِنَّ بَعۡضَ ٱلظَّنِّ إِثۡمࣱۖ وَلَا تَجَسَّسُواْ وَلَا يَغۡتَب بَّعۡضُكُم بَعۡضًاۚ أَيُحِبُّ أَحَدُكُمۡ أَن يَأۡكُلَ لَحۡمَ أَخِيهِ مَيۡتٗا فَكَرِهۡتُمُوهُۚ وَٱتَّقُواْ ٱللَّهَۚ إِنَّ ٱللَّهَ تَوَّابࣱ رَّحِيمࣱ﴾ (Quran 49:12)
+
+**What the Sunnah adds**: in al-Bukhari and Muslim, Abu Hurayrah reported that the Prophet ﷺ said: "Beware of suspicion, for suspicion is the most false of speech. Do not look for others' faults, do not spy, do not envy one another..." And Abu Barzah al-Aslami reported that he ﷺ said: "O you who have believed with your tongues while faith has not entered your hearts: do not backbite the Muslims and do not hunt for their faults, for whoever hunts for their faults, Allah will hunt for his fault, and whoever Allah hunts for his fault, He will expose him even in his own house." (Abu Dawud; graded hasan sahih by al-Albani.)
+
+**A practical test**: before you talk about someone's mistake, ask three questions. Is it true? Do I need to say it (for advice, a warning, or a legitimate complaint)? Would I be happy if someone said this about me? If the answer to any of them is no, stay silent and make du'a for the person instead. Our short class clip on [manners of speech, avoiding backbiting and gossip](/videos/adab-al-hiwar-quran-class/) shows how we teach this to children (in Arabic).
+
+### The Nine Ugly Qualities in Verses 10-13
 1. **Hallaf**: one who swears oaths constantly; excessive swearing is a sign of lying.
 2. **Mahin**: contemptible in opinion and mind.
 3. **Hammaz**: a fault-finder who attacks people.
-4. **Mashsha' bi-namim**: one who walks around spreading gossip to cause division. In al-Bukhari and Muslim, Hudhayfah reported that the Prophet ﷺ said: "The talebearer will not enter Paradise."
+4. **Mashsha' bi-namim**: one who walks around spreading gossip to cause division. In al-Bukhari and Muslim, Hudhayfah reported that the Prophet ﷺ said: "The talebearer (*qattat*) will not enter Paradise."
 5. **Manna' lil-khayr**: one who prevents good, for himself and others.
 6. **Mu'tad**: a transgressor who goes beyond limits.
 7. **Athim**: sinful.
@@ -120,6 +148,7 @@ In al-Bukhari and Muslim, Ibn 'Abbas reported that the Prophet ﷺ said: "It is 
 5. **"We are lost... rather, we are deprived"**: a psychological journey from denial to admission.
 
 ## Tajweed Notes
+For a verse-by-verse tajweed breakdown, see [Surah Al-Qalam tajweed rules](/quran/68/tajweed/). A few key points:
 - **Izhar in "Nun wal-qalam"**: in the narration of Hafs, the noon of *Nun* is pronounced clearly before the waw.
 - **Madd lazim harfi**: in the letter *Nun*, stretched six counts.
 - **Ikhfa'**: in *anta* (verse 2), the noon sakinah is hidden before the ta'.
@@ -140,7 +169,7 @@ Surah Al-Mulk before it ended with "If your water were to sink away, who could b
 1. **Honour the pen and knowledge.**
 2. **Make the Prophet's ﷺ character your model.**
 3. **Do not compromise your religion.**
-4. **Avoid excessive oaths, gossip and fault-finding.**
+4. **Avoid excessive oaths, gossip and fault-finding**: cover others' faults as you would want yours covered.
 5. **Give the poor their right**: do not be like the owners of the garden.
 6. **Say "in sha' Allah"** when you plan.
 7. **Prostrate while you are able**, before the Day you are unable.
@@ -157,6 +186,15 @@ Surah Al-Mulk before it ended with "If your water were to sink away, who could b
 - **Tell them how the Prophet ﷺ treated his young servant Anas.**
 
 ## Frequently Asked Questions
+### Does Surah Al-Qalam talk about a fault-finder?
+Yes. Verse 11 calls him *hammaz*, the one who habitually attacks people and picks at their faults, and pairs him with the one who spreads gossip (*mashsha' bi-namim*). Both are among the traits the Prophet ﷺ was told not to obey.
+
+### What is the difference between *hammaz* in Al-Qalam and *humazah* in Al-Humazah?
+They come from the same root and share the meaning of attacking and belittling people. Scholars differ on the fine distinction: some said *hamz* is with the hand and the eyes and *lamz* with the tongue, others said *hamz* is behind a person's back and *lamz* to his face. In both surahs the person is condemned for making other people's faults his business.
+
+### What is Surat Al-Qalam about in short?
+It defends the Prophet ﷺ against the charge of madness, praises his great character, exposes the traits of his opponents, tells the story of the garden owners who denied the poor, and ends with patience and the story of Yunus.
+
 ### What does "Nun, by the pen and what they inscribe" mean?
 Nun is one of the separated letters, and Allah swears by the pen and what writers write, honouring knowledge.
 
@@ -179,4 +217,4 @@ Many commentators explained verse 51 as referring to the evil eye, and the Proph
 52 verses, and it is a Meccan surah.
 
 ## Conclusion
-Surah Al-Qalam paints two portraits: the Prophet ﷺ with his great character, and the denier with his nine ugly traits. It warns through the burnt garden that stinginess wipes out blessings, and it closes with Yunus to teach patience. Follow the one of great character, give the poor their right, and be patient for the decision of your Lord.
+Surah Al-Qalam paints two portraits: the Prophet ﷺ with his great character, and the denier with his nine ugly traits. It warns through the burnt garden that stinginess wipes out blessings, and it closes with Yunus to teach patience. Follow the one of great character, give the poor their right, and be patient for the decision of your Lord. For the Arabic commentary, read [تفسير سورة القلم كاملة](/blog/tafsir-surat-al-qalam-kamila/).
