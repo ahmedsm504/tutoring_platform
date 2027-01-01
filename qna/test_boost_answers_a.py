@@ -19,3 +19,19 @@ class BoostAnswersADec29Tests(TestCase):
             self.assertIn(heading, q.official_answer.answer_text, slug)
             self.assertTrue(q.is_indexable, slug)
             self.assertNotIn('{{a:', q.official_answer.answer_text, slug)
+
+
+class BoostAnswersAJan1Tests(TestCase):
+    """إجابات اتحسنت لكلمات البحث (boost A، 1 يناير): كل واحدة فيها عنوانها الجديد"""
+
+    def test_upgraded_answers_have_new_headings(self):
+        cases = {
+            'هل-يجوز-قراءة-القرآن-من-الجوال-بدون-وضوء': '## هل يجوز للجنب والحائض القراءة من الجوال؟',
+            'كيف-أحفظ-الآيات-الطويلة-جدا-مثل-آية-الدين': '## تقسيم آية الدين للحفظ: 10 مقاطع بالمعنى',
+            'لماذا-سميت-سورة-البقرة-بهذا-الاسم': '## سبب تسمية سورة البقرة في سطور',
+        }
+        for slug, heading in cases.items():
+            q = PublicQuestion.objects.get(slug=slug)
+            self.assertIn(heading, q.official_answer.answer_text, slug)
+            self.assertTrue(q.is_indexable, slug)
+            self.assertNotIn('{{a:', q.official_answer.answer_text, slug)
