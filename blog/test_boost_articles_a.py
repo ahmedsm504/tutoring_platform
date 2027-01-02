@@ -239,3 +239,40 @@ class BoostArticlesA20270101NimatHabLanaTests(TestCase):
             r = self.client.get(f'/blog/{old}/')
             self.assertEqual(r.status_code, 301)
             self.assertTrue(r['Location'].endswith(f'/blog/{slug}/'), r['Location'])
+
+
+class BoostArticlesA20270102Dhikr159HasadTests(TestCase):
+    ARTICLES = {
+        'inna-nahnu-nazzalna-adh-dhikr-15-9-english': (
+            'english',
+            ('## Quick answer', '## Quick facts about Quran 15:9', '## Frequently asked questions',
+             '(Quran 15:9)', '(Quran 41:41-42)', '(Quran 75:16-19)', 'Muslim (2865)', 'al-Bukhari 4986',
+             '/quran/15/tajweed/', '/en/quran/15/9/', '/blog/surah-al-hijr-full-tafsir-english/', '/en/contact/'),
+            ('surah-al-hijr-full-tafsir-english', 'quran-verses-explained-english-index'),
+        ),
+        'am-yahsuduna-an-nas-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص: الآية في سطور', '## الفرق بين الحسد والغبطة', '## أسئلة شائعة',
+             '[النساء: 54]', '[النساء: 51-52]', '[الفلق: 5]', 'البخاري 6065', 'مسلم 2963', 'الترمذي 2510',
+             '/quran/4/tajweed/', '/quran/4/54/', '/blog/tafsir-surat-an-nisa-kamila/', '/contact/'),
+            ('tafsir-surat-an-nisa-kamila', 'tafsir-ayat-index-by-surah'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (cat, texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in texts:
+                self.assertIn(text, post.content, (slug, text))
+            self.assertNotIn('{{a:', post.content)
+            self.assertGreaterEqual(len(post.content.split()), 2000)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_english_slug_points_to_new_article(self):
+        r = self.client.get('/blog/inna-nahnu-nazzalna-adh-dhikr-meaning-english/')
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r['Location'].endswith('/blog/inna-nahnu-nazzalna-adh-dhikr-15-9-english/'), r['Location'])
