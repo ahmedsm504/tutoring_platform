@@ -276,3 +276,34 @@ class BoostArticlesA20270102Dhikr159HasadTests(TestCase):
         r = self.client.get('/blog/inna-nahnu-nazzalna-adh-dhikr-meaning-english/')
         self.assertEqual(r.status_code, 301)
         self.assertTrue(r['Location'].endswith('/blog/inna-nahnu-nazzalna-adh-dhikr-15-9-english/'), r['Location'])
+
+
+class BoostArticlesA20270103ShayatinItuniBihiTests(TestCase):
+    ARTICLES = {
+        'wattabau-ma-tatlu-ash-shayatin-tafsir': (
+            ('## الجواب المختصر', '## جدول ملخص: الآية في سطور', '## من هما هاروت وماروت؟ وما حقيقة قصتهما؟',
+             '## أسئلة شائعة', '[البقرة: 102]', '[البقرة: 101]', 'صحيح مسلم (2813)', 'البخاري 2766', 'مسلم 804',
+             '/quran/2/tajweed/', '/quran/2/102/', '/blog/ma-jitum-bihi-as-sihr-tafsir/', '/contact/'),
+            ('tafsir-surat-al-baqarah-kamila', 'tafsir-ayat-index-by-surah'),
+        ),
+        'wa-qala-al-malik-ituni-bihi-tafsir': (
+            ('## الجواب المختصر', '## جدول ملخص: الآيتان في سطور',
+             '## كيف طلب يوسف الولاية والنبي ﷺ نهى عن طلبها؟', '## أسئلة شائعة', '[يوسف: 54-55]',
+             '[القصص: 26]', 'البخاري 7146', 'مسلم 1825', 'البخاري 3382',
+             '/quran/12/tajweed/', '/quran/12/54/', '/blog/tafsir-surat-yusuf-kamila/', '/contact/'),
+            ('tafsir-surat-yusuf-kamila', 'tafsir-ayat-index-by-surah'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, 'quran-life')
+            for text in texts:
+                self.assertIn(text, post.content, (slug, text))
+            self.assertNotIn('{{a:', post.content)
+            self.assertGreaterEqual(len(post.content.split()), 2000)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
