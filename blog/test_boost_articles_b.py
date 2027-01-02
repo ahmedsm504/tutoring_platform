@@ -238,3 +238,44 @@ class BoostArticlesB20270101Tests(TestCase):
     def test_internal_links_resolve(self):
         for path in ('/quran/9/25/', '/quran/9/tajweed/', '/en/quran/27/18/', '/en/quran/27/19/', '/quran/27/tajweed/'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
+
+
+class BoostArticlesB20270102Tests(TestCase):
+    ARTICLES = {
+        'la-tahzan-inna-allaha-maana-tafsir': (
+            'quran-life',
+            ('## الجواب المختصر', '## جدول ملخص', '## أسئلة شائعة', '[التوبة: 40]', '[التوبة: 38-39]',
+             'البخاري (3653) ومسلم (2381)', '/quran/9/tajweed/', '/quran/9/40/', '/blog/tafsir-surat-at-tawbah-kamila/'),
+            ('tafsir-surat-at-tawbah-kamila', 'tafsir-surat-al-anfal', 'tafsir-ayat-index-by-surah'),
+        ),
+        'salamun-ala-nuhin-fil-alamin-quran-37-79': (
+            'english',
+            ('**The short answer:**', '## Quick summary', '## Frequently asked questions', '(Quran 37:79)',
+             '(Quran 37:75-82)', 'Muslim 2709', '/quran/37/tajweed/', '/en/quran/37/79/',
+             '/blog/surah-as-saffat-full-tafsir-english/'),
+            ('surah-as-saffat-full-tafsir-english', 'quran-verses-explained-english-index'),
+        ),
+    }
+
+    def test_articles_published_complete_and_linked(self):
+        from blog.models import Post
+        for slug, (cat, texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            self.assertEqual(post.category.slug, cat)
+            for text in ('/contact/',) + texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_old_merged_slug_points_to_new_article(self):
+        m = json.loads((Path(settings.BASE_DIR) / 'content_seed' / 'merged_redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(m['tafsir-ayah-la-tahzan-inna-allaha-maana'], 'la-tahzan-inna-allaha-maana-tafsir')
+        r = self.client.get('/blog/tafsir-ayah-la-tahzan-inna-allaha-maana/')
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r['Location'].endswith('/blog/la-tahzan-inna-allaha-maana-tafsir/'))
+
+    def test_internal_links_resolve(self):
+        for path in ('/quran/9/40/', '/quran/9/tajweed/', '/en/quran/37/79/', '/quran/37/tajweed/'):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
