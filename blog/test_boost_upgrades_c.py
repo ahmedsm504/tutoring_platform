@@ -243,3 +243,66 @@ class BoostUpgradesC20270101Tests(TestCase):
         self.assertIn('تُرك الحرف الذي بعدها **بلا شدة**', noon)
         haa = Post.objects.get(slug='haa-al-kinaya-in-qiraat').content
         self.assertNotIn('الهاء فيها بين متحركين في الأصل، لكن ما قبلها ساكن عارض', haa)
+
+
+class BoostUpgradesC20270102Tests(TestCase):
+    """تحسين النساء (وقفات) والرفيق وإهداء الثواب للميت وJuz 4 بالإنجليزي"""
+    ARTICLES = {
+        'tafsir-surat-an-nisa': (
+            ('## أسئلة شائعة عن تفسير سورة النساء', '## مقاصد سورة النساء', '**تفسير سورة النساء باختصار:**',
+             '/quran/4/tajweed/', '/videos/prayer-is-your-connection-with-allah/', '/blog/tafsir-surat-an-nisa-kamila/'),
+            ('surat-an-nisa-for-kids', 'saying-sadaqa-allahu-al-azim'),
+        ),
+        'allah-name-ar-rafiq-meaning': (
+            ('### ما معنى اسم رفقة في القرآن الكريم؟', '## مادة «رفق» في القرآن الكريم: خمس آيات',
+             '## أسماء الله في هذه الصفحة في جدول', '/videos/adab-al-hiwar-quran-class/', '/blog/allah-names-index/'),
+            ('kids-quran-reward-system', 'prisoners-in-the-quran'),
+        ),
+        'gifting-quran-reward-to-deceased': (
+            ('### ما صيغة إهداء ثواب قراءة القرآن للميت؟', '## صيغة إهداء ثواب قراءة القرآن للميت',
+             '## ثانيًا: أقوال أئمة المذاهب الأربعة في إهداء ثواب القراءة', '**الجواب المختصر:**',
+             '/blog/yasin-for-the-dying/', '/blog/surah-mulk-protection-grave/'),
+            ('taking-fee-for-teaching-quran', 'yasin-for-the-dying'),
+        ),
+        'juz-4-of-the-quran-summary-english': (
+            ('### Is Para 4 the same as Juz 4?', '### Where does Juz 4 start and end?',
+             '## Juz 4 (Para 4) at a glance: start, end and length', '**Quick answer:**',
+             '/quran/3/tajweed/', '/quran/4/tajweed/', '/videos/quran-tasmee-recite-from-memory/'),
+            ('surah-al-imran-full-tafsir-english', 'surah-an-nisa-full-tafsir-english'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+
+    def test_corrections_and_kept_anchors(self):
+        from blog.models import Post
+        nisa = Post.objects.get(slug='tafsir-surat-an-nisa').content
+        self.assertNotIn('محتويات الصفحة باختصار', nisa)
+        self.assertIn('### الآيات 44-70: أهل الكتاب والأمانة والطاعة', nisa)
+        for heading in ('## تفسير سورة النساء: العدل والرحمة في بناء الأسرة والمجتمع',
+                        '## تفسير «كونوا قوامين بالقسط شهداء لله ولو على أنفسكم»'):
+            self.assertIn(heading, nisa)
+        rafiq = Post.objects.get(slug='allah-name-ar-rafiq-meaning').content
+        self.assertNotIn('محتويات الصفحة باختصار', rafiq)
+        self.assertIn('## معنى اسم الله الرقيب في القرآن: المطّلع الذي لا يغيب', rafiq)
+        juz = Post.objects.get(slug='juz-4-of-the-quran-summary-english').content
+        self.assertIn('at Al Imran 3:92', juz)
+        self.assertEqual(Post.objects.get(slug='juz-4-of-the-quran-summary-english').title,
+                         'Juz 4 of the Quran: Summary, Themes and Key Verses')
+
+    def test_linked_pages_exist(self):
+        for url in ('/quran/3/tajweed/', '/quran/4/tajweed/', '/quran/4/tafsir/',
+                    '/videos/prayer-is-your-connection-with-allah/', '/videos/adab-al-hiwar-quran-class/',
+                    '/videos/quran-tasmee-recite-from-memory/', '/blog/tafsir-surat-an-nisa-kamila/',
+                    '/blog/allah-names-index/', '/blog/yasin-for-the-dying/', '/blog/surah-mulk-protection-grave/',
+                    '/blog/taking-fee-for-teaching-quran/'):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
