@@ -1,8 +1,8 @@
 title: Juz 4 of the Quran: Summary, Themes and Key Verses
 category: english
 excerpt: A complete English guide to Juz 4 of the Quran, Al Imran 3:93 to An-Nisa 4:23: the Sacred House and Hajj, holding to Allah's rope, the best nation, the Battle of Uhud and its lessons, people of understanding, orphans and inheritance, with tajweed notes and similar verses.
-meta: Juz 4 of the Quran summarized in English: Al Imran 93-200 and An-Nisa 1-23, unity, the best nation, lessons of Uhud, people of understanding, orphans, inheritance and family.
-keywords: juz 4 summary, juz 4 of the quran, lan tanalu juz, fourth juz of quran, battle of uhud in quran, surah an nisa summary, quran juz themes english
+meta: Para 4 (Juz 4) of the Quran runs from Al Imran 3:93 to An-Nisa 4:23, pages 62-81: summary of its themes, the Battle of Uhud, family rulings and key verses.
+keywords: para 4, juz 4 start and end, 4th juz of quran, 4th para of quran, juz 4 summary, juz 4 of the quran, lan tanalu juz, fourth juz of quran, battle of uhud in quran, surah an nisa summary, quran juz themes english
 reading: 12
 translation_of: juz-4-themes-and-summary
 ---
@@ -10,7 +10,9 @@ Juz 4 begins with ﴿۞كُلُّ ٱلطَّعَامِ كَانَ حِلّٗا �
 
 This juz holds the Quran's longest account of the **Battle of Uhud**, with its early victory, its reversal, and its lessons in obedience, leadership and patience. It closes Surah Al Imran with the verses on **people of understanding**, then opens **Surah An-Nisa** with rulings on family, orphans and inheritance.
 
-## Juz 4 at a glance
+**Quick answer:** Para 4 is another name for Juz 4, the fourth of the Quran's thirty parts. In the Madinah Mushaf it starts at Al Imran 3:93 and ends at An-Nisa 4:23, covering pages 62 to 81. Its main themes are unity around the Kaaba and Allah's rope, the lessons of the Battle of Uhud, and the first family and inheritance rulings of An-Nisa.
+
+## Juz 4 (Para 4) at a glance: start, end and length
 
 | Item | Detail |
 |---|---|
@@ -18,7 +20,8 @@ This juz holds the Quran's longest account of the **Battle of Uhud**, with its e
 | Ends | An-Nisa 4:23 |
 | Surahs | End of Al Imran (93-200), start of An-Nisa (1-23) |
 | Revelation | Both Madani |
-| Pages (Madinah Mushaf) | 62 to 81 |
+| Pages (Madinah Mushaf) | 62 to 81, 20 pages |
+| Other name | Para 4, "Lan Tanalu" in South Asia |
 | Hizbs | Hizb 7 starts at 3:93, Hizb 8 at 3:171 |
 | Highlights | The Sacred House, unity, the best nation, Uhud, people of understanding, inheritance |
 
@@ -155,6 +158,7 @@ The juz ends with those one may not marry: the father's wife, then ﴿حُرِّ
 | 10 | 4:15-23 | Repentance, kindness, prohibited marriages | Kindness |
 
 ## Tajweed points in Juz 4
+For rule-by-rule colour coding of every verse, open the tajweed pages of [Surah Al Imran](/quran/3/tajweed/) and [Surah An-Nisa](/quran/4/tajweed/).
 
 ### Ikhfa' in ﴿مِّنكُمۡ﴾, ﴿كُنتُمۡ﴾ and ﴿فَٱنكِحُواْ﴾
 Sakin noon before kaf and ta is hidden with a two-count ghunnah. It occurs constantly in this juz.
@@ -199,7 +203,7 @@ Endings such as "Allah knows what is in the breasts", "Allah sees what you do" a
 5. **Understand inheritance before memorizing it**: write a table of shares next to the verses.
 6. **Revise the opening of An-Nisa with Juz 5**, since the family theme continues there.
 
-For a fuller method see [How to Memorize the Quran Step by Step](/blog/how-to-memorize-quran-step-by-step/).
+For a fuller method see [How to Memorize the Quran Step by Step](/blog/how-to-memorize-quran-step-by-step/). Once a section is memorized, recite it to a listener: see how a tasmee' session works in [this short video on reciting from memory](/videos/quran-tasmee-recite-from-memory/).
 
 ## Practical lessons from Juz 4
 
@@ -215,14 +219,20 @@ For a fuller method see [How to Memorize the Quran Step by Step](/blog/how-to-me
 
 ## Frequently asked questions
 
+### Is Para 4 the same as Juz 4?
+Yes. "Para" (from Persian and Urdu) and "juz" (Arabic) both name one of the thirty equal parts of the Quran, so Para 4, the 4th para and the 4th juz are the same portion.
+
 ### Why is Juz 4 called "Lan Tanalu"?
-Many memorizers name it after the famous verse just before it, ﴿لَن تَنَالُواْ ٱلۡبِرَّ﴾, while others name it by its first words, ﴿كُلُّ ٱلطَّعَامِ﴾.
+Parts are often named after their opening words. Many South Asian (13-line) mushafs start Para 4 one verse earlier, at Al Imran 3:92, ﴿لَن تَنَالُواْ ٱلۡبِرَّ﴾, so it is known there as "Lan Tanalu". The Madinah Mushaf starts it at 3:93, ﴿كُلُّ ٱلطَّعَامِ﴾, so some call it by those words.
+
+### Where does Juz 4 start and end?
+It starts at Al Imran 3:93 and ends at An-Nisa 4:23 in the Madinah Mushaf, pages 62 to 81. It contains the last 108 verses of Al Imran and the first 23 verses of An-Nisa.
 
 ### How many verses discuss the Battle of Uhud?
 The Uhud passage in Al Imran runs from about verse 121 to verse 179, around sixty verses.
 
-### Where does Juz 4 end?
-At An-Nisa 4:23. Juz 5 begins with ﴿۞وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ﴾, "And forbidden are married women..."
+### What comes after Juz 4?
+Juz 5 begins with ﴿۞وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ﴾, "And forbidden are married women..."
 
 ### What is special about the end of Al Imran?
 In Al-Bukhari and Muslim, the Prophet ﷺ recited the last ten verses of Al Imran when he rose at night.
