@@ -270,3 +270,60 @@ class CoursesHifzDaysBoostTests(TestCase):
         self.assertIn('ينفع كورس نور البيان للمعلمات؟', names)
         self.assertIn('هل الدروس مكتوبة ولا فيديو؟', names)
         self.assertIn('مش إجازة ولا ترخيص تدريس', html)
+
+
+class EnglishSurahPagesBoostTests(TestCase):
+    """/en/quran/N/: H1 «Surah X in English»، أسئلة شائعة من بيانات المصحف + FAQPage، وروابط التفسير الإنجليزي."""
+
+    def _get(self, n):
+        from django.core.cache import cache
+        cache.clear()
+        r = self.client.get(f'/en/quran/{n}/', HTTP_HOST='alagme.com', secure=True)
+        self.assertEqual(r.status_code, 200)
+        return r.content.decode()
+
+    def test_h1_and_title_use_search_wording(self):
+        h = self._get(112)
+        self.assertIn('<h1>Surah Al-Ikhlas in English: Translation and Meaning</h1>', h)
+        self.assertIn('سورة الإخلاص', h)
+        self.assertIn('with 4 verses', h)
+        self.assertRegex(self._get(105), r'<title>Surah Al-Fil in English: Translation, Meaning')
+
+    def test_faq_from_mushaf_data_and_jsonld_matches(self):
+        h = self._get(22)
+        ld = _ld(h, 'FAQPage')
+        self.assertIsNotNone(ld)
+        answers = {q['name']: q['acceptedAnswer']['text'] for q in ld['mainEntity']}
+        self.assertEqual(answers['How many verses are in Surah Al-Hajj?'][:32], 'Surah Al-Hajj has 78 verses (aya')
+        self.assertIn('verses 18 and 77', answers['Is there a sajdah (prostration of recitation) in Surah Al-Hajj?'])
+        self.assertIn('Medinan', answers['Is Surah Al-Hajj Meccan or Medinan?'])
+        self.assertIn('after Surah Al-Anbiya', answers['Where does Surah Al-Hajj come in the Quran?'])
+        faq_html = re.search(r'<section class="eq-faq".*?</section>', h, re.S).group(0)
+        self.assertEqual(re.findall(r'<summary>(.*?)</summary>', faq_html), [q['name'] for q in ld['mainEntity']])
+        self.assertIn('is on page 604', _ld(self._get(112), 'FAQPage')['mainEntity'][4]['acceptedAnswer']['text'])
+        self.assertIn('No. There is no prostration', self._get(1))
+        self.assertIn('the last surah of the Quran', self._get(114))
+
+    def test_first_verse_answer_only_with_translation(self):
+        from unittest import mock
+        self.assertNotIn('first verse of Surah Al-Ikhlas in English', self._get(112))
+        with mock.patch('learning.ayah.has_translation', return_value=True), \
+                mock.patch('learning.ayah.translation', side_effect=lambda s, a: f'T{s}:{a}'):
+            h = self._get(112)
+        self.assertIn('What is the first verse of Surah Al-Ikhlas in English?', h)
+        self.assertIn('“T112:1”', h)
+        self.assertIn('Read the full English translation of every verse', h)
+
+    def test_links_to_published_english_articles_only(self):
+        from blog.models import Post
+        from django.contrib.auth import get_user_model
+        u = get_user_model().objects.create(username='boost-en-surah')
+        Post.objects.filter(slug__in=['surah-al-ikhlas-full-tafsir-english', 'surah-al-ikhlas-for-kids-english']).delete()
+        Post.objects.create(title='Ikhlas tafsir EN', slug='surah-al-ikhlas-full-tafsir-english', author=u,
+                            content='x', status='published')
+        Post.objects.create(title='Ikhlas kids draft', slug='surah-al-ikhlas-for-kids-english', author=u,
+                            content='x', status='draft')
+        h = self._get(112)
+        self.assertIn('href="/blog/surah-al-ikhlas-full-tafsir-english/"', h)
+        self.assertNotIn('surah-al-ikhlas-for-kids-english', h)
+        self.assertIn('href="/quran/112/tafsir/"', h)

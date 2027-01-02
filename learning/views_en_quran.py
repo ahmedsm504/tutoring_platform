@@ -34,6 +34,83 @@ def surah_en(n):
     return dict(m, en=tr, meaning=meaning)
 
 
+def _key(x):
+    """اسم السورة بأي كتابة إنجليزي («Al-Ikhlas»، «al-ikhlas»، «Aal-Imran») → مفتاح موحد للمقارنة"""
+    import re
+    x = re.sub(r'[^a-z]', '', (x or '').lower())
+    for p in ('ash', 'al', 'an', 'at', 'as', 'ar', 'ad', 'az', 'aal'):
+        if x.startswith(p) and len(x) > len(p) + 2:
+            x = x[len(p):]
+            break
+    return x.rstrip('h')
+
+
+def en_surah_articles(n):
+    """مقالات المدونة الإنجليزي الخاصة بالسورة: التفسير الكامل وشرح الأطفال (المنشورة بس) → [(رابط، عنوان)]"""
+    import re
+    from django.core.cache import cache
+    key = 'quran:en-articles:v1'
+    data = cache.get(key)
+    if data is None:
+        from django.urls import reverse
+        from blog.models import Post
+        by_key = {_key(e): i + 1 for i, (e, _) in enumerate(SURAH_EN)}
+        data = {}
+        posts = Post.objects.filter(status='published', slug__startswith='surah-', slug__endswith='-english')
+        for slug, title in posts.values_list('slug', 'title'):
+            m = re.fullmatch(r'surah-(.+?)-(full-tafsir|for-kids)-english', slug)
+            if m and _key(m.group(1)) in by_key:
+                data.setdefault(by_key[_key(m.group(1))], []).append(
+                    (0 if m.group(2) == 'full-tafsir' else 1, reverse('blog_detail', args=[slug]), title))
+        data = {k: [(u, t) for _, u, t in sorted(v)] for k, v in data.items()}
+        cache.set(key, data, 6 * 3600)
+    return data.get(n, [])
+
+
+def en_surah_faq(s, ok):
+    """أسئلة شائعة بالإنجليزي من بيانات المصحف نفسها (عدد الآيات، مكية/مدنية، الجزء، الصفحة، الترتيب، السجدة)
+    وأول آية بترجمة صحيح إنترناشونال لو متحمّلة. نفس النص في الصفحة وفي FAQPage."""
+    n, name, count = s['id'], f'Surah {s["en"]}', s['count']
+    idx = quran.index()
+    j1, j2 = ayah.juz_of(n, 1), ayah.juz_of(n, count)
+    p1, p2 = ayah.page_of(n, 1), ayah.page_of(n, count)
+    kind = 'Meccan' if s['type'] == 'meccan' else 'Medinan'
+    sajda = [a for a, t in quran.verses(n, 1, count) if '۩' in t]
+    order = f'{name} is surah number {n} of the 114 surahs in the order of the Mushaf'
+    if 1 < n < 114:
+        order += f', after Surah {SURAH_EN[n - 2][0]} and before Surah {SURAH_EN[n][0]}.'
+    elif n == 1:
+        order += f'. It is the first surah of the Quran, followed by Surah {SURAH_EN[1][0]}.'
+    else:
+        order += f'. It is the last surah of the Quran, after Surah {SURAH_EN[112][0]}.'
+    faq = [
+        (f'What does the name {s["en"]} mean?',
+         f'{name} ({idx[n - 1]["name"]} in Arabic) is usually translated as “{s["meaning"]}”.'),
+        (f'How many verses are in {name}?',
+         f'{name} has {count} verse{"s" if count > 1 else ""} (ayat), following the Kufan count used in the '
+         'Hafs Mushaf.'),
+        (f'Is {name} Meccan or Medinan?', f'{name} is a {kind} surah, according to the Madinah Mushaf.'),
+        (f'Which juz is {name} in?', f'{name} is in Juz {j1} of the Quran.' if j1 == j2
+         else f'{name} starts in Juz {j1} and ends in Juz {j2}.'),
+        (f'What page is {name} on in the Mushaf?', f'In the 604-page Madinah Mushaf, {name} is on page {p1}.'
+         if p1 == p2 else f'In the 604-page Madinah Mushaf, {name} runs from page {p1} to page {p2}.'),
+        (f'Where does {name} come in the Quran?', order),
+        (f'Is there a sajdah (prostration of recitation) in {name}?',
+         (f'Yes. {name} has a prostration of recitation at verse {sajda[0]}, marked ۩ in the Madinah Mushaf.'
+          if len(sajda) == 1 else f'Yes. {name} has prostrations of recitation at verses '
+          + ' and '.join(map(str, sajda)) + ', marked ۩ in the Madinah Mushaf.') if sajda
+         else f'No. There is no prostration of recitation in {name} in the Madinah Mushaf.'),
+    ]
+    first = ayah.translation(n, 1) if ok else ''
+    if first:
+        faq.append((f'What is the first verse of {name} in English?',
+                    f'Verse {n}:1 in the Saheeh International translation: “{first}”'))
+    import json
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
+    return faq, json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c')
+
+
 def _audio(s, a):
     return quran.audio_url(quran.DEFAULT_RECITER, s, a)
 
@@ -48,8 +125,9 @@ def en_surah(request, n):
     first = rows[0]['en'] if ok else ''
     desc = _clip(f'Surah {s["en"]} ({s["meaning"]}) in Arabic with English translation, verse by verse, '
                  f'with audio recitation. {s["count"]} verses.' + (f' “{first}”' if first else ''), 158)
-    idx = quran.index()
+    faq, faq_ld = en_surah_faq(s, ok)
     return render(request, 'en/quran_surah.html', {
+        'ar_name': quran.index()[n - 1]['name'], 'faq': faq, 'faq_ld': faq_ld, 'articles': en_surah_articles(n),
         's': s, 'rows': rows, 'ok': ok, 'desc': desc, 'src': ayah.translation_source(),
         'juz': ayah.juz_of(n, 1), 'page': ayah.page_of(n, 1),
         'prev': surah_en(n - 1) if n > 1 else None, 'next': surah_en(n + 1) if n < 114 else None,

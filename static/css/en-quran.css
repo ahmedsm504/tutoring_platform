@@ -27,4 +27,11 @@
 .eq-juz .n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--green);color:#fff;font-weight:800}
 .eq-juz strong{display:block}
 .eq-juz small{display:block;color:var(--muted);font-size:.84rem}
+.eq-more{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);line-height:1.8}
+.eq-faq{margin:24px 0 0}
+.eq-faq h2{font-size:1.25rem;margin:0 0 10px}
+.eq-faq details{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px;margin:0 0 8px}
+.eq-faq summary{font-weight:700;cursor:pointer}
+.eq-faq details p{margin:8px 0 0;line-height:1.8}
+.eq-faq-more{font-size:.92rem;margin:10px 0 0}
 @media (max-width:560px){.eq-ar{font-size:1.35rem}.eq-one .eq-ar{font-size:1.55rem}.eq{padding:12px}}
