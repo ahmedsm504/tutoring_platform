@@ -161,3 +161,46 @@ class BoostLinks20270101Tests(TestCase):
     def test_targets_are_live(self):
         for target in {t for _, t in self.LINKS}:
             self.assertEqual(self.client.get(target).status_code, 200, target)
+
+
+class BoostLinks20270102Tests(TestCase):
+    """روابط 2 يناير 2027: كورس التجويد بالإنجليزي، الجاثية والفتح للأطفال، أسئلة الصلاة، حفظ الجن، الأربعين النووية وحديث بني الإسلام، أسئلة الحج، Quran in a year، خطة حفظ الأنفال."""
+    LINKS = [
+        ('tajweed-checklist-before-ramadan-english', '/en/tajweed-course/'),
+        ('learn-tajweed-roadmap-english', '/en/tajweed-course/'),
+        ('tafsir-surat-al-jathiyah-kamila', '/blog/surat-al-jathiya-for-kids/'),
+        ('surat-ad-dukhan-for-kids', '/blog/surat-al-jathiya-for-kids/'),
+        ('surat-al-muminun-for-kids', '/kids/questions/worship/'),
+        ('surat-al-ankabut-for-kids', '/kids/questions/worship/'),
+        ('tafsir-surat-al-fath-kamila', '/blog/surat-al-fath-for-kids/'),
+        ('surat-muhammad-for-kids', '/blog/surat-al-fath-for-kids/'),
+        ('tafsir-surat-al-jinn-kamila', '/courses/juz-tabarak/day-13/'),
+        ('tajweed-applied-surat-al-jinn', '/courses/juz-tabarak/day-13/'),
+        ('kids-family-ties-from-quran', '/kids/nawawi/'),
+        ('friendship-lessons-for-kids', '/kids/nawawi/'),
+        ('surat-ash-sharh-for-kids', '/kids/nawawi/3/'),
+        ('tafsir-ayah-inna-ad-dina-indallah', '/kids/nawawi/3/'),
+        ('surat-al-hajj-for-kids', '/kids/questions/hajj-eid/'),
+        ('ismail-and-kaaba-story-for-kids', '/kids/questions/hajj-eid/'),
+        ('prepare-for-ramadan-shaban-english', '/en/quran/khatam-planner/1-year/'),
+        ('finish-quran-in-ramadan-english', '/en/quran/khatam-planner/1-year/'),
+        ('juz-9-memorization-plan', '/quran/8/hifz/'),
+        ('tafsir-surat-al-anfal-kamila', '/quran/8/hifz/'),
+    ]
+    # الصفحات المستهدفة لازم تفتح 200.
+    CODE_TARGETS = ['/en/tajweed-course/', '/blog/surat-al-jathiya-for-kids/', '/kids/questions/worship/',
+                    '/blog/surat-al-fath-for-kids/', '/courses/juz-tabarak/day-13/', '/kids/nawawi/', '/quran/8/hifz/',
+                    '/kids/nawawi/3/', '/kids/questions/hajj-eid/', '/en/quran/khatam-planner/1-year/']
+
+    def test_new_links_render_on_source_pages(self):
+        for src, target in self.LINKS:
+            r = self.client.get(f'/blog/{src}/')
+            self.assertEqual(r.status_code, 200, src)
+            self.assertContains(r, f'href="{target}"', msg_prefix=src)
+
+    def test_targets_are_live(self):
+        for target in self.CODE_TARGETS:
+            self.assertEqual(self.client.get(target).status_code, 200, target)
+
+    def test_jinn_day_is_about_surat_al_jinn(self):
+        self.assertContains(self.client.get('/courses/juz-tabarak/day-13/'), 'سورة الجن')
