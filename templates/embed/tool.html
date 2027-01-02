@@ -7,20 +7,41 @@
 <title>{{ t.title }}</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:14px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:{% if theme == 'dark' %}#14202e;color:#eaf1f8{% else %}#fff;color:#1d2733{% endif %}}
+body{margin:0;padding:14px;min-height:100vh;display:flex;flex-direction:column;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:{% if theme == 'dark' %}#14202e;color:#eaf1f8{% else %}#fff;color:#1d2733{% endif %}}
 h1{font-size:1.15rem;margin:0 0 4px;color:{% if theme == 'dark' %}#9cc4ff{% else %}#1d4fa3{% endif %}}
 p.d{margin:0 0 12px;font-size:.9rem;opacity:.8}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:600}
-input,select{padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:inherit;min-height:42px;background:#fff;color:#1d2733}
-.r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:.88rem;font-weight:600}
+input,select{width:100%;min-width:0;padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:inherit;min-height:42px;background:#fff;color:#1d2733}
+.r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .r div{background:{% if theme == 'dark' %}#1f3248{% else %}#eef4ff{% endif %};border-radius:12px;padding:10px;text-align:center}
 .r b{display:block;font-size:1.35rem;color:{% if theme == 'dark' %}#9cc4ff{% else %}#1d4fa3{% endif %}}
 .r span{font-size:.78rem;opacity:.85}
 .n{margin:10px 0 0;font-size:.82rem;opacity:.75}
-.c{margin-top:12px;font-size:.85rem}
+.c{font-size:.85rem;margin:auto 0 0;padding-top:10px}
 .c a{color:{% if theme == 'dark' %}#9cc4ff{% else %}#1d4fa3{% endif %};font-weight:700}
-@media(max-width:380px){.f,.r{grid-template-columns:1fr}}
+.f.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r[hidden]{display:none}
+.r div{overflow-wrap:anywhere}
+.r span{display:block;line-height:1.35}
+input:invalid{border-color:#b22d35}
+.r b{font-variant-numeric:tabular-nums}
+#summary{font-weight:600;font-size:.91rem;opacity:1}
+.f.three input{font-variant-numeric:tabular-nums}
+@media(max-width:440px){
+  body{padding:10px;line-height:1.35}
+  h1{font-size:1.03rem}
+  p.d{margin-bottom:8px;font-size:.85rem}
+  .r,.f{gap:6px}
+  .f{margin-bottom:8px}
+  .r div{padding:8px 3px}
+  .r b{font-size:1.1rem}
+  .r span,.n{font-size:.76rem}
+  label{font-size:.82rem}
+  input,select{padding:6px;font-size:16px}
+  .c{padding-top:8px}
+}
+@media(max-width:260px){.f.three,.f{grid-template-columns:1fr}.r{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -49,6 +70,29 @@ input,select{padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:i
   <div><b id="o3">40</b><span>{% if lang == 'en' %}minutes a day{% else %}دقيقة يوميًا{% endif %}</span></div>
 </div>
 <p class="n">{% if lang == 'en' %}Based on the 604-page Madinah Mushaf, about two minutes a page.{% else %}على مصحف المدينة (604 صفحة) وبمعدل دقيقتين تقريبًا للصفحة.{% endif %}</p>
+{% elif tool == 'review' %}
+<div class="f">
+  <label>{% if lang == 'en' %}Pages memorized{% else %}عدد الصفحات المحفوظة{% endif %}<input id="a" type="number" min="1" max="604" value="60" inputmode="numeric"></label>
+  <label>{% if lang == 'en' %}Review days{% else %}أيام المراجعة{% endif %}<input id="b" type="number" min="1" max="365" value="7" inputmode="numeric"></label>
+</div>
+<div class="r" aria-live="polite">
+  <div><b id="o1">8</b><span>{% if lang == 'en' %}base pages per day{% else %}الورد الأساسي بالصفحات{% endif %}</span></div>
+  <div><b id="o2">4</b><span>{% if lang == 'en' %}days with an extra page{% else %}أيام بصفحة إضافية{% endif %}</span></div>
+  <div><b id="o3">9</b><span>{% if lang == 'en' %}pages on day one{% else %}صفحات اليوم الأول{% endif %}</span></div>
+</div>
+<p class="n" id="summary"></p>
+{% elif tool == 'halaqa' %}
+<div class="f three">
+  <label>{% if lang == 'en' %}Class minutes{% else %}دقائق الحلقة{% endif %}<input id="a" type="number" min="1" max="360" value="60" inputmode="numeric"></label>
+  <label>{% if lang == 'en' %}Students{% else %}عدد الطلاب{% endif %}<input id="b" type="number" min="1" max="100" value="8" inputmode="numeric"></label>
+  <label>{% if lang == 'en' %}Teaching minutes{% else %}دقائق الشرح{% endif %}<input id="reserved" type="number" min="0" max="359" value="10" inputmode="numeric"></label>
+</div>
+<div class="r" aria-live="polite">
+  <div><b id="o1">6</b><span>{% if lang == 'en' %}minutes each{% else %}دقائق لكل طالب{% endif %}</span></div>
+  <div><b id="o2">15</b><span>{% if lang == 'en' %}seconds each{% else %}ثوانٍ لكل طالب{% endif %}</span></div>
+  <div><b id="o3">0</b><span>{% if lang == 'en' %}seconds left over{% else %}ثوانٍ متبقية للحلقة{% endif %}</span></div>
+</div>
+<p class="n" id="summary"></p>
 {% else %}
 <div class="f">
   <label>{% if lang == 'en' %}Years{% else %}المدة بالسنوات{% endif %}<select id="a">{% for y in "12345678" %}<option value="{{ y }}"{% if y == "3" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
@@ -61,11 +105,12 @@ input,select{padding:9px 10px;border:1px solid #b9c6d6;border-radius:10px;font:i
 </div>
 <p class="n">{% if lang == 'en' %}Madinah Mushaf: 604 pages, 15 lines a page. Keep daily revision too.{% else %}مصحف المدينة: 604 صفحة، 15 سطرًا في الصفحة. لا تهمل المراجعة اليومية.{% endif %}</p>
 {% endif %}
-<p class="c"><a href="{{ full_url }}" target="_blank" rel="noopener">{% if lang == 'en' %}Get the full day-by-day schedule →{% else %}احصل على الجدول الكامل يومًا بيوم ←{% endif %}</a><br>
-<span style="opacity:.7">{{ t.link_text }}</span></p>
+{% if tool != 'ramadan' %}<p class="n" id="error" role="status" hidden></p>{% endif %}
+<p class="c"><a href="{{ full_url }}" target="_blank" rel="noopener">{% if t.action %}{{ t.action }}{% elif lang == 'en' %}Get the full schedule →{% else %}احصل على الجدول الكامل ←{% endif %}</a><br>
+<span style="opacity:.8">{{ t.link_text }}</span></p>
 <script>
 (function(){
-var T="{{ tool }}",a=document.getElementById('a'),b=document.getElementById('b');
+const T = '{{ tool }}';
 if(T==='ramadan'){
  var end=new Date('{{ ramadan_start }}T00:00:00+02:00').getTime();
  var tick=function(){var ms=end-Date.now();
@@ -73,13 +118,63 @@ if(T==='ramadan'){
   d1.textContent=Math.floor(ms/864e5);d2.textContent=Math.floor(ms/36e5)%24;d3.textContent=Math.floor(ms/6e4)%60;};
  tick();setInterval(tick,30000);return;
 }
-function f(x){x=Math.round(x*10)/10;return String(x)}
-function calc(){
- var A=Math.max(1,parseFloat(a.value)||1),B=parseFloat(b.value)||1,p;
- if(T==='khatma'){p=604*B/A;o1.textContent=f(p);o2.textContent=f(30*B/A);o3.textContent=Math.round(p*2)}
- else{p=604/(A*52*B);o1.textContent=f(p);o2.textContent=Math.round(p*15);o3.textContent=f(p*B)}
+const a = document.getElementById('a'), b = document.getElementById('b');
+const reserve = document.getElementById('reserved');
+const result = document.querySelector('.r');
+const outputs = result.querySelectorAll('b');
+const summary = document.getElementById('summary');
+const error = document.getElementById('error');
+const fields = Array.from(document.querySelectorAll('input, select'));
+const en = document.documentElement.lang === 'en';
+function calc() {
+  const invalid = fields.find(field => field.value === '' || !field.validity.valid);
+  const A = Number(a.value), B = Number(b.value);
+  let warning = '';
+  if (invalid) {
+    warning = en ? `Enter a whole number from ${invalid.min} to ${invalid.max}.` :
+                   `أدخل عددًا صحيحًا من ${invalid.min} إلى ${invalid.max}.`;
+  } else if (reserve && Number(reserve.value) >= A) {
+    warning = en ? 'Teaching time must be shorter than the class.' : 'يجب أن يكون وقت الشرح أقل من مدة الحلقة.';
+  }
+  error.hidden = !warning;
+  error.textContent = warning;
+  result.hidden = Boolean(warning);
+  if (summary) summary.textContent = '';
+  if (warning) return;
+
+  let values;
+  const tenth = x => Math.round(x * 10) / 10;
+  if (T === 'review') {
+    const daily = Math.floor(A / B), extra = A % B;
+    values = [daily, extra, Math.ceil(A / B)];
+    if (!daily) {
+      summary.textContent = en ? `Review one page per day for ${A} days, then revisit difficult passages.` :
+        `راجع صفحة واحدة كل يوم، وبعد إتمام المحفوظ خصّص ما بقي من الأيام للمواضع الصعبة.`;
+    } else if (extra) {
+      summary.textContent = en ? `Read ${daily + 1} pages daily through day ${extra}, then ${daily} per day.` :
+        `عدد الصفحات يوميًا حتى نهاية اليوم رقم ${extra} هو ${daily + 1}، وبعده ${daily}.`;
+    } else {
+      summary.textContent = en ? 'The daily amount is the same throughout your plan.' :
+        'الورد متساوٍ في جميع أيام المراجعة.';
+    }
+  } else if (T === 'halaqa') {
+    const total = (A - Number(reserve.value)) * 60;
+    const perStudent = Math.floor(total / B);
+    values = [Math.floor(perStudent / 60), perStudent % 60, total % B];
+    const duration = values[0] + ':' + String(values[1]).padStart(2, '0');
+    summary.textContent = en ? `Set a timer for ${duration} (min/sec) per student.` :
+      `اضبط مؤقّت كل طالب على ${duration} (دقائق وثوانٍ).`;
+  } else if (T === 'khatma') {
+    const pages = 604 * B / A;
+    values = [tenth(pages), tenth(30 * B / A), Math.round(pages * 2)];
+  } else {
+    const pages = 604 / (A * 52 * B);
+    values = [tenth(pages), Math.round(pages * 15), tenth(pages * B)];
+  }
+  outputs.forEach((element, i) => { element.textContent = values[i]; });
 }
-a.addEventListener('input',calc);b.addEventListener('input',calc);calc();
+fields.forEach(field => field.addEventListener('input', calc));
+calc();
 })();
 </script>
 </body>

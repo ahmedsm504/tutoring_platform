@@ -3,9 +3,24 @@
 {% block meta_description %}{% if lang == 'en' %}Free embeddable Quran tools: a Ramadan countdown with a khatam plan, a khatam calculator and a memorization calculator, with ready-to-copy code.{% else %}أدوات قرآنية مجانية لموقعك: عدّاد رمضان مع جدول الختمة، وحاسبة ختم القرآن، وحاسبة الحفظ، بأكواد جاهزة للنسخ لموقعك أو مدونتك.{% endif %}{% endblock %}
 {% block extra_css %}
 <style>
-.lk-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 20px}
-.lk-code{display:block;width:100%;min-height:96px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f6f8fb;direction:ltr;text-align:left;resize:vertical}
-.lk-prev{border:1px dashed var(--line);border-radius:14px;padding:10px;margin:12px 0;background:#fff}
+.lk-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(10px,3vw,20px);margin:0 0 20px;scroll-margin-top:100px}
+.lk-code{display:block;box-sizing:border-box;color:#1d2733;width:100%;min-height:96px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f6f8fb;direction:ltr;text-align:left;resize:vertical}
+.lk-prev{border:1px solid var(--line);border-radius:14px;margin:14px 0;background:#fff;overflow:hidden}
+.lk-prev.dark{background:#14202e}
+.lk-card:target{outline:2px solid var(--green-deep)}
+.lk-card h3{margin:0}
+.lk-option{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+.lk-option input{margin:0;width:18px;height:18px;accent-color:var(--green-deep)}
+.lk-row[hidden]{display:none}
+@media(max-width:480px){
+  .lk-card .btn{width:100%}
+  .lk-option{font-size:.95rem}
+  .lk-row[data-options]{gap:0 12px}
+}
+.lk-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.lk-links a{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.lk-card .lk-row .btn{min-height:44px}
+.lk-card .lk-row .lk-ok{font-size:.92rem}
 .lk-prev iframe{display:block;width:100%;max-width:560px;border:0;margin:0 auto}
 .lk-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}
 .lk-ok{color:var(--green-deep);font-weight:700}
@@ -15,28 +30,37 @@
 <header class="page-head"><div class="container">
   <ol class="crumbs"><li><a href="{% if lang == 'en' %}/en/{% else %}/{% endif %}">{% if lang == 'en' %}Home{% else %}الرئيسية{% endif %}</a></li><li aria-current="page">{% if lang == 'en' %}Link to us{% else %}اربط بنا{% endif %}</li></ol>
   <h1>{% if lang == 'en' %}Link to us: free Quran tools for your website{% else %}اربط بنا: أدوات قرآنية مجانية لموقعك{% endif %}</h1>
-  <p>{% if lang == 'en' %}Running a mosque, school, Islamic centre, blog or family website? You are welcome to embed our free tools or link to our pages. Copy the code below and paste it into your page. No sign-up, no cost, no ads inside the tools.{% else %}عندك موقع لمسجد أو مدرسة أو مركز إسلامي أو مدونة؟ تقدر تضع أدواتنا المجانية في صفحتك أو تربط بصفحاتنا. انسخ الكود وألصقه في صفحتك. بدون تسجيل وبدون مقابل وبدون إعلانات داخل الأدوات.{% endif %}</p>
+  <p>{% if lang == 'en' %}Running a mosque, school, Islamic centre, blog or family website? You are welcome to embed our free tools or link to our pages. Choose a tool and paste its code into your page. The text link is optional. No sign-up, no cost, no ads inside the tools.{% else %}عندك موقع لمسجد أو مدرسة أو مركز إسلامي أو مدونة؟ تقدر تضع أدواتنا المجانية في صفحتك أو تربط بصفحاتنا. اختر الأداة وانسخ كودها إلى صفحتك. يمكنك أيضًا الاكتفاء برابط نصي. بدون تسجيل وبدون مقابل وبدون إعلانات داخل الأدوات.{% endif %}</p>
 </div></header>
 <section class="section"><div class="container article" style="max-width:860px">
   <h2>{% if lang == 'en' %}Embeddable tools{% else %}أدوات قابلة للتضمين{% endif %}</h2>
+  <nav class="lk-links" aria-label="{% if lang == 'en' %}Choose a tool{% else %}اختر الأداة{% endif %}">
+    {% for e in embeds %}<a href="#embed-{{ e.key }}">{{ e.title }}</a>{% endfor %}
+  </nav>
   {% for e in embeds %}
-  <div class="lk-card">
-    <h3 style="margin-top:0">{{ e.title }}</h3>
-    <p>{{ e.desc }}</p>
+  <section class="lk-card" id="embed-{{ e.key }}" aria-labelledby="title-{{ e.key }}">
+    <h3 id="title-{{ e.key }}">{{ e.title }}</h3>
+    <div class="lk-row" data-options hidden>
+      <label class="lk-option"><input type="checkbox" data-dark autocomplete="off">{% if lang == 'en' %}Dark theme{% else %}خلفية داكنة{% endif %}</label>
+      <label class="lk-option"><input type="checkbox" data-link autocomplete="off">{% if lang == 'en' %}Include a text link below the tool{% else %}أضف رابطًا نصيًا أسفل الأداة{% endif %}</label>
+    </div>
     <div class="lk-prev"><iframe src="{{ e.src }}" title="{{ e.title }}" height="{{ e.height }}" loading="lazy"></iframe></div>
-    <label for="code-{{ e.key }}"><strong>{% if lang == 'en' %}Copy this code{% else %}انسخ هذا الكود{% endif %}</strong></label>
-    <textarea class="lk-code" id="code-{{ e.key }}" readonly>{{ e.code }}</textarea>
-    <div class="lk-row"><button type="button" class="btn btn-primary" data-copy="code-{{ e.key }}">{% if lang == 'en' %}Copy code{% else %}انسخ الكود{% endif %}</button><span class="lk-ok" hidden>{% if lang == 'en' %}Copied{% else %}تم النسخ{% endif %}</span></div>
-  </div>
+    <label for="code-{{ e.key }}"><strong>{% if lang == 'en' %}HTML for your page{% else %}كود الأداة لموقعك{% endif %}</strong></label>
+    <textarea class="lk-code" dir="ltr" id="code-{{ e.key }}" readonly data-link-code="{{ e.link }}">{{ e.code }}</textarea>
+    <div class="lk-row">
+      <button type="button" class="btn btn-primary" data-copy="code-{{ e.key }}">{% if lang == 'en' %}Copy embed code{% else %}انسخ كود التضمين{% endif %}</button>
+      <button type="button" class="btn btn-ghost" data-copy="code-{{ e.key }}" data-link-only>{% if lang == 'en' %}Copy text link HTML only{% else %}انسخ كود الرابط فقط{% endif %}</button>
+      <span class="lk-ok" role="status"></span>
+    </div>
+  </section>
   {% endfor %}
-  <p>{% if lang == 'en' %}Add <code>&amp;theme=dark</code> to the address for a dark background. Please keep the text link under the tool: it lets your visitors reach the full schedule.{% else %}أضف <code>&amp;theme=dark</code> لعنوان الأداة للحصول على خلفية داكنة. يرجى إبقاء الرابط النصي أسفل الأداة ليصل زوارك إلى الجدول الكامل.{% endif %}</p>
 
   <h2>{% if lang == 'en' %}Text links{% else %}روابط نصية{% endif %}</h2>
   {% for s in snippets %}
   <div class="lk-card">
     <p style="margin-top:0"><a href="{{ s.url }}">{{ s.text }}</a></p>
-    <textarea class="lk-code" id="snip-{{ forloop.counter }}" readonly style="min-height:56px">{{ s.code }}</textarea>
-    <div class="lk-row"><button type="button" class="btn" data-copy="snip-{{ forloop.counter }}">{% if lang == 'en' %}Copy link code{% else %}انسخ الكود{% endif %}</button><span class="lk-ok" hidden>{% if lang == 'en' %}Copied{% else %}تم النسخ{% endif %}</span></div>
+    <textarea class="lk-code" aria-label="{{ s.text }}" id="snip-{{ forloop.counter }}" readonly style="min-height:56px">{{ s.code }}</textarea>
+    <div class="lk-row"><button type="button" class="btn btn-ghost" data-copy="snip-{{ forloop.counter }}">{% if lang == 'en' %}Copy link code{% else %}انسخ الكود{% endif %}</button><span class="lk-ok" role="status"></span></div>
   </div>
   {% endfor %}
 
@@ -55,9 +79,60 @@
   <p>{% if lang == 'en' %}{{ name }} offers one-to-one online Quran classes for children and adults. Our articles and tools are written and reviewed by our teaching team. See our <a href="/en/editorial-policy/">editorial policy</a>. Questions? <a href="/en/contact/">Contact us</a>.{% else %}{{ name }} تقدّم حصصًا فردية أونلاين لتحفيظ القرآن وتعليم التجويد للصغار والكبار. مقالاتنا وأدواتنا يكتبها فريقنا التعليمي ويراجعها. اطلع على <a href="/editorial-policy/">منهجية المحتوى</a>. لأي استفسار <a href="/contact/">تواصل معنا</a>.{% endif %}</p>
 </div></section>
 <script>
-document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
- var t=document.getElementById(b.dataset.copy);t.select();
- try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}
- var ok=b.parentNode.querySelector('.lk-ok');ok.hidden=false;setTimeout(function(){ok.hidden=true},2000)})});
+(function () {
+  const en = document.documentElement.lang === 'en';
+  document.querySelectorAll('[data-options]').forEach(function (options) {
+    const card = options.closest('.lk-card');
+    const frame = card.querySelector('iframe');
+    const src = frame.src;
+    const field = card.querySelector('textarea');
+    const dark = options.querySelector('[data-dark]');
+    const link = options.querySelector('[data-link]');
+    function refresh() {
+      const url = new URL(src);
+      if (dark.checked) url.searchParams.set('theme', 'dark');
+      if (frame.src !== url.href) frame.src = url.href;
+      frame.parentNode.classList.toggle('dark', dark.checked);
+      field.value = field.defaultValue.replace(src, url.href.replace(/&/g, '&amp;')) +
+        (link.checked ? '\n<p>' + field.dataset.linkCode + '</p>' : '');
+      card.querySelector('.lk-ok').textContent = '';
+    }
+    options.hidden = false;
+    options.addEventListener('change', refresh);
+    refresh();
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    const status = button.parentNode.querySelector('.lk-ok');
+    const field = document.getElementById(button.dataset.copy);
+    button.addEventListener('click', async function () {
+      status.textContent = '';
+      const linkOnly = button.hasAttribute('data-link-only');
+      const text = linkOnly ? field.dataset.linkCode : field.value;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (err) {
+        // On browsers without clipboard access, leave the requested code selected.
+        const target = linkOnly ? document.createElement('textarea') : field;
+        if (linkOnly) {
+          target.value = text;
+          target.className = 'lk-code';
+          target.readOnly = true;
+          target.setAttribute('aria-label', button.textContent);
+          button.parentNode.after(target);
+          target.addEventListener('blur', () => target.remove(), {once:true});
+        }
+        target.focus();
+        target.select();
+        try { copied = document.execCommand('copy'); } catch (err) {}
+        if (copied && linkOnly) target.remove();
+      }
+      status.textContent = copied ? (en ? 'Copied' : 'تم النسخ') :
+        (en ? 'Copy the selected code manually.' : 'انسخ الكود المحدد يدويًا.');
+    });
+  });
+})();
 </script>
 {% endblock %}
