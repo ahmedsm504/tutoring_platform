@@ -263,3 +263,52 @@ class BoostUpgradesB20270101Tests(TestCase):
                 self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
         self.assertNotIn('## خطوات عملية من الآية',
                          Post.objects.get(slug='tafsir-ayah-wa-ma-anfaqtum-fahuwa-yukhlifuh').content)
+
+
+class BoostUpgradesB20270102Tests(TestCase):
+    """تحسين 4 مقالات (دفعة B، 2 يناير): سؤال شائع جديد وإجابة مختصرة وروابط، ومقالات قريبة بتربط لكل مقال."""
+    ARTICLES = {
+        'tafsir-ayah-liman-kana-lahu-qalb': (
+            ('### هل الآية «إن في ذلك لعبرة لمن كان له قلب»؟', '> **الجواب المختصر:**',
+             '## الفرق بين القلب والفؤاد في الاستعمال القرآني', '/quran/50/tajweed/',
+             '/blog/tafsir-surat-qaf-kamila/', '/videos/return-to-allah-reminder/'),
+            ('tafsir-surat-qaf-kamila', 'the-heart-in-the-quran'),
+        ),
+        'tafsir-ayah-nabbi-ibadi-anni-ana-al-ghafur': (
+            ('### ما تكملة آية «نبئ عبادي أني أنا الغفور الرحيم»؟', '> **الجواب المختصر:**',
+             '## تفسير «نبئ عبادي أني أنا الغفور الرحيم» إجمالًا', '/quran/15/tajweed/',
+             '/blog/tafsir-surat-al-hijr-kamila/', '/videos/return-to-allah-reminder/'),
+            ('tafsir-surat-al-hijr-kamila', 'rahma-mercy-in-the-quran'),
+        ),
+        'tafsir-ayah-illa-umamun-amthalukum': (
+            ('### هل «أمم أمثالكم» عن الأمم السابقة؟', '> **الجواب المختصر:**',
+             '## تفسير «وما من دابة في الأرض ولا طائر يطير بجناحيه إلا أمم أمثالكم» إجمالًا', '/quran/6/tajweed/',
+             '/blog/tafsir-surat-al-anam-kamila/', '/videos/islamic-manners-for-kids/'),
+            ('animals-in-quran-for-kids', 'juz-7-themes-and-summary'),
+        ),
+        'surah-al-qiyamah-full-tafsir-english': (
+            ('### What does Al-Qiyamah mean?', '> **Short answer:**',
+             '## Surah Al-Qiyamah Translation: The Meaning of All 40 Verses', '| 40 | Is not That (Creator)',
+             '/quran/75/tajweed/', '/blog/tafsir-surat-al-qiyamah-kamila/',
+             '/videos/quran-tasmee-recite-from-memory/'),
+            ('surah-al-muddaththir-full-tafsir-english', 'surah-al-insan-full-tafsir-english'),
+        ),
+    }
+
+    def test_upgraded_articles_have_new_faq_and_links(self):
+        from blog.models import Post
+        for slug, (texts, sources) in self.ARTICLES.items():
+            post = Post.objects.get(slug=slug, status='published')
+            for text in texts:
+                self.assertIn(text, post.content, slug)
+            self.assertNotIn('{{a:', post.content)
+            self.assertEqual(self.client.get(f'/blog/{slug}/').status_code, 200)
+            for src in sources:
+                self.assertIn(f'/blog/{slug}/', Post.objects.get(slug=src).content, src)
+        qalb = Post.objects.get(slug='tafsir-ayah-liman-kana-lahu-qalb').content
+        self.assertNotIn('## خطوات عملية لإحياء القلب', qalb)
+        self.assertNotIn('/blog/tafsir-surat-qaf/#', qalb)
+        nabbi = Post.objects.get(slug='tafsir-ayah-nabbi-ibadi-anni-ana-al-ghafur').content
+        self.assertNotIn('**3. لو يعلم المؤمن ما عند الله من العقوبة:**', nabbi)
+        qiyamah = Post.objects.get(slug='surah-al-qiyamah-full-tafsir-english').content
+        self.assertIn('for they remind you of death', qiyamah)
